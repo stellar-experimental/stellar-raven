@@ -68,7 +68,6 @@ export type ExecuteEvidenceSummary = {
   /** Exact playbooks with a declared design-stage build-authority role. */
   buildAuthoritySkillIds?: string[];
   buildAuthorityRoles?: BuildAuthorityRole[];
-  skillRuns: number;
   artifactReads: number;
 };
 
@@ -440,11 +439,6 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     let skillRead = false;
     const buildAuthoritySkillIds = new Set<string>();
     const buildAuthorityRoles = new Set<BuildAuthorityRole>();
-    // Count of skill.run dispatches this run (attempted, whatever the
-    // outcome) — stamped on the codemode.execute span below so runnable-skill
-    // usage is visible in the trace waterfall; per-run outcomes live in the
-    // skill_run log events the host dispatch emits (src/skills/README.md).
-    let skillRuns = 0;
     const opLedger: OpLedgerCall[] = [];
     let artifactReadStats: ArtifactReadStats = { count: 0, bytes: 0 };
     const providers = buildSandbox(catalog, skillSource, env, {
@@ -455,9 +449,6 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           buildAuthoritySkillIds.add(skillId);
           for (const role of roles) buildAuthorityRoles.add(role);
         }
-      },
-      onSkillRun: () => {
-        skillRuns += 1;
       },
       onOpCall: (call) => {
         opLedger.push(call);
@@ -494,7 +485,6 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       if (errorName !== undefined) span.setAttribute("sandbox.errorName", errorName);
       span.setAttribute("sandbox.logLines", result.logs?.length ?? 0);
       span.setAttribute("sandbox.skillRead", skillRead);
-      span.setAttribute("sandbox.skillRun", skillRuns);
       span.setAttribute("sandbox.artifactReadCount", artifactReadStats.count);
       span.setAttribute("sandbox.artifactReadBytes", artifactReadStats.bytes);
       const spanOperationSummary = summarizeOperationLedger(opLedger);
@@ -523,7 +513,6 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       skillRead,
       buildAuthoritySkillIds: [...buildAuthoritySkillIds].sort(),
       buildAuthorityRoles: [...buildAuthorityRoles].sort(),
-      skillRuns,
       artifactReads: artifactReadStats.count
     };
     if (outcome.error !== undefined) {

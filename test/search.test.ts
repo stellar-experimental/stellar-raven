@@ -25,7 +25,6 @@ import {
 } from "../src/catalog/vendor/json-schema-types.ts";
 import { readSkill } from "../src/skills/store.ts";
 import { lazyPinnedSkillSource as skillSource } from "./helpers/skill-source.ts";
-import { RUNNERS } from "../src/skills/runners/index.ts";
 import { STOPWORDS, scoreEntryWeighted, canonicalizeQuery } from "../src/catalog/scoring.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
 import { prepareAliasQuery, queryContainsAliasTrigger } from "../src/catalog/known-aliases.ts";
@@ -996,8 +995,10 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
     expect(backfill).toEqual([
       expect.objectContaining({ id: "lumenloop.get_categories" })
     ]);
-    expect(perService.get("lumenloop")).toBeLessThanOrEqual(2);
-    expect(page.total).toBe(7);
+    // Only lumenloop and scout pass the gate here, so the gated page already holds three
+    // lumenloop hits; the same-service replacement keeps that count instead of adding to it.
+    expect(perService.get("lumenloop")).toBe(3);
+    expect(page.total).toBe(6);
     expect(page.truncated).toBe(true);
   });
 
@@ -1227,7 +1228,7 @@ describe("searchCatalogPage — tier marker + total/truncated", () => {
 describe("searchCatalog — availableSections on skill hits", () => {
   it("skill hits carry availableSections matching the skills store's key set, slugs before file: keys", async () => {
     const hit = searchCatalog(catalog, {
-      query: "skills.trustless-work.trustless-work-dev"
+      query: "skills.stellar-dev.smart-contracts"
     })[0] as SearchHit;
     expect(hit.kind).toBe("skill");
     expect(hit.availableSections!.length).toBeGreaterThan(0);
@@ -1247,15 +1248,12 @@ describe("searchCatalog — availableSections on skill hits", () => {
     expect(opHit.availableSections).toBeUndefined();
   });
 
-  it("skills exist only under the canonical skills.* id — one skill, one hit (ADR-0003)", () => {
-    const hits = searchCatalog(catalog, {
-      query: "lumenloop.skill.stellar-project-dossier",
-      kind: "skill",
-      limit: 20
-    });
-    expect(hits.find((h) => h.id === "lumenloop.skill.stellar-project-dossier")).toBeUndefined();
-    const readable = hits.find((h) => h.id.startsWith("skills.") && h.id.endsWith("stellar-project-dossier"));
-    expect(readable).toBeDefined();
+  it("skills exist only under the pinned skills.stellar-dev.* ids (ADR-0003, ADR-0012)", () => {
+    for (const query of ["stellar smart contract dapp data", "lumenloop.skill.stellar-project-dossier"]) {
+      const hits = searchCatalog(catalog, { query, kind: "skill", limit: 20 });
+      expect(hits.length, query).toBeGreaterThan(0);
+      for (const hit of hits) expect(hit.id.startsWith("skills.stellar-dev."), `${query}: ${hit.id}`).toBe(true);
+    }
   });
 });
 
@@ -1281,7 +1279,7 @@ describe("searchCatalog — section entries are addresses, not content", () => {
 });
 
 describe("searchCatalog — signatures", () => {
-  it("renders TS signatures for operation hits (and runnable skills — see the design §5 describe), never prose hits", () => {
+  it("renders TS signatures for operation hits, never skill hits", () => {
     const opHit = searchCatalog(catalog, { query: "search directory" })[0] as SearchHit;
     expect(opHit.kind).toBe("operation");
     expect(opHit.signature).toContain("type SearchDirectoryInput");
@@ -1290,7 +1288,7 @@ describe("searchCatalog — signatures", () => {
     );
 
     const proseHits = searchCatalog(catalog, { query: "soroban storage" }).filter(
-      (h) => h.kind !== "operation" && !(h.id in RUNNERS)
+      (h) => h.kind !== "operation"
     );
     expect(proseHits.length).toBeGreaterThan(0);
     expect(proseHits.every((h) => h.signature === undefined)).toBe(true);
@@ -1456,163 +1454,19 @@ describe("search-hit signature compaction", () => {
   });
 });
 
-describe("runnable skills — loadManifest refinements (design §5)", () => {
-  const DIGEST = "skills.lumenloop.stellar-ecosystem-digest";
-  const rawManifest = (): { entries: Record<string, unknown>[] } =>
-    JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8"));
-
-  it("accepts the real manifest and carries the runnable flag through the parse", () => {
-    const parsed = loadManifest(rawManifest());
-    const entry = parsed.entries.find((e) => e.id === DIGEST)!;
-    expect(entry.runnable).toBe(true);
-    expect(entry.inputSchema).not.toBeNull();
-    expect(entry.outputSchema).not.toBeNull();
+describe("skills are read-only (ADR-0012)", () => {
+  it("renders no signature for any skill or section entry", () => {
+    const skillEntries = catalog.entries.filter((e) => e.kind !== "operation");
+    expect(skillEntries.length).toBeGreaterThan(0);
+    for (const entry of skillEntries) expect(renderSignature(entry), entry.id).toBeUndefined();
   });
 
-  it("keeps the retired dossier runner's skill entry a plain readable skill", () => {
-    const parsed = loadManifest(rawManifest());
-    const entry = parsed.entries.find((e) => e.id === "skills.lumenloop.stellar-project-dossier")!;
-    expect(entry).toBeDefined();
-    expect(entry.kind).toBe("skill");
-    expect(entry.runnable).toBeUndefined();
-    expect(entry.inputSchema).toBeNull();
-    expect(entry.outputSchema).toBeNull();
-  });
-
-  it("rejects a runnable entry missing either schema", () => {
-    for (const field of ["inputSchema", "outputSchema"] as const) {
-      const raw = rawManifest();
-      const entry = raw.entries.find((e) => e.id === DIGEST)!;
-      entry[field] = null;
-      expect(() => loadManifest(raw), field).toThrow(/must carry both schemas/);
-    }
-  });
-
-  it("rejects the runnable flag on a non-skill kind", () => {
-    const raw = rawManifest();
-    const op = raw.entries.find((e) => e.id === "lumenloop.search_directory")!;
-    op.runnable = true;
-    expect(() => loadManifest(raw)).toThrow(/skill-entry affordance/);
-  });
-});
-
-describe("runnable-skill signatures (design §5)", () => {
-  const digest = () =>
-    catalog.entries.find((e) => e.id === "skills.lumenloop.stellar-ecosystem-digest")!;
-
-  it("renders the exact codemode.skill.run callable line with the same envelope union operations use", () => {
-    const sig = renderSignature(digest())!;
-    expect(sig).toContain("type StellarEcosystemDigestInput");
-    expect(sig).toContain("type StellarEcosystemDigestOutput");
-    expect(sig).toContain(
-      'codemode.skill.run("skills.lumenloop.stellar-ecosystem-digest", input: StellarEcosystemDigestInput): Promise<{ ok: true, data: StellarEcosystemDigestOutput } | { ok: false, error: { kind: "error" | "soft-empty", message: string, hint?: string } }>'
-    );
-  });
-
-  it("non-runnable skills and sections still render no signature", () => {
-    const prose = catalog.entries.find((e) => e.kind === "skill" && e.runnable !== true)!;
-    expect(prose).toBeDefined();
-    expect(renderSignature(prose)).toBeUndefined();
-    const section = catalog.entries.find((e) => e.kind === "skill-section")!;
-    expect(renderSignature(section)).toBeUndefined();
-  });
-
-  it("search hits for a runnable skill carry BOTH the signature and availableSections", () => {
-    for (const id of Object.keys(RUNNERS)) {
-      const hit = searchCatalog(catalog, { query: id }).find((h) => h.id === id)!;
-      expect(hit, id).toBeDefined();
-      expect(hit.kind).toBe("skill");
-      const entry = catalog.entries.find((e) => e.id === id)!;
-      expect(hit.signature).toBe(renderSignature(entry, { compactOversizedOutput: true }));
-      expect(hit.signature).toContain(`codemode.skill.run(${JSON.stringify(id)}`);
-      expect(hit.availableSections!.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("honors COMPACT_OUTPUT_THRESHOLD for runnable skills exactly as for operations", () => {
-    const entry: CatalogEntry = {
-      id: "skills.test.padded-runner",
-      service: "skills",
-      kind: "skill",
-      runnable: true,
-      description: "hand-built runnable compaction probe",
-      inputSchema: { type: "object", properties: { q: { type: "string" } } },
-      outputSchema: {
-        type: "object",
-        properties: {
-          alpha: { type: "string", description: "x".repeat(COMPACT_OUTPUT_THRESHOLD + 10) },
-          beta: { type: "number" }
-        }
-      },
-      transport: null,
-      provenance: { source: "test://runnable", fetchedAt: "2026-07-06T00:00:00Z" }
-    };
-    const compact = renderSignature(entry, { compactOversizedOutput: true })!;
-    expect(compact).toContain("alpha, beta");
-    expect(compact).toContain('codemode.describe("skills.test.padded-runner")');
-    expect(compact).not.toContain("xxxx");
-    expect(compact).toContain('codemode.skill.run("skills.test.padded-runner"');
-    expect(renderSignature(entry)).toContain("alpha?: string");
-  });
-});
-
-describe("runnable byte-stability — the §10.1 invariant, pinned offline (design §12)", () => {
-  const RUNNABLE_IDS = new Set(Object.keys(RUNNERS));
-
-  /** Manifest with runnable attachment removed. */
-  function strippedCatalog(): Catalog {
-    const raw = JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8")) as {
-      entries: Record<string, unknown>[];
-    };
-    raw.entries = raw.entries.map((entry) => {
-      if (entry.runnable !== true) return entry;
-      const { runnable: _runnable, ...rest } = entry;
-      return { ...rest, inputSchema: null, outputSchema: null };
-    });
-    return loadManifest(raw);
-  }
-
-  it("every pre-existing hit field is byte-identical to a non-runnable build; signature on the runnable entries is the only delta", () => {
-    const stripped = strippedCatalog();
-    const queries: { query: string; limit?: number }[] = [
-      { query: "skills.lumenloop.stellar-project-dossier" },
-      { query: "skills.lumenloop.stellar-ecosystem-digest" },
-      { query: "project dossier scf funding history", limit: 20 },
-      { query: "recent ecosystem digest news roundup", limit: 20 },
-      { query: "scf funding award project", limit: 25 },
-      { query: "stellar", limit: 50 },
-      { query: "soroban storage" },
-      {
-        query:
-          "design a cross chain remittance corridor that quotes fees checks anchor deposit " +
-          "limits verifies trustline flags and streams payment status webhooks to a dashboard",
-        limit: 5
-      }
-    ];
-    let runnableHitsSeen = 0;
-    for (const opts of queries) {
-      const before = searchCatalog(stripped, opts);
-      const after = searchCatalog(catalog, opts);
-      expect(
-        after.map((h) => h.id),
-        opts.query
-      ).toEqual(before.map((h) => h.id));
-      for (let i = 0; i < after.length; i++) {
-        const { signature: sigBefore, ...restBefore } = before[i]!;
-        const { signature: sigAfter, ...restAfter } = after[i]!;
-        expect(JSON.stringify(restAfter), `${opts.query} #${i} (${after[i]!.id})`).toBe(
-          JSON.stringify(restBefore)
-        );
-        if (RUNNABLE_IDS.has(after[i]!.id)) {
-          expect(sigBefore, `${opts.query} #${i}`).toBeUndefined();
-          expect(typeof sigAfter, `${opts.query} #${i}`).toBe("string");
-          runnableHitsSeen += 1;
-        } else {
-          expect(sigAfter, `${opts.query} #${i} (${after[i]!.id})`).toBe(sigBefore);
-        }
-      }
-    }
-    expect(runnableHitsSeen).toBeGreaterThan(0);
+  it("skill hits carry availableSections and no signature", () => {
+    const hit = searchCatalog(catalog, { query: "skills.stellar-dev.dapp", limit: 5 }).find(
+      (h) => h.id === "skills.stellar-dev.dapp"
+    )!;
+    expect(hit.signature).toBeUndefined();
+    expect(hit.availableSections!.length).toBeGreaterThan(0);
   });
 });
 

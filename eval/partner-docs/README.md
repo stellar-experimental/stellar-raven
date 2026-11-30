@@ -10,7 +10,7 @@ Reuse the running local Raven server and substitute its bound URL (omitting `--r
 npm run eval:partner-docs -- --raven-url http://localhost:8787/mcp
 ```
 
-[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops, `scout.searchResearch`, two pinned OpenZeppelin skills composed in one `execute` call), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
+[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops and `scout.searchResearch` composed in one `execute` call), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
 
 ## Fetch boundaries
 

@@ -22,27 +22,17 @@ describe("skill Markdown frontmatter", () => {
     expect(parsed.body).toBe("# Body\n");
   });
 
-  it("uses the host-curated Trustless Work description in every generated surface", () => {
-    const id = "skills.trustless-work.trustless-work-dev";
-    const expected = SKILL_DESCRIPTION_OVERRIDES[id];
-    const manifest = JSON.parse(readFileSync(path.join(ROOT, "catalog/manifest.json"), "utf8"));
-    const entry = manifest.entries.find((item) => item.id === id);
-    expect(entry.description).toBe(expected);
-    expect(entry.description.startsWith(">"), entry.description).toBe(false);
-
+  it("uses the host-curated description in the generated index, never a folded-scalar marker", () => {
+    const expected = SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"];
     const index = readFileSync(path.join(ROOT, "ecosystem-skills/INDEX.md"), "utf8");
-    const indexRow = index.split("\n").find((line) => line.includes("[`trustless-work-dev`]"));
+    const indexRow = index.split("\n").find((line) => line.includes("[`dapp`]"));
     expect(indexRow).toContain(expected);
-    expect(indexRow).not.toMatch(/\|\s*>\s*\|$/);
+    for (const row of index.split("\n").filter((line) => line.includes("| `stellar-dev` |"))) {
+      expect(row).not.toMatch(/\|\s*>\s*\|$/);
+    }
     expect(index).toContain("host-owned discovery text");
     expect(index).toContain("do not modify pinned source bytes");
     expect(index).toContain("exposure scrub");
-
-    const spec = JSON.parse(readFileSync(path.join(ROOT, "specs/super-spec.json"), "utf8"));
-    const skill = spec.paths["/skills/list_skills"].get["x-skill-index"]
-      .find((item) => item.id === id);
-    expect(skill.description).toBe(expected);
-    expect(skill.description.startsWith(">"), skill.description).toBe(false);
   });
 
   it("keeps non-overridden descriptions and rejects stale override IDs", () => {
@@ -50,7 +40,7 @@ describe("skill Markdown frontmatter", () => {
       "Upstream description"
     );
     expect(() => assertSkillDescriptionOverrideIdsResolve(new Set(), "test generator"))
-      .toThrow(/trustless-work-dev/);
+      .toThrow(/skills\.stellar-dev\.dapp/);
     expect(() =>
       assertSkillDescriptionOverrideIdsResolve(
         new Set(Object.keys(SKILL_DESCRIPTION_OVERRIDES)),

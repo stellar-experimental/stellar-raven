@@ -51,7 +51,6 @@ describe("server instructions — Claude Code character budget", () => {
       "NOT evidence of absence",
       "codemode.describe(",
       "codemode.skill.read(id, { sections })",
-      "codemode.skill.run(",
       "codemode.artifact.info(id)",
       "exact-match — never guess",
       "open-world identity, history, or topic",

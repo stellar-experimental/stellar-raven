@@ -102,7 +102,7 @@
       "caseType": "page-derived",
       "question": "What is in the current OpenZeppelin Stellar smart-contract suite?",
       "baseline": [
-        { "type": "skill", "id": "skills.openzeppelin-stellar.setup-stellar-contracts" }
+        { "type": "operation", "id": "stellarDocs.search_docs" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/index.mdx"
@@ -124,7 +124,7 @@
       "caseType": "page-derived",
       "question": "How do OpenZeppelin Stellar smart accounts compose context rules, signers, verifiers, and policies?",
       "baseline": [
-        { "type": "skill", "id": "skills.openzeppelin-stellar.setup-stellar-contracts" }
+        { "type": "operation", "id": "stellarDocs.search_docs" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/accounts/smart-account.mdx"
@@ -146,7 +146,7 @@
       "caseType": "page-derived",
       "question": "How does OpenZeppelin's Stellar RWA suite implement regulated security tokens and identity checks?",
       "baseline": [
-        { "type": "skill", "id": "skills.openzeppelin-stellar.develop-secure-contracts" }
+        { "type": "operation", "id": "stellarDocs.search_docs" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/tokens/rwa/rwa.mdx"
@@ -244,7 +244,7 @@
       "provenance": "A product-capability question phrased the way a dapp team asks it (\"can my users pay in USDC?\"), covering an OpenZeppelin package that none of the three mirrored skills document.",
       "question": "Can my users pay Stellar transaction fees in USDC instead of XLM using OpenZeppelin, and what stops a relayer from charging more than they agreed to?",
       "baseline": [
-        { "type": "skill", "id": "skills.openzeppelin-stellar.develop-secure-contracts" }
+        { "type": "operation", "id": "stellarDocs.search_docs" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/fee-abstraction.mdx"
@@ -268,7 +268,7 @@
       "provenance": "A live scope conflict between two first-party OpenZeppelin surfaces: the fee-abstraction package allowlists arbitrary fungible fee tokens, while Relayer 1.4.x supports only classic assets for sponsored transactions today. Answering from either page alone is wrong; the pinned skill mirror carries neither.",
       "question": "If I run OpenZeppelin Relayer on Stellar today, can a Soroban token be used as the fee token for sponsored transactions, or only classic assets?",
       "baseline": [
-        { "type": "skill", "id": "skills.openzeppelin-stellar.setup-stellar-contracts" },
+        { "type": "operation", "id": "stellarDocs.search_docs" },
         { "type": "operation", "id": "stellarDocs.search_sdk_cli_tools_docs" }
       ],
       "candidateUrls": [

@@ -1,19 +1,13 @@
 /**
  * Tests for eval/qa/analyze-composition.mjs over synthetic run-qa.mjs transcripts:
- * adoption detection, runner op expansion, truncation flags, and calls-ledger tallies.
+ * op extraction, truncation flags, execution failures, and aggregation.
  */
 import { describe, expect, it } from "vitest";
 import {
-  ADOPTION_RE,
-  tallyCallsArrays,
   analyzeRow,
   summarizeComposition,
   formatCompositionTable
 } from "../eval/qa/analyze-composition.mjs";
-import { loadRunnerOps } from "../eval/plan/grade-plan.mjs";
-import { RUNNERS } from "../src/skills/runners/index.ts";
-
-const DIGEST_ID = "skills.lumenloop.stellar-ecosystem-digest";
 
 /** Transcript entries store execute inputs JSON-stringified, per run-qa.mjs. */
 const executeEntry = (code, result, extra = {}) => ({
@@ -23,28 +17,16 @@ const executeEntry = (code, result, extra = {}) => ({
   ...extra
 });
 
-const digestEnvelope = {
-  ok: true,
-  data: {
-    subject: "RWA tokenization",
-    subjectType: "theme",
-    calls: [
-      { op: "lumenloop.search_content_semantic", ok: true, ms: 120 },
-      { op: "lumenloop.list_documents", ok: false, errorKind: "soft-empty", ms: 45 }
-    ]
-  }
-};
-
-const skillRunRow = {
-  id: "q-fixture-skill-run",
+const skillReadRow = {
+  id: "q-fixture-skill-read",
   verdict: { score: "correct" },
   agent: { turns: 4, costUsd: 0.12 },
   transcript: [
-    { tool: "mcp__stellar-raven__search", input: JSON.stringify({ query: "ecosystem digest" }) },
+    { tool: "mcp__stellar-raven__search", input: JSON.stringify({ query: "deploy a contract" }) },
     executeEntry(
-      `const r = await codemode.skill.run("${DIGEST_ID}", { subject: "RWA tokenization" });\nreturn r;`,
+      `const s = await codemode.skill.read("skills.stellar-dev.smart-contracts", { sections: ["build-deploy-invoke"] });\nconst d = await stellarDocs.search_docs({ query: "deploy" });\nreturn { s, d };`,
       // whole execute result (the run-qa.mjs instrument) with a truncation footer
-      `${JSON.stringify(digestEnvelope)}\n--- TRUNCATED ---\n(output capped)`
+      `${JSON.stringify({ s: { ok: true }, d: { ok: true } })}\n--- TRUNCATED ---\n(output capped)`
     )
   ]
 };
@@ -61,98 +43,63 @@ const plainOpsRow = {
   ]
 };
 
-describe("ADOPTION_RE — the §10.4 adoption signal", () => {
-  it("matches both dispatch spellings, word-bounded", () => {
-    expect(ADOPTION_RE.test('await codemode.skill.run("x", {})')).toBe(true);
-    expect(ADOPTION_RE.test('await codemode.skill_run("x", {})')).toBe(true);
-    // \b guard: a lookalike identifier must not flip adoption
-    expect(ADOPTION_RE.test('await mycodemode.skill.run("x", {})')).toBe(false);
-    expect(ADOPTION_RE.test('await codemode.skill.read("x")')).toBe(false);
-  });
-});
-
-describe("loadRunnerOps — registry-backed expansion source", () => {
-  it("loads the real registry and mirrors each runner's declared ops", async () => {
-    const { runnerOps, note } = await loadRunnerOps();
-    expect(note).toBeNull();
-    expect(runnerOps).not.toBeNull();
-    expect(Object.keys(runnerOps).sort()).toEqual(Object.keys(RUNNERS).sort());
-    for (const [id, ops] of Object.entries(runnerOps)) {
-      expect(ops).toEqual(RUNNERS[id].ops);
-    }
-  });
-});
+const failedRow = {
+  id: "q-fixture-failed",
+  verdict: { score: "wrong" },
+  agent: { turns: 2, costUsd: 0.05 },
+  transcript: [
+    executeEntry(`return await scout.searchProjects({ q: "x" });`, "Execution failed: TypeError"),
+    executeEntry(`return await scout.searchProjects({ q: "y" });`)
+  ]
+};
 
 describe("analyzeRow — fixture transcript", () => {
-  /** Static-import-derived runnerOps: identical data to loadRunnerOps (pinned above). */
-  const runnerOps = Object.fromEntries(Object.entries(RUNNERS).map(([id, r]) => [id, [...r.ops]]));
-
-  it("skill.run case: adoption flag, registry expansion, truncation flag, calls tallies", () => {
-    const r = analyzeRow(skillRunRow, runnerOps);
-    expect(r.id).toBe("q-fixture-skill-run");
+  it("skill-read case: ops in source order, truncation footer detected", () => {
+    const r = analyzeRow(skillReadRow);
+    expect(r.id).toBe("q-fixture-skill-read");
     expect(r.executeScripts).toBe(1); // the search entry is not an execute entry
-    expect(r.adoption).toBe(true);
-    expect(r.skillRunCalls).toBe(1);
-    // the digest's declared ops are inserted after the skill.run entry
-    expect(r.expandedOps).toBe(RUNNERS[DIGEST_ID].ops.length);
-    expect(r.opCounts["skills.skill.run"]).toBe(1);
-    for (const op of RUNNERS[DIGEST_ID].ops) expect(r.opCounts[op]).toBe(1);
-    // results side: captured whole, footer detected, host-ledger entries tallied
+    expect(r.ops).toEqual([
+      { service: "skills", op: "skill.read" },
+      { service: "stellarDocs", op: "search_docs" }
+    ]);
+    expect(r.opCounts).toEqual({ "skills.skill.read": 1, "stellarDocs.search_docs": 1 });
+    expect(r.opCallsTotal).toBe(2);
     expect(r.resultsCaptured).toBe(1);
     expect(r.truncatedResults).toBe(1);
-    expect(r.calls).toEqual({ arrays: 1, calls: 2, ok: 1, error: 0, softEmpty: 1, unparsedResults: 0 });
+    expect(r.executionFailures).toBe(0);
     expect(r.turns).toBe(4);
     expect(r.costUsd).toBe(0.12);
   });
 
-  it("plain-ops case: no adoption, no expansion, ops counted verbatim", () => {
-    const r = analyzeRow(plainOpsRow, runnerOps);
-    expect(r.adoption).toBe(false);
-    expect(r.skillRunCalls).toBe(0);
-    expect(r.expandedOps).toBe(0);
+  it("plain-ops case: ops counted verbatim, no truncation", () => {
+    const r = analyzeRow(plainOpsRow);
     expect(r.opCounts).toEqual({ "lumenloop.search_directory": 1, "lumenloop.get_project": 1 });
-    expect(r.calls.arrays).toBe(0);
     expect(r.truncatedResults).toBe(0);
   });
 
-  it("degrades gracefully without the registry (the pre-feature baseline side of the A/B)", () => {
-    const r = analyzeRow(skillRunRow, null);
-    expect(r.adoption).toBe(true);
-    expect(r.skillRunCalls).toBe(1);
-    expect(r.expandedOps).toBe(0); // counted, not expanded
-  });
-});
-
-describe("tallyCallsArrays — regex fallback for footer-cut results", () => {
-  it("falls back to the tolerant regex when truncation cut the JSON mid-body", () => {
-    const cut =
-      '{"ok":true,"data":{"calls":[{"op":"lumenloop.get_project","ok":true,"ms":9},{"op":"lumenloop.list_documents","ok":false,"errorKind":"error","ms":3}],"profi';
-    const t = tallyCallsArrays(cut);
-    expect(t.parsed).toBe(false);
-    expect(t.calls).toBe(2);
-    expect(t.ok).toBe(1);
-    expect(t.error).toBe(1);
-    expect(t.softEmpty).toBe(0);
+  it("counts execution failures only on captured results", () => {
+    const r = analyzeRow(failedRow);
+    expect(r.executeScripts).toBe(2);
+    expect(r.resultsCaptured).toBe(1);
+    expect(r.executionFailures).toBe(1);
   });
 });
 
 describe("summarizeComposition + formatCompositionTable", () => {
-  it("aggregates adoption/expansion/truncation across the fixture rows", () => {
-    const runnerOps = Object.fromEntries(Object.entries(RUNNERS).map(([id, r]) => [id, [...r.ops]]));
-    const rows = [analyzeRow(skillRunRow, runnerOps), analyzeRow(plainOpsRow, runnerOps)];
+  it("aggregates ops, truncation, and failures across the fixture rows", () => {
+    const rows = [analyzeRow(skillReadRow), analyzeRow(plainOpsRow), analyzeRow(failedRow)];
     const summary = summarizeComposition(rows);
-    expect(summary.cases).toBe(2);
-    expect(summary.executeScripts).toBe(2);
-    expect(summary.adoptionCases).toBe(1);
-    expect(summary.skillRunCalls).toBe(1);
-    expect(summary.expandedOps).toBe(RUNNERS[DIGEST_ID].ops.length);
+    expect(summary.cases).toBe(3);
+    expect(summary.executeScripts).toBe(4);
+    expect(summary.opCallsTotal).toBe(6);
+    expect(summary.opCallsByService).toEqual({ lumenloop: 2, scout: 2, skills: 1, stellarDocs: 1 });
     expect(summary.truncatedResultCases).toBe(1);
-    expect(summary.calls).toMatchObject({ arrays: 1, calls: 2, ok: 1, softEmpty: 1, error: 0 });
-    expect(summary.totalCostUsd).toBeCloseTo(0.2);
+    expect(summary.executionFailures).toBe(1);
+    expect(summary.totalCostUsd).toBeCloseTo(0.25);
 
     const table = formatCompositionTable(summary, ["fixture note"]);
-    expect(table).toContain("skill.run ADOPTION");
-    expect(table).toContain("1/2 cases (50%)");
+    expect(table).toContain("op calls (non-meta)");
+    expect(table).toContain("1/3 case(s) with a truncated execute result");
     expect(table).toContain("NOTE: fixture note");
   });
 });

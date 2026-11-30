@@ -13,7 +13,6 @@ import {
   DEFAULT_RULES_PATH,
   OP_CLASSES_PATH,
   gradeRow,
-  loadRunnerOps,
   summarizePlan
 } from "../eval/plan/grade-plan.mjs";
 
@@ -340,7 +339,6 @@ describe("architecture A/B metric collector", () => {
       const planPath = join(directory, "results.plan.json");
       const rules = JSON.parse(readFileSync(DEFAULT_RULES_PATH, "utf8"));
       const opClasses = JSON.parse(readFileSync(OP_CLASSES_PATH, "utf8")).classes;
-      const { runnerOps } = await loadRunnerOps();
       const originalRow = {
         id: "q-plan-source",
         question: "What is Stellar?",
@@ -351,14 +349,13 @@ describe("architecture A/B metric collector", () => {
       };
       const originalResults = { meta: {}, rows: [originalRow] };
       writeFileSync(resultsPath, JSON.stringify(originalResults));
-      const planRows = [gradeRow(originalRow, rules, opClasses, runnerOps)];
+      const planRows = [gradeRow(originalRow, rules, opClasses)];
       const sidecar = {
         meta: {
           resultsPath,
           rulesPath: DEFAULT_RULES_PATH,
           rulesVersion: rules.version,
-          opClassesPath: OP_CLASSES_PATH,
-          runnerRegistry: runnerOps ? { runnableIds: Object.keys(runnerOps).sort() } : { absent: true }
+          opClassesPath: OP_CLASSES_PATH
         },
         summary: summarizePlan(planRows),
         rows: planRows
@@ -390,21 +387,18 @@ describe("architecture A/B metric collector", () => {
     }
   });
 
-  it("replays the exact runner registry and rejects sidecar-authored operations", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "qa-plan-runner-"));
+  it("rejects sidecar-authored operations the transcript does not contain", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "qa-plan-authored-"));
     try {
       const resultsPath = join(directory, "results.json");
       const rules = JSON.parse(readFileSync(DEFAULT_RULES_PATH, "utf8"));
       const opClasses = JSON.parse(readFileSync(OP_CLASSES_PATH, "utf8")).classes;
-      const { runnerOps } = await loadRunnerOps();
-      expect(runnerOps).not.toBeNull();
-      const runnerId = Object.keys(runnerOps)[0];
       const transcript = [{
         tool: "mcp__raven__execute",
-        input: JSON.stringify({ code: `async () => codemode.skill.run('${runnerId}')` }),
+        input: JSON.stringify({ code: "async () => stellarDocs.search_docs({ query: 'stellar' })" }),
         result: "{}"
       }];
-      const rows = ["q-plan-runner-a", "q-plan-runner-b"].map((id) => ({
+      const rows = ["q-plan-authored-a", "q-plan-authored-b"].map((id) => ({
         id,
         question: "What is Stellar?",
         tags: { category: "factual", service: "stellarDocs" },
@@ -414,14 +408,13 @@ describe("architecture A/B metric collector", () => {
       }));
       const results = { meta: {}, rows };
       writeFileSync(resultsPath, JSON.stringify(results));
-      const planRows = rows.map((row) => gradeRow(row, rules, opClasses, runnerOps));
+      const planRows = rows.map((row) => gradeRow(row, rules, opClasses));
       const sidecar = {
         meta: {
           resultsPath,
           rulesPath: DEFAULT_RULES_PATH,
           rulesVersion: rules.version,
-          opClassesPath: OP_CLASSES_PATH,
-          runnerRegistry: { runnableIds: Object.keys(runnerOps).sort() }
+          opClassesPath: OP_CLASSES_PATH
         },
         summary: summarizePlan(planRows),
         rows: planRows
@@ -429,11 +422,13 @@ describe("architecture A/B metric collector", () => {
 
       await expect(verifyPlanSourceAssociation("search+execute", sidecar, resultsPath, results)).resolves.toBeDefined();
 
-      const fakeRunnerOps = { [runnerId]: ["scout.definitelyStaleOperation"] };
-      const fakeRows = rows.map((row) => gradeRow(row, rules, opClasses, fakeRunnerOps));
-      const fakeSidecar = { ...sidecar, rows: fakeRows, summary: summarizePlan(fakeRows) };
-      await expect(verifyPlanSourceAssociation("search+execute", fakeSidecar, resultsPath, results)).rejects.toThrow(
-        /runner registry|plan rows do not match/
+      const authoredRows = planRows.map((row) => ({
+        ...row,
+        ops: [...row.ops, { service: "scout", op: "definitelyStaleOperation" }]
+      }));
+      const authoredSidecar = { ...sidecar, rows: authoredRows, summary: summarizePlan(authoredRows) };
+      await expect(verifyPlanSourceAssociation("search+execute", authoredSidecar, resultsPath, results)).rejects.toThrow(
+        /plan rows do not match/
       );
     } finally {
       rmSync(directory, { recursive: true, force: true });

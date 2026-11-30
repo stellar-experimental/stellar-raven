@@ -14,7 +14,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RUNNERS } from "../src/skills/runners/index.ts";
 import { summarizeAnchorChanges } from "./build-stellar-docs-anchors.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -109,19 +108,15 @@ export function classifyOpenapiOperations(oldOpenapi, nextOpenapi, service) {
   const renamed = [];
   const textChanged = [];
   const schemaChanged = [];
-  const touchedCatalogIds = new Set();
 
   for (const [key, next] of nextOps) {
     const old = oldOps.get(key);
     if (!old) {
       added.push(`${next.catalogId} (${key})`);
-      touchedCatalogIds.add(next.catalogId);
       continue;
     }
     if (old.opId !== next.opId) {
       renamed.push(`${key}: ${old.catalogId} -> ${next.catalogId}`);
-      touchedCatalogIds.add(old.catalogId);
-      touchedCatalogIds.add(next.catalogId);
     }
     if (
       old.opId !== next.opId ||
@@ -130,42 +125,31 @@ export function classifyOpenapiOperations(oldOpenapi, nextOpenapi, service) {
       !sameJson(old.routing, next.routing)
     ) {
       textChanged.push(`${next.catalogId} (${key})`);
-      touchedCatalogIds.add(next.catalogId);
     } else if (!sameJson(old.op, next.op)) {
       schemaChanged.push(`${next.catalogId} (${key})`);
-      touchedCatalogIds.add(next.catalogId);
     }
   }
   for (const [key, old] of oldOps) {
     if (!nextOps.has(key)) {
       removed.push(`${old.catalogId} (${key})`);
-      touchedCatalogIds.add(old.catalogId);
     }
   }
-  return { added, removed, renamed, textChanged, schemaChanged, touchedCatalogIds };
+  return { added, removed, renamed, textChanged, schemaChanged };
 }
 
 function summarizeOpenapiInventory(path, service, { label = path, skipUnchangedNote = false } = {}) {
-  if (!existsSync(join(ROOT, path))) return { touchedCatalogIds: new Set(), lines: [] };
+  if (!existsSync(join(ROOT, path))) return [];
   const oldInv = readHeadJson(path);
   const nextInv = readJson(path);
-  if (!oldInv) {
-    return {
-      touchedCatalogIds: new Set(),
-      lines: [`- ${label}: new inventory file; classify manually.`]
-    };
-  }
+  if (!oldInv) return [`- ${label}: new inventory file; classify manually.`];
   if (sameJson({ ...oldInv, fetchedAt: nextInv.fetchedAt }, nextInv)) {
-    return {
-      touchedCatalogIds: new Set(),
-      lines: skipUnchangedNote ? [] : [`- ${label}: unchanged ignoring fetchedAt.`]
-    };
+    return skipUnchangedNote ? [] : [`- ${label}: unchanged ignoring fetchedAt.`];
   }
 
-  const { added, removed, renamed, textChanged, schemaChanged, touchedCatalogIds } =
+  const { added, removed, renamed, textChanged, schemaChanged } =
     classifyOpenapiOperations(oldInv.openapi, nextInv.openapi, service);
 
-  const lines = [
+  return [
     `- ${label}:`,
     `  - operation surface added: ${added.length}`,
     bulletList(added),
@@ -178,21 +162,15 @@ function summarizeOpenapiInventory(path, service, { label = path, skipUnchangedN
     `  - schema/response-only operation changes: ${schemaChanged.length}`,
     bulletList(schemaChanged)
   ];
-  return { touchedCatalogIds, lines };
 }
 
 function summarizeLumenloop(path) {
-  if (!existsSync(join(ROOT, path))) return { touchedCatalogIds: new Set(), lines: [] };
+  if (!existsSync(join(ROOT, path))) return [];
   const oldInv = readHeadJson(path);
   const nextInv = readJson(path);
-  if (!oldInv) {
-    return {
-      touchedCatalogIds: new Set(),
-      lines: [`- ${path}: new inventory file; classify manually.`]
-    };
-  }
+  if (!oldInv) return [`- ${path}: new inventory file; classify manually.`];
   if (sameJson({ ...oldInv, fetchedAt: nextInv.fetchedAt }, nextInv)) {
-    return { touchedCatalogIds: new Set(), lines: [`- ${path}: unchanged ignoring fetchedAt.`] };
+    return [`- ${path}: unchanged ignoring fetchedAt.`];
   }
 
   const oldTools = new Map((oldInv.tools ?? []).map((tool) => [tool.name, tool]));
@@ -202,14 +180,12 @@ function summarizeLumenloop(path) {
   const textChanged = [];
   const schemaChanged = [];
   const metadataChanged = [];
-  const touchedCatalogIds = new Set();
 
   for (const [name, next] of nextTools) {
     const catalogId = `lumenloop.${name}`;
     const old = oldTools.get(name);
     if (!old) {
       added.push(catalogId);
-      touchedCatalogIds.add(catalogId);
       continue;
     }
     const oldText = {
@@ -226,10 +202,8 @@ function summarizeLumenloop(path) {
     const nextSchemas = { input_schema: next.input_schema, output_schema: next.output_schema };
     if (!sameJson(oldText, nextText)) {
       textChanged.push(catalogId);
-      touchedCatalogIds.add(catalogId);
     } else if (!sameJson(oldSchemas, nextSchemas)) {
       schemaChanged.push(catalogId);
-      touchedCatalogIds.add(catalogId);
     } else if (!sameJson(old, next)) {
       metadataChanged.push(catalogId);
     }
@@ -238,11 +212,10 @@ function summarizeLumenloop(path) {
     if (!nextTools.has(name)) {
       const catalogId = `lumenloop.${name}`;
       removed.push(catalogId);
-      touchedCatalogIds.add(catalogId);
     }
   }
 
-  const lines = [
+  return [
     `- ${path}:`,
     `  - tool surface added: ${added.length}`,
     bulletList(added),
@@ -255,7 +228,6 @@ function summarizeLumenloop(path) {
     `  - other tool metadata changes: ${metadataChanged.length}`,
     bulletList(metadataChanged)
   ];
-  return { touchedCatalogIds, lines };
 }
 
 /**
@@ -381,15 +353,6 @@ function summarizeStellarOrg(path) {
   ];
 }
 
-function runnerIntersections(touchedCatalogIds) {
-  const lines = [];
-  for (const [runnerId, runner] of Object.entries(RUNNERS)) {
-    const hits = (runner.ops ?? []).filter((op) => touchedCatalogIds.has(op));
-    if (hits.length > 0) lines.push(`- ${runnerId}: ${hits.join(", ")}`);
-  }
-  return lines;
-}
-
 function hashStableJson(value) {
   return createHash("sha256").update(JSON.stringify(stable(value))).digest("hex");
 }
@@ -415,7 +378,7 @@ const CATALOG_FEEDING_SOURCES = new Set(["lumenloop", "stellar-light", "stellar-
  * Collect per-source inventory drift records from the current git working tree.
  *
  * Each changed inventory or anchor file produces an independent record whose
- * `contentHash`, `diffStat`, `classificationLines`, and `runnerHits` depend
+ * `contentHash`, `diffStat`, and `classificationLines` depend
  * solely on that source, so drift in one service cannot churn another service's
  * drift issue fingerprint.
  */
@@ -428,20 +391,16 @@ export function collectInventoryDrift() {
 
   if (generatedChanged.includes("inventory/lumenloop.json")) {
     handled.add("inventory/lumenloop.json");
-    const touched = new Set();
     const lumenloop = summarizeLumenloop("inventory/lumenloop.json");
-    for (const id of lumenloop.touchedCatalogIds) touched.add(id);
     const lumenloopOpenapi = summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
       label: "inventory/lumenloop.json (OpenAPI surface)",
       skipUnchangedNote: true
     });
-    for (const id of lumenloopOpenapi.touchedCatalogIds) touched.add(id);
     sourceItems.push({
       source: "lumenloop",
       files: ["inventory/lumenloop.json"],
       diffStat: diffStat(["inventory/lumenloop.json"]),
-      classificationLines: [...lumenloop.lines, ...lumenloopOpenapi.lines],
-      runnerHits: runnerIntersections(touched),
+      classificationLines: [...lumenloop, ...lumenloopOpenapi],
       contentHash: contentHashForJsonFile("inventory/lumenloop.json")
     });
   }
@@ -453,8 +412,7 @@ export function collectInventoryDrift() {
       source: "stellar-light",
       files: ["inventory/stellar-light.json"],
       diffStat: diffStat(["inventory/stellar-light.json"]),
-      classificationLines: scout.lines,
-      runnerHits: runnerIntersections(scout.touchedCatalogIds),
+      classificationLines: scout,
       contentHash: contentHashForJsonFile("inventory/stellar-light.json")
     });
   }
@@ -466,7 +424,6 @@ export function collectInventoryDrift() {
       files: ["inventory/stellar-docs.json"],
       diffStat: diffStat(["inventory/stellar-docs.json"]),
       classificationLines: summarizeDocsInventory("inventory/stellar-docs.json"),
-      runnerHits: [],
       contentHash: contentHashForJsonFile("inventory/stellar-docs.json")
     });
   }
@@ -478,7 +435,6 @@ export function collectInventoryDrift() {
       files: ["inventory/stellar-docs-titles.json"],
       diffStat: diffStat(["inventory/stellar-docs-titles.json"]),
       classificationLines: summarizeDocsInventory("inventory/stellar-docs-titles.json"),
-      runnerHits: [],
       contentHash: contentHashForJsonFile("inventory/stellar-docs-titles.json")
     });
   }
@@ -490,7 +446,6 @@ export function collectInventoryDrift() {
       files: ["inventory/stellar-org.json"],
       diffStat: diffStat(["inventory/stellar-org.json"]),
       classificationLines: summarizeStellarOrg("inventory/stellar-org.json"),
-      runnerHits: [],
       contentHash: contentHashForJsonFile("inventory/stellar-org.json")
     });
   }
@@ -505,7 +460,6 @@ export function collectInventoryDrift() {
       files: [ANCHOR_PATH],
       diffStat: diffStat([ANCHOR_PATH]),
       classificationLines: lines,
-      runnerHits: [],
       contentHash: contentHashForJsonFile(ANCHOR_PATH, { omitFetchedAt: false })
     });
   }
@@ -520,7 +474,6 @@ export function collectInventoryDrift() {
       files: [file],
       diffStat: diffStat([file]),
       classificationLines: [`- ${file}: inventory snapshot changed; classify manually.`],
-      runnerHits: [],
       contentHash: contentHashForJsonFile(file)
     });
   }
@@ -539,7 +492,6 @@ export function collectInventoryDrift() {
         files: derivedFiles,
         diffStat: diffStat(derivedFiles),
         classificationLines: ["- No catalog-feeding inventory files changed; inspect catalog/spec diffs and the run logs."],
-        runnerHits: [],
         contentHash: createHash("sha256").update(rawDiff).digest("hex")
       });
     }
@@ -553,25 +505,15 @@ function main() {
   const generatedPaths = INVENTORY_GENERATED_PATHS;
   const generatedChanged = changedFiles(generatedPaths);
   const stat = diffStat(generatedPaths);
-  const touchedCatalogIds = new Set();
   const classificationLines = [];
 
-  const lumenloop = summarizeLumenloop("inventory/lumenloop.json");
-  for (const id of lumenloop.touchedCatalogIds) touchedCatalogIds.add(id);
-  classificationLines.push(...lumenloop.lines);
-
-  // Summarize Lumenloop's embedded OpenAPI too so OpenAPI-only or account-surface diffs are
-  // explained and overlap with runner-declared ops is captured (runnerIntersections filters by declared ops).
-  const lumenloopOpenapi = summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
+  classificationLines.push(...summarizeLumenloop("inventory/lumenloop.json"));
+  // Summarize Lumenloop's embedded OpenAPI too so OpenAPI-only or account-surface diffs are explained.
+  classificationLines.push(...summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
     label: "inventory/lumenloop.json (OpenAPI surface)",
     skipUnchangedNote: true
-  });
-  for (const id of lumenloopOpenapi.touchedCatalogIds) touchedCatalogIds.add(id);
-  classificationLines.push(...lumenloopOpenapi.lines);
-
-  const scout = summarizeOpenapiInventory("inventory/stellar-light.json", "scout");
-  for (const id of scout.touchedCatalogIds) touchedCatalogIds.add(id);
-  classificationLines.push(...scout.lines);
+  }));
+  classificationLines.push(...summarizeOpenapiInventory("inventory/stellar-light.json", "scout"));
 
   classificationLines.push(...summarizeDocsInventory("inventory/stellar-docs.json"));
   classificationLines.push(...summarizeDocsInventory("inventory/stellar-docs-titles.json"));
@@ -580,15 +522,13 @@ function main() {
     classificationLines.push(...summarizeDocsAnchors(readHeadJson(anchorPath), readJson(anchorPath)));
   }
 
-  const runnerHits = runnerIntersections(touchedCatalogIds);
-
   console.log("#### Resolution runbook");
   console.log();
   console.log(
     "Use `.agents/skills/live-drift-resolution/SKILL.md` to resolve this. The summary below is CI-derived evidence, not a verdict. Regenerate locally and classify from the actual diff before committing."
   );
   console.log();
-  console.log("Minimum checks before close: drift class, ADR-0003 exposure decision if needed, routing gate when routing text/keywords changed, runner live smoke if runner ops intersect, `npm run secrets:scan -- --tree`, independent review, and production deploy when approved.");
+  console.log("Minimum checks before close: drift class, ADR-0003 exposure decision if needed, routing gate when routing text/keywords changed, `npm run secrets:scan -- --tree`, independent review, and production deploy when approved.");
   console.log();
   console.log("#### Generated files changed");
   console.log();
@@ -610,16 +550,6 @@ function main() {
     console.log(classificationLines.join("\n"));
   } else {
     console.log("- No inventory files changed; inspect catalog/spec diffs and the run logs.");
-  }
-  console.log();
-  console.log("#### Runner-affecting hints");
-  console.log();
-  if (runnerHits.length > 0) {
-    console.log(runnerHits.join("\n"));
-    console.log();
-    console.log("Re-run the affected runnable skills live and verify projections before closing.");
-  } else {
-    console.log("- No current runner declared ops intersect the CI-detected operation/tool changes.");
   }
 }
 

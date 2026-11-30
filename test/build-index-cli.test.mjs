@@ -43,7 +43,7 @@ describe("build-index staged inputs and source types", () => {
     expect(result.status, result.stderr).toBe(0);
     const out = readFileSync(join(dir, "INDEX.md"), "utf8");
     expect(out).toContain("## Sources (pinned)");
-    expect(out).toContain("`lumenloop/lumenloop-skills`");
+    expect(out).toContain("`stellar/stellar-dev-skill`");
     expect(out).toContain("https://example.invalid");
     expect(out).toContain("Staged Community");
     expect(out).toContain("https://community.example.invalid");

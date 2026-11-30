@@ -33,9 +33,6 @@ import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
 import { SOURCE_BASIS_REASON_MAX_CHARS, type SourceMetadataField, type SourceMetadataPath } from "../policy/source-basis.ts";
 import { readSkill } from "../skills/store.ts";
 import type { SkillRetrievalFrom, SkillSource } from "../skills/source.ts";
-import { runSkill, assertRunnersWired } from "../skills/run.ts";
-import { RUNNERS } from "../skills/runners/index.ts";
-import type { OpsFacade, SkillRunner } from "../skills/runners/types.ts";
 import { resolveSpecRefs } from "./spec-sandbox.ts";
 import { logArtifactRead, logEvent, logSkillRead } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
@@ -366,16 +363,12 @@ export type ArtifactSandboxDeps = {
   onReadStats?: (stats: ArtifactReadStats) => void;
 };
 
-/** Nested skill helpers use the same envelope guard as service operations. */
+/** The nested skill helper uses the same envelope guard as service operations. */
 const SKILL_PRELUDE = [
   "    codemode.skill = {",
   "      read: async (name, opts) => {",
   "        const raw = await codemode.skill_read(name, opts);",
   '        return __guardEnvelope(raw, "codemode.skill.read");',
-  "      },",
-  "      run: async (name, input) => {",
-  "        const raw = await codemode.skill_run(name, input);",
-  '        return __guardEnvelope(raw, "codemode.skill.run");',
   "      }",
   "    };"
 ].join("\n");
@@ -496,10 +489,13 @@ function failedCallReason(entry: CatalogEntry, result: AdapterResult, refused = 
   return "upstream-error";
 }
 
-/**
- * Build one `guard -> callService -> logEvent -> redactSecrets` closure per emitted operation.
- * Shared by both the sandbox service namespaces and the `skill.run` facade so policy is identical.
- */
+/** Service-namespace map of host operation closures: `ops[service][operation](args)`. */
+export type OpsFacade = Record<
+  string,
+  Record<string, (args?: unknown) => Promise<AdapterResult>>
+>;
+
+/** Build one `guard -> callService -> logEvent -> redactSecrets` closure per emitted operation. */
 export function buildOpsFns(
   catalog: Catalog,
   env: AdapterEnv,
@@ -605,16 +601,9 @@ export function buildOpsFns(
 export function buildProviders(
   catalog: Catalog,
   env: AdapterEnv,
-  deps?: { fetchImpl?: FetchLike },
-  /**
-   * Pre-built ops from buildOpsFns — buildSandbox builds the closures ONCE
-   * and passes them here AND to the skill-run facade, so the two surfaces
-   * cannot diverge even by accidental double construction with different
-   * deps. Omitted (direct callers, tests): built internally, same builder.
-   */
-  ops?: OpsFacade
+  deps?: { fetchImpl?: FetchLike; onOpCall?: (call: OpLedgerCall) => void }
 ): SandboxProvider[] {
-  const opsFns = ops ?? buildOpsFns(catalog, env, deps);
+  const opsFns = buildOpsFns(catalog, env, deps);
 
   // --- service namespaces: one fn per operation entry ---------------------
   const providers: SandboxProvider[] = Object.entries(opsFns).map(([name, fns]) => ({
@@ -662,11 +651,7 @@ function catalogEntryView(entry: CatalogEntry) {
     description: entry.description,
     inputSchema: entry.inputSchema,
     outputSchema: entry.outputSchema,
-    ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {}),
-    // Runnable-skill affordance flag (src/skills/README.md): present-and-true only, same
-    // as the manifest — code-grep discovery (`entries.filter(e => e.runnable)`)
-    // sees exactly what the catalog says, no third truth value.
-    ...(entry.runnable === true ? { runnable: true as const } : {})
+    ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {})
   };
 }
 
@@ -698,17 +683,6 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
   };
   if (entry.kind === "skill") {
     const availableSections = sectionKeysOf(catalog, entry.id);
-    if (entry.runnable === true) {
-      const signature = renderSignature(entry);
-      return {
-        ...base,
-        ...(signature ? { signature } : {}),
-        inputSchema: entry.inputSchema,
-        outputSchema: entry.outputSchema,
-        ...(availableSections.length > 0 ? { availableSections } : {}),
-        usage: `run it via codemode.skill.run(${JSON.stringify(entry.id)}, input) — input per the signature; the result is the service-call envelope ({ ok: true, data } | { ok: false, error }) with a data.calls audit of every constituent call. Read the playbook via codemode.skill.read(${JSON.stringify(entry.id)}${availableSections.length > 0 ? ", { sections: [...] }" : ""}) — run gathers the data, read carries the judgment steps.`
-      };
-    }
     return {
       ...base,
       ...(availableSections.length > 0 ? { availableSections } : {}),
@@ -758,12 +732,6 @@ export function buildCodemodeProvider(
      * footer — it must never affect which result bytes are kept.
      */
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
-    /**
-     * Fired on every skill_run dispatch (attempted runs, whatever the
-     * outcome — the span attribute counts skill.run USAGE; per-run outcomes
-     * live in the skill_run log event). Observability-only, like onSkillRead.
-     */
-    onSkillRun?: () => void;
   },
   /**
    * Demo-only narrowing: production execute exposes codemode.search/catalog/
@@ -771,17 +739,6 @@ export function buildCodemodeProvider(
    * broad discovery helpers.
    */
   discovery?: boolean,
-  /**
-   * The skill.run wiring (src/skills/README.md): the shared ops facade from buildOpsFns
-   * — the SAME closures the service namespaces expose, so policy identity
-   * holds by construction — plus the redaction-belt secrets. Threaded by
-   * buildSandbox; when absent (a direct caller that never built ops),
-   * skill_run answers with the standard not-wired error envelope, the same
-   * degradation pattern as spec() without a super spec. `registry` defaults
-   * to the bundled RUNNERS; overridable only so tests can pin dispatch
-   * behavior against synthetic runners.
-   */
-  skillRun?: { facade: OpsFacade; secrets: string[]; registry?: Record<string, SkillRunner> },
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
   // Derived once per catalog object, shared across runs (read-only data).
@@ -1073,25 +1030,6 @@ export function buildCodemodeProvider(
       return r;
     },
 
-    // Flat dispatch wrapped by SKILL_PRELUDE (`codemode.skill.run`); delegates to src/skills/run.ts.
-    skill_run: async (name?: unknown, input?: unknown) => {
-      hooks?.onSkillRun?.();
-      if (!skillRun) {
-        return {
-          ok: false,
-          error: {
-            service: "skills",
-            kind: "error",
-            message:
-              "codemode.skill.run is not wired on this server instance — the ops facade was not threaded into the sandbox build; use the service operations directly"
-          }
-        };
-      }
-      return runSkill(catalog, skillRun.registry ?? RUNNERS, skillRun.facade, name, input, {
-        secrets: skillRun.secrets
-      });
-    },
-
     artifact_info: async (id?: unknown) => {
       const nextInfo = artifactInfos + 1;
       const infoOrdinal = nextInfo;
@@ -1280,32 +1218,19 @@ export function buildSandbox(
     fetchImpl?: FetchLike;
     superSpec?: unknown;
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
-    onSkillRun?: () => void;
     onOpCall?: (call: OpLedgerCall) => void;
     artifact?: ArtifactSandboxDeps;
     codemodeDiscovery?: boolean;
   }
 ): SandboxProvider[] {
-  // Runner-wiring assertion at provider build (src/skills/README.md): registry ↔
-  // manifest id sets both ways, deep schema equality per id, declared ops ⊆
-  // emitted operation ids — THROWS so the first execute fails loudly instead
-  // of validating input against a schema the bundled runner doesn't expect.
-  assertRunnersWired(catalog, RUNNERS);
-  // Ops built ONCE, fed to BOTH the sandbox service namespaces and the
-  // skill-run facade — the policy-identity-by-construction point (src/skills/README.md).
-  const ops = buildOpsFns(catalog, env, deps);
   return [
-    ...buildProviders(catalog, env, deps, ops),
+    ...buildProviders(catalog, env, deps),
     buildCodemodeProvider(
       catalog,
       skillSource,
       deps?.superSpec,
-      {
-        onSkillRead: deps?.onSkillRead,
-        onSkillRun: deps?.onSkillRun
-      },
+      { onSkillRead: deps?.onSkillRead },
       deps?.codemodeDiscovery,
-      { facade: ops, secrets: secretsFromEnv(env as Record<string, unknown>) },
       deps?.artifact
     )
   ];

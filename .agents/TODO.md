@@ -566,7 +566,9 @@ Done when: a changed contract passes the gate and independent review; otherwise 
 
 `scout.matchPartners` was excluded on 2026-11-17 (round item 5.1; `eval/gates.json` `evidence.notes`
 quotes owner authorization for raising holdout `forbiddenCaptures` ceiling 10→11 for this removal
-only). The adapter's 503 hint stays and routes to `scout.getPartners`.
+only). The adapter's 503 hint stays and routes to `scout.getPartners`. The 2026-11-30 holdout
+membership change (49→30 cases, ADR-0012) set the ceiling to the measured 9; nobody has checked
+whether the removal's extra capture is among the 9 kept.
 
 Trigger: `sls-123` ([stellarlight#1976](https://github.com/Stellar-Light/stellarlight/issues/1976))
 verified live (one POST from the finding returns 200 with `matches`; single call only — upstream
@@ -576,20 +578,66 @@ Re-exposure steps:
 1. Delete `["POST /api/partners/match", "matchPartners"],` from `EXCLUDED_SCOUT_OPERATIONS`.
 2. Reverse edits in [item 5.1 EXEC.md](rounds/2026-11-16-next-phase/items/5.1/EXEC.md).
 3. Run per-case routing comparison on both manifests.
-4. Restore holdout ceiling to 10 if comparison shows 10 captures; otherwise report the count.
+4. Lower the holdout ceiling by each capture the comparison shows cleared (at most one, to 8);
+   otherwise report the count.
 
 Done when: re-exposed via steps 1–4, or owner decides to keep it removed and deletes this item.
 
+## SDF-only skills follow-ups
+
+The owner decided on 2026-11-30 to pin only the official SDF `stellar-dev` skills and to remove
+`codemode.skill.run` ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)).
+
+### Repair the two QA cases that name unpinned skills
+
+`npm run eval:qa:lint -- --stale --enforce-floors` exits 1 with two errors, and CI runs that
+command:
+
+```text
+[lint-corpus] ERROR [surface] q-soroban-oz-token: non-exposed surface id: skills.openzeppelin-stellar.develop-secure-contracts
+[lint-corpus] ERROR [surface] q-soroban-storage-migration: non-exposed surface id: skills.openzeppelin-stellar.upgrade-stellar-contracts
+```
+
+Next step: a `golden-truth` lane decides, per case, whether another exposed surface answers it or
+the case retires. The implementation lane did not open either case.
+
+Done when: the lint exits 0 and `npm run eval:qa:register -- --check` passes.
+
+### Review the mechanical holdout membership change
+
+`eval/holdout-cases.json` is frozen and blind-authored. The routing run stops on a card that does
+not resolve, so the implementation lane retired 19 cases and moved 12 forbidden cards by card
+resolution alone, without reading a question (the file's `retired_note` states the rule; the 30
+kept cases grade identically before and after). The lane had no owner ruling on that rule.
+
+Done when: the owner accepts the rule, or names another and the gate is re-baselined under it.
+
+### Decide the nine upstream findings on unpinned skill sources
+
+`sk-004`, `sk-005`, `sk-007`, and `sk-030` (lumenloop/lumenloop-skills); `sk-014`, `sk-015`, and
+`sk-022` (OpenZeppelin/openzeppelin-skills); `sk-025` and `sk-029`
+(Trustless-Work/trustlesswork-skill) stay `reported-upstream`, and `improvements:lint` passes.
+Raven no longer serves those skills, so a recurrence probe that reads one through Raven cannot run.
+
+Done when: the owner keeps them as upstream courtesy reports or retires them through
+`improvements-pipeline`.
+
+### Check the digest QA supplement against the surface without the runner
+
+`eval/qa/corpus/live/live-digest-supplement-cases.json` (`live-digest-supplement-v2`, two cases) was
+written while the digest runner existed. The implementation lane did not open it.
+
+Done when: a golden-maintenance lane confirms the two cases still fit, or changes the contract
+version.
+
 ## Executor and tool surface
 
-### Handle `scout.getTokenIntegrations` candidate disambiguation and `hackathonBuilds[]` scrub wording
+### Handle `scout.getTokenIntegrations` candidate disambiguation
 
-Surfaced during 2026-11-27 Scout 1.9.173 drift review ([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S4, L2, L6):
+Surfaced during 2026-11-27 Scout 1.9.173 drift review ([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S4, L2):
 
 - **Bare-code candidate envelope (`src/executor/providers.ts`):** Live `GET /api/tokens/integrations?token=USDC` returns HTTP 200 with `edges: null`, `summary: null`, and five `meta.token.candidates`. Because `hasServiceData` skips `meta`, `resultCaveat` emits `caveat: "no-rows"` (identical to an unknown code) and `asOf` falls back to `observed`. Verify through a local Worker `execute` pass (`{token:"USDC"}`, `CODE:ISSUER`, `{project:"blend"}`, `scout.getAwardRoundCoverage({round:44})`), handle `meta.token.candidates` as non-empty actionable data (and check `meta.scfReadAt` on `getAwardRoundCoverage`), and run `npm run test:smoke`.
-- **Scrubbed `hackathonBuilds[]` orphan sentence (`src/skills/scrub.ts`):** Removing the excluded `/api/hackathons/builds/{id}` sentence in `stellar-light` `references/api-reference.md` leaves the following sentences (`"Newest event first; the order is not a rank..."`) orphaned right after `onStellar`. Tighten the scrub boundary in a separate reviewed change so the served prose keeps its subject.
-
-Done when: bare-code `getTokenIntegrations` candidate responses return no spurious `no-rows` caveat (`test:smoke` green) and the scrubbed `hackathonBuilds[]` prose no longer attaches to `onStellar`.
+Done when: bare-code `getTokenIntegrations` candidate responses return no spurious `no-rows` caveat (`test:smoke` green).
 
 ### Recheck `sd-059` after upstream action on Mintlify Discovery search
 

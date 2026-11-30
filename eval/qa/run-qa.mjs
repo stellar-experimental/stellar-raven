@@ -826,7 +826,7 @@ export function runAgent(question, {
       promptChars: prompt.length,
       // execute inputs/results are kept whole — eval/plan/grade-plan.mjs parses
       // the {code} for service-op extraction and eval/qa/analyze-composition.mjs
-      // reads the results for truncation footers and skill.run `calls` tallies.
+      // reads the results for truncation footers and execution failures.
       // Bounded: the server already caps execute results at ~6k tokens via
       // truncateForModel (src/policy/truncate.ts). The per-operation surface's
       // manifest tools get the same whole treatment for the same reason.

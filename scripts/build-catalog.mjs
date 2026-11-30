@@ -21,9 +21,6 @@ import {
 import { tokenize } from "../src/catalog/vendor/search-scoring.ts";
 import { canonicalRoutingToken } from "../src/catalog/scoring.ts";
 import { isGenericAliasTrigger } from "../src/catalog/known-aliases.ts";
-// src/skills/README.md defines the runnable-skill contract.
-// Runtime dispatch and both emitters use the same registry to preserve the exposed callable contract.
-import { RUNNERS } from "../src/skills/runners/index.ts";
 import { detailJoinKeys } from "../src/catalog/detail-relation.ts";
 import { writeFileAtomic } from "./lib/shared.mjs";
 import { loadSkillTexts, skillFileUrl } from "./lib/skill-mirror.mjs";
@@ -417,40 +414,6 @@ function assertLumenloopExclusionsResolve(inv) {
   }
 }
 
-// Fail if a retired skill name disappears from the mirror so renames cannot silently un-retire it.
-function assertRetirementNamesResolve(skillsManifest) {
-  const mirrorNames = new Set(
-    skillsManifest.sources.flatMap((s) => s.skills.map((sk) => sk.name))
-  );
-  const stale = [...RETIRED_ONBOARDING_SKILLS].filter((n) => !mirrorNames.has(n));
-  if (stale.length > 0) {
-    throw new Error(
-      `RETIRED_ONBOARDING_SKILLS names no longer present in the skills mirror: ${stale.join(", ")}. ` +
-        `An upstream sync renamed or removed them — reconcile the exclusion list in build-catalog.mjs ` +
-        `(retire the new name, or drop the entry if the skill is gone) so nothing silently un-retires.`
-    );
-  }
-}
-
-// Lumenloop `/v1/skills` metadata is never emitted directly (ADR-0003): public skills must have
-// a mirrored `skills.*` entry, while partner-set stubs are exempt by policy and unemitted.
-function assertLumenloopSkillsMirrored(inv, skillsManifest) {
-  const mirrorNames = new Set(
-    skillsManifest.sources.flatMap((s) => s.skills.map((sk) => sk.name))
-  );
-  const unmirrored = inv.skills
-    .filter((s) => s.set !== "partner")
-    .map((s) => s.name)
-    .filter((n) => !mirrorNames.has(n));
-  if (unmirrored.length > 0) {
-    throw new Error(
-      `Lumenloop /v1/skills serves public skills with no ecosystem-skills mirror counterpart: ` +
-        `${unmirrored.join(", ")}. Mirror them (ecosystem-skills/update.sh) or exclude them ` +
-        `here with a reason — API-served skills are never emitted directly (ADR-0003).`
-    );
-  }
-}
-
 // Description notes shared with build-super-spec.mjs — see that module for
 // rationale (single source so manifest and in-sandbox spec cannot drift).
 import {
@@ -470,7 +433,6 @@ import {
   EXCLUDED_SCOUT_OPS,
   OPTIONAL_EXCLUDED_SCOUT_OPERATIONS,
   SCOUT_PATHS_ABSENT_FROM_SPEC,
-  RETIRED_ONBOARDING_SKILLS,
   lumenloopOpExcluded,
   scrubNonExposedRefs
 } from "./exposure.mjs";
@@ -527,7 +489,7 @@ function firstParagraph(lines, startIndex) {
 
 // ---------------------------------------------------------------------------
 // Lumenloop — one entry per exposed tool (exclusions filtered at build time;
-// API-served skills are never emitted — see assertLumenloopSkillsMirrored)
+// API-served `/v1/skills` metadata is never emitted — ADR-0003, ADR-0012)
 // ---------------------------------------------------------------------------
 
 function buildLumenloop(inv) {
@@ -883,12 +845,6 @@ function buildSkills(manifest, texts, arm) {
 
   for (const source of manifest.sources) {
     for (const skill of source.skills) {
-      // Retired skills are not emitted at all — no skill entry, no sections
-      // (ADR-0003; the auditable record is RETIRED_ONBOARDING_SKILLS in
-      // scripts/exposure.mjs + the ADR, not a manifest entry). They are not
-      // even fetched (loadSkillTexts skips them).
-      if (RETIRED_ONBOARDING_SKILLS.has(skill.name)) continue;
-
       const skillId = `skills.${source.id}.${skill.name}`;
       const skillFile = (skill.files ?? []).find((f) => f.path === "SKILL.md");
       if (!skillFile) {
@@ -1019,41 +975,6 @@ function sha256Json(value) {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
 
-// Attach `runnable: true` and runner schemas (src/skills/README.md); fails if any key or declared op drifts.
-export function attachRunnableSkills(entries, registry = RUNNERS) {
-  const opIds = new Set(entries.filter((e) => e.kind === "operation").map((e) => e.id));
-  const byId = new Map(entries.map((e) => [e.id, e]));
-  for (const [id, runner] of Object.entries(registry)) {
-    const entry = byId.get(id);
-    if (!entry || entry.kind !== "skill") {
-      throw new Error(
-        `RUNNERS registry key "${id}" matched no emitted skill entry — the skill was renamed/` +
-          `retired upstream or the id is wrong; reconcile src/skills/runners/index.ts with the ` +
-          `skills mirror (registry drift must break the build, not silently un-expose the runner).`
-      );
-    }
-    for (const opId of runner.ops) {
-      if (!opIds.has(opId)) {
-        throw new Error(
-          `runner "${id}" declares op "${opId}" which resolves to no emitted operation entry — ` +
-            `upstream retired/renamed it or exposure now excludes it; reconcile the runner's ` +
-            `declared ops (and its pipeline) before rebuilding.`
-        );
-      }
-    }
-  }
-  return entries.map((entry) => {
-    const runner = registry[entry.id];
-    if (!runner) return entry;
-    return {
-      ...entry,
-      runnable: true,
-      inputSchema: runner.inputSchema,
-      outputSchema: runner.outputSchema
-    };
-  });
-}
-
 /** Attach and fail-loud validate query-independent recovery edges. */
 export function attachRetrievalProfiles(entries, profiles = RETRIEVAL_PROFILES) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
@@ -1118,11 +1039,11 @@ export function attachCardCaveats(entries, caveats = CARD_CAVEATS) {
 
 // ADR-0003 backstop over the assembled manifest: rejects non-exposed `service.op` tokens
 // (needs full `opIds` allowlist) and delegates raw-path/retired-skill checks to
-// scripts/emitted-text-guard.mjs. Guards operation and runnable-skill schemas too.
+// scripts/emitted-text-guard.mjs. Guards operation schemas too.
 export function assertNoNonExposedRefs(entries) {
   const opIds = new Set(entries.filter((e) => e.kind === "operation").map((e) => e.id));
   // Service-callable tokens ("scout.getPartners"); the lookbehind skips
-  // dotted prefixes so skill ids like "skills.lumenloop.<name>" never match,
+  // dotted prefixes so skill ids like "skills.stellar-dev.<name>" never match,
   // and TLD-shaped tokens ("lumenloop.com" in prose URLs) are ignored.
   const callableRe = /(?<![.\w])(?:lumenloop|scout|stellarDocs|stellarOrg)\.[A-Za-z_]\w*/g;
   const TLDS = new Set(["com", "org", "net", "io", "xyz", "dev", "app", "buzz"]);
@@ -1136,9 +1057,9 @@ export function assertNoNonExposedRefs(entries) {
       ...(entry.routingExclusions ?? []).flatMap((exclusion) => exclusion.tokens),
       ...(entry.knownAliases ?? []),
       ...(entry.knownAliasTriggers ?? []),
-      // Operation and runnable-skill schemas ship to the model through
-      // signatures and describe/catalog views. Guard their whole JSON.
-      ...(entry.kind === "operation" || entry.runnable === true
+      // Operation schemas ship to the model through signatures and
+      // describe/catalog views. Guard their whole JSON.
+      ...(entry.kind === "operation"
         ? [JSON.stringify(entry.inputSchema), JSON.stringify(entry.outputSchema)]
         : [])
     ].join("\n");
@@ -1163,9 +1084,7 @@ async function main() {
   const stellarDocsTitles = readJson("inventory/stellar-docs-titles.json");
   const stellarOrgSpec = readJson("specs/stellar-org.json");
   const skillsManifest = readJson("ecosystem-skills/MANIFEST.json");
-  assertRetirementNamesResolve(skillsManifest);
   assertLumenloopExclusionsResolve(lumenloop);
-  assertLumenloopSkillsMirrored(lumenloop, skillsManifest);
   assertScoutExclusionsResolve(stellarLight.openapi);
   assertSideEffectingOpsExcluded(stellarLight.openapi);
 
@@ -1187,9 +1106,7 @@ async function main() {
   // file (or reads the gitignored working cache) and verifies it against the
   // git blob hash in MANIFEST.json — the same bytes, checked the same way, the
   // Worker verifies at read time.
-  const skillTexts = await loadSkillTexts(skillsManifest, {
-    skip: (name) => RETIRED_ONBOARDING_SKILLS.has(name)
-  });
+  const skillTexts = await loadSkillTexts(skillsManifest);
 
   const stellarDocsEntries = buildStellarDocs(stellarDocsSpec);
   const stellarOrgEntries = attachOperationKeywords(buildStellarOrg(stellarOrgSpec));
@@ -1203,10 +1120,8 @@ async function main() {
   const titleExtras = stellarDocsTitleExtras(stellarDocsEntries, stellarDocsTitles, [
     ...lumenloopEntries, ...scoutEntries, ...stellarDocsEntries, ...skillEntries
   ]);
-  // Runnable attachment runs over the FULLY assembled set: its declared-op
-  // guard needs every service's operation entries in scope, not just skills.
   const entries = applySkillsFormArm(
-    attachCardCaveats(attachKnownAliases(attachRetrievalProfiles(attachRunnableSkills(
+    attachCardCaveats(attachKnownAliases(attachRetrievalProfiles(
       [
         ...lumenloopEntries,
         ...scoutEntries,
@@ -1221,7 +1136,7 @@ async function main() {
         ...stellarOrgEntries,
         ...skillEntries
       ].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-    )))),
+    ))),
     arm
   );
 
@@ -1292,13 +1207,10 @@ async function main() {
   console.log(
     `  excluded at build: lumenloop ops [${excludedLumenloop.join(", ")}], ` +
       `scout ops [${[...EXCLUDED_SCOUT_OPS].join(", ")}], ` +
-      `retired skills [${[...RETIRED_ONBOARDING_SKILLS].join(", ")}], ` +
       `lumenloop-served skill metadata (${lumenloop.skills.length}: ` +
-      `${lumenloop.skills.filter((s) => s.set !== "partner").length} public/mirrored, ` +
+      `${lumenloop.skills.filter((s) => s.set !== "partner").length} public, ` +
       `${lumenloop.skills.filter((s) => s.set === "partner").length} partner name-only stubs)`
   );
-  // List the registered runnable skills. See src/skills/README.md for the registry contract.
-  console.log(`  runnable skills: [${Object.keys(RUNNERS).sort().join(", ")}]`);
 }
 
 // Gated so the guard tests (test/catalog.test.ts) can import the exported

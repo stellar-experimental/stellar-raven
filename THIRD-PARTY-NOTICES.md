@@ -24,11 +24,7 @@ Raven forwards upstream skill content and does not store it:
 
 | Source | Upstream | License |
 | --- | --- | --- |
-| `lumenloop` | [lumenloop/lumenloop-skills](https://github.com/lumenloop/lumenloop-skills) | MIT (© 2026 LumenLoop) |
-| `openzeppelin-stellar` | [OpenZeppelin/openzeppelin-skills](https://github.com/OpenZeppelin/openzeppelin-skills) | AGPL-3.0-only (© 2026 Zeppelin Group Ltd) |
 | `stellar-dev` | [stellar/stellar-dev-skill](https://github.com/stellar/stellar-dev-skill) | Apache-2.0 (SDF) |
-| `stellar-light` | [Stellar-Light/stellar-scout](https://github.com/Stellar-Light/stellar-scout) | MIT |
-| `trustless-work` | [Trustless-Work/trustlesswork-skill](https://github.com/Trustless-Work/trustlesswork-skill) | Apache-2.0 (Trustless Work) |
 
 `MANIFEST.json` records each source's `LICENSE`/`NOTICE` filenames (`license_files`) at the pinned
 commit to document license presence; Raven does not fetch, copy, or serve those files.

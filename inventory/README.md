@@ -2,7 +2,7 @@
 
 Generated snapshots of the four upstream services for catalog assembly and drift detection.
 
-`scripts/build-catalog.mjs` reads `lumenloop.json`, `stellar-light.json`, and `stellar-docs-titles.json` alongside authored `specs/stellar-docs.json`, `specs/stellar-org.json`, the skills manifest, pinned skill files (via the hash-verified cache), and the runnable-skill registry ([scripts guide](../scripts/README.md)). `stellar-docs.json` and `stellar-org.json` are drift evidence only.
+`scripts/build-catalog.mjs` reads `lumenloop.json`, `stellar-light.json`, and `stellar-docs-titles.json` alongside authored `specs/stellar-docs.json`, `specs/stellar-org.json`, the skills manifest, and pinned skill files (via the hash-verified cache) ([scripts guide](../scripts/README.md)). `stellar-docs.json` and `stellar-org.json` are drift evidence only.
 
 ## Refresh
 

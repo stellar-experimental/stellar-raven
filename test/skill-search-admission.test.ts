@@ -9,7 +9,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog = loadManifest(
   JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8"))
 );
-const TRUSTLESS_WORK_ID = "skills.trustless-work.trustless-work-dev";
+// Synthetic third-party entry: its slug carries generic fragments ("work", "dev") that
+// must never admit the skill on their own.
+const GENERIC_SLUG_ENTRY = {
+  id: "skills.trustless-work.trustless-work-dev",
+  description:
+    "Escrow-as-a-service integration for single-release and multi-release escrows, milestone releases, dispute handling, and the provider REST API, React SDK, or Blocks UI."
+};
 
 function skillIds(query: string): string[] {
   return searchCatalog(catalog, { query, kind: "skill", service: "skills", limit: 10 })
@@ -17,15 +23,14 @@ function skillIds(query: string): string[] {
 }
 
 describe("whole-skill search admission", () => {
-  it("keeps exact identity and genuine Trustless Work discovery", () => {
+  it("admits exact identity and genuine product discovery for a generic-fragment slug", () => {
     for (const query of [
-      TRUSTLESS_WORK_ID,
+      GENERIC_SLUG_ENTRY.id,
       "trustless-work-dev",
-      "trustless work",
       "How do I integrate Trustless Work escrow?",
       "Trustless Work escrow API x-api-key"
     ]) {
-      expect(skillIds(query), query).toContain(TRUSTLESS_WORK_ID);
+      expect(admitsWholeSkill(GENERIC_SLUG_ENTRY, query), query).toBe(true);
     }
   });
 
@@ -37,20 +42,17 @@ describe("whole-skill search admission", () => {
       "What's Blend's TVL today and how has it trended this quarter?",
       "How do I generate a typed TypeScript or Rust client for a deployed Soroban contract?"
     ]) {
-      expect(skillIds(query), query).not.toContain(TRUSTLESS_WORK_ID);
+      expect(admitsWholeSkill(GENERIC_SLUG_ENTRY, query), query).toBe(false);
     }
   });
 
   it("keeps exact short capabilities and named skill abbreviations", () => {
     const checks = [
       ["ZK proofs", "skills.stellar-dev.zk-proofs"],
-      ["SCF submission", "skills.lumenloop.scf-submission-radar"],
       ["RPC data", "skills.stellar-dev.data"],
       ["MPP payments", "skills.stellar-dev.agentic-payments"],
       ["x402", "skills.stellar-dev.agentic-payments"],
       ["SAC assets", "skills.stellar-dev.assets"],
-      ["DeFi", "skills.lumenloop.stellar-ecosystem-scout"],
-      ["defi", "skills.lumenloop.stellar-ecosystem-scout"],
       ["dapp wallet", "skills.stellar-dev.dapp"]
     ] as const;
     for (const [query, expected] of checks) {
@@ -61,7 +63,7 @@ describe("whole-skill search admission", () => {
   it("matches a conservative regular plural without prefix matching", () => {
     expect(skillIds("passkey")).toContain("skills.stellar-dev.dapp");
     expect(skillIds("passkeys")).toContain("skills.stellar-dev.dapp");
-    expect(skillIds("development")).not.toContain(TRUSTLESS_WORK_ID);
+    expect(admitsWholeSkill(GENERIC_SLUG_ENTRY, "development")).toBe(false);
   });
 
   it("keeps a published mixed-case domain code available to lowercase queries", () => {

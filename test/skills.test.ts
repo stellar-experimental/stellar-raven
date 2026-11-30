@@ -71,7 +71,7 @@ describe("skill transports", () => {
       expect(pinnedShas.has(t.sha as string), `${e.id} sha is not in MANIFEST.json`).toBe(true);
       checked += 1;
     }
-    expect(checked).toBe(225);
+    expect(checked).toBe(95);
   });
 });
 
@@ -103,7 +103,7 @@ describe("readSkill", () => {
   });
 
   it("reads a whole skill by exact catalog id, forwarding upstream frontmatter", async () => {
-    const r = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossier");
+    const r = await readSkill(catalog, source, "skills.stellar-dev.assets");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.data).not.toHaveProperty("sections");
@@ -113,7 +113,7 @@ describe("readSkill", () => {
   });
 
   it("reads selected ## sections by slug, matching catalog section ids", async () => {
-    const skillId = "skills.lumenloop.stellar-project-dossier";
+    const skillId = "skills.stellar-dev.assets";
     const sectionEntry = catalog.entries.find(
       (e) => e.kind === "skill-section" && e.id.startsWith(`${skillId}#`) && !e.id.includes("#file:")
     );
@@ -194,34 +194,40 @@ describe("readSkill", () => {
     );
   });
 
-  it("has no lumenloop.skill.* alias — the twin namespace is dead (ADR-0003)", async () => {
-    const r = await readSkill(catalog, source, "lumenloop.skill.stellar-project-dossier");
+  it("has no lumenloop.skill.* alias — a terminal-name match is a suggestion only (ADR-0003)", async () => {
+    const r = await readSkill(catalog, source, "lumenloop.skill.assets");
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("error");
-    expect(r.error.message).toContain('Did you mean "skills.lumenloop.stellar-project-dossier"?');
+    expect(r.error.message).toContain('Did you mean "skills.stellar-dev.assets"?');
   });
 
-  it("retired onboarding skills simply do not exist (no entry, plain unknown-id error)", async () => {
-    // The 7 Lumenloop API-onboarding skills are never emitted into the
-    // manifest — there is nothing to deny; the id is just unknown.
-    expect(catalog.entries.some((e) => e.id.includes("lumenloop-api-billing"))).toBe(false);
-    const r = await readSkill(catalog, source, "skills.lumenloop-api.lumenloop-api-billing");
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.error.kind).toBe("error");
-    expect(r.error.message).toContain("exact catalog ids");
+  it("unpinned skills simply do not exist (no entry, plain unknown-id error)", async () => {
+    // Only the official SDF skills are pinned (ADR-0012); a Lumenloop onboarding
+    // skill or any other unpinned skill is never emitted, so its id is just unknown.
+    for (const id of [
+      "skills.lumenloop-api.lumenloop-api-billing",
+      "skills.lumenloop.stellar-project-dossier",
+      "skills.stellar-light.stellar-scout"
+    ]) {
+      expect(catalog.entries.some((e) => e.id === id), id).toBe(false);
+      const r = await readSkill(catalog, source, id);
+      expect(r.ok, id).toBe(false);
+      if (r.ok) return;
+      expect(r.error.kind, id).toBe("error");
+      expect(r.error.message, id).toContain("exact catalog ids");
+    }
   });
 
   it("refuses unknown skills and unknown sections with exact-match messages", async () => {
-    const unknown = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossie"); // near-miss
+    const unknown = await readSkill(catalog, source, "skills.stellar-dev.asset"); // near-miss
     expect(unknown.ok).toBe(false);
     if (unknown.ok) return;
     expect(Object.keys(unknown)).toEqual(["ok", "error"]);
     expect(unknown.error.kind).toBe("error");
     expect(unknown.error.message).toContain("exact catalog ids");
 
-    const badSection = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossier", {
+    const badSection = await readSkill(catalog, source, "skills.stellar-dev.assets", {
       sections: ["not-a-real-section"]
     });
     expect(badSection.ok).toBe(false);
@@ -232,11 +238,11 @@ describe("readSkill", () => {
   });
 
   it("suggests the nearest valid id on unknown-skill misses (suggestion only, never resolution)", async () => {
-    const nearMiss = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossie");
+    const nearMiss = await readSkill(catalog, source, "skills.stellar-dev.asset");
     expect(nearMiss.ok).toBe(false);
     if (nearMiss.ok) return;
     expect(nearMiss.error.message).toContain("exact catalog ids");
-    expect(nearMiss.error.message).toContain('Did you mean "skills.lumenloop.stellar-project-dossier"?');
+    expect(nearMiss.error.message).toContain('Did you mean "skills.stellar-dev.assets"?');
 
     const farMiss = await readSkill(catalog, source, "totally.unrelated.thing");
     expect(farMiss.ok).toBe(false);
@@ -246,7 +252,7 @@ describe("readSkill", () => {
 
   it("rejects unknown options instead of silently ignoring them (exact-match extends to option names)", async () => {
     // `section` singular used to no-op into a whole-skill read.
-    const singular = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossier", {
+    const singular = await readSkill(catalog, source, "skills.stellar-dev.assets", {
       section: ["overview"]
     });
     expect(singular.ok).toBe(false);
@@ -254,7 +260,7 @@ describe("readSkill", () => {
     expect(singular.error.message).toContain('unknown option "section"');
     expect(singular.error.message).toContain('"sections"');
 
-    const nonObject = await readSkill(catalog, source, "skills.lumenloop.stellar-project-dossier", "overview");
+    const nonObject = await readSkill(catalog, source, "skills.stellar-dev.assets", "overview");
     expect(nonObject.ok).toBe(false);
     if (nonObject.ok) return;
     expect(nonObject.error.message).toContain("options must be an object");
@@ -272,22 +278,46 @@ describe("readSkill", () => {
 
   it("oversized whole-reads return the FULL body plus an advisory notice (content is never withheld)", async () => {
     // The model-boundary cap applies to script return values, not data flowing into the sandbox.
-    const r = await readSkill(catalog, source, "skills.stellar-light.stellar-scout");
+    // No pinned SKILL.md is this large, so the sectioned oversize case uses a synthetic skill.
+    const id = "skills.test.oversized";
+    const url = "https://raw.githubusercontent.test/oversized/SKILL.md";
+    const fileEntry = (entryId: string, kind: "skill" | "skill-section") => ({
+      id: entryId,
+      service: "skills" as const,
+      kind,
+      description: "synthetic sectioned oversize fixture",
+      inputSchema: null,
+      outputSchema: null,
+      transport: { type: "file" as const, url, sha: "0".repeat(40), sha256: "0".repeat(64) },
+      provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+    });
+    const synthetic: Catalog = {
+      ...catalog,
+      entries: [
+        ...catalog.entries,
+        fileEntry(id, "skill"),
+        fileEntry(`${id}#first`, "skill-section"),
+        fileEntry(`${id}#second`, "skill-section")
+      ]
+    };
+    const prose = "long section prose, repeated. ".repeat(600);
+    const body = `# Oversized\n\n## First\n\n${prose}\n\n## Second\n\n${prose}`;
+    const r = await readSkill(synthetic, staticSkillSource({ [url]: body }), id);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     if (r.data.content === undefined) throw new Error("expected whole-read content");
     expect(r.data.content.length).toBeGreaterThan(24_000); // full body, past the boundary
     expect(r.data.notice).toContain("tokens");
     expect(r.data.notice).toContain("availableSections");
-    expect(r.data.availableSections.length).toBeGreaterThan(10);
+    expect(r.data.availableSections).toEqual(["first", "second"]);
   });
 
-  it("a file: read of the largest companion file (~22.8k chars) carries the advisory notice", async () => {
-    // references/api-reference.md is ~22,835 chars ≈ 5.7k est tokens — over
-    // the ~5000-token advisory threshold (the model boundary truncates the
-    // SERIALIZED return, so raw-chars measurement warns with headroom).
-    const key = "file:references/api-reference.md";
-    const r = await readSkill(catalog, source, "skills.stellar-light.stellar-scout", {
+  it("a file: read of the largest companion file (~40k chars) carries the advisory notice", async () => {
+    // standards/ecosystem.md is ~40k chars ≈ 10k est tokens — over the ~5000-token
+    // advisory threshold (the model boundary truncates the SERIALIZED return, so
+    // raw-chars measurement warns with headroom).
+    const key = "file:ecosystem.md";
+    const r = await readSkill(catalog, source, "skills.stellar-dev.standards", {
       sections: [key]
     });
     expect(r.ok).toBe(true);
@@ -348,7 +378,7 @@ describe("readSkill", () => {
     vi.useFakeTimers();
     try {
       const never: SkillSource = () => new Promise(() => {});
-      const promise = readSkill(catalog, never, "skills.lumenloop.stellar-project-dossier");
+      const promise = readSkill(catalog, never, "skills.stellar-dev.assets");
       await vi.advanceTimersByTimeAsync(SKILL_READ_DEADLINE_MS + 10);
       const r = await promise;
       expect(r.ok).toBe(false);
@@ -390,7 +420,7 @@ describe("readSkill", () => {
   });
 
   it("availableSections membership is identical across readSkill and search hits", async () => {
-    const skillId = "skills.lumenloop.stellar-project-dossier";
+    const skillId = "skills.stellar-dev.assets";
     const r = await readSkill(catalog, source, skillId);
     expect(r.ok).toBe(true);
     if (!r.ok) return;

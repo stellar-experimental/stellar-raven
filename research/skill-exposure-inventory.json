@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-15",
+  "generatedAt": "2026-11-30",
   "columns": [
     "id",
     "aliases",
@@ -29,17 +29,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/scf-submission-radar; local mirror ecosystem-skills/skills/lumenloop/scf-submission-radar",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed as a normal skill for SCF positioning workflows.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not convert positioning-only guidance into any SCF submission/write capability.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Public, read-only LumenLoop skill maps to exposed LumenLoop read operations and improves search/execute planning without transport onboarding.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "todo852:2255",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -49,17 +47,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-builder-quickstart; local mirror ecosystem-skills/skills/lumenloop/stellar-builder-quickstart",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for idea-to-primitives and prior-art checks.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not surface upstream connector setup or non-exposed LumenLoop skill cross-links.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Public skill uses read-only discovery workflows and current exposed LumenLoop operations.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "todo852:2255",
-        "catalog/manifest.json",
-        "scripts/exposure.mjs"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -69,16 +65,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-content-auditor; local mirror ecosystem-skills/skills/lumenloop/stellar-content-auditor",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for claim checking, canonical names, handles, and citations.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not expose private source packs or partner-only research request flows.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Public skill consumes public project/content data and is useful as a user-readable playbook.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "todo852:2255",
-        "catalog/manifest.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -88,16 +83,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-ecosystem-digest; local mirror ecosystem-skills/skills/lumenloop/stellar-ecosystem-digest",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed and also has a Raven-owned runnable core for digest generation.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not mention retired onboarding skill ids or upstream connector setup from cross-links.",
-      "targetSurface": "manifest,bundle,skill.read,run_skill",
-      "rationale": "Public read-only workflow aligns with Raven's exposed operations and current runner contract.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "src/skills/runners/stellar-ecosystem-digest.ts",
-        "catalog/manifest.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -107,16 +101,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-ecosystem-scout; local mirror ecosystem-skills/skills/lumenloop/stellar-ecosystem-scout",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for sector/topic landscape mapping.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not treat the legacy duplicate copies as separate resources.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Public read-only skill remains useful and has canonical current mirror coverage.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -126,16 +119,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-integration-finder; local mirror ecosystem-skills/skills/lumenloop/stellar-integration-finder",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for choosing ecosystem dependencies to integrate.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not invent integrations outside returned public data.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Public read-only skill maps to project/content lookup and integration selection.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "todo852:2255",
-        "catalog/manifest.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -145,15 +137,15 @@
       ],
       "canonicalSource": "lumenloop/lumenloop-skills skills/stellar-project-dossier; local mirror ecosystem-skills/skills/lumenloop/stellar-project-dossier",
       "sourceFamily": "lumenloop-public",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Whole skill stays exposed; the older runnable implementation was retired separately because it was unused catalog noise.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not re-add the retired dossier runner from prior code unless a new runnable use case is proven.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "The readable playbook is public and useful; execution is handled through generic exposed operations instead of a hidden raw-skill path.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "research/skill-run-design.md",
-        "catalog/manifest.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -161,7 +153,7 @@
       "aliases": [
         "skills.lumenloop.lumenloop-mcp-connect"
       ],
-      "canonicalSource": "lumenloop/lumenloop-skills skills/lumenloop-mcp-connect; local mirror ecosystem-skills/skills/lumenloop/lumenloop-mcp-connect",
+      "canonicalSource": "lumenloop/lumenloop-skills skills/lumenloop-mcp-connect; unpinned since 2026-11-30",
       "sourceFamily": "lumenloop-public-onboarding",
       "currentState": "internal-guidance",
       "rawBodyPublic": "yes",
@@ -495,16 +487,15 @@
       ],
       "canonicalSource": "OpenZeppelin/openzeppelin-skills skills/setup-stellar-contracts; local mirror ecosystem-skills/skills/openzeppelin-stellar/setup-stellar-contracts",
       "sourceFamily": "openzeppelin-stellar",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for OpenZeppelin Stellar project setup.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not expose non-Stellar OpenZeppelin Cairo/Solidity/Stylus skills in this gateway.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Official OpenZeppelin Stellar subset is exactly the three Stellar contract skills.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -514,16 +505,15 @@
       ],
       "canonicalSource": "OpenZeppelin/openzeppelin-skills skills/develop-secure-contracts; local mirror ecosystem-skills/skills/openzeppelin-stellar/develop-secure-contracts",
       "sourceFamily": "openzeppelin-stellar",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for secure Stellar contract patterns.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not duplicate legacy copies from older repos.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Official OpenZeppelin Stellar subset is public and useful.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -533,16 +523,15 @@
       ],
       "canonicalSource": "OpenZeppelin/openzeppelin-skills skills/upgrade-stellar-contracts; local mirror ecosystem-skills/skills/openzeppelin-stellar/upgrade-stellar-contracts",
       "sourceFamily": "openzeppelin-stellar",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed for upgradeable Stellar contract workflows.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not duplicate legacy copies from older repos.",
-      "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Official OpenZeppelin Stellar subset is public and useful.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -577,17 +566,15 @@
       ],
       "canonicalSource": "Stellar-Light/stellar-scout SKILL.md; local mirror ecosystem-skills/skills/stellar-light/stellar-scout",
       "sourceFamily": "stellar-light",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Already exposed. Upstream HEAD 282322e adds partner/provider lookup guidance: use returned partner directory results only, never invent providers; propose a separate mirror refresh and focused routing case.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not use stale legacy Scout variants as separate resources; do not expose write/feedback endpoints excluded by ADR-0003.",
-      "targetSurface": "orchestrator-review",
-      "rationale": "Canonical Scout skill is public and exposed. Current upstream drift is Raven-safe in principle but was not emitted in this pass.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "todo852:2254",
-        "catalog/manifest.json",
-        "ecosystem-skills/MANIFEST.json",
-        "https://github.com/Stellar-Light/stellar-scout/tree/282322e29c2ebec1e83dd83dddadfe086e942e8e"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {
@@ -599,17 +586,15 @@
       ],
       "canonicalSource": "Trustless-Work/trustlesswork-skill trustless-work-dev/SKILL.md (pinned in ecosystem-skills/MANIFEST.json)",
       "sourceFamily": "trustless-work",
-      "currentState": "exposed",
+      "currentState": "removed",
       "rawBodyPublic": "yes",
-      "acceptedLesson": "Exposed 2026-09-15 as the fifth pinned source via the path \".\" repo-root skill-dir mode. Serve the escrow-integration skill from the pinned commit; keep the V1-mainnet / V2-testnet-beta split intact when re-pinning.",
+      "acceptedLesson": "None emitted. The upstream skill stays public for readers who install it themselves.",
       "rejectedLessons": "Do not pin the repo root as a single skill (it drags in repo tooling docs and unroots SKILL.md from the catalog builders); do not reference the pre-rename trustless-work-dev-skill repo path.",
-      "targetSurface": "catalog",
-      "rationale": "Trustless Work's own published escrow-integration agent skill; public Apache-2.0 repo, pinned and hash-verified like every other mirrored source.",
+      "targetSurface": "none",
+      "rationale": "Unpinned on 2026-11-30 by owner decision: Raven pins only the official SDF stellar-dev skills. The skill is no longer in ecosystem-skills/MANIFEST.json or catalog/manifest.json; the live service operations it described remain exposed.",
       "evidenceRefs": [
-        "ecosystem-skills/MANIFEST.json",
-        "catalog/manifest.json",
-        "ecosystem-skills/PIN-REVIEW.md",
-        "https://github.com/Trustless-Work/trustlesswork-skill/tree/634f32bd4be6769b0cae52e72db4899d5f5a069c"
+        "research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md",
+        "ecosystem-skills/PIN-REVIEW.md"
       ]
     },
     {

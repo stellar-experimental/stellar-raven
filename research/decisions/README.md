@@ -17,5 +17,6 @@ the last column applies the decision today; read it for current behavior.
 | [0009](./0009-discovery-stays-lexical.md) | Local catalog discovery stays lexical | Accepted | [ARCHITECTURE.md](../../ARCHITECTURE.md) section 2, [eval/discovery/README.md](../../eval/discovery/README.md) |
 | [0010](./0010-scf-community-fund-skills-stay-unpinned.md) | The SCF community-fund skills stay unpinned | Accepted | [ecosystem-skills/README.md](../../ecosystem-skills/README.md) |
 | [0011](./0011-tool-surface-stays-code-mode-trimmed.md) | The tool surface stays `search` + `execute`, trimmed for cost | Accepted | [PLAN.md](../../PLAN.md), [the work queue](../../.agents/TODO.md) |
+| [0012](./0012-pin-only-official-sdf-skills-and-drop-skill-runners.md) | Pin only the official SDF skills, and remove skill runners | Accepted | [ecosystem-skills/README.md](../../ecosystem-skills/README.md), [src/skills/README.md](../../src/skills/README.md), [PLAN.md](../../PLAN.md), [ARCHITECTURE.md](../../ARCHITECTURE.md) section 6 |
 
 The statuses repeat each record's own status line; the record wins if they differ.

@@ -25,12 +25,9 @@ import {
 import { writeFileAtomic } from "./lib/shared.mjs";
 import { loadSkillTexts } from "./lib/skill-mirror.mjs";
 import { compactResponseSchema } from "./lib/super-spec-compaction.ts";
-import { RETIRED_ONBOARDING_SKILLS, scrubNonExposedRefs } from "./exposure.mjs";
+import { scrubNonExposedRefs } from "./exposure.mjs";
 import { assertNoNonExposedRefsInText } from "./emitted-text-guard.mjs";
 import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
-// src/skills/README.md defines the shared runnable-skill registry contract.
-// The catalog and specification emit the same registry schemas through native TypeScript type stripping.
-import { RUNNERS } from "../src/skills/runners/index.ts";
 import { lumenloopInputSchema, lumenloopOutputSchema } from "../src/adapters/lumenloop-shape.ts";
 import { isOversizedOutputBlock } from "../src/catalog/output-compaction.ts";
 import {
@@ -473,44 +470,9 @@ function buildSkillIndex(manifest, exposed, texts) {
   return index.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
-/**
- * Build /skills/run_skill x-runnable-index from manifest descriptions and registered runner schemas.
- * src/skills/README.md defines the shared callable contract.
- * Registry drift fails the build before the specification can advertise an unsupported runner.
- */
-function buildRunnableIndex(catalogManifest) {
-  const runnableEntries = catalogManifest.entries.filter((e) => e.runnable === true);
-  const entryIds = new Set(runnableEntries.map((e) => e.id));
-  for (const id of Object.keys(RUNNERS)) {
-    if (!entryIds.has(id)) {
-      throw new Error(
-        `RUNNERS registry key "${id}" has no runnable skill entry in catalog/manifest.json — ` +
-          `stale manifest; run node scripts/build-catalog.mjs before the super spec.`
-      );
-    }
-  }
-  for (const entry of runnableEntries) {
-    if (!RUNNERS[entry.id]) {
-      throw new Error(
-        `catalog/manifest.json marks "${entry.id}" runnable but no runner is bundled under that ` +
-          `id — registry/manifest drift; reconcile src/skills/runners/index.ts and rebuild the catalog.`
-      );
-    }
-  }
-  // Manifest entries are id-sorted, so the index (and the name enum derived
-  // from it) is deterministic without a second sort.
-  return runnableEntries.map((entry) => ({
-    id: entry.id,
-    description: entry.description,
-    inputSchema: RUNNERS[entry.id].inputSchema,
-    outputSchema: RUNNERS[entry.id].outputSchema
-  }));
-}
-
-function buildSkillsPaths(skillIndex, runnableIndex) {
+function buildSkillsPaths(skillIndex) {
   const skillIds = skillIndex.map((s) => s.id);
   const sectionCount = skillIndex.reduce((n, s) => n + s.sections.length, 0);
-  const runnableIds = runnableIndex.map((s) => s.id);
 
   return {
     "/skills/list_skills": {
@@ -575,58 +537,6 @@ function buildSkillsPaths(skillIndex, runnableIndex) {
         "x-execute": `await codemode.skill.read(name, { sections })`
       }
     },
-    "/skills/run_skill": {
-      post: {
-        operationId: "skills.run_skill",
-        summary:
-          "Execute a runnable skill's data-gathering pipeline host-side and get one compact composed result.",
-        description:
-          `${runnableIds.length} of the pinned skills are RUNNABLE: their mechanical fetch-and-project ` +
-          `core also executes as vetted host-side code, composing several service calls into one compact, ` +
-          `typed result. Pass the exact skill id (enum below — ids are exact-match, never fuzzy) and an ` +
-          `input object; input is validated host-side against the skill's inputSchema in x-runnable-index ` +
-          `on this operation, which also carries each skill's outputSchema (the \`data\` payload contract). ` +
-          `The result rides the standard service-call envelope, and \`data.calls\` is a host-recorded audit ` +
-          `trail of every constituent call ({ op, ok, errorKind?, ms }). Judgment steps (quote selection, ` +
-          `synthesis) stay with you — the same skills remain readable via codemode.skill.read(id, { sections }).`,
-        tags: ["skills"],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                additionalProperties: false,
-                required: ["name", "input"],
-                properties: {
-                  name: {
-                    type: "string",
-                    description: "Exact runnable skill id.",
-                    enum: runnableIds
-                  },
-                  input: {
-                    type: "object",
-                    description:
-                      "Arguments for the skill, validated against its inputSchema in x-runnable-index (unknown keys are refused, never ignored)."
-                  }
-                }
-              }
-            }
-          }
-        },
-        responses: {
-          200: {
-            description:
-              "{ ok: true, data } | { ok: false, error: { kind: \"error\" | \"soft-empty\", message, hint? } } — " +
-              "the service-call envelope; data matches the skill's outputSchema in x-runnable-index and always " +
-              "includes the host-recorded `calls` audit trail."
-          }
-        },
-        "x-service": "skills",
-        "x-execute": `await codemode.skill.run(name, input)`,
-        "x-runnable-index": runnableIndex
-      }
-    },
     "/skills/search_skills": {
       post: {
         operationId: "skills.search_skills",
@@ -687,18 +597,15 @@ async function main() {
   );
 
   const scout = buildScout(stellarLight, exposed, catalogManifest);
-  const skillTexts = await loadSkillTexts(skillsManifest, {
-    skip: (name) => RETIRED_ONBOARDING_SKILLS.has(name)
-  });
+  const skillTexts = await loadSkillTexts(skillsManifest);
   const skillIndex = buildSkillIndex(skillsManifest, exposed, skillTexts);
-  const runnableIndex = buildRunnableIndex(catalogManifest);
 
   const paths = {
     ...buildLumenloopPaths(lumenloop, exposed),
     ...scout.paths,
     ...buildStellarDocs(stellarDocsSpec, exposed),
     ...buildStellarOrg(stellarOrgSpec, exposed),
-    ...buildSkillsPaths(skillIndex, runnableIndex)
+    ...buildSkillsPaths(skillIndex)
   };
 
   // operationId uniqueness — the ids double as sandbox callable names.
@@ -745,7 +652,7 @@ async function main() {
     {
       name: "skills",
       description:
-        "Ecosystem agent-skill playbooks, served from their pinned upstream commit and hash-verified at read time: list, targeted section reads, and ranked search. The skill index is embedded in /skills/list_skills x-skill-index. Skills marked runnable also execute host-side via /skills/run_skill (codemode.skill.run)."
+        "The Stellar Development Foundation's official developer skill playbooks, served from their pinned upstream commit and hash-verified at read time: list, targeted section reads, and ranked search. The skill index is embedded in /skills/list_skills x-skill-index."
     }
   ];
 
@@ -808,9 +715,8 @@ async function main() {
         mirror: "ecosystem-skills/",
         syncedAt: skillsManifest.synced_at,
         skillCount: skillIndex.length,
-        runnableSkillCount: runnableIndex.length,
         sources: skillsManifest.sources.map((s) => ({ id: s.id, skills: s.skills.length })),
-        note: "Deliberately 4 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index (design doc §3); runnable-skill contracts live in /skills/run_skill x-runnable-index (research/skill-run-design.md §5)."
+        note: "Deliberately 3 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index."
       }
     },
     "x-generated": {

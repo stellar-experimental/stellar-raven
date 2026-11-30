@@ -108,7 +108,7 @@ describe("demo page states", () => {
     expect(lockedHtml).toContain("soroban smart contract deploy");
     expect(lockedHtml).toContain("&quot;sections&quot;: [");
     expect(lockedHtml).not.toContain("&quot;playbook&quot;: [");
-    expect(lockedHtml).toContain("4 of 13 matches");
+    expect(lockedHtml).toContain("4 of 11 matches");
     // Sections are searchable:false, so the static example never shows a skill-section hit.
     expect(lockedHtml).not.toContain("skill-section");
     expect(lockedHtml).toContain("The playground shows the live trace");

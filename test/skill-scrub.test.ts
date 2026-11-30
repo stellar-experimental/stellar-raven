@@ -4,8 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 import { loadSkillTexts } from "../scripts/lib/skill-mirror.mjs";
-import { EXCLUDED_SCOUT_PATHS } from "../src/policy/scout-exposure.ts";
+import { EXCLUDED_SCOUT_PATHS, findExcludedScoutPath } from "../src/policy/scout-exposure.ts";
 import {
+  RETIRED_SKILL_REF_RE,
   scrubExcludedScoutOperationRefs,
   scrubNonExposedRefs
 } from "../src/skills/scrub.ts";
@@ -287,18 +288,18 @@ describe("skill-body operation exposure scrub", () => {
     }
   });
 
-  it("removes excluded paths from every selected Scout file", async () => {
+  it("scrubs every pinned skill file without a surviving excluded path or retired-skill reference", async () => {
     const manifest = JSON.parse(
       readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8")
     );
-    const source = manifest.sources.find((item: { id: string }) => item.id === "stellar-light");
-    expect(source).toBeDefined();
 
-    const selected = await loadSkillTexts({ ...manifest, sources: [source] });
+    const selected = await loadSkillTexts(manifest);
     expect(selected.size).toBeGreaterThan(0);
     for (const [key, file] of selected) {
+      // The scrub throws when a reference survives in a unit it cannot remove.
       const scrubbed = scrubNonExposedRefs(file.text, key);
-      expect(() => assertNoNonExposedRefsInText(scrubbed, key)).not.toThrow();
+      expect(findExcludedScoutPath(scrubbed), key).toBeNull();
+      expect(RETIRED_SKILL_REF_RE.test(scrubbed), key).toBe(false);
     }
   });
 });

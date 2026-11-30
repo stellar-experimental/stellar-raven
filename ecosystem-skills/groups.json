@@ -1,55 +1,20 @@
 {
   "_comment": "Themed grouping for INDEX.md. Each member is a skill id of the form '<source>/<skill>' matching a source id + skill name in MANIFEST.json (bodies live upstream, not in this repo). build-index.mjs renders groups in this order, auto-extracts each skill's name/description from its SKILL.md YAML frontmatter, and lists any manifest skill NOT named here under an 'Uncategorized' section so newly synced skills surface loudly. When a source adds a skill, file its id into the right group below.",
   "_unpinnedComment": "Upstream skill directories we deliberately DO NOT pin, per cherry-picked source. sources.json defines update.sh's pick list, so without this an upstream sibling published later would never be pinned and nothing would ever say so. check-skills-drift.mjs fails when a source has an upstream directory that is neither pinned nor listed here — so adding a skill upstream forces an explicit decision (pin it, or record why not) instead of silence. Each entry is a reason keyed by directory name.",
-  "unpinnedUpstream": {
-    "openzeppelin-stellar": {
-      "review-sui-contracts": "Sui chain — out of scope for a Stellar/Soroban gateway.",
-      "setup-cairo-contracts": "Starknet/Cairo chain — out of scope.",
-      "setup-solidity-contracts": "EVM/Solidity chain — out of scope.",
-      "setup-stylus-contracts": "Arbitrum Stylus chain — out of scope.",
-      "setup-sui-contracts": "Sui chain — out of scope.",
-      "upgrade-cairo-contracts": "Starknet/Cairo chain — out of scope.",
-      "upgrade-solidity-contracts": "EVM/Solidity chain — out of scope.",
-      "upgrade-stylus-contracts": "Arbitrum Stylus chain — out of scope.",
-      "migrate-defender-to-cre": "Defender-to-Chainlink CRE migration for EVM workflows — out of scope."
-    },
-    "trustless-work": {
-      "scripts": "Repo tooling (docs consistency checks), not a skill.",
-      ".github": "Repository CI workflows, not a skill."
-    }
-  },
+  "unpinnedUpstream": {},
   "groups": [
-    {
-      "id": "ecosystem-research",
-      "title": "Ecosystem research & routing",
-      "description": "Stellar-ecosystem analyst skills — survey/map a sector, profile a project, digest recent activity, position an SCF idea, audit content, find an integration, or scout prior art. The richest playbooks in the catalog: multi-step gather routines an LLM runs via `execute` over the lumenloop and scout adapters.",
-      "members": [
-        "lumenloop/stellar-ecosystem-scout",
-        "lumenloop/stellar-ecosystem-digest",
-        "lumenloop/stellar-project-dossier",
-        "lumenloop/stellar-integration-finder",
-        "lumenloop/scf-submission-radar",
-        "lumenloop/stellar-content-auditor",
-        "lumenloop/stellar-builder-quickstart",
-        "lumenloop/lumenloop-mcp-connect",
-        "stellar-light/stellar-scout"
-      ]
-    },
     {
       "id": "soroban-contracts",
       "title": "Soroban & smart contracts",
-      "description": "Writing, securing, and upgrading Stellar smart contracts (SDF smart-contracts skill — formerly branded Soroban — + OpenZeppelin's Stellar contract skills). Execution micro-skill candidates for any contract-aware gather path.",
+      "description": "Writing, testing, securing, and upgrading Stellar smart contracts (the SDF smart-contracts skill, formerly branded Soroban).",
       "members": [
-        "stellar-dev/smart-contracts",
-        "openzeppelin-stellar/setup-stellar-contracts",
-        "openzeppelin-stellar/upgrade-stellar-contracts",
-        "openzeppelin-stellar/develop-secure-contracts"
+        "stellar-dev/smart-contracts"
       ]
     },
     {
       "id": "stellar-appdev",
       "title": "Stellar app dev & data",
-      "description": "SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain data via RPC/Horizon, classic assets + SAC, agentic payments, cross-chain rails, SEP/standards, and ZK. Reference + selective execution micro-skill candidates.",
+      "description": "SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain data via RPC/Horizon, classic assets + SAC, agentic payments, cross-chain rails, SEP/standards, and ZK.",
       "members": [
         "stellar-dev/dapp",
         "stellar-dev/data",
@@ -58,14 +23,6 @@
         "stellar-dev/cross-chain",
         "stellar-dev/standards",
         "stellar-dev/zk-proofs"
-      ]
-    },
-    {
-      "id": "ecosystem-platforms",
-      "title": "Ecosystem platform integrations",
-      "description": "Third-party Stellar platform skills — integrate hosted ecosystem services from your app. Currently: Trustless Work escrow-as-a-service (single- and multi-release USDC escrows via REST API, React SDK hooks, or pre-built Blocks UI).",
-      "members": [
-        "trustless-work/trustless-work-dev"
       ]
     }
   ]

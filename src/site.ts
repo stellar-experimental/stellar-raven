@@ -1350,7 +1350,6 @@ export const DOC_CODEMODE_HELPERS = [
   "codemode.catalog",
   "codemode.describe",
   "codemode.skill.read",
-  "codemode.skill.run",
   "codemode.artifact.info",
   "codemode.artifact.read"
 ] as const;
@@ -1480,12 +1479,12 @@ redirect here. Use <code>https://raven.stellar.org/mcp</code> for new connection
 
 <h2>The two tools</h2>
 <p><b>search</b> ranks exposed operations and whole skills against your question. Operation hits
-carry a ready-to-call TypeScript signature, and runnable-skill hits can carry one too. Skill hits
+carry a ready-to-call TypeScript signature. Skill hits
 list their <code>availableSections</code> instead — individual skill sections are not searchable,
 so your agent reads them by exact section id. <b>execute</b> takes that shortlist and runs one
 JavaScript script inside a sandboxed isolate with <b>no network access</b>. Service operations run
 through host-side adapters that hold the upstream credentials and enforce policy.
-The eight allowed codemode helpers (${helperList}) are functions on one host provider,
+The seven allowed codemode helpers (${helperList}) are functions on one host provider,
 inside the same sandbox boundary. This is the working loop:</p>
 ${docTrace()}
 
@@ -1502,16 +1501,16 @@ ${docTrace()}
     protocol behavior, standards status, and API shapes.</li>
   <li><b>stellar.org</b> (stellarOrg.*), the Stellar Development Foundation's own website — SDF's strategy, roadmap,
     programs, and the service-provider and audited-project directories. Blog, press, and events are left to Scout and Lumenloop.</li>
-  <li><b>Skills</b> (skills.*), from Lumen Loop, OpenZeppelin, the Stellar Development Foundation, Stellar Light,
-    and Trustless Work — pinned operational playbooks read section by section: tested
-    build, integration, security, and data procedures.</li>
+  <li><b>Skills</b> (skills.*), the Stellar Development Foundation's official developer skills — pinned
+    operational playbooks read section by section: tested build, integration, security, and data
+    procedures.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
   <li><b>Read the envelope first.</b> Every service call resolves to
     <code>{ ok: true, data, asOf, asOfBasis, caveat? }</code> or <code>{ ok: false, error }</code>. Payload fields live under <code>.data</code> — read
-    <code>r.data.projects</code>, never <code>r.projects</code>. <code>codemode.skill.run</code>,
-    <code>codemode.artifact.info</code>, and <code>codemode.artifact.read</code> use the same
+    <code>r.data.projects</code>, never <code>r.projects</code>.
+    <code>codemode.artifact.info</code> and <code>codemode.artifact.read</code> use the same
     envelope without the <code>asOf</code> and <code>caveat</code> signals. The discovery helpers answer at the top level instead: <code>codemode.search</code>
     gives <code>r.hits</code>, <code>codemode.describe</code> gives entry fields such as
     <code>r.signature</code> and <code>r.inputSchema</code>. <code>codemode.skill.read(id)</code>

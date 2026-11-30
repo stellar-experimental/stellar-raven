@@ -7,12 +7,11 @@
  * Usage: `node eval/plan/grade-plan.mjs <results-file.json> [--rules eval/plan/coverage-rules.json]`
  * Writes `<results-file>.plan.json` and prints a summary table.
  *
- * Extracts ops via regex from execute `{code}` inputs (`service.op`, `codemode.skill.read/run`,
- * `codemode.search|catalog|spec|describe`). `skill.run("<id>")` expands via declared ops from
- * `src/skills/runners/index.ts` (crediting declared coverage/progression, not observed host calls).
+ * Extracts ops via regex from execute `{code}` inputs (`service.op`, `codemode.skill.read`,
+ * `codemode.search|catalog|spec|describe`).
  * Meta-discovery is excluded from touched services; 600-char/unparseable inputs are flagged truncated.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { QA_CATEGORIES, QA_SERVICES } from "../qa/lib.mjs";
@@ -26,9 +25,9 @@ export const OP_CLASSES_PATH = path.join(PLAN_DIR, "op-classes.json");
 const PLAN_SERVICES = new Set([...QA_SERVICES].filter((service) => service !== "none"));
 export const PLAN_CATEGORIES = new Set(QA_CATEGORIES);
 
-// Single regex preserves op order inside a script; `\\?["']` handles escaped quotes in stringified JSON.
+// Single regex preserves op order inside a script.
 const OP_RE =
-  /\b(lumenloop|scout|stellarDocs|stellarOrg)\.(\w+)\s*\(|\bcodemode\.skill(?:\.run|_run)\s*\(\s*(?:\\?["']([^\\"']+)\\?["'])?|\bcodemode\.skill(?:\.read|_read)\s*\(|\bcodemode\.(search|catalog|spec|describe)\s*\(/g;
+  /\b(lumenloop|scout|stellarDocs|stellarOrg)\.(\w+)\s*\(|\bcodemode\.skill(?:\.read|_read)\s*\(|\bcodemode\.(search|catalog|spec|describe)\s*\(/g;
 
 /**
  * Extract service ops in source order from a JSON-stringified execute `{code}` input.
@@ -47,56 +46,17 @@ export function extractExecuteOps(inputStr) {
   const ops = [];
   for (const m of code.matchAll(OP_RE)) {
     if (m[1]) ops.push({ service: m[1], op: m[2] });
-    else if (/skill(?:\.run|_run)/.test(m[0])) ops.push({ service: "skills", op: "skill.run", ...(m[3] ? { skillId: m[3] } : {}) });
-    else if (m[4]) ops.push({ service: "meta-discovery", op: m[4] });
+    else if (m[3]) ops.push({ service: "meta-discovery", op: m[3] });
     else ops.push({ service: "skills", op: "skill.read" });
   }
   return { ops, truncated };
-}
-
-/** Load `src/skills/runners/index.ts` as `{ runnableId: [declaredOpId, ...] }`, or null with a note if absent/unreadable. */
-export async function loadRunnerOps(repoRoot = path.resolve(PLAN_DIR, "..", "..")) {
-  const registryPath = path.join(repoRoot, "src", "skills", "runners", "index.ts");
-  if (!existsSync(registryPath)) {
-    return { runnerOps: null, note: "runner registry absent (src/skills/runners/index.ts not built yet) — skill.run calls are counted but not expanded" };
-  }
-  try {
-    const mod = await import(pathToFileURL(registryPath).href);
-    const RUNNERS = mod.RUNNERS;
-    if (!RUNNERS) throw new Error("module has no RUNNERS export");
-    const entries = RUNNERS instanceof Map ? [...RUNNERS.entries()] : Object.entries(RUNNERS);
-    const runnerOps = {};
-    for (const [id, runner] of entries) {
-      if (!Array.isArray(runner?.ops)) throw new Error(`RUNNERS["${id}"] has no ops[] array`);
-      runnerOps[id] = [...runner.ops];
-    }
-    return { runnerOps, note: null };
-  } catch (err) {
-    return { runnerOps: null, note: `runner registry import failed (${err.message}) — skill.run calls are counted but not expanded` };
-  }
-}
-
-/** Append declared constituent ops (marked `via: skillId`) after each `skill.run` with a known ID. */
-export function expandSkillRuns(ops, runnerOps) {
-  if (!runnerOps) return ops;
-  const out = [];
-  for (const o of ops) {
-    out.push(o);
-    if (o.service !== "skills" || o.op !== "skill.run" || !o.skillId) continue;
-    for (const declared of runnerOps[o.skillId] ?? []) {
-      const dot = declared.indexOf(".");
-      if (dot <= 0) continue; // declared ops are "<service>.<op>" catalog ids
-      out.push({ service: declared.slice(0, dot), op: declared.slice(dot + 1), via: o.skillId });
-    }
-  }
-  return out;
 }
 
 /** Class for one extracted op; falls back for the virtual services. */
 export function classOf(service, op, opClasses) {
   const cls = opClasses[`${service}.${op}`];
   if (cls) return cls;
-  if (service === "skills") return "detail"; // skill.read / skill.run = one skill by exact name
+  if (service === "skills") return "detail"; // skill.read = one skill by exact name
   if (service === "meta-discovery") return op === "search" || op === "catalog" ? "broad" : "meta";
   return "unknown"; // dynamic dispatch / drift — informational, never on a progression
 }
@@ -183,18 +143,13 @@ export function extractPlainOperationTool(toolName) {
   return match ? { service: match[1], op: match[2] } : null;
 }
 
-/**
- * Grade one result row against the rules + op classes. `runnerOps` (from
- * loadRunnerOps) expands skill.run calls with their declared constituent ops
- * before coverage/progression grading; null (registry absent) grades the
- * unexpanded stream.
- */
-export function gradeRow(row, rulesDoc, opClasses, runnerOps = null) {
+/** Grade one result row against the rules + op classes. */
+export function gradeRow(row, rulesDoc, opClasses) {
   const { ruleId, plan } = matchPlanRule(row, rulesDoc);
 
   // Ordered op stream: MCP search calls count as meta-discovery broad steps;
   // execute inputs contribute their extracted ops in source order.
-  const extractedOps = [];
+  const orderedOps = [];
   let searchQueries = 0;
   let executeCalls = 0;
   let operationToolCalls = 0;
@@ -203,21 +158,20 @@ export function gradeRow(row, rulesDoc, opClasses, runnerOps = null) {
     const plainOperation = extractPlainOperationTool(entry.tool);
     if (plainOperation) {
       operationToolCalls++;
-      extractedOps.push(plainOperation);
+      orderedOps.push(plainOperation);
     } else if (isSearchToolCall(entry)) {
       searchQueries++;
-      extractedOps.push({ service: "meta-discovery", op: "search" });
+      orderedOps.push({ service: "meta-discovery", op: "search" });
     } else if (isExecuteToolCall(entry)) {
       executeCalls++;
       const { ops, truncated } = extractExecuteOps(entry.input);
       if (truncated) truncatedInputs++;
       for (const op of ops) {
         if (op.service === "meta-discovery" && op.op === "search") searchQueries++;
-        extractedOps.push(op);
+        orderedOps.push(op);
       }
     }
   }
-  const orderedOps = expandSkillRuns(extractedOps, runnerOps);
 
   const touchedServices = [...new Set(orderedOps.map((o) => o.service))]
     .filter((s) => PLAN_SERVICES.has(s))
@@ -342,10 +296,7 @@ async function main() {
   assertNotPlaygroundQuarantine(results, resultsPath);
   if (!Array.isArray(results.rows)) throw new Error(`${resultsPath}: missing rows[]`);
 
-  const { runnerOps, note: runnerNote } = await loadRunnerOps();
-  if (runnerNote) console.log(`note: ${runnerNote}`);
-
-  const planRows = results.rows.map((row) => gradeRow(row, rulesDoc, opClasses, runnerOps));
+  const planRows = results.rows.map((row) => gradeRow(row, rulesDoc, opClasses));
   const summary = summarizePlan(planRows);
 
   const outPath = resultsPath.replace(/\.json$/, "") + ".plan.json";
@@ -358,7 +309,6 @@ async function main() {
           rulesPath,
           rulesVersion: rulesDoc.version,
           opClassesPath: OP_CLASSES_PATH,
-          runnerRegistry: runnerOps ? { runnableIds: Object.keys(runnerOps).sort() } : { absent: true, note: runnerNote },
           gradedAt: new Date().toISOString()
         },
         summary,

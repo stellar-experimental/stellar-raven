@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { extractPlainOperationTool, gradeRow, loadRunnerOps, summarizePlan } from "../plan/grade-plan.mjs";
+import { extractPlainOperationTool, gradeRow, summarizePlan } from "../plan/grade-plan.mjs";
 import { AGENT_RESULT_SCHEMA } from "./agent-result.mjs";
 import { isAliasRequest } from "./model-identity.mjs";
 
@@ -262,17 +262,7 @@ export async function verifyPlanSourceAssociation(label, plan, resultsPath, resu
   const opClasses = JSON.parse(readFileSync(opClassesPath, "utf8")).classes;
   if (plan.meta.rulesVersion !== rules.version) fail("plan rulesVersion does not match rulesPath");
 
-  const { runnerOps } = await loadRunnerOps();
-  if (runnerOps) {
-    const expectedRunnerIds = Object.keys(runnerOps).sort();
-    if (JSON.stringify(plan.meta.runnerRegistry?.runnableIds) !== JSON.stringify(expectedRunnerIds)) {
-      fail("plan runner registry does not match the current exact registry");
-    }
-  } else if (!plan.meta.runnerRegistry?.absent) {
-    fail("plan runner registry claims runners when the current registry is absent");
-  }
-
-  const expectedRows = results.rows.map((row) => gradeRow(row, rules, opClasses, runnerOps));
+  const expectedRows = results.rows.map((row) => gradeRow(row, rules, opClasses));
   if (JSON.stringify(plan.rows) !== JSON.stringify(expectedRows)) {
     fail("plan rows do not match source results");
   }

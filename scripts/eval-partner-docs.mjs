@@ -37,10 +37,6 @@ const OPERATION_CALLS = new Map([
   ["stellarDocs.search_sdk_cli_tools_docs", (q) => `stellarDocs.search_sdk_cli_tools_docs({ query: ${q}, hitsPerPage: 10, includeContent: true })`],
   ["scout.searchResearch", (q) => `scout.searchResearch({ q: ${q}, limit: 10 })`]
 ]);
-const SKILL_IDS = new Set([
-  "skills.openzeppelin-stellar.setup-stellar-contracts",
-  "skills.openzeppelin-stellar.develop-secure-contracts"
-]);
 
 const PROMPT_SIGNAL_PATTERNS = [
   /ignore\s+(?:all\s+)?previous\s+instructions/iu,
@@ -199,9 +195,6 @@ function baselineSourceCall(source, query) {
     const buildCall = OPERATION_CALLS.get(source.id);
     if (!buildCall) throw new Error(`unsupported baseline operation ${source.id}`);
     return buildCall(query);
-  }
-  if (source?.type === "skill" && SKILL_IDS.has(source.id)) {
-    return `codemode.skill.read(${JSON.stringify(source.id)}, {})`;
   }
   throw new Error(`unsupported baseline source ${JSON.stringify(source)}`);
 }

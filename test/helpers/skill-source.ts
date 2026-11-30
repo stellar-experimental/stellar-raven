@@ -6,7 +6,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSkillTexts, skillFileUrl } from "../../scripts/lib/skill-mirror.mjs";
-import { RETIRED_ONBOARDING_SKILLS } from "../../scripts/exposure.mjs";
 import { scrubNonExposedRefs } from "../../src/skills/scrub.ts";
 import type { SkillSource } from "../../src/skills/source.ts";
 
@@ -23,11 +22,7 @@ export function pinnedSkillSource(): Promise<SkillSource> {
     const manifest = JSON.parse(
       readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8")
     );
-    // Retired skills are never cataloged, so the Worker can never fetch them
-    // — and their own bodies name themselves, which the scrub refuses to emit.
-    const texts = await loadSkillTexts(manifest, {
-      skip: (name: string) => RETIRED_ONBOARDING_SKILLS.has(name)
-    });
+    const texts = await loadSkillTexts(manifest);
     const byUrl = new Map<string, string>();
     for (const source of manifest.sources) {
       for (const skill of source.skills) {

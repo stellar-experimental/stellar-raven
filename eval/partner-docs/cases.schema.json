@@ -48,20 +48,6 @@
                       ]
                     }
                   }
-                },
-                {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["type", "id"],
-                  "properties": {
-                    "type": { "const": "skill" },
-                    "id": {
-                      "enum": [
-                        "skills.openzeppelin-stellar.setup-stellar-contracts",
-                        "skills.openzeppelin-stellar.develop-secure-contracts"
-                      ]
-                    }
-                  }
                 }
               ]
             }
