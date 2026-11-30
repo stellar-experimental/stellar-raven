@@ -12,7 +12,7 @@ Use the [run-evals workflow](../../.agents/skills/run-evals/SKILL.md) to plan an
 | `corpus/proposed/` | Proposals that await verification and activation |
 | `corpus/retired/` | Permanent retirement records |
 | `corpus/live/live-cases.json` | Frozen `live-data-canonical-v3`, with 15 cases |
-| `corpus/live/live-digest-supplement-cases.json` | Frozen `live-digest-supplement-v2`, with two cases |
+| `corpus/live/live-digest-supplement-cases.json` | Frozen `live-digest-supplement-v3`, with two cases |
 | `cases.json`, `sample.json`, `lifecycle-registry.json` | Generated headline cases, sample, membership, and identity records |
 | `tool-cases.json` | Generated tool-contract lane: battery cases with `truth.lane: "tool"` |
 | `taxonomy.json` | Coverage map: domains, leaves with weight, volatility, and case target, and open slots |
