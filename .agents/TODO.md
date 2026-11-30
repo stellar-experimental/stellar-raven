@@ -15,19 +15,8 @@ the linked ledger. Every item follows the spend rules in
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
 1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
-2. One Workers Logs session (once Cloudflare MCP is re-authorized with `workers-observability.write`,
-   or with a scoped `CLOUDFLARE_API_TOKEN`): "Watch sign-in rejects after the oauth-provider 1.x
-   deploy" (`auth_reject`/`oauth_error`), "Decide the `execute` timeout from one more Workers Logs
-   read" (`EXECUTE_TIMEOUT_MS`, plus its `recoveryHint`, `skipped`, `errorName`, and user-agent
-   questions), "Read the `skill_read` shape distribution", and inspect the Nov 28 `17:02:11Z`
-   producer `exception` stack trace before it ages out of 7-day retention on `2026-12-05T17:02Z`.
-   (`Usage archive health` for Nov 23 and Nov 28–29 was verified green on 2026-11-30 via remote D1
-   `usage_receipts`: both alerts were isolated producer `exception`s, hourly canaries stayed
-   continuous, and D1 collector write failures were zero; `npm run mcp-key` on `wrangler 4.164.0`
-   also passed on 2026-11-30 — see
-   [2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md).)
-3. Owner decisions (the list at the end).
-4. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
+2. Owner decisions (the list at the end).
+3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
 
 Everything not named here is a hold, a monitor, or waits on its trigger. Do not start one without
@@ -77,29 +66,8 @@ State and rules:
 Source: [caps audit](../research/audits/2026-11-14-caps-audit.md) and round items
 [3.1](rounds/2026-11-16-next-phase/items/3.1/EXEC.md) /
 [3.2](rounds/2026-11-16-next-phase/items/3.2/REPORT.md). Standing limits live in
-[`ARCHITECTURE.md`](../ARCHITECTURE.md) §7; only the `execute` timeout is open.
-
-### Decide the `execute` timeout from one more Workers Logs read
-
-`EXECUTE_TIMEOUT_MS` is 60 seconds, which matches Codex's default `tool_timeout_sec` (60s), so a
-run near the limit can lose its structured timeout result to the client. Round item 3.1 found no
-failed `execute` past 59s in 6.5 days, but platform queries returned no rows for cancelled or
-disconnected `POST /mcp` invocations past 59s. Keep 60s until the read below finishes.
-
-Next: one free Workers Logs read once Cloudflare MCP is re-authorized with `workers-observability.write` (or a scoped `CLOUDFLARE_API_TOKEN`) (priority 2; Workers Logs keep at most 7
-days) covering:
-
-- Row type discovery: group one recent hour by `$metadata.type` to find which row type carries
-  path `/mcp`, user-agent, `$workers.wallTimeMs`, and `$workers.outcome` (earlier filters on
-  `$metadata.type = "cf-worker-event"` returned no rows).
-- Wall time and outcome of `POST /mcp` invocations over 59 seconds (decides the timeout).
-- User-agent families (attributes the client loops in "Triage the runtime and client gaps from the
-  HackMeridian telemetry").
-- Keys `recoveryHint`, `skipped`, and `errorName` by name (feed that triage item and "Explain the
-  soft-empty and skipped-write anomalies from the production read").
-
-Done when: the `execute` timeout decision (keep 60s or change) is recorded in the round ledger or
-an ADR; figures stay in the owner's private evidence folder.
+[`ARCHITECTURE.md`](../ARCHITECTURE.md) §7 (`EXECUTE_TIMEOUT_MS` stays 60s on rate grounds per
+the [2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)).
 
 ### Re-verify each external client limit before changing model-facing text
 
@@ -644,15 +612,34 @@ Done when: one reviewed, measured change (docs or forward-only shape change) cla
 
 ### Triage the runtime and client gaps from the HackMeridian telemetry
 
-Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`). Check each before fixing:
+Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
+[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
+(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`). Check each before fixing:
 
-- **`recoveryHint`:** emitted on most successful executes, so agents likely ignore it; consider
-  limiting to empty, thin, or conflicting results. Read the `recoveryHint` key in the 2026-11-25
-  Workers Logs session ("Decide the `execute` timeout from one more Workers Logs read").
-- **Client loops:** Grok CLI 401 loop (local no-auth run in item 4.1 succeeded on protocol
-  2026-07-28, pointing at OAuth), Copilot CLI 404 loop, and browser CSRF mismatch on consent.
-  Reproduce against post-1.x production and attribute via the 2026-11-25 user-agent read (see also
-  "Watch sign-in rejects after the oauth-provider 1.x deploy").
+- **`recoveryHint`:** 2026-11-30 read confirmed `recoveryHint` is emitted on the large majority of
+  successful (`ok = true`) `execute` calls (`conditional-alternatives` dominating, plus
+  `detail-only` and `narrow-only`; zero on `ok = false` or zero-`ok`-op runs). Next: decide
+  whether to test limiting `recoveryHint` to empty, thin, or conflicting results (model-facing
+  change — requires measured verification before shipping) or record "no change".
+- **Client loops (2026-11-30 user-agent read):**
+  - **Copilot CLI 404 loop (absent in this window — no change):** zero `404`s from `copilot-cli` on
+    `/mcp` or `/.well-known/*`; active successful `POST /mcp` (`200`) and
+    `/.well-known/oauth-protected-resource/mcp` (`200`) traffic. Observed `/mcp` `404`s came from
+    `undici`, not Copilot CLI.
+  - **Grok CLI 401 loop:** `grok-cli` logged low-volume `POST /mcp` `401`s with zero `200`s (no
+    flood in this window, and low-volume `401`s alone cannot separate a retry loop from an
+    uncompleted OAuth sign-in; `grok-connectors-manager` and `Grok` `/token` succeeded; local
+    no-auth run in item 4.1 succeeded on protocol 2026-07-28, pointing at OAuth). Next: reproduce
+    OAuth sign-in with Grok CLI against post-1.x production or record "no change".
+  - **Browser CSRF mismatch on consent:** `auth_reject` (`303`, `CSRF token mismatch`) remained
+    non-zero at very low volume. Next: reproduce multi-tab/stale-cookie consent submit against
+    post-1.x production or record "no change".
+  - **Refresh-token `/token` `400` retries:** `refresh-token-grant` `client_mismatch` and
+    `refresh_token_mismatch` came predominantly from `Hermes-Agent` (with secondary `/token` `400`
+    volume from `codex-mcp-client`; `grant_not_found` was not attributed to a specific client).
+    Next: if elevated retries persist, join `/token` `400`s by `$metadata.rayId` to check whether
+    `Hermes-Agent` changed client-ID form across the 1.x deploy, or record "no change" (server
+    rejects stale credentials correctly).
 - **Codex / Grok ergonomics ([item 4.1 RECORD.md](rounds/2026-11-16-next-phase/items/4.1/RECORD.md)):**
   Codex often relied on the catalogue line alone and sent `execute` without `code` in 3/24 rows.
   Test a stronger first instruction line or catalogue argument hint only as a measured
@@ -662,19 +649,26 @@ Done when: each bullet has a merged fix or a recorded "no change" decision.
 
 ### Explain the soft-empty and skipped-write anomalies from the production read
 
-From round item 3.1:
+From round item 3.1 and the
+[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
+(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`):
 
-- `lumenloop.get_scf_submissions` and `scout.getRepoTrust` returned soft-empty on most calls. Check
-  triggering arguments via live probes (query text is not logged) and whether hints should suggest a
-  broader call.
-- Many `artifact_write` events logged `ok = false` (skipped writes log `skipped`; thrown writes log
-  `errorName`).
+- **`artifact_write` `ok = false` (resolved — no change needed):** zero `/mcp` write failures in
+  this window, zero `size-cap` skips, and zero thrown errors (`errorName` absent). Every `ok = false`
+  event occurred on `/playground/chat` with `skipped = "unavailable"`, by design because
+  `src/demo/tools.ts:461` calls `(opts.runExecute ?? getRunner(env))(args.code)` without
+  `context.artifactOwner`, hitting `src/executor/run.ts:547, 597-604` (API-key `/mcp` calls are
+  also ownerless at `src/server.ts:81-83`). Documented in
+  `.agents/skills/cloudflare-observability-review/SKILL.md` under Measurement traps.
+- **Soft-empty `op` calls (still open):** `lumenloop.get_scf_submissions` remained the dominant
+  `soft-empty` operation server-wide and `scout.getRepoTrust` still returned `soft-empty` on a
+  meaningful minority of calls (`caveat` is emitted only on `outcome = "ok"` by design in
+  `src/executor/providers.ts`).
 
-Next: read `skipped` and `errorName` in the 2026-11-25 Workers Logs session ("Decide the `execute`
-timeout from one more Workers Logs read"), and sample soft-empty `op` events by operation and
-`caveat`.
+Next: check triggering arguments for `lumenloop.get_scf_submissions` and `scout.getRepoTrust` via
+live probes (query text is not logged) and decide whether hints should suggest a broader call.
 
-Done when: each anomaly has a cause and a merged fix or recorded "no change" decision.
+Done when: the soft-empty item has a cause and a merged fix or recorded "no change" decision.
 
 ### Fix the `getChangelog` ranking trap for release questions
 
@@ -699,37 +693,20 @@ R35).
 Done when: the trap is fixed via a gated general change, and either the four probes pass or Owner
 decision 2 leaves release data upstream and the request is filed in `improvements/`.
 
-## Authentication follow-ups
-
-### Watch sign-in rejects after the oauth-provider 1.x deploy
-
-Deploy `9f01ae3e` (#484, 2026-11-18,
-[DESIGN.md](rounds/2026-11-16-next-phase/items/7.3/pr4-oauth/DESIGN.md)) switched to per-origin
-providers (`<origin>/mcp`), a native-callback allowlist (`https`, loopback `http`, `claude:`,
-`cursor:`, `warp:`), `404` on root `/.well-known/oauth-protected-resource`, and dropped bare-origin
-grants (<10, all Devin CLI — accepted under 7.3 delegation). Immediate 150s post-deploy tail showed
-0 target rejects (one `token_not_found`).
-
-Next (priority 2, Workers Logs read once `workers-observability.write` or a scoped token is available; note the 2026-11-18 deploy window has rolled past 7-day retention, so record the trailing 7-day window dates): check for:
-
-- `auth_reject` with `redirect_refused:<scheme>` (missing native scheme in `NATIVE_REDIRECT_SCHEMES`,
-  `src/auth/redirects.ts`; ignore `http` and `other`). Add schemes by name only for real clients.
-- `oauth_error` with `grant_audience_unbound`, `token_audience_unbound`, or `invalid_target` beyond
-  the known bare-origin class.
-- `legacy_grant_resource_mismatch` and `resource_not_configured`.
-
-Denominator rule: auth logs only failures, so count `/authorize`, `/token`, and `/register` by
-status if platform rows are readable (see "Decide the `execute` timeout from one more Workers Logs
-read"); otherwise note rejects-only and run one positive control (fresh Claude Code sign-in via
-`claude:`).
-
-Rollback target: Worker version `fe3708cb` (storage-compatible; strands CIMD `private_key_jwt`
-clients).
-
-Done when: the 2026-11-25 read shows no unexplained rejects (recording exact window if slipped), or
-each is fixed or recorded.
-
 ## Observability and retention
+
+### Monitor cold-isolate memory terminations on `usage-health` alerts
+
+The Nov 28 `17:02:11Z` producer `exception` was a cold-isolate `Error: Worker exceeded memory
+limit.` surfacing while awaiting an `OAUTH_KV` lookup before Raven handler code ran (Nov 23
+expired unread; zero recurrences inside the trailing 7-day window — see
+[2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md)).
+
+Trigger: on any `usage-health` failed-invocation alert, read the producer trace in Workers Logs
+within 7 days; a second cold-isolate memory-limit termination starts a module-scope heap audit in
+`src/server.ts` and static catalog imports.
+
+Done when: triggered audit lands a fix, or trigger stays as a passive monitor.
 
 ### Keep 30 days of observability data, including queries and responses
 
@@ -809,10 +786,14 @@ CLI, [RECORD.md](rounds/2026-11-16-next-phase/items/4.1/RECORD.md)). ChatGPT and
 logins work on Mac and agentpc (checked 2026-11-17); Anthropic is API-key-only in OpenCode and
 excluded by rule.
 
-Trigger: OpenCode appears in the production user-agent read or a reported OpenCode failure. Then
-run the [`eval/EVALS.md#model-call-billing`](../eval/EVALS.md#model-call-billing) OpenCode OAuth
-probe first, rewrite [opencode-mac.md](rounds/2026-11-16-next-phase/items/4.1/briefs/opencode-mac.md)
-for ChatGPT, and run smoke-first under a cap. (The one allowed OpenCode use today is "Build a
+Trigger (**fired 2026-11-30**; awaits Owner decision 6): `opencode` appeared in the production
+user-agent read (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`,
+[2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md)) across `/mcp`, `/token`,
+`/register`, and `/.well-known/*` (both successful calls and `401`/`405` responses). Next (if
+Owner decision 6 runs the diagnostic): run the
+[`eval/EVALS.md#model-call-billing`](../eval/EVALS.md#model-call-billing) OpenCode OAuth probe
+first, rewrite [opencode-mac.md](rounds/2026-11-16-next-phase/items/4.1/briefs/opencode-mac.md) for
+ChatGPT, and run smoke-first under a cap. (The one allowed OpenCode use today is "Build a
 subscription second judge on OpenCode when a decision needs one".)
 
 Done when: triggered diagnostic completes or owner retires OpenCode support.
@@ -922,7 +903,7 @@ recurrences with case ID, stamp, and transcript.
 can reach them (hooks block this only where active; see `eval/qa/README.md`, "Searching without
 reading case text"). Moving them closes the hole (~30 references).
 
-Trigger (priority 4): after every dated run and follow-up merges and `systemctl --user list-timers`
+Trigger (priority 3): after every dated run and follow-up merges and `systemctl --user list-timers`
 on agentpc shows no `raven-dated` or `raven-watchdog` unit (dated scripts and
 `~/.local/share/raven-dated/` read current paths).
 
@@ -1056,17 +1037,30 @@ OpenAI domain challenge. Owner asked (2026-10-25) whether fewer would do. Answer
 
 Done when: owner accepts and ships a reviewed design note, or keeps the split and deletes this item.
 
-### Read the `skill_read` shape distribution
+### Close out `skill_read` measurement (`ideas/skill-discovery-without-bundling.md`)
 
 [`ideas/skill-discovery-without-bundling.md`](../ideas/skill-discovery-without-bundling.md) sets
-pre-registered decision rules for `skill_read.shape` and `id` (after 100 organic events or
-2026-09-30, now overdue). Workers Logs hold ≤7 days; if fewer than 100 organic events exist in that
-window, record the count and re-read later.
+pre-registered decision rules for `skill_read.shape` and `id`. The
+[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
+(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`, distinct from `skill_canary`)
+cleared the `>= 100` organic events threshold (both overall and on the 8 currently pinned
+`skills.stellar-dev.*` skills alone):
 
-Next (priority 2, Workers Logs session once `workers-observability.write` or a scoped token is available): run the `cloudflare-observability-review`
-calculation and apply the note's rules as written (do not paraphrase them here).
+- **Question 2 (`shape`) — closed (recorded in `ARCHITECTURE.md` §6):** combined `files`, `mixed`,
+  and `sections` reads decisively exceeded the `>= 25%` threshold (including under the worst-case
+  pinned `/mcp`-only bound); sections earn their place.
+- **Question 1 (`id`):** the most-read ID in the window was a partner skill subsequently retired by
+  ADR-0012; every currently pinned `skills.stellar-dev.*` skill was read at least once (zero
+  never-read pinned skills; tail volume is light), which does not motivate spending a full A/B to
+  delete the read surface. (Separately, zero `outcome = "error"` events occurred on pinned skills.)
 
-Done when: both questions are answered where the note specifies, and the note is deleted.
+Next (awaits Owner decision 7): once the owner confirms Question 1 closure, delete
+`ideas/skill-discovery-without-bundling.md`, remove its row from `ideas/README.md`, and update the
+`describe(...)` label in `test/executor-providers.test.ts:1760`.
+
+Done when: Question 1 is formally closed, `ideas/skill-discovery-without-bundling.md` is deleted,
+`ideas/README.md` is updated, and `test/executor-providers.test.ts:1760` no longer points to the
+deleted note.
 
 ### Measure long-horizon codegen with Raven installed
 
@@ -1133,6 +1127,18 @@ delete it here.
    and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
    deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
    and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
+6. **Run the OpenCode diagnostic after its fired trigger (`2026-11-30`).** `opencode` appeared in
+   live `/mcp`, `/token`, `/register`, and `/.well-known/*` traffic ("Keep OpenCode out of client
+   diagnostics"). Options: run the ChatGPT-backed smoke-first diagnostic under a cap (after the
+   `eval/EVALS.md#model-call-billing` OAuth probe), or keep OpenCode out of diagnostics and delete
+   the item. Safe default: not started until the owner chooses.
+7. **Close Question 1 of `ideas/skill-discovery-without-bundling.md` and delete the note.** Question
+   2 is closed (`ARCHITECTURE.md` §6 records that sections stay). Every currently pinned SDF skill
+   was read at least once in the 7-day window (the top-read ID in the window was a partner skill
+   since retired by ADR-0012). Options: close Question 1 ("keep the `skills.*` read surface; no
+   deletion A/B") and delete the idea note (`ideas/README.md`, `test/executor-providers.test.ts:1760`),
+   or keep the note open for a post-ADR-0012 follow-up read. Safe default: close Question 1 and
+   delete the note.
 
 Owner-blocked actions that already have an item (no decision needed here):
 

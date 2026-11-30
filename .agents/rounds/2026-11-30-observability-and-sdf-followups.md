@@ -43,6 +43,8 @@
 | Closeout docs, TODO, and round ledger | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file docs and records tier | `agentpc/t2r6` (`closeout-2026-11-30`) | `eval/qa/README.md`, `eval/EVALS.md`, `eval/qa/corpus/README.md`, `.agents/TODO.md`, this ledger | complete |
 | Closeout independent review | Claude Fable (`claude-fable-5-2`, high) — next best docs/records tier since Gemini Neon was the author; findings fact-checked by orchestrator | `agentpc/t2r7` | read-only independent review (`R1`, `R3`, `S1` adopted; `R2` clarified with both Mac and `agentpc` paths) | complete |
 | Unclipped `eval:partner-docs` & SDF owner rulings (A2, A3) | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file implementation/records tier | `partner-fix` (`eval/partner-docs-unclipped-and-sdf-rulings`) | `scripts/eval-partner-docs.mjs`, `test/partner-docs-eval.test.mjs`, `eval/partner-docs/README.md`, `eval/partner-docs/cases.schema.json`, `ecosystem-skills/README.md`, `research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md`, `.agents/TODO.md`, this ledger | complete |
+| Priority 2 full Workers Logs pass (`workers-observability.write`) | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file research/records tier, branch `docs/workers-logs-pass-2026-11-30` off `d855d374` | `agentpc/t2rq` (`workers-logs-pass`) | `.agents/rounds/2026-11-30-observability-and-sdf-followups.md`, `.agents/TODO.md`, `ideas/skill-discovery-without-bundling.md`, `ideas/README.md`, `ARCHITECTURE.md`, `.agents/skills/cloudflare-observability-review/SKILL.md` (plus private external evidence file) | complete |
+| Priority 2 Workers Logs pass independent review | Claude Fable (`claude-fable-5-2`, high) — docs/records review tier; Gemini Neon was author and Antigravity was orchestrator | `agentpc/t2s0` | read-only independent review (`B1`, `S1`–`S10`, `N1`–`N6`, `N8`–`N9` fact-checked against primary files and reconciled; `S5` intra-invocation `$metadata.requestId` joins verified valid and preserved) | complete |
 
 ## Ledger
 
@@ -217,19 +219,150 @@ The owner resolved all three remaining items under `## SDF-only skills follow-up
 - **`.agents/TODO.md`:** Deleted all three closed items and removed the now-empty
   `## SDF-only skills follow-ups` section.
 
+### 2026-11-30 — Priority 2 full Workers Logs pass (`workers-observability.write`)
+
+- **Window & method:** Exact trailing 7-day UTC window `2026-11-23T20:45:00Z` through
+  `2026-11-30T20:45:00Z` on `stellar-raven-codemode`, sliced into 14 × 12-hour windows via
+  read-only Cloudflare MCP (`/workers/observability/telemetry/query` and `/keys`). Every final
+  query used for the conclusions below ran at `abr_level = 1` (no ABR downsampling). Cost: USD 0
+  (0 model calls). Raw counts, percentages, Ray IDs / invocation IDs, single-request details,
+  user-agent counts, status-code counts, and the Nov 28 stack trace stay strictly outside the repo
+  in `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac
+  (synced from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`, Section 6).
+- **Task 1 — Row-type discovery, `EXECUTE_TIMEOUT_MS`, user-agent families, and cross-feed keys:**
+  - **Row-type discovery:** Confirmed three `$metadata.type` values (`cf-worker`, `cf-worker-event`,
+    `span`). On `cf-worker-event` (platform invocation rows), the request path field is
+    `$workers.event.path` (not `$workers.event.request.path`, which appears only on `cf-worker` app
+    JSON logs), alongside `$workers.wallTimeMs`, `$workers.outcome`, and
+    `$workers.event.request.headers.user-agent`. That schema split explains why earlier round item
+    3.1 filters combining `$metadata.type = "cf-worker-event"` with
+    `$workers.event.request.path = "/mcp"` returned zero rows. Also noted `$metadata.rayId` holds
+    the Cloudflare Ray ID (without colo), whereas `$metadata.requestId` holds the Workers
+    invocation ID (`faas.invocation_id`). Synced `.agents/skills/cloudflare-observability-review/SKILL.md`
+    in this PR.
+  - **`EXECUTE_TIMEOUT_MS` (`POST /mcp` past 59s) — Verdict: Keep `60s` (rate trade):** Almost all
+    `POST /mcp` invocations at or above 59s were long-lived `mcp-method: subscriptions/listen`
+    streams (`$workers.outcome = "canceled"`), which also explains the `canceled` volume in D1
+    `usage_receipts`. Excluding `subscriptions/listen`, calls near the 60s boundary were rare and
+    none came from Codex (`codex-mcp-client`); the boundary case observed was a client-cancelled
+    script of sequential slow upstream calls right before the 60s limit (showing the
+    client-cancel-before-structured-timeout hazard can occur, though rarely and not on Codex). Zero
+    completed `execute` or `demo-execute` events reached 50s, and zero `timeout` `errorName`s
+    occurred (`sandbox.errorName` was exclusively model-code errors: `ReferenceError`,
+    `SyntaxError`, `TypeError`, `other`). Keeping `60s` on rate grounds rather than tightening on a
+    rare event; closed "Decide the `execute` timeout from one more Workers Logs read" in
+    `.agents/TODO.md`.
+  - **User-agent families:**
+    - `copilot-cli`: **zero** `404` responses on `/mcp` or `/.well-known/*`; active successful
+      `POST /mcp` (`200`) and `/.well-known/oauth-protected-resource/mcp` (`200`) traffic (absent
+      in this window). Observed `/mcp` `404`s came from `undici`, not Copilot CLI.
+    - `grok-cli`: low-volume `POST /mcp` `401` responses with zero `POST /mcp` `200`s (no runaway
+      flood in this window, and low-volume `401`s alone cannot distinguish a retry loop from an
+      uncompleted OAuth sign-in; `grok-connectors-manager` and `Grok` `/token` succeeded).
+    - Browser consent CSRF: `auth_reject` (`303`, `CSRF token mismatch`) remained non-zero at very
+      low volume.
+    - External refresh-token retries: `/token` `400` errors matching `refresh-token-grant`
+      `client_mismatch` and `refresh_token_mismatch` came predominantly from `Hermes-Agent` (with
+      secondary `/token` `400` volume from `codex-mcp-client`; `grant_not_found` was not
+      attributed to a specific client).
+    - **`OpenCode` trigger fired:** `opencode` appeared in live `/mcp`, `/token`, `/register`, and
+      `/.well-known/*` traffic (both successful calls and `401`/`405` responses), firing the
+      trigger under "Keep OpenCode out of client diagnostics" and added as Owner decision 6 in
+      `.agents/TODO.md`.
+  - **Cross-feed keys (`recoveryHint`, `skipped`, `errorName`, soft-empty `op` caveats):**
+    - `recoveryHint`: emitted on the large majority of successful (`ok = true`) `execute` calls
+      (`conditional-alternatives` dominating, plus `detail-only` and `narrow-only`), and zero on
+      `ok = false` or zero-`ok`-operation runs — confirming the HackMeridian observation.
+    - `artifact_write`: **zero** `/mcp` write failures in this window, **zero** `size-cap` skips,
+      and **zero** thrown errors (`errorName` absent on all `ok = false` events). Every `ok = false`
+      event occurred on `/playground/chat` with `skipped = "unavailable"`, by design because
+      `src/demo/tools.ts:461` calls `(opts.runExecute ?? getRunner(env))(args.code)` without
+      `context.artifactOwner`, hitting `src/executor/run.ts:547, 597-604` (API-key `/mcp` calls
+      are also ownerless at `src/server.ts:81-83`). Anomaly resolved and documented in
+      `.agents/skills/cloudflare-observability-review/SKILL.md`.
+    - Soft-empty `op` & `caveat`: `lumenloop.get_scf_submissions` remained the dominant
+      `soft-empty` operation server-wide and `scout.getRepoTrust` still returned `soft-empty` on a
+      meaningful minority of calls. `caveat` (`no-rows`, `unverified-match`) is emitted only on
+      `outcome = "ok"` calls by design (`src/executor/providers.ts:576, 589-598`), never on
+      `soft-empty`.
+- **Task 2 — Sign-in rejects since `oauth-provider` 1.x deploy (`9f01ae3e`, `2026-11-18`):**
+  - The `2026-11-18` deploy window has rolled past 7-day Workers Logs retention; verified the
+    trailing 7-day window (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`) with platform
+    denominators readable across `/authorize`, `/callback`, `/register`, and `/token` (all showing
+    active successful traffic).
+  - `auth_reject`: **zero** `redirect_refused:<scheme>` events (no client blocked by
+    `NATIVE_REDIRECT_SCHEMES`). All observed reasons fell outside the pre-registered 1.x watch list
+    and were not individually attributed (`CSRF token mismatch`, `Invalid or expired state`,
+    `Missing code/state`, `State binding mismatch`, `access_denied`, `invalid_request`,
+    `unredirectable:CimdFetchError`, `unredirectable:invalid_request`; note CIMD is a 1.x path
+    with no pre-deploy baseline).
+  - `oauth_error`: **zero** `grant_audience_unbound`, **zero** `token_audience_unbound`, **zero**
+    `invalid_target`, **zero** `legacy_grant_resource_mismatch`, and **zero**
+    `resource_not_configured`. All observed errors fell outside the pre-registered 1.x watch list
+    (predominantly `refresh-token-grant` `client_mismatch` and `refresh_token_mismatch` — with
+    no pre-deploy baseline — plus missing-token, method-not-allowed, and malformed-request
+    classes).
+  - **Verdict:** **PASS on the pre-registered 1.x watch list.** Closed "Watch sign-in rejects after
+    the oauth-provider 1.x deploy" in `.agents/TODO.md` and carried the `Hermes-Agent` refresh
+    retry follow-up under the HackMeridian client-loop item.
+- **Task 3 — `skill_read` shape distribution (`ideas/skill-discovery-without-bundling.md`):**
+  - Confirmed `evt = "skill_canary"` is distinct (`ok = true` nearly continuously, with brief
+    transient `unreachable` availability noise early in the window prior to ADR-0012 pin
+    reduction).
+  - Sample size cleared the pre-registered **`>= 100` organic events** threshold across `/mcp` and
+    `/playground/chat`. The window straddled ADR-0012; even under the worst-case bound where every
+    Playground read and every `whole` read fell on the 8 currently pinned `skills.stellar-dev.*`
+    skills, the pinned `/mcp`-only sample still stays above `100` events and its non-`whole` share
+    stays far above `25%` (caveat: `skill_read` omits caller identity, so internal OAuth/Playground
+    reads cannot be separated from third-party organic reads).
+  - **Question 2 (`shape`) — Closed (recorded in `ARCHITECTURE.md` §6): sections earn their place.**
+    Combined `files`, `mixed`, and `sections` reads decisively exceeded the pre-registered `>= 25%`
+    threshold, with `whole` minimal.
+  - **Question 1 (`id`):** The most-read ID in the window was a partner skill subsequently retired
+    by ADR-0012. Every currently pinned `skills.stellar-dev.*` skill (`agentic-payments`, `assets`,
+    `cross-chain`, `dapp`, `data`, `smart-contracts`, `standards`, `zk-proofs`) was read at least
+    once (zero never-read pinned skills; tail volume is light). Broad use across the pinned set
+    does not motivate spending a full A/B to delete the read surface (added as Owner decision 7 in
+    `.agents/TODO.md` to close Question 1 and delete the idea note).
+  - **`ms` split by `from` & `outcome`:** Clear latency separation (`memo` near zero, `cache` tens
+    of ms median, `upstream` hundreds of ms median — higher than the earlier 61–80 ms baseline;
+    upstream timeout noise on a now-retired partner skill). **Zero** `outcome = "error"` events on
+    any currently pinned `skills.stellar-dev.*` skill (all observed errors were on now-retired
+    partner skills).
+- **Task 4 — Nov 28 `17:02:11Z` producer `exception`:**
+  - Confirmed as the only producer `exception` in the trailing 7-day window (matching D1
+    `usage_receipts`; the Nov 23 exception predated retention and expired unread).
+  - Cause: cold-isolate `Error: Worker exceeded memory limit.` surfacing while awaiting the OAuth
+    provider's `OAUTH_KV` token lookup, before any Raven application handler code ran (full trace
+    and stack frames remain in the private evidence file).
+  - **Verdict:** No recurrences within the 7-day window and zero lost tool responses; no immediate
+    hotfix needed. Added a passive monitor trigger under `## Observability and retention` in
+    `.agents/TODO.md` (a second cold-isolate memory-limit termination starts a module-scope heap
+    audit in `src/server.ts` and static catalog imports).
+
 ## Outcome
 
 - **`np-2.2a` / `agentpc/t2px`:** Archived (`agentpc:~/backups/raven-2026-11-30-np-2.2a.bundle`,
   SHA-256 `7512d03687dce23ea85e57e71c9584fa40ba8fd4da3a9fe91d82443d58a8bfe7`, `9f314acb == PR #580
   headRefOid`) with `agentpc` dated timers and `~/.local/state/raven-dated/` preserved.
-- **Priority 2 observability:** `npm run mcp-key` on `wrangler 4.164.0` PASS (closed in
+- **Priority 2 observability (completed):** `npm run mcp-key` on `wrangler 4.164.0` PASS (closed in
   `.agents/TODO.md`). Remote D1 `usage_receipts` confirmed healthy for Nov 23 and Nov 28–29 (both
-  isolated producer `exception`s, continuous canaries, zero collector write failures). Workers Logs
-  queries (`EXECUTE_TIMEOUT_MS`, `auth_reject`/`oauth_error`, `skill_read` shape, and Nov 28
-  `17:02:11Z` exception stack trace — recoverable until `2026-12-05T17:02Z`) remain open in
-  `.agents/TODO.md` Priority 2 pending `workers-observability.write` authorization. Raw private
-  figures stay outside the repo at
-  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (copied from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`).
+  isolated producer `exception`s, continuous canaries, zero collector write failures). Full
+  Workers Logs pass (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`) completed:
+  `EXECUTE_TIMEOUT_MS = 60s` kept on rate grounds and closed; `oauth-provider` 1.x watch list PASS
+  (zero `redirect_refused:<scheme>` and zero audience/resource `oauth_error`s) and closed;
+  `skill_read` Question 2 closed and recorded in `ARCHITECTURE.md` §6 ("sections earn their place"
+  — non-`whole` reads decisively above `>= 25%` on `>= 100` organic events, robust to pinned
+  `/mcp`-only traffic; every pinned SDF skill read at least once with zero errors, Question 1
+  closeout queued as Owner decision 7); Nov 28 `17:02:11Z` producer `exception` surfaced as a
+  cold-isolate `Error: Worker exceeded memory limit.` while awaiting an `OAUTH_KV` lookup before
+  application code ran (no hotfix needed; passive monitor added to `.agents/TODO.md`);
+  `artifact_write` `ok = false` resolved as by-design ownerless `skipped: "unavailable"`; `opencode`
+  presence in live user-agent traffic fired the OpenCode diagnostic trigger (Owner decision 6);
+  `.agents/skills/cloudflare-observability-review/SKILL.md` and `ideas/README.md` synced. Raw
+  private figures stay outside the repo at
+  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (synced
+  from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`, Section 6).
 - **SDF-only skills follow-ups (all closed; `## SDF-only skills follow-ups` removed from `.agents/TODO.md`):**
   - PR `#584` (`0f009b8c`) two-case repair closed.
   - `live-digest-supplement-v3` (PR `#586`, `c29ea5b6`; pre-merge `a8e0efe1`, Claude Fable reviewed)
