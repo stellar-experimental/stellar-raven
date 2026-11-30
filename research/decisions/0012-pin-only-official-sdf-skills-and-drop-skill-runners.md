@@ -124,7 +124,7 @@ whose expected card no longer resolves moves to `retiredCases` unchanged, and a 
 no longer resolves moves to `retired_forbidden_cards` on its case. The 19 retired cases had scored
 top-1 5, top-3 11, top-5 14, with 2 captures and 12 passes.
 
-The owner had not ruled on that rule when it was applied. `.agents/TODO.md` carries the review.
+The owner accepted this rule on 2026-11-30 ([2026-11-30 ledger](../../.agents/rounds/2026-11-30-observability-and-sdf-followups.md)).
 The pin guide (`ecosystem-skills/README.md`, "Frozen holdout rows") limits the rule to a confirmed,
 owner-approved exposure removal. A card that matches two or more entries, or none without an
 approved removal behind it, keeps the gate failing.
@@ -141,20 +141,26 @@ the previous manifest.
 
 ## Follow-ups this decision opened
 
-`.agents/TODO.md`, "SDF-only skills follow-ups", holds each with its done-when:
+All five follow-ups closed on 2026-11-30 ([2026-11-30 ledger](../../.agents/rounds/2026-11-30-observability-and-sdf-followups.md)):
 
-- Two QA battery cases name an unpinned OpenZeppelin skill as a surface, so
-  `npm run eval:qa:lint -- --stale --enforce-floors` fails until a `golden-truth` lane repairs or
-  retires them.
-- The holdout rule above needs the owner's review.
-- Nine upstream findings concern skills Raven no longer serves.
-- The digest QA supplement was written while the digest runner existed.
-- The partner-docs diagnostic has no paired run on its SDF-only baseline.
+- Two QA battery cases naming an unpinned OpenZeppelin skill surface were repaired in PR `#584`
+  (`0f009b8c`).
+- The holdout retirement rule above was accepted by the owner on 2026-11-30 (retire frozen holdout
+  rows and forbidden cards strictly on confirmed, owner-approved exposure removals; keep
+  unexpected or ambiguous bindings failing).
+- The nine upstream findings on unpinned skill sources (`sk-004`, `sk-005`, `sk-007`, `sk-030`,
+  `sk-014`, `sk-015`, `sk-022`, `sk-025`, `sk-029`) stay passively as `reported-upstream` courtesy
+  reports with no upstream comments (owner ruling, 2026-11-30).
+- The digest QA supplement was updated to `live-digest-supplement-v3` in PR `#586` (`c29ea5b6`).
+- The partner-docs diagnostic was live-verified against the SDF-only baseline and updated
+  (owner-approved, 2026-11-30) to score each baseline source separately and unclipped with host
+  footers stripped.
 
 The partner-docs diagnostic used two OpenZeppelin skills as its current-Raven baseline for five
 cases. All five now read `stellarDocs.search_docs`, and the suite, smart-account, and RWA cases
-compose it with allowlisted pinned SDF skill reads (`SKILL_READ_IDS`,
-`scripts/eval-partner-docs.mjs`), because the SDF skills are a primary source for those topics.
+pair it with allowlisted pinned SDF skill reads (`SKILL_READ_IDS`,
+`scripts/eval-partner-docs.mjs`), each executed separately and union-scored unclipped because the
+SDF skills are a primary source for those topics.
 
 ## Reopening
 
