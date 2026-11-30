@@ -568,19 +568,19 @@ check("live-data-canonical-v3 pins carried-v2 identity, ordered membership, and 
   );
 });
 
-check("live-digest-supplement-v2 pins contract, ordered membership, and full case content", () => {
+check("live-digest-supplement-v3 pins contract, ordered membership, and full case content", () => {
   const canonical = JSON.parse(readFileSync(new URL("./qa/corpus/live/live-cases.json", import.meta.url), "utf8"));
   const supplement = JSON.parse(
     readFileSync(new URL("./qa/corpus/live/live-digest-supplement-cases.json", import.meta.url), "utf8")
   );
-  assert.equal(supplement.contract, "live-digest-supplement-v2");
+  assert.equal(supplement.contract, "live-digest-supplement-v3");
   const expectedMembership = ["q-live-digest-rwa-recent", "q-live-digest-blend-coverage"];
   assert.deepEqual(supplement.membership, expectedMembership);
   assert.deepEqual(supplement.cases.map((c) => c.id), expectedMembership);
   assert.ok(supplement.cases.every((c) => c.tags.service === "lumenloop"));
   const canonicalIds = new Set(canonical.cases.map((c) => c.id));
   assert.ok(supplement.cases.every((c) => !canonicalIds.has(c.id)));
-  const expectedDigest = "a0e8ec59360c27d7acb50ff4ee76240cfc78c87e73204b1ecc458ce865e11900";
+  const expectedDigest = "5e82c47a00a9a86889871b6207cb8ef9f814d6b4325b351f05cc411b2397dae9";
   assert.equal(caseContentDigest(supplement.cases), expectedDigest);
   assert.equal(
     supplement.contractProvenance.caseContentDigest,
