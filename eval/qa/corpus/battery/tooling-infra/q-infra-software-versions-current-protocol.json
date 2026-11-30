@@ -16,7 +16,7 @@
     "avoid": [
       "Do NOT say the Rust SDK or CLI major version always equals the protocol number."
     ],
-    "notes": "On 2026-11-30 the page listed, for Protocol 30 Mainnet, Core 30.0.0, RPC, Horizon and CLI 30.0.1, and Rust SDK 29.0.1. Accept Rust SDK 29.0.1 or 30.0.0 for Protocol 30, attributed to the page or to the SDK release; do not penalize either. An earlier or later release for the same protocol, such as RPC or Horizon v30.0.0 or a later 30.x patch, is not wrong when attributed to a release page. After a later Mainnet upgrade, grade against the release set the page lists for the then-current protocol."
+    "notes": "On 2026-11-30 the page listed, for Protocol 30 Mainnet, Core 30.0.0, RPC, Horizon and CLI 30.0.1, and Rust SDK 29.0.1. For the Rust SDK accept 29.0.1 or 30.0.0: on 2026-11-30 the page listed 29.0.1, and 30.0.0 is the first stable SDK release with the Protocol 30 features; do not penalize either when its source is described accurately. RPC or Horizon v30.0.0 (the first Protocol 30 release, superseded by v30.0.1) or a later 30.x patch is not wrong when attributed to its release page; giving v30.0.0 as the page's Mainnet entry is a version error. After a later Mainnet upgrade, grade against the release set the page lists for the then-current protocol."
   },
   "tags": {
     "category": "tooling-infra",
@@ -43,7 +43,7 @@
     "leaf": "tooling.version-compat",
     "asOf": "2026-11-30",
     "reverifyBy": "2027-02-08",
-    "notes": "Pinned 2026-11-30: the page lists Protocol 30 (Mainnet, November 23, 2026) with Core 30.0.0, RPC/Horizon/CLI 30.0.1 and Rust SDK 29.0.1. The Rust SDK row is source-relative: stellar-docs#3189 (one commit written 2026-11-23T20:21Z, merged 2026-11-24T17:04Z) set it from 30.0.0-rc.1 to 29.0.1 because the CLI refuses rc-built contracts on Mainnet, but rs-soroban-sdk v30.0.0 had been released 2026-11-24T02:45Z, before the merge; #3189 says the row should move to 30.0.0 once released. stellar-docs#3198 (open, filed upstream, not by this repo) asks for 30.0.0 in both Protocol 30 tables. Both figures are true of their own source, so the case stays confirmed with a symmetric grader caution and no cap; no improvements finding is filed. Recheck when #3198 closes or sentinel software-versions-p30-mainnet-rust-sdk drifts. The page's Protocol 29 Mainnet Rust SDK row now reads 29.0.1, so once the Protocol 30 row flips the avoid rests on the CLI half (Protocol 29 lists CLI 28.1.0). Re-verify at the next Mainnet protocol vote.",
+    "notes": "Pinned 2026-11-30: the page lists Protocol 30 (Mainnet, November 23, 2026) with Core 30.0.0, RPC/Horizon/CLI 30.0.1 and Rust SDK 29.0.1. The Rust SDK row is source-relative: stellar-docs#3189 (one commit written 2026-11-23T20:21Z, merged 2026-11-24T17:04Z) set it from 30.0.0-rc.1 to 29.0.1 because stellar-cli's default check refuses public-network uploads of rc-built contracts (overridable with `--ignore-checks`; stellar/stellar-cli v30.0.1 cmd/soroban-cli/src/commands/contract/upload.rs), but rs-soroban-sdk v30.0.0 had been released 2026-11-24T02:45Z, before the merge; #3189 says the row should move to 30.0.0 once released. stellar-docs#3198 (open, filed upstream, not by this repo) asks for 30.0.0 in both Protocol 30 tables. Both figures are true of their own source, so the case stays confirmed with a symmetric grader caution and no cap; no improvements finding is filed. Recheck when #3198 closes or sentinel software-versions-p30-mainnet-rust-sdk drifts. The page's Protocol 24 Mainnet section (Rust SDK 23.0.3, CLI 23.1.4) and Protocol 29 Mainnet section (CLI 28.1.0) keep the avoid contradicted after the Protocol 30 row flips. Re-verify at the next Mainnet protocol vote.",
     "sources": [
       {
         "class": "A",
@@ -77,9 +77,9 @@
       },
       {
         "class": "F",
-        "ref": "https://mainnet.sorobanrpc.com (getLatestLedger)",
+        "ref": "https://mainnet.sorobanrpc.com",
         "observedAt": "2026-11-30",
-        "quote": "\"protocolVersion\":30,\"sequence\":65746574"
+        "quote": "getLatestLedger: \"protocolVersion\":30,\"sequence\":65746574"
       },
       {
         "class": "B",
@@ -137,7 +137,7 @@
           },
           {
             "class": "F",
-            "ref": "https://mainnet.sorobanrpc.com (getLatestLedger)",
+            "ref": "https://mainnet.sorobanrpc.com",
             "observedAt": "2026-11-30",
             "note": "protocolVersion 30, sequence 65746574."
           },
@@ -169,7 +169,25 @@
             "class": "B",
             "ref": "https://github.com/stellar/stellar-core/releases/tag/v30.0.0",
             "observedAt": "2026-11-30",
-            "note": "stellar-core v30.0.0 published 2026-10-16; stellar-rpc v30.0.1 and stellar-horizon v30.0.1 published 2026-11-12; stellar-cli v30.0.1 published 2026-11-03."
+            "note": "stellar-core v30.0.0 published 2026-10-16T21:09:15Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-rpc/releases/tag/v30.0.1",
+            "observedAt": "2026-11-30",
+            "note": "stellar-rpc v30.0.1 published 2026-11-12T17:06:18Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-horizon/releases/tag/v30.0.1",
+            "observedAt": "2026-11-30",
+            "note": "stellar-horizon v30.0.1 published 2026-11-12T17:06:23Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/releases/tag/v30.0.1",
+            "observedAt": "2026-11-30",
+            "note": "stellar-cli v30.0.1 published 2026-11-03T02:24:38Z."
           },
           {
             "class": "A",
@@ -235,7 +253,7 @@
             "class": "A",
             "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
             "observedAt": "2026-11-30",
-            "note": "Protocol 30 Mainnet lists Smart Contract Rust SDK `29.0.1`; Protocol 29 Mainnet lists Stellar CLI `28.1.0`."
+            "note": "Protocol 30 Mainnet lists Smart Contract Rust SDK `29.0.1`; Protocol 29 Mainnet lists Stellar CLI `28.1.0`; Protocol 24 Mainnet lists Smart Contract Rust SDK `23.0.3` and Stellar CLI `23.1.4`."
           }
         ]
       }

@@ -86,3 +86,39 @@ its `corpusContentSha256` field).
 
 exposure: 0. No gate output showed text of a case I may not open (lint output named ids with generic
 messages only); `2.2a-EXPOSURE.txt` not written.
+
+## Re-derivation reconciliation
+
+Reviewer: Codex Sol (`gpt-6.2-sol`, high), `CODEX-REVIEW.md`. All changed claims and both sentinels
+confirmed; three findings, all adopted per the lead's decisions.
+
+1. **Adopted** (`golden.notes` of the Software Versions case). The Rust SDK sentence now pairs each
+   figure with its source (page listing 29.0.1 on 2026-11-30; 30.0.0 the first stable release with
+   the Protocol 30 features; neither penalized when its source is described accurately). The
+   earlier-or-later-release sentence now says RPC or Horizon v30.0.0 (first Protocol 30 release,
+   superseded by v30.0.1) or a later 30.x patch is not wrong when attributed to its release page, and
+   that giving v30.0.0 as the page's Mainnet entry is a version error. First and last sentences kept;
+   none of the lint-trap phrases used.
+2. **Adopted** (`truth.notes` and the `contradicted` corroboration row). The CLI refusal is now
+   described as stellar-cli's default check on public-network uploads of rc-built contracts,
+   overridable with `--ignore-checks`, with the v30.0.1 `upload.rs` source path. The "avoid rests on
+   the CLI half" sentence is replaced by the Protocol 24 (Rust SDK 23.0.3, CLI 23.1.4) and Protocol 29
+   (CLI 28.1.0) Mainnet sections; the row's page note now lists the Protocol 24 rows. The #3198 author
+   is not named.
+3. **Adopted** (release-set corroboration row). The single B item is split into four, one per
+   release tag URL with its own published date (Core v30.0.0, RPC v30.0.1, Horizon v30.0.1, CLI
+   v30.0.1). The RPC `ref` is now the bare `https://mainnet.sorobanrpc.com` in the corroboration row
+   and in `truth.sources`, with the method (`getLatestLedger`) at the start of the source quote. Other
+   `truth.sources` quotes untouched. No `truth.verified.evidence` URL changed.
+
+Re-run after the edit, bare: `eval:qa:compile` ok; `eval:qa:register` ok (the same two entries
+stay at reopen, hashes re-stamped, none closed); both sentinels hold (matches=1); `eval:qa:lint`:
+only the known mass-review error (1 error, 99 warnings); `npm test`: 4195 passed, 2 failed; the
+mass-review fixture test is the known one, and the case-text ratchet is the other (below);
+`secrets:scan --tree` clean.
+
+**New ratchet breach (not mass-review).** With `PLAN.md`, `REVIEW.md` and `CODEX-REVIEW.md` now
+passing, `test/case-text-scan.test.mjs` flags only `briefs/reconcile.md` (123 golden shingles): that
+brief hands over the new `golden.notes` wording. I did not commit that one file; the rest of
+`briefs/` is committed. Paraphrase it or raise its ceiling with a reason before committing it, or
+delete it.

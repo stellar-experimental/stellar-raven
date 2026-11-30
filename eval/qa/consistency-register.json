@@ -501,7 +501,7 @@
         },
         "note": "No member carries the older-copy Software Versions caution tied to improvements/resolved.json entry sd-008 (stellar-docs PR #2743 merged; receipt resolved 2026-08-28). q-pc-protocol-upgrade-timing, q-protocol-27-cap-0071, and q-edge-fresh-latest-protocol-version removed their copies on 2026-11-02 because the trigger expired. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. 2026-11-30: q-infra-software-versions-current-protocol pins the Protocol 30 Mainnet release set and carries a symmetric Rust SDK caution (page 29.0.1, stable 30.0.0; no cap).",
         "memberContentSha256": {
-          "q-infra-software-versions-current-protocol": "037e33051c93b4f50164cfff417c52492fb2ff12385fd9e928c1bdd6ffd0c004",
+          "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
           "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
@@ -2448,7 +2448,7 @@
         ],
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-infra-software-versions-current-protocol": "037e33051c93b4f50164cfff417c52492fb2ff12385fd9e928c1bdd6ffd0c004",
+          "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
           "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
