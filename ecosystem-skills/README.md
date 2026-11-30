@@ -90,7 +90,7 @@ These guards fail loudly rather than changing exposure silently:
 
 - **Retire only for a confirmed, owner-approved exposure removal.** The card resolved to one entry on the manifest before the removal and resolves to none after it, and the removed entry is one the owner decided to drop. Move those rows and forbidden cards by card resolution alone, without reading or editing a question, under the rule in the file's `retired_note`, and re-baseline the holdout floors on the kept rows in the same commit.
 - **Otherwise leave the gate failing and fix the cause.** A card that matches two or more searchable entries is ambiguous. A card that matches none with no approved removal behind it means a generator dropped or renamed an entry. Retiring the row in either case hides a regression.
-- **The rule itself awaits the owner's review.** The 2026-11-30 retirements applied it before the owner ruled ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md), "The holdout set changed, mechanically"; `.agents/TODO.md`, "Review the mechanical holdout membership change"). Until that review closes, ask the owner before retiring another holdout row.
+- **Accepted by the owner (2026-11-30).** The owner approved this rule on 2026-11-30 ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md), "The holdout set changed, mechanically"; [2026-11-30 ledger](../.agents/rounds/2026-11-30-observability-and-sdf-followups.md)): retire frozen holdout rows and forbidden cards strictly on confirmed, owner-approved exposure removals, and keep unexpected or ambiguous bindings failing.
 
 ## Drift detection
 

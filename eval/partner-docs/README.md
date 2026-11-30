@@ -10,9 +10,15 @@ Reuse the running local Raven server and substitute its bound URL (omitting `--r
 npm run eval:partner-docs -- --raven-url http://localhost:8787/mcp
 ```
 
-[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops, `scout.searchResearch`, and allowlisted pinned SDF skill reads composed in one `execute` call), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
+[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops, `scout.searchResearch`, and allowlisted pinned SDF skill reads executed separately per source and union-scored unclipped), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
 
-A skill source is an exact `skills.stellar-dev.*` skill or section id from `SKILL_READ_IDS`, read with `codemode.skill.read`. The OpenZeppelin suite, smart-account, and RWA cases compose one with Docs, because the pinned SDF skills are a primary source for those topics (`eval/plan/coverage-rules.json`, `openzeppelin`). A baseline without them overstates the candidate's advantage. List a narrow section read first and a whole skill or large companion last: `execute` clips its result at the model boundary (`EXECUTE_MODEL_BOUNDARY_MAX_TOKENS`), and text past the clip is not scored.
+A skill source is an exact `skills.stellar-dev.*` skill or section id from `SKILL_READ_IDS`, read with `codemode.skill.read`. The OpenZeppelin suite, smart-account, and RWA cases compose one with Docs, because the pinned SDF skills are a primary source for those topics (`eval/plan/coverage-rules.json`, `openzeppelin`). A baseline without them overstates the candidate's advantage.
+
+## Baseline scoring
+
+Each baseline source runs in its own `execute` call and evaluates `matchFacts` inside the sandbox over the full unclipped source payload (`data` for `{ ok: true, data }` envelopes; empty string for routine `soft-empty` envelopes; non-soft-empty `{ ok: false }` envelopes count as baseline errors). Keeping scoring in-sandbox preserves the Worker's `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` limit unchanged while preventing silent 24k truncation from dropping later sources or large skill/docs payloads.
+
+Host-appended footers (`--- SOURCE BASIS ---`, `--- SOURCE METADATA ---`, `--- CANDIDATE EVIDENCE ---`, `CORROBORATION_GUARD`, `--- EVIDENCE CHECKPOINT ---`, etc.) are stripped by `stripHostFooters` before parsing or scoring host-returned text so policy prose (such as `"its post-mortem"` in `CORROBORATION_GUARD`) cannot trigger spurious fact matches. Each row records per-source `rawChars` and `exceeds24k` in `baseline.sources`, and the summary reports `baselineSourcesExceeding24k`, so clipping pressure stays visible. Matched facts are unioned across all sources in the case's `baseline` array; any source error marks the case `score: null` and the retrieval gate `inconclusive`.
 
 ## Fetch boundaries
 

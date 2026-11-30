@@ -28,7 +28,7 @@
           },
           "question": { "type": "string", "minLength": 1 },
           "baseline": {
-            "description": "Sources the current-Raven arm composes in one execute run, union-scored the same way the candidate arm unions candidateUrls. An array because a single call measures arity, not coverage.",
+            "description": "Sources the current-Raven arm executes separately (one execute call per source) and union-scores unclipped, the same way the candidate arm unions candidateUrls. An array because a single call measures arity, not coverage.",
             "type": "array",
             "minItems": 1,
             "items": {

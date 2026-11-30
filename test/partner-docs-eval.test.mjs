@@ -13,16 +13,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  MODEL_BOUNDARY_MAX_CHARS,
   PHASE1_MIN_INDEPENDENT_CASES,
   SKILL_READ_IDS,
   allowedCandidateUrl,
-  baselineCode as buildBaselineCode,
+  baselineScripts,
+  evaluateBaseline,
   matchFacts,
   parseSseJson,
   resolvedCommitForUrl,
+  scoreHostText,
+  stripHostFooters,
   summarize,
   validateSuite
 } from "../scripts/eval-partner-docs.mjs";
+import { CORROBORATION_GUARD } from "../src/policy/corroboration.ts";
 
 const passingScore = { matched: 1, total: 1, recall: 1, detail: [] };
 const losingScore = { matched: 0, total: 1, recall: 0, detail: [] };
@@ -166,7 +171,7 @@ describe("partner docs eval harness", () => {
     })).toThrow(/non-empty array/);
   });
 
-  it("composes every baseline source in one execute run, like the candidate arm unions its pages", () => {
+  it("emits one separate unclipped execute script per baseline source (never combined in Promise.all)", () => {
     const suite = validateSuite(JSON.parse(readFileSync(new URL("../eval/partner-docs/cases.json", import.meta.url), "utf8")));
     const alchemy = suite.cases.filter((testCase) => testCase.partner === "alchemy");
 
@@ -177,11 +182,16 @@ describe("partner docs eval harness", () => {
     }
 
     // Scout takes q/limit; reusing the stellarDocs envelope would silently mis-page it.
-    const composed = buildBaselineCode(suite.cases.find((testCase) => testCase.id === "alchemy-stellar-data-overview"));
-    expect(composed).toContain("Promise.all([");
-    expect(composed).toContain("scout.searchResearch({ q:");
-    expect(composed).not.toContain("scout.searchResearch({ query:");
-    expect(composed).toContain("stellarDocs.search_rpc_horizon_data_docs({ query:");
+    const scripts = baselineScripts(suite.cases.find((testCase) => testCase.id === "alchemy-stellar-data-overview"));
+    expect(scripts).toHaveLength(2);
+    for (const { code } of scripts) {
+      expect(code).not.toContain("Promise.all([");
+    }
+    const docsScript = scripts.find(({ source }) => source.id === "stellarDocs.search_rpc_horizon_data_docs");
+    const scoutScript = scripts.find(({ source }) => source.id === "scout.searchResearch");
+    expect(docsScript?.code).toContain("stellarDocs.search_rpc_horizon_data_docs({ query:");
+    expect(scoutScript?.code).toContain("scout.searchResearch({ q:");
+    expect(scoutScript?.code).not.toContain("scout.searchResearch({ query:");
   });
 
   it("reads only allowlisted pinned SDF skill ids, each an exact catalog entry", () => {
@@ -203,12 +213,13 @@ describe("partner docs eval harness", () => {
       testCase.baseline.filter((source) => source.type === "skill").map((source) => source.id)));
     expect(used).toEqual(SKILL_READ_IDS);
 
-    // OpenZeppelin cases with primary SDF skill material compose it with Docs in the same run.
+    // OpenZeppelin cases with primary SDF skill material emit separate per-source scripts for each skill and Docs.
     const smartAccount = suite.cases.find((testCase) => testCase.id === "openzeppelin-smart-account");
-    const composed = buildBaselineCode(smartAccount);
-    expect(composed).toContain('codemode.skill.read("skills.stellar-dev.dapp#file:smart-accounts.md")');
-    expect(composed).toContain('codemode.skill.read("skills.stellar-dev.smart-contracts")');
-    expect(composed).toContain("stellarDocs.search_docs({ query:");
+    const scripts = baselineScripts(smartAccount);
+    expect(scripts).toHaveLength(3);
+    expect(scripts[0].code).toContain('codemode.skill.read("skills.stellar-dev.dapp#file:smart-accounts.md")');
+    expect(scripts[1].code).toContain("stellarDocs.search_docs({ query:");
+    expect(scripts[2].code).toContain('codemode.skill.read("skills.stellar-dev.smart-contracts")');
 
     for (const id of [
       "skills.openzeppelin-stellar.setup-stellar-contracts",
@@ -220,6 +231,175 @@ describe("partner docs eval harness", () => {
         cases: [{ ...smartAccount, baseline: [{ type: "skill", id }] }]
       }), id).toThrow(/unsupported baseline/);
     }
+  });
+
+  it("strips host-appended footers before matchFacts so CORROBORATION_GUARD never matches POST", () => {
+    // Regression guard: CORROBORATION_GUARD contains "its post-mortem", which normalizes to "post mortem".
+    expect(CORROBORATION_GUARD).toContain("its post-mortem");
+    expect(matchFacts(CORROBORATION_GUARD, [["POST"]]).matched).toBe(1);
+
+    const body = '{"ok":true,"data":{"hits":[{"title":"balances"}]}}';
+    const withSourceBasis = `${body}\n--- SOURCE BASIS ---\nshape: object\n\n--- CANDIDATE EVIDENCE ---\nThis run used 1 research call(s). ${CORROBORATION_GUARD}`;
+    const withSourceMetadata = `${body}\n--- SOURCE METADATA ---\nScout: observed 2026-11-30\n\n--- CANDIDATE EVIDENCE ---\n${CORROBORATION_GUARD}\n\n--- EVIDENCE CHECKPOINT ---\nInspect rows.`;
+    const withStandaloneGuard = `${body}\n\n${CORROBORATION_GUARD}`;
+
+    for (const raw of [withSourceBasis, withSourceMetadata, withStandaloneGuard]) {
+      expect(stripHostFooters(raw)).toBe(body);
+      expect(scoreHostText(raw, [["POST"], ["balances"]])).toMatchObject({
+        matched: 1,
+        total: 2,
+        detail: [
+          { alternatives: ["POST"], matched: false },
+          { alternatives: ["balances"], matched: true }
+        ]
+      });
+    }
+
+    // Escaped collision markers inside returned payload text are not host footers and stay intact.
+    const escapedPayload = '{"text":"--- SOURCE METADATA (result text) --- POST"}';
+    expect(stripHostFooters(escapedPayload)).toBe(escapedPayload);
+    expect(scoreHostText(escapedPayload, [["POST"]]).matched).toBe(1);
+  });
+
+  it("scores multi-source baselines separately and unclipped past 24k chars and records per-source diagnostics", async () => {
+    const testCase = {
+      id: "multi-source-large",
+      partner: "openzeppelin",
+      caseType: "page-derived",
+      question: "How do smart accounts and ecosystem tooling work?",
+      baseline: [
+        { type: "operation", id: "stellarDocs.search_docs" },
+        { type: "skill", id: "skills.stellar-dev.standards#file:ecosystem.md" },
+        { type: "operation", id: "scout.searchResearch" }
+      ],
+      candidateUrls: ["https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/index.mdx"],
+      facts: [["POST"], ["Governor"], ["Timelock Controller"], ["Fee Abstraction"]]
+    };
+
+    const pad = "x ".repeat(15_000); // 30,000 chars (> 24,000 model boundary)
+    const mockProviders = {
+      stellarDocs: {
+        search_docs: async () => ({
+          ok: true,
+          data: { results: [{ content: `${pad} Governor appears past 24k chars.` }] }
+        })
+      },
+      codemode: {
+        skill: {
+          read: async () => ({
+            ok: true,
+            data: { content: `${pad} Timelock Controller appears past 24k chars.` }
+          })
+        }
+      },
+      scout: {
+        // Routine soft-empty with hint prose mentioning "POST" — must score 0/4 and NOT error.
+        searchResearch: async () => ({
+          ok: false,
+          error: { kind: "soft-empty", message: "No hits", hint: "Try POST query terms" }
+        })
+      }
+    };
+
+    const executedScripts = [];
+    const executeFn = async (code) => {
+      executedScripts.push(code);
+      const fn = new Function("stellarDocs", "codemode", "scout", `return (${code})();`);
+      const value = await fn(mockProviders.stellarDocs, mockProviders.codemode, mockProviders.scout);
+      const serialized = JSON.stringify(value);
+      // Confirm the sandbox return value stays well below the 24k model boundary.
+      expect(serialized.length).toBeLessThan(1_000);
+      // Simulate host appending SOURCE METADATA + CANDIDATE EVIDENCE + CORROBORATION_GUARD ("its post-mortem").
+      return `${serialized}\n--- SOURCE METADATA ---\nCalls: 1\n\n--- CANDIDATE EVIDENCE ---\n${CORROBORATION_GUARD}`;
+    };
+
+    const baseline = await evaluateBaseline(testCase, executeFn);
+    expect(executedScripts).toHaveLength(3);
+    expect(baseline.error).toBeNull();
+    expect(baseline.score).toEqual({
+      matched: 2,
+      total: 4,
+      recall: 0.5,
+      detail: [
+        { alternatives: ["POST"], matched: false },
+        { alternatives: ["Governor"], matched: true },
+        { alternatives: ["Timelock Controller"], matched: true },
+        { alternatives: ["Fee Abstraction"], matched: false }
+      ]
+    });
+
+    // Per-source char/clip diagnostics are preserved in the output schema.
+    expect(baseline.sources).toHaveLength(3);
+    expect(baseline.sources[0]).toMatchObject({
+      type: "operation",
+      id: "stellarDocs.search_docs",
+      exceeds24k: true,
+      matched: 1,
+      total: 4,
+      error: null
+    });
+    expect(baseline.sources[0].rawChars).toBeGreaterThan(MODEL_BOUNDARY_MAX_CHARS);
+    expect(baseline.sources[1]).toMatchObject({
+      type: "skill",
+      id: "skills.stellar-dev.standards#file:ecosystem.md",
+      exceeds24k: true,
+      matched: 1,
+      total: 4,
+      error: null
+    });
+    expect(baseline.sources[1].rawChars).toBeGreaterThan(MODEL_BOUNDARY_MAX_CHARS);
+    expect(baseline.sources[2]).toMatchObject({
+      type: "operation",
+      id: "scout.searchResearch",
+      exceeds24k: false,
+      matched: 0,
+      total: 4,
+      error: null
+    });
+
+    const summary = summarize([{
+      caseType: "conflict",
+      baseline,
+      candidate: { score: passingScore, errors: [], documents: [] }
+    }]);
+    expect(summary.baselineSourcesExceeding24k).toBe(2);
+  });
+
+  it("marks baseline inconclusive if any source returns a non-soft-empty upstream error", async () => {
+    const testCase = {
+      id: "partial-source-error",
+      partner: "alchemy",
+      caseType: "page-derived",
+      question: "question",
+      baseline: [
+        { type: "operation", id: "stellarDocs.search_docs" },
+        { type: "operation", id: "scout.searchResearch" }
+      ],
+      candidateUrls: ["https://www.alchemy.com/docs/reference/page.md"],
+      facts: [["native"]]
+    };
+
+    let call = 0;
+    const baseline = await evaluateBaseline(testCase, async () => {
+      call++;
+      if (call === 1) {
+        return JSON.stringify({ ok: true, softEmpty: false, rawChars: 120, exceeds24k: false, matched: 1, total: 1, detail: [true] });
+      }
+      return JSON.stringify({ ok: false, errorKind: "error", errorMessage: "HTTP 502", rawChars: 64, exceeds24k: false });
+    });
+
+    expect(baseline.score).toBeNull();
+    expect(baseline.error).toContain("scout.searchResearch");
+    expect(baseline.error).toContain("HTTP 502");
+    expect(baseline.sources[0].error).toBeNull();
+    expect(baseline.sources[1].error).toContain("HTTP 502");
+    const summary = summarize([{
+      caseType: "conflict",
+      baseline,
+      candidate: { score: passingScore, errors: [], documents: [] }
+    }]);
+    expect(summary.baselineErrors).toBe(1);
+    expect(summary.retrievalAdmissionGate).toBe("inconclusive");
   });
 
   it("holds the phase-1 floor: independent cases are what admit the retrieval gate", () => {

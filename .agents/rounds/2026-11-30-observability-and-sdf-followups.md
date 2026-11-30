@@ -42,6 +42,7 @@
 | Live paired `eval:partner-docs` diagnostic | Gemini 4 Neon (`gemini-4-neon`, high) — default execution/measurement tier | `agentpc/t2r3` (`partner-docs-2026-11-30`) | read-only (zero tracked edits; local ephemeral `wrangler dev` at `6c93a3ad`) | complete |
 | Closeout docs, TODO, and round ledger | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file docs and records tier | `agentpc/t2r6` (`closeout-2026-11-30`) | `eval/qa/README.md`, `eval/EVALS.md`, `eval/qa/corpus/README.md`, `.agents/TODO.md`, this ledger | complete |
 | Closeout independent review | Claude Fable (`claude-fable-5-2`, high) — next best docs/records tier since Gemini Neon was the author; findings fact-checked by orchestrator | `agentpc/t2r7` | read-only independent review (`R1`, `R3`, `S1` adopted; `R2` clarified with both Mac and `agentpc` paths) | complete |
+| Unclipped `eval:partner-docs` & SDF owner rulings (A2, A3) | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file implementation/records tier | `partner-fix` (`eval/partner-docs-unclipped-and-sdf-rulings`) | `scripts/eval-partner-docs.mjs`, `test/partner-docs-eval.test.mjs`, `eval/partner-docs/README.md`, `eval/partner-docs/cases.schema.json`, `ecosystem-skills/README.md`, `research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md`, `.agents/TODO.md`, this ledger | complete |
 
 ## Ledger
 
@@ -183,6 +184,39 @@ Ran bare on `docs/2026-11-30-obs-and-sdf-followups` (all exited 0):
 | `npm run improvements:lint` | `improvements lint ok (80 findings)` |
 | `git diff --check` | clean (exit 0) |
 
+### 2026-11-30 — Owner rulings (A2, A3) and unclipped/footer-stripped `eval:partner-docs` update
+
+The owner resolved all three remaining items under `## SDF-only skills follow-ups` on 2026-11-30:
+
+- **A2 (Holdout retirement rule accepted):** Accepted the mechanical holdout retirement rule
+  strictly for confirmed, owner-approved exposure removals while keeping unexpected or ambiguous
+  bindings failing. Updated `ecosystem-skills/README.md` ("Frozen holdout rows") and
+  `research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md`.
+- **A3 (Nine unpinned-skill findings kept passively):** Keep `sk-004`, `sk-005`, `sk-007`, `sk-030`
+  (`lumenloop/lumenloop-skills`), `sk-014`, `sk-015`, `sk-022` (`OpenZeppelin/openzeppelin-skills`),
+  and `sk-025`, `sk-029` (`Trustless-Work/trustlesswork-skill`) passively as `reported-upstream`
+  courtesy reports with no upstream comments (`npm run improvements:lint` stays green).
+- **Unclipped, footer-stripped `eval:partner-docs` (`eval/partner-docs-unclipped-and-sdf-rulings`):**
+  - Updated `scripts/eval-partner-docs.mjs` so each baseline source executes in its own `execute`
+    call and scores `matchFacts` inside the sandbox over the unclipped source payload (keeping
+    `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` untouched), unions matched facts across sources, strips
+    host-appended footers (`--- SOURCE BASIS ---`, `--- SOURCE METADATA ---`,
+    `--- CANDIDATE EVIDENCE ---`, `CORROBORATION_GUARD`, etc.) via `stripHostFooters` before
+    parsing/scoring, and records per-source `rawChars` and `exceeds24k` in `row.baseline.sources`
+    (with `summary.baselineSourcesExceeding24k`). Updated `eval/partner-docs/README.md`,
+    `eval/partner-docs/cases.schema.json`, and `test/partner-docs-eval.test.mjs`.
+  - **Live paired verification (ephemeral local `wrangler dev`, USD 0 / 0 model calls, 0 remaining
+    `workerd` listeners):**
+    - `baselineCases: 12`, `baselineErrors: 0`, `fetchErrors: 0`, `independentCases: 4/4`,
+      `baselineSourcesExceeding24k: 14` (of 24 individual baseline sources).
+    - **Baseline recall:** `34/96` (`35.4%`) — 5 changed OZ cases `12/40` (`30.0%`), all 6 OZ
+      `14/48` (`29.2%`), all 6 Alchemy `20/48` (`41.7%`). Zero footer false matches (`["POST"]`
+      `matched: false` on both `alchemy-stellar-transfers` and `alchemy-stellar-balances`).
+    - **Candidate recall:** `95/96` (`99.0%`); **delta:** `+63.5 pp`; **W / T / L:** `11 / 1 / 0`;
+      **Phase 1 retrieval admission gate:** **PASS** (`shipDecision: "do-not-ship-runtime-adapter"`).
+- **`.agents/TODO.md`:** Deleted all three closed items and removed the now-empty
+  `## SDF-only skills follow-ups` section.
+
 ## Outcome
 
 - **`np-2.2a` / `agentpc/t2px`:** Archived (`agentpc:~/backups/raven-2026-11-30-np-2.2a.bundle`,
@@ -196,16 +230,19 @@ Ran bare on `docs/2026-11-30-obs-and-sdf-followups` (all exited 0):
   `.agents/TODO.md` Priority 2 pending `workers-observability.write` authorization. Raw private
   figures stay outside the repo at
   `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (copied from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`).
-- **SDF-only skills follow-ups:**
-  - PR `#584` (`0f009b8c`) two-case repair closed in `.agents/TODO.md`.
-  - `live-digest-supplement-v3` (PR `#586`, `c29ea5b6`; pre-merge `a8e0efe1`, Claude Fable reviewed) closed in `.agents/TODO.md`,
-    with live doc references synced in `eval/qa/README.md`, `eval/EVALS.md`, and
+- **SDF-only skills follow-ups (all closed; `## SDF-only skills follow-ups` removed from `.agents/TODO.md`):**
+  - PR `#584` (`0f009b8c`) two-case repair closed.
+  - `live-digest-supplement-v3` (PR `#586`, `c29ea5b6`; pre-merge `a8e0efe1`, Claude Fable reviewed)
+    closed, with live doc references synced in `eval/qa/README.md`, `eval/EVALS.md`, and
     `eval/qa/corpus/README.md`.
-  - Paired live `eval:partner-docs` at `6c93a3ad` recorded (`29/96` official combined clipped vs.
-    `34/96` unclipped body-only; 5 changed OZ cases `8/40` → `12/40`; candidate `95/96`; Phase 1
-    PASS `+63.5 pp`), leaving the clean owner decision on updating `scripts/eval-partner-docs.mjs`
-    in `.agents/TODO.md`.
-  - Holdout mechanical membership rule and nine upstream unpinned-skill findings remain open in
-    `.agents/TODO.md` for owner ruling.
+  - Holdout mechanical retirement rule accepted by owner on 2026-11-30 (A2;
+    `ecosystem-skills/README.md` and `ADR-0012` updated).
+  - Nine upstream findings on unpinned skill sources (`sk-004`, `sk-005`, `sk-007`, `sk-030`,
+    `sk-014`, `sk-015`, `sk-022`, `sk-025`, `sk-029`) kept passively as `reported-upstream`
+    courtesy reports with no upstream comments (A3).
+  - `scripts/eval-partner-docs.mjs` updated for separate per-source unclipped scoring and
+    host-footer stripping, with live paired verification PASS (`34/96` = `35.4%` baseline, 5 changed
+    OZ `12/40` = `30.0%`, candidate `95/96` = `99.0%`, `+63.5 pp`, `11/1/0`, `0` baseline errors,
+    `0` footer false matches, `14/24` sources `>24k`).
 - **Held/blocked items unchanged:** `workers-ai-provider` (blocked on `cs-010`), Docs/`getChangelog`
   routing fixes (held on zero holdout headroom), and OpenAI `0.1.2` (portal-gated).

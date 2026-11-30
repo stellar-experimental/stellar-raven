@@ -17,6 +17,28 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CASES_PATH = resolve(ROOT, "eval/partner-docs/cases.json");
 const MAX_DOC_BYTES = 256 * 1024;
 const DEFAULT_TIMEOUT_MS = 8_000;
+/** Matches DEFAULT_MAX_TOKENS * CHARS_PER_TOKEN (6000 * 4) in src/policy/truncate.ts. */
+export const MODEL_BOUNDARY_MAX_CHARS = 24_000;
+
+/**
+ * Host-appended footers added after the sandbox return value by src/executor/run.ts,
+ * src/policy/source-basis.ts, src/policy/evidence-checkpoint.ts, and src/mcp/tools.ts.
+ * Escaped collision markers (`--- SOURCE BASIS (result text) ---`) do not match.
+ */
+const HOST_FOOTER_PATTERNS = [
+  /(?:^|(?:\r?\n)+)--- (?:SOURCE BASIS|SOURCE METADATA|TRUNCATED|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|CANDIDATE EVIDENCE|PRIOR-ART CANDIDATES|EVIDENCE CHECKPOINT|console \(\d+ lines\)) ---(?:\r?\n| |$)/u,
+  /(?:^|(?:\r?\n)+)Audit, incident, governance and standards-authorship claims are fact only when Stellar Docs, a skill or a primary record a result returned\b/u
+];
+
+export function stripHostFooters(text) {
+  const raw = String(text ?? "");
+  let cut = raw.length;
+  for (const pattern of HOST_FOOTER_PATTERNS) {
+    const match = pattern.exec(raw);
+    if (match && match.index < cut) cut = match.index;
+  }
+  return raw.slice(0, cut);
+}
 
 /**
  * Phase 1 gate floor (`research/partner-doc-source-onboarding.md`): checks the independent-case
@@ -214,20 +236,161 @@ function baselineSourceCall(source, query) {
   throw new Error(`unsupported baseline source ${JSON.stringify(source)}`);
 }
 
+export function scoreHostText(text, facts) {
+  return matchFacts(stripHostFooters(text), facts);
+}
+
+/**
+ * Build a single-source execute script that evaluates `matchFacts` inside the sandbox on the
+ * unclipped payload and returns a compact summary. Running one source per execute call keeps the
+ * host's `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` limit untouched while preventing silent 24k clipping
+ * from erasing later sources or large skill/docs payloads.
+ */
+export function baselineSourceCode(source, question, facts) {
+  const query = JSON.stringify(question);
+  const call = baselineSourceCall(source, query);
+  return [
+    "async () => {",
+    `  ${normalizeText.toString()}`,
+    `  ${containsBoundedTerm.toString()}`,
+    `  ${matchFacts.toString()}`,
+    `  const payload = await (${call});`,
+    '  const raw = typeof payload === "string" ? payload : payload === undefined ? "undefined" : JSON.stringify(payload);',
+    '  const isErrorEnvelope = Boolean(payload && typeof payload === "object" && payload.ok === false);',
+    '  const errorKind = isErrorEnvelope ? (payload.error?.kind ?? "error") : null;',
+    '  const errorMessage = isErrorEnvelope ? (payload.error?.message ?? "upstream error") : null;',
+    `  const exceeds24k = raw.length > ${MODEL_BOUNDARY_MAX_CHARS};`,
+    '  if (isErrorEnvelope && errorKind !== "soft-empty") {',
+    "    return { ok: false, errorKind, errorMessage, rawChars: raw.length, exceeds24k };",
+    "  }",
+    '  const scorable = isErrorEnvelope && errorKind === "soft-empty"',
+    '    ? ""',
+    '    : payload && typeof payload === "object" && payload.ok === true && "data" in payload',
+    '      ? (typeof payload.data === "string" ? payload.data : JSON.stringify(payload.data))',
+    "      : raw;",
+    `  const score = matchFacts(scorable, ${JSON.stringify(facts)});`,
+    "  return {",
+    "    ok: true,",
+    '    softEmpty: errorKind === "soft-empty",',
+    "    rawChars: raw.length,",
+    "    exceeds24k,",
+    "    matched: score.matched,",
+    "    total: score.total,",
+    "    detail: score.detail.map((entry) => entry.matched)",
+    "  };",
+    "}"
+  ].join("\n");
+}
+
 /**
  * `baseline` is an array because the candidate arm already is: it union-scores every document in
  * `candidateUrls`. Scoring three concatenated partner pages against a single Raven call measured
  * arity, not coverage — and a conflict case is by construction unanswerable from one lane, on
- * either side. The emitted script composes its sources in ONE execute run, which is also how
- * Raven's own contract tells an agent to work.
+ * either side. Each baseline source runs in its own execute call and is union-scored unclipped.
  */
-export function baselineCode(testCase) {
-  const query = JSON.stringify(testCase.question);
+export function baselineScripts(testCase) {
   if (!Array.isArray(testCase.baseline) || testCase.baseline.length === 0) {
     throw new Error(`baseline must be a non-empty array: ${testCase.id}`);
   }
-  const calls = testCase.baseline.map((source) => baselineSourceCall(source, query));
-  return `async () => { const r = await Promise.all([${calls.join(", ")}]); return r; }`;
+  return testCase.baseline.map((source) => ({
+    source,
+    code: baselineSourceCode(source, testCase.question, testCase.facts)
+  }));
+}
+
+export function parseBaselineSourceResponse(rawResponse, facts) {
+  const body = stripHostFooters(rawResponse).trim();
+  let parsed;
+  try {
+    parsed = JSON.parse(body);
+  } catch (error) {
+    throw new Error(`invalid baseline JSON response: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (!parsed || typeof parsed !== "object" || typeof parsed.rawChars !== "number" || typeof parsed.exceeds24k !== "boolean") {
+    throw new Error("baseline response missing rawChars/exceeds24k diagnostics");
+  }
+  if (parsed.ok === false) {
+    throw new Error(`baseline source error (${parsed.errorKind ?? "error"}): ${parsed.errorMessage ?? "unknown"}`);
+  }
+  if (!Array.isArray(parsed.detail) || parsed.detail.length !== facts.length || parsed.detail.some((value) => typeof value !== "boolean")) {
+    throw new Error("baseline response detail does not match case fact count");
+  }
+  const detail = facts.map((alternatives, index) => ({ alternatives, matched: parsed.detail[index] }));
+  const matched = detail.filter((entry) => entry.matched).length;
+  return {
+    rawChars: parsed.rawChars,
+    exceeds24k: parsed.exceeds24k,
+    softEmpty: Boolean(parsed.softEmpty),
+    score: {
+      matched,
+      total: facts.length,
+      recall: facts.length ? matched / facts.length : 0,
+      detail
+    }
+  };
+}
+
+export async function evaluateBaseline(testCase, executeFn) {
+  const scripts = baselineScripts(testCase);
+  const sources = [];
+  const errors = [];
+  const unionMatched = Array.from({ length: testCase.facts.length }, () => false);
+
+  for (const { source, code } of scripts) {
+    try {
+      const rawResponse = await executeFn(code);
+      const parsed = parseBaselineSourceResponse(rawResponse, testCase.facts);
+      for (let i = 0; i < parsed.score.detail.length; i++) {
+        if (parsed.score.detail[i].matched) unionMatched[i] = true;
+      }
+      sources.push({
+        type: source.type,
+        id: source.id,
+        rawChars: parsed.rawChars,
+        exceeds24k: parsed.exceeds24k,
+        matched: parsed.score.matched,
+        total: parsed.score.total,
+        recall: parsed.score.recall,
+        error: null
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`${source.id}: ${message}`);
+      sources.push({
+        type: source.type,
+        id: source.id,
+        rawChars: null,
+        exceeds24k: null,
+        matched: null,
+        total: testCase.facts.length,
+        recall: null,
+        error: message
+      });
+    }
+  }
+
+  if (errors.length > 0) {
+    return {
+      source: testCase.baseline,
+      sources,
+      score: null,
+      error: errors.join("; ")
+    };
+  }
+
+  const detail = testCase.facts.map((alternatives, index) => ({ alternatives, matched: unionMatched[index] }));
+  const matched = detail.filter((entry) => entry.matched).length;
+  return {
+    source: testCase.baseline,
+    sources,
+    score: {
+      matched,
+      total: testCase.facts.length,
+      recall: testCase.facts.length ? matched / testCase.facts.length : 0,
+      detail
+    },
+    error: null
+  };
 }
 
 async function ravenExecute(ravenUrl, code, timeoutMs) {
@@ -272,7 +435,7 @@ export function validateSuite(suite) {
       || testCase.candidateUrls.some((url) => !allowedCandidateUrl(url, testCase.partner))) {
       throw new Error(`candidate URL outside allowlist: ${testCase.id}`);
     }
-    baselineCode(testCase);
+    baselineScripts(testCase);
   }
   return suite;
 }
@@ -284,6 +447,10 @@ export function summarize(rows) {
   const candidateMatched = rows.reduce((sum, row) => sum + row.candidate.score.matched, 0);
   const totalFacts = rows.reduce((sum, row) => sum + row.candidate.score.total, 0);
   const baselineFacts = available.reduce((sum, row) => sum + row.baseline.score.total, 0);
+  const baselineSourcesExceeding24k = rows.reduce(
+    (sum, row) => sum + (row.baseline.sources ?? []).filter((src) => src.exceeds24k === true).length,
+    0
+  );
   const wins = available.filter((row) => row.candidate.score.recall > row.baseline.score.recall).length;
   const regressions = available.filter((row) => row.candidate.score.recall < row.baseline.score.recall).length;
   const fetchErrors = rows.reduce((sum, row) => sum + row.candidate.errors.length, 0);
@@ -315,6 +482,7 @@ export function summarize(rows) {
     distinctFactGroups,
     baselineCases: available.length,
     baselineErrors,
+    baselineSourcesExceeding24k,
     totalFacts,
     baselineRecall,
     candidateRecall,
@@ -346,25 +514,15 @@ async function run(args) {
         errors.push(error instanceof Error ? error.message : String(error));
       }
     }
-    let baselineText = null;
-    let baselineError = null;
-    if (args.ravenUrl) {
-      try {
-        baselineText = await ravenExecute(args.ravenUrl, baselineCode(testCase), args.timeoutMs);
-      } catch (error) {
-        baselineError = error instanceof Error ? error.message : String(error);
-      }
-    }
+    const baseline = args.ravenUrl
+      ? await evaluateBaseline(testCase, (code) => ravenExecute(args.ravenUrl, code, args.timeoutMs))
+      : { source: testCase.baseline, sources: [], score: null, error: null };
     rows.push({
       id: testCase.id,
       partner: testCase.partner,
       caseType: testCase.caseType,
       question: testCase.question,
-      baseline: {
-        source: testCase.baseline,
-        score: baselineText === null ? null : matchFacts(baselineText, testCase.facts),
-        error: baselineError
-      },
+      baseline,
       candidate: {
         urls: testCase.candidateUrls,
         score: matchFacts(documents.map((doc) => doc.text).join("\n"), testCase.facts),
@@ -380,13 +538,15 @@ function printHuman(result) {
   console.log(`partner docs retrieval ${result.contract}`);
   for (const row of result.rows) {
     const baseline = row.baseline.score ? `${row.baseline.score.matched}/${row.baseline.score.total}` : "n/a";
+    const clipped = (row.baseline.sources ?? []).filter((src) => src.exceeds24k === true).length;
+    const clipNote = row.baseline.sources?.length ? ` (${clipped}/${row.baseline.sources.length} >24k)` : "";
     const candidate = `${row.candidate.score.matched}/${row.candidate.score.total}`;
-    console.log(`- ${row.id} [${row.caseType}]: Raven ${baseline}; candidate ${candidate}; errors=${row.candidate.errors.length}`);
+    console.log(`- ${row.id} [${row.caseType}]: Raven ${baseline}${clipNote}; candidate ${candidate}; errors=${row.candidate.errors.length}`);
   }
   const s = result.summary;
   console.log(`independent cases: ${s.independentCases}/${s.phase1MinIndependentCases} required`);
   console.log(`fact groups: ${s.totalFacts} scored, ${s.distinctFactGroups} distinct`);
-  console.log(`baseline recall: ${s.baselineRecall === null ? "n/a" : (100 * s.baselineRecall).toFixed(1) + "%"}`);
+  console.log(`baseline recall: ${s.baselineRecall === null ? "n/a" : (100 * s.baselineRecall).toFixed(1) + "%"} (sources >24k: ${s.baselineSourcesExceeding24k})`);
   console.log(`candidate recall: ${(100 * s.candidateRecall).toFixed(1)}%`);
   console.log(`retrieval admission: ${s.retrievalAdmissionGate}; headline QA: ${s.headlineQaGate}; ${s.shipDecision}`);
 }
@@ -412,6 +572,10 @@ function selfTest() {
   });
   assert.deepEqual(parseSseJson("event: message\ndata: {\"result\":{\"ok\":true}}\n\n"), { result: { ok: true } });
   assert.equal(matchFacts("posted data", [["POST"]]).matched, 0);
+  const guard = "Audit, incident, governance and standards-authorship claims are fact only when Stellar Docs, a skill or a primary record a result returned (the audit report itself) states them. Anything else, including a party's statement about itself (its own audit claim, its post-mortem, its marketing), is that source's claim.";
+  assert.equal(scoreHostText(`{"ok":true}\n--- SOURCE BASIS ---\n${guard}`, [["POST"]]).matched, 0);
+  assert.equal(scoreHostText(`{"ok":true}\n--- SOURCE METADATA ---\n\n--- CANDIDATE EVIDENCE ---\n${guard}`, [["POST"]]).matched, 0);
+  assert.equal(scoreHostText(`{"ok":true}\n\n${guard}`, [["POST"]]).matched, 0);
   const winningRow = (caseType) => ({
     caseType,
     baseline: { score: { matched: 0, total: 1, recall: 0, detail: [] }, error: null },

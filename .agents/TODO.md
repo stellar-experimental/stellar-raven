@@ -588,62 +588,6 @@ Re-exposure steps:
 
 Done when: re-exposed via steps 1–4, or owner decides to keep it removed and deletes this item.
 
-## SDF-only skills follow-ups
-
-The owner decided on 2026-11-30 to pin only the official SDF `stellar-dev` skills and to remove
-`codemode.skill.run` ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)).
-
-### Review the mechanical holdout membership change
-
-`eval/holdout-cases.json` is frozen and blind-authored. The routing run stops on a card that does
-not resolve, so the implementation lane retired 19 cases and moved 12 forbidden cards by card
-resolution alone, without reading a question (the file's `retired_note` states the rule; the 30
-kept cases grade identically before and after). The lane had no owner ruling on that rule.
-`ecosystem-skills/README.md` ("Frozen holdout rows") scopes the procedure to a confirmed,
-owner-approved exposure removal, keeps the gate failing for an ambiguous or unexplained binding,
-and asks for the owner's go-ahead on any further retirement until this review closes.
-
-Done when: the owner accepts the rule, or names another and the gate is re-baselined under it, and
-the guide's third bullet is replaced by the ruling.
-
-### Decide the nine upstream findings on unpinned skill sources
-
-`sk-004`, `sk-005`, `sk-007`, and `sk-030` (lumenloop/lumenloop-skills); `sk-014`, `sk-015`, and
-`sk-022` (OpenZeppelin/openzeppelin-skills); `sk-025` and `sk-029`
-(Trustless-Work/trustlesswork-skill) stay `reported-upstream`, and `improvements:lint` passes.
-Raven no longer serves those skills, so a recurrence probe that reads one through Raven cannot run.
-
-Done when: the owner keeps them as upstream courtesy reports or retires them through
-`improvements-pipeline`.
-
-### Decide whether `eval:partner-docs` should score composed baseline sources separately and unclipped
-
-Paired live `eval:partner-docs` completed on 2026-11-30 against the SDF-only baseline at `6c93a3ad`
-([2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md); 0 baseline/fetch errors,
-`4/4` independent cases):
-
-- **Scores:** `29/96` (`30.2%`) official combined clipped (incl. host footers; `27/96` body-only)
-  vs. `34/96` (`35.4%`) completely unclipped body-only union (`32/96` separate 24k/source body-only).
-  The 5 changed OpenZeppelin cases move from `8/40` (`20.0%`) combined to `12/40` (`30.0%`)
-  unclipped (`openzeppelin-stellar-suite` `2/8` → `6/8`; `openzeppelin-fee-abstraction-token-fees`
-  and `openzeppelin-sponsored-fee-token-scope-conflict` stay `0/8` unclipped). Candidate scored
-  `95/96` (`99.0%`); Phase 1 retrieval admission gate **PASSES** either way (`+68.8 pp` combined,
-  `+63.5 pp` unclipped vs. `+20 pp` floor; `11` wins, `1` tie, `0` regressions unclipped).
-- **Harness artifacts confirmed:** `10/12` cases (every composed multi-source case) hit the
-  `24,000`-char `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` clip (`7/10` composed cases dropped their final
-  baseline source 100%, and `13/24` individual baseline sources exceed 24k chars alone). In
-  addition, host-appended `CORROBORATION_GUARD` footer text (`"its post-mortem"`) normalized to
-  `"post mortem"` and inflated baseline recall by `+2` spurious `["POST"]` matches
-  (`alchemy-stellar-transfers`, `alchemy-stellar-balances`).
-
-Decision needed: whether to update `scripts/eval-partner-docs.mjs` to score composed baseline
-sources separately and unclipped (without raising `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS`) and strip
-host-appended footers (`--- SOURCE BASIS ---` / `--- SOURCE METADATA ---` / `CORROBORATION_GUARD`)
-before `matchFacts`.
-
-Done when: the owner approves that harness update and it merges, or declines it and keeps the
-combined clipped baseline as-is.
-
 ## Executor and tool surface
 
 ### Handle `scout.getTokenIntegrations` candidate disambiguation
