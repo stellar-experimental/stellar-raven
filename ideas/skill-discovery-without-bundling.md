@@ -1,7 +1,8 @@
 # Skill discovery measurements
 
-Status: measuring (pre-registered 2026-09-30 date is overdue; trigger tracked in
-[`.agents/TODO.md`](../.agents/TODO.md) under "Deferred programs").
+Status: Question 2 closed (`ARCHITECTURE.md` §6 records that sections stay — measured `2026-11-30` over `2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`);
+Question 1 unmotivated for deletion A/B (pending owner closeout in
+[`.agents/TODO.md`](../.agents/TODO.md) under "Owner decisions" and "Deferred programs").
 
 Two measurements govern possible reductions to the skill read surface.
 [`src/skills/README.md`](../src/skills/README.md) describes content ownership and retrieval.
@@ -47,6 +48,31 @@ guidance and new-field filter traps in
   ms, memo 0 ms).
 - **`outcome = "error"` rate:** read while in logs (group by `id` and `from`); the hourly canary
   (`evt = "skill_canary"`, which logs `ok: false`) and `refresh.yml` own availability monitoring.
+
+## 2026-11-30 reading (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`)
+
+Recorded in [`.agents/rounds/2026-11-30-observability-and-sdf-followups.md`](../.agents/rounds/2026-11-30-observability-and-sdf-followups.md)
+(raw production counts remain outside the repo per [`usage/README.md`](../usage/README.md)):
+
+- **Sample size and robustness:** Above the `>= 100` organic events threshold across `/mcp` and
+  `/playground/chat`, distinct from `evt = "skill_canary"`. The window straddled ADR-0012 (which
+  retired non-SDF partner skills); even in the worst-case bound where every Playground read and
+  every `whole` read fell on the 8 currently pinned `skills.stellar-dev.*` skills, the pinned
+  `/mcp`-only sample still stays above `100` events and its non-`whole` share stays far above
+  `25%`. Caveat: `skill_read` omits caller identity by design, so internal OAuth/Playground reads
+  cannot be separated from third-party traffic.
+- **Question 2 (`shape`) — Closed (recorded in `ARCHITECTURE.md` §6): sections earn their place.**
+  Combined `files`, `mixed`, and `sections` reads decisively exceeded the `>= 25%` threshold, with
+  `whole` reads minimal.
+- **Question 1 (`id`):** The most-read ID in the window was a partner skill subsequently retired by
+  ADR-0012. Every currently pinned `skills.stellar-dev.*` skill (`agentic-payments`, `assets`,
+  `cross-chain`, `dapp`, `data`, `smart-contracts`, `standards`, `zk-proofs`) was read at least
+  once (zero never-read pinned skills; volume is uneven toward the tail). Broad use across the
+  pinned set does not motivate spending a full A/B to delete the read surface.
+- **`ms` by `from` and `outcome`:** Latency separated by tier (`memo` near zero, `cache` tens of ms
+  median, `upstream` hundreds of ms median — higher than the earlier 61–80 ms baseline). Zero
+  `outcome = "error"` events occurred on any currently pinned `skills.stellar-dev.*` skill (all
+  observed errors occurred on now-retired partner skills).
 
 ## What a win would delete
 

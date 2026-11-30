@@ -85,9 +85,10 @@ Wait 30 to 90 seconds for ingestion before you query.
    ```json
    [
      { "key": "$metadata.service", "operation": "eq", "type": "string", "value": "stellar-raven-codemode" },
-     { "key": "$metadata.requestId", "operation": "eq", "type": "string", "value": "<ray-without-colo>" }
+     { "key": "$metadata.rayId", "operation": "eq", "type": "string", "value": "<ray-without-colo>" }
    ]
    ```
+   *(On `cf-worker-event` and `cf-worker`, `$metadata.rayId` carries the Cloudflare Ray ID without colo, whereas `$metadata.requestId` carries the Workers invocation ID (`faas.invocation_id`). Look up a Ray ID with `$metadata.rayId`, then join sibling rows of the same invocation by `$metadata.requestId` or `$metadata.traceId`.)*
 3. Spans for one request:
 
    ```json
@@ -96,9 +97,10 @@ Wait 30 to 90 seconds for ingestion before you query.
      { "key": "cloudflare.ray_id", "operation": "eq", "type": "string", "value": "<ray-without-colo>" }
    ]
    ```
-4. Broader reviews: group counts by `$metadata.type`, `$workers.event.request.path`,
-   `$workers.event.response.status`, `$workers.event.request.headers.user-agent`, or
-   `cloudflare.ray_id`.
+4. Broader reviews: group counts by `$metadata.type`, `$workers.event.path` (on
+   `cf-worker-event` platform rows; `$workers.event.request.path` exists only on `cf-worker` app
+   log rows), `$workers.event.response.status`, `$workers.event.request.headers.user-agent`, or
+   `$metadata.rayId` / `cloudflare.ray_id`.
 5. Cross-request OAuth review: filter `evt = "mcp_request"`, group by `subjectHash` or
    `clientHash`, then join child events and spans by `$metadata.requestId`.
 
@@ -115,8 +117,13 @@ Each of these fails silently: the query succeeds and the number looks plausible.
   Before a long run, search the keys by name and confirm each key with a 1-hour group-by.
 - **Wide `view: "events"` queries return a small, unrepresentative slice.** Slice windows wider
   than ~6 hours and sum; never conclude "never happens" from one multi-day query.
-- **ABR sampling shifts with window size** (`abr_level` is 1 up to ~12 hours, 10 above). Use equal,
-  narrow windows for ratios and report the level.
+- **ABR sampling shifts with window size and traffic volume** (`abr_level` is usually 1 on
+  <=12-hour windows and can jump to 10 on busy 24-hour windows). Use equal, narrow windows for
+  ratios and always report the observed `abr_level`.
+- **`artifact_write` logs `ok: false, skipped: "unavailable"` by design on ownerless executes**
+  (`/playground/chat` via `src/demo/tools.ts:461` and API-key `/mcp` via `src/server.ts:81-83`
+  omit `context.artifactOwner`, hitting `src/executor/run.ts:597-604`). Filter out
+  `skipped = "unavailable"` before treating `ok: false` as a write failure.
 - **`truncated` on `search`/`demo-search` is catalog pagination** (`total > hits.length`). Byte
   truncation is `demo-execute.resultTruncated` and the `--- SOURCE BASIS ---` block.
 - **`recoveryAdviceDelivered` is a host delivery latch**, not model compliance.
@@ -141,7 +148,7 @@ Each of these fails silently: the query succeeds and the number looks plausible.
 Skill bodies are fetched from their pinned upstream at read time (`ARCHITECTURE.md` §6).
 
 - **`evt = "skill_read"`**: group `ms` by `from` (`memo`, `cache`, `upstream`, `none`) and never average
-  across them. Expect tens of milliseconds for `upstream` and near zero for `memo`. For
+  across them. Expect near zero for `memo`, tens of milliseconds for `cache`, and tens to hundreds of milliseconds for `upstream` (GitHub raw fetch latency varies over time). For
   availability, filter `outcome = "error"` and group by `id` and `from`. `shape` (`whole`,
   `sections`, `files`, `mixed`) and `id` show what is read. `retrievals` counts pinned files
   fetched. Events carry no body text and no caller identity.
@@ -196,8 +203,10 @@ and mark inference from counts and IDs as best-effort.
   `codeChars`, `latestUserChars`, `historyChars`, `historyMessages`, `userMessages`, `model`,
   `openAiApiMode`, `reasoningEffort`. `omittedCount` is `total - hits` for the consulted tiers and,
   like `total`, a floor. A null `effectiveLimit` means validation or a refusal stopped the search.
-- **Metadata**: `$metadata.service`, `.requestId`, `.type`, `.trigger`, `.message`.
-- **Platform**: `$workers.event.rayId`, `$workers.requestId`, `$workers.event.request.path`,
+- **Metadata**: `$metadata.service`, `.rayId` (Ray ID without colo), `.requestId` (invocation ID),
+  `.type`, `.trigger`, `.message`.
+- **Platform**: `$workers.event.rayId`, `$workers.requestId`, `$workers.event.path`
+  (`cf-worker-event`; `$workers.event.request.path` on `cf-worker`),
   `.method`, `.headers.user-agent`, `.headers.mcp-protocol-version`, `.headers.cf-ray`,
   `$workers.event.response.status`.
 - **OTel**: `cloudflare.script_name`, `cloudflare.ray_id`, `cloudflare.colo`, `cloudflare.asn`,

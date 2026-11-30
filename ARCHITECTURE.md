@@ -158,7 +158,7 @@ The super spec uses `/{service}/{operation}` paths, a manifest-derived skill ind
 
 ## 6. Skill splitting — pins → sections → reads
 
-See [src/skills/README.md](src/skills/README.md) for read and integrity contracts and [ecosystem-skills/README.md](ecosystem-skills/README.md) for pin updates. Raven pins only the official SDF `stellar-dev` skills, and skills are read-only: no skill executes on the host ([ADR-0012](research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)). `ecosystem-skills/MANIFEST.json` pins the upstream commit and digests; Raven forwards bodies rather than mirroring or bundling them, and transport caches are never the source of record. Sections stay out of default search and resolve by exact ID.
+See [src/skills/README.md](src/skills/README.md) for read and integrity contracts and [ecosystem-skills/README.md](ecosystem-skills/README.md) for pin updates. Raven pins only the official SDF `stellar-dev` skills, and skills are read-only: no skill executes on the host ([ADR-0012](research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)). `ecosystem-skills/MANIFEST.json` pins the upstream commit and digests; Raven forwards bodies rather than mirroring or bundling them, and transport caches are never the source of record. Sections stay out of default search and resolve by exact ID; the 2026-11-30 `skill_read` measurement confirmed sections earn their place and stay.
 
 ### Availability posture
 
