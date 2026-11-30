@@ -200,6 +200,49 @@ describe("host structural service evidence", () => {
     }
   });
 
+  it("refuses canonicalization scope escapes (docs/ and docs/..md) at the guard with zero fetches", async () => {
+    const opEvents: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "op") opEvents.push(parsed);
+      } catch {
+        // non-telemetry log line
+      }
+    });
+    const fetchMock = vi.fn<FetchLike>();
+    try {
+      const providers = buildSandbox(catalog, skillSource, env, { fetchImpl: fetchMock });
+      const dirAlias = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/" });
+      const dotMdAlias = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/..md" });
+      expect(dirAlias).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+      expect(dotMdAlias).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(opEvents).toHaveLength(2);
+    for (const event of opEvents) {
+      expect(event).toMatchObject({
+        evt: "op",
+        id: "stellarDocs.get_doc_page",
+        outcome: "error",
+        reason: "invalid-args: path",
+        attempts: 0,
+        finalStatus: "none"
+      });
+      expect(JSON.stringify(event)).not.toContain("docs/");
+      expect(JSON.stringify(event)).not.toContain("..md");
+    }
+  });
+
   it.each([
     ["positive rows", { projects: [{ slug: "soroswap" }], meta: { total: 1 } }, true],
     ["detail data with an empty auxiliary collection", { name: "Reflector", tags: [] }, true],

@@ -215,7 +215,12 @@ describe("leading-slash and exact-origin path normalization", () => {
     ["exact siteOrigin meetings URL", "https://developers.stellar.org/meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"],
     ["slash-less docs path with query and fragment", "docs/build/guide?tab=ts#intro", "/docs/build/guide?tab=ts#intro"],
     ["exact siteOrigin docs URL with fragment", "https://developers.stellar.org/docs/build/guide#intro", "/docs/build/guide#intro"],
-    ["exact siteOrigin docs URL with query and fragment", "https://developers.stellar.org/docs/build/guide?tab=ts#step-1", "/docs/build/guide?tab=ts#step-1"]
+    ["exact siteOrigin docs URL with query and fragment", "https://developers.stellar.org/docs/build/guide?tab=ts#step-1", "/docs/build/guide?tab=ts#step-1"],
+    ["slash-less docs path with trailing slash on nested page", "docs/build/guide/", "/docs/build/guide/"],
+    ["slash-less docs path with markdown extension", "docs/build/guide.md", "/docs/build/guide.md"],
+    ["slash-less docs path with ordinary period in segment", "docs/sdk/v1.2", "/docs/sdk/v1.2"],
+    ["slash-less docs path with encoded period inside segment", "docs/sdk/v1%2E2", "/docs/sdk/v1%2E2"],
+    ["exact siteOrigin docs URL with encoded period inside segment", "https://developers.stellar.org/docs/sdk/v1%2E2", "/docs/sdk/v1%2E2"]
   ])("normalizes %s and passes guard", (_label, input, expected) => {
     const args = { path: input };
     const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
@@ -257,6 +262,19 @@ describe("leading-slash and exact-origin path normalization", () => {
     "docs/build%7ffoo",
     "docs/build%2f..%2fapi",
     "docs/build%5c..%5capi",
+    "docs/",
+    "https://developers.stellar.org/docs/",
+    "docs/?tab=ts#top",
+    "docs/..md",
+    "https://developers.stellar.org/docs/..md",
+    "docs/build/..md",
+    "docs/build/...md",
+    "docs/build/%2e.md",
+    "docs/build/%252e%252e.md",
+    "docs/.md",
+    "docs/.mdx",
+    "https://developers.stellar.org/docs/.md",
+    "docs/build/guide%ZZ",
     ""
   ])("leaves invalid, traversal, or foreign-origin path %j untouched so guard refuses it", (raw) => {
     const args = { path: raw };

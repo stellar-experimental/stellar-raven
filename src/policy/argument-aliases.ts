@@ -23,7 +23,8 @@ export const ARGUMENT_ALIASES: Readonly<Record<string, readonly ArgumentAlias[]>
 const CANONICAL_INT_RE = /^-?(0|[1-9]\d{0,14})$/;
 const SCHEME_PREFIX_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
 const UNSAFE_PATH_CHARS_RE = /[\\\u0000-\u001f\u007f]/;
-const ENCODED_UNSAFE_PATH_RE = /%(?:25)*(?:0[0-9a-f]|1[0-9a-f]|7f|2e|2f|5c)/i;
+const ENCODED_UNSAFE_PATH_RE = /%(?:25)*(?:0[0-9a-f]|1[0-9a-f]|7f|2f|5c)/i;
+const ENCODED_DOT_SEGMENT_RE = /^(?:\.|%(?:25)*2e){1,2}$/i;
 
 type SchemaProperty = {
   type?: string;
@@ -72,7 +73,44 @@ export function applyArgumentAliases(entry: CatalogEntry, args: unknown): unknow
 }
 
 function hasDotSegment(pathname: string): boolean {
-  return pathname.split("/").some((segment) => segment === "." || segment === "..");
+  return pathname
+    .split("/")
+    .some((segment) => segment === "." || segment === ".." || ENCODED_DOT_SEGMENT_RE.test(segment));
+}
+
+function canonicalizePathname(pathname: string): string {
+  // Mirror stellar-docs normalizePagePath (strip trailing slashes and .md/.mdx),
+  // plus strip any trailing slash exposed when a terminal segment was only `.md`/`.mdx`.
+  return pathname
+    .replace(/\/+$/, "")
+    .replace(/\.mdx?$/i, "")
+    .replace(/\/+$/, "");
+}
+
+function decodePathnamePasses(pathname: string): string[] {
+  const first = decodeURIComponent(pathname);
+  if (!/%25/i.test(pathname)) return [first];
+  const second = decodeURIComponent(first);
+  return second === first ? [first] : [first, second];
+}
+
+function isSafeResolvedPathname(pathname: string, regex: RegExp): boolean {
+  if (!pathname.startsWith("/")) return false;
+  if (UNSAFE_PATH_CHARS_RE.test(pathname) || ENCODED_UNSAFE_PATH_RE.test(pathname) || hasDotSegment(pathname)) {
+    return false;
+  }
+  if (!regex.test(pathname)) return false;
+  for (const decoded of decodePathnamePasses(pathname)) {
+    if (UNSAFE_PATH_CHARS_RE.test(decoded) || ENCODED_UNSAFE_PATH_RE.test(decoded) || hasDotSegment(decoded)) {
+      return false;
+    }
+    if (!regex.test(decoded)) return false;
+    const canonicalDecoded = canonicalizePathname(decoded);
+    if (!canonicalDecoded.startsWith("/") || hasDotSegment(canonicalDecoded) || !regex.test(canonicalDecoded)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function normalizeOriginPath(value: string, siteOrigin: string, pattern: string): string | undefined {
@@ -91,11 +129,14 @@ function normalizeOriginPath(value: string, siteOrigin: string, pattern: string)
     const expectedOrigin = new URL(siteOrigin).origin;
     const parsed = new URL(candidate, expectedOrigin);
     if (parsed.origin !== expectedOrigin) return undefined;
-    if (ENCODED_UNSAFE_PATH_RE.test(parsed.pathname) || hasDotSegment(parsed.pathname)) return undefined;
-    if (!regex.test(parsed.pathname)) return undefined;
-    const decodedPathname = decodeURIComponent(parsed.pathname);
-    if (UNSAFE_PATH_CHARS_RE.test(decodedPathname) || hasDotSegment(decodedPathname)) return undefined;
-    if (!regex.test(decodedPathname)) return undefined;
+    if (!isSafeResolvedPathname(parsed.pathname, regex)) return undefined;
+
+    const canonicalPath = canonicalizePathname(parsed.pathname);
+    if (!canonicalPath.startsWith("/") || hasDotSegment(canonicalPath)) return undefined;
+    const canonicalResolved = new URL(canonicalPath, expectedOrigin);
+    if (canonicalResolved.origin !== expectedOrigin) return undefined;
+    if (!isSafeResolvedPathname(canonicalResolved.pathname, regex)) return undefined;
+
     return candidate;
   } catch {
     return undefined;
