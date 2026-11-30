@@ -32,6 +32,7 @@ export const SOURCE_METADATA_PATHS = [
   "data.meta.generatedAt",
   "data.meta.dataAsOf",
   "data.meta.asOf",
+  "data.meta.scfReadAt",
   "data.meta.matchMode",
   "data.meta.match_mode",
   "data.meta.count",

@@ -646,13 +646,6 @@ combined clipped baseline as-is.
 
 ## Executor and tool surface
 
-### Handle `scout.getTokenIntegrations` candidate disambiguation
-
-Surfaced during 2026-11-27 Scout 1.9.173 drift review ([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S4, L2):
-
-- **Bare-code candidate envelope (`src/executor/providers.ts`):** Live `GET /api/tokens/integrations?token=USDC` returns HTTP 200 with `edges: null`, `summary: null`, and five `meta.token.candidates`. Because `hasServiceData` skips `meta`, `resultCaveat` emits `caveat: "no-rows"` (identical to an unknown code) and `asOf` falls back to `observed`. Verify through a local Worker `execute` pass (`{token:"USDC"}`, `CODE:ISSUER`, `{project:"blend"}`, `scout.getAwardRoundCoverage({round:44})`), handle `meta.token.candidates` as non-empty actionable data (and check `meta.scfReadAt` on `getAwardRoundCoverage`), and run `npm run test:smoke`.
-Done when: bare-code `getTokenIntegrations` candidate responses return no spurious `no-rows` caveat (`test:smoke` green).
-
 ### Recheck `sd-059` after upstream action on Mintlify Discovery search
 
 `sd-059` ([stellar/stellar-docs#2995](https://github.com/stellar/stellar-docs/issues/2995)):

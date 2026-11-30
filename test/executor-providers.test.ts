@@ -92,7 +92,41 @@ describe("host structural service evidence", () => {
       { projects: [], meta: { facets: ["defi"] }, pagination: { pages: [1, 2] } },
       false
     ],
-    ["mixed row containers", { projects: [], repos: [{ fullName: "example/repo" }] }, true]
+    ["mixed row containers", { projects: [], repos: [{ fullName: "example/repo" }] }, true],
+    [
+      "bare-code candidate disambiguation envelope",
+      {
+        edges: null,
+        summary: null,
+        meta: {
+          token: {
+            query: "USDC",
+            resolvedTokenId: null,
+            matchedBy: "code",
+            candidates: [{ tokenId: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", code: "USDC" }]
+          }
+        }
+      },
+      true
+    ],
+    [
+      "unknown token with empty candidates and metadata arrays",
+      {
+        edges: null,
+        summary: null,
+        meta: {
+          token: { query: "ZZZNOPE", resolvedTokenId: null, matchedBy: "code", candidates: [] },
+          coverage: ["registry"],
+          sources: ["Stellar Index"]
+        }
+      },
+      false
+    ],
+    [
+      "unknown token with null candidates",
+      { edges: null, summary: null, meta: { token: { query: "ZZZNOPE", candidates: null } } },
+      false
+    ]
   ])("classifies %s without changing the service payload", (_label, payload, expected) => {
     expect(hasServiceData(payload)).toBe(expected);
   });
@@ -220,7 +254,29 @@ describe("host structural service evidence", () => {
       [{ path: "data.meta.matchMode", value: "corrected" }],
       "unverified-match"
     ],
-    ["corpus docs rows", "stellarDocs.search_docs", { hits: [{ url: "https://x" }] }, undefined, undefined]
+    ["corpus docs rows", "stellarDocs.search_docs", { hits: [{ url: "https://x" }] }, undefined, undefined],
+    [
+      "bare-code token integrations candidates",
+      "scout.getTokenIntegrations",
+      {
+        edges: null,
+        summary: null,
+        meta: { token: { query: "USDC", candidates: [{ tokenId: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75" }] } }
+      },
+      undefined,
+      undefined
+    ],
+    [
+      "unknown token integrations with empty candidates",
+      "scout.getTokenIntegrations",
+      {
+        edges: null,
+        summary: null,
+        meta: { token: { query: "ZZZNOPE", candidates: [] }, coverage: ["registry"] }
+      },
+      undefined,
+      "no-rows"
+    ]
   ] as const)("derives the caveat for %s", (_label, id, data, metadata, expected) => {
     const entry = catalog.entries.find((candidate) => candidate.id === id);
     expect(entry, id).toBeDefined();
@@ -377,6 +433,128 @@ describe("host structural service evidence", () => {
         observedAt
       )
     ).toEqual({ asOf: observedAt, asOfBasis: "observed" });
+    expect(
+      asOfSignal(
+        [
+          { path: "data.meta.generatedAt", value: "2026-11-30T20:00:00Z" },
+          { path: "data.meta.scfReadAt", value: "2026-11-25T17:39:57.814Z" }
+        ],
+        observedAt
+      )
+    ).toEqual({ asOf: "2026-11-25T17:39:57.814Z", asOfBasis: "data.meta.scfReadAt" });
+    expect(
+      asOfSignal(
+        [
+          { path: "data.meta.asOf", value: "2026-11-25T00:07:15.484Z" },
+          { path: "data.meta.scfReadAt", value: "2026-11-20T00:00:00Z" }
+        ],
+        observedAt
+      )
+    ).toEqual({ asOf: "2026-11-25T00:07:15.484Z", asOfBasis: "data.meta.asOf" });
+    expect(
+      asOfSignal([{ path: "data.meta.scfReadAt", value: null }], observedAt)
+    ).toEqual({ asOf: observedAt, asOfBasis: "observed" });
+  });
+
+  it("handles scout.getTokenIntegrations disambiguation, exact/project rows, and scout.getAwardRoundCoverage scfReadAt", async () => {
+    const usdcAsset = "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+    const calls: OpLedgerCall[] = [];
+    const fetchImpl: FetchLike = async (url) => {
+      const parsed = new URL(url);
+      if (parsed.pathname === "/api/tokens/integrations") {
+        const token = parsed.searchParams.get("token");
+        const project = parsed.searchParams.get("project");
+        if (token === "USDC") {
+          return Response.json({
+            edges: null,
+            summary: null,
+            meta: {
+              generatedAt: "2026-11-30T20:11:16.112Z",
+              asOf: null,
+              token: {
+                query: "USDC",
+                resolvedTokenId: null,
+                matchedBy: "code",
+                candidates: [
+                  {
+                    tokenId: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                    code: "USDC",
+                    issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+                    homeDomain: "circle.com"
+                  }
+                ]
+              }
+            }
+          });
+        }
+        if (token === "ZZZNOPE") {
+          return Response.json({
+            edges: null,
+            summary: null,
+            meta: {
+              generatedAt: "2026-11-30T20:11:25.697Z",
+              asOf: null,
+              token: { query: "ZZZNOPE", resolvedTokenId: null, matchedBy: "code", candidates: [] },
+              coverage: ["registry"],
+              sources: ["Stellar Index"]
+            }
+          });
+        }
+        if (token === usdcAsset || project === "blend") {
+          return Response.json({
+            edges: [{ id: "edge-1", tier: "integrated", projectSlug: "blend" }],
+            summary: { projectsByTier: { integrated: 1 } },
+            meta: {
+              generatedAt: "2026-11-30T20:11:16.272Z",
+              asOf: "2026-11-25T00:07:15.484Z",
+              token: project ? null : { query: token, resolvedTokenId: "CCW6...", candidates: null }
+            }
+          });
+        }
+      }
+      if (parsed.pathname === "/api/projects/scf-rounds") {
+        return Response.json({
+          meta: {
+            generatedAt: "2026-11-30T20:11:17.133Z",
+            scfReadAt: "2026-11-25T17:39:57.814Z",
+            scfPaidReadAt: "2026-11-25T17:47:35.672Z"
+          },
+          totals: { rounds: 1, listed: 20, carried: 20 },
+          rounds: [{ round: 44, listed: 20, carried: 20 }]
+        });
+      }
+      return Response.json({ error: `unexpected ${url}` }, { status: 500 });
+    };
+    const providers = buildSandbox(catalog, skillSource, env, { fetchImpl, onOpCall: (call) => calls.push(call) });
+    const scout = fnsOf(providers, "scout");
+
+    const bare = await scout.getTokenIntegrations!({ token: "USDC" });
+    const unknown = await scout.getTokenIntegrations!({ token: "ZZZNOPE" });
+    const exact = await scout.getTokenIntegrations!({ token: usdcAsset });
+    const byProject = await scout.getTokenIntegrations!({ project: "blend" });
+    const scfRound = await scout.getAwardRoundCoverage!({ round: 44 });
+
+    expect(bare).toMatchObject({ ok: true, asOfBasis: "observed" });
+    expect(bare).not.toHaveProperty("caveat");
+    expect(unknown).toMatchObject({ ok: true, caveat: "no-rows", asOfBasis: "observed" });
+    expect(exact).toMatchObject({ ok: true, asOf: "2026-11-25T00:07:15.484Z", asOfBasis: "data.meta.asOf" });
+    expect(exact).not.toHaveProperty("caveat");
+    expect(byProject).toMatchObject({ ok: true, asOf: "2026-11-25T00:07:15.484Z", asOfBasis: "data.meta.asOf" });
+    expect(byProject).not.toHaveProperty("caveat");
+    expect(scfRound).toMatchObject({ ok: true, asOf: "2026-11-25T17:39:57.814Z", asOfBasis: "data.meta.scfReadAt" });
+    expect(scfRound).not.toHaveProperty("caveat");
+
+    expect(calls.map((c) => ({ op: c.op, hasServiceData: c.hasServiceData, caveat: c.caveat }))).toEqual([
+      { op: "scout.getTokenIntegrations", hasServiceData: true, caveat: undefined },
+      { op: "scout.getTokenIntegrations", hasServiceData: false, caveat: "no-rows" },
+      { op: "scout.getTokenIntegrations", hasServiceData: true, caveat: undefined },
+      { op: "scout.getTokenIntegrations", hasServiceData: true, caveat: undefined },
+      { op: "scout.getAwardRoundCoverage", hasServiceData: true, caveat: undefined }
+    ]);
+    expect(calls[4]?.sourceMetadata).toEqual([
+      { path: "data.meta.generatedAt", value: "2026-11-30T20:11:17.133Z" },
+      { path: "data.meta.scfReadAt", value: "2026-11-25T17:39:57.814Z" }
+    ]);
   });
 });
 

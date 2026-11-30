@@ -91,7 +91,7 @@ type SourceMetadataRule = {
 /**
  * These are the only response locations the host may copy into the provenance
  * sidecar. They cover payload-root metadata, the standard `meta` block and its
- * `counts` block, plus Scout's named `meta.scfRound` scheduling summary.
+ * `counts` block, plus Scout's named `meta.scfRound` scheduling summary and `meta.scfReadAt` timestamp.
  * No recursive walk occurs, so row content, credentials and partner details
  * cannot enter through an unexpected nested field with a familiar name.
  */
@@ -106,6 +106,7 @@ const SOURCE_METADATA_RULES: readonly SourceMetadataRule[] = [
   { path: "data.meta.generatedAt", segments: ["meta", "generatedAt"], kind: "string" },
   { path: "data.meta.dataAsOf", segments: ["meta", "dataAsOf"], kind: "string" },
   { path: "data.meta.asOf", segments: ["meta", "asOf"], kind: "string" },
+  { path: "data.meta.scfReadAt", segments: ["meta", "scfReadAt"], kind: "string" },
   { path: "data.meta.matchMode", segments: ["meta", "matchMode"], kind: "string" },
   { path: "data.meta.match_mode", segments: ["meta", "match_mode"], kind: "string" },
   { path: "data.meta.count", segments: ["meta", "count"], kind: "number" },
@@ -182,14 +183,35 @@ function detailReadyOf(catalog: Catalog, entry: CatalogEntry, data: unknown): { 
 }
 
 /**
+ * Named token-candidate list carried inside `meta.token.candidates`
+ * (`scout.getTokenIntegrations`), which can be non-empty even when `edges` and
+ * `summary` are `null` on a bare-code query so the caller can pick an issuer.
+ */
+function hasDisambiguationCandidates(value: unknown): boolean {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const meta = (value as Record<string, unknown>).meta;
+  if (meta === null || typeof meta !== "object" || Array.isArray(meta)) return false;
+  const token = (meta as Record<string, unknown>).token;
+  return (
+    token !== null &&
+    typeof token === "object" &&
+    !Array.isArray(token) &&
+    Array.isArray((token as Record<string, unknown>).candidates) &&
+    ((token as Record<string, unknown>).candidates as unknown[]).length > 0
+  );
+}
+
+/**
  * An ok envelope is not by itself factual service evidence. Collections carry
  * the rows that can support a later answer. Empty collections are
  * inconclusive unless the same payload also has a meaningful scalar/detail
- * field. Metadata branches do not count as detail evidence.
+ * field or actionable disambiguation candidates. Other metadata branches do
+ * not count as detail evidence.
  */
 export function hasServiceData(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value !== "object") return true;
+  if (hasDisambiguationCandidates(value)) return true;
 
   const seen = new Set<object>();
   let hasData = false;
@@ -238,7 +260,8 @@ const AS_OF_PATHS: readonly SourceMetadataPath[] = [
   "data.dataAsOf",
   "data.meta.dataAsOf",
   "data.asOf",
-  "data.meta.asOf"
+  "data.meta.asOf",
+  "data.meta.scfReadAt"
 ];
 
 /**
