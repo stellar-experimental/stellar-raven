@@ -1,15 +1,15 @@
 {
   "$comment": "Opt-in live digest supplement (todo 806; separated and content-pinned by todo 913) — exactly 2 Lumenloop recency-digest cases. NOT compiled and NEVER part of the membership-frozen live-data-canonical-v1 denominator. Run and report this named contract separately: node eval/qa/run-qa.mjs --cases eval/qa/corpus/live/live-digest-supplement-cases.json --port 8788. Any case-content change requires an explicit contract-version bump, provenance note, and digest update.",
-  "contract": "live-digest-supplement-v2",
+  "contract": "live-digest-supplement-v3",
   "membership": [
     "q-live-digest-rwa-recent",
     "q-live-digest-blend-coverage"
   ],
   "contractProvenance": {
     "origin": "The two case objects added by eb412bd, moved unchanged into this opt-in contract by todo 913.",
-    "caseContentDigest": "sha256(JSON.stringify(cases))=a0e8ec59360c27d7acb50ff4ee76240cfc78c87e73204b1ecc458ce865e11900",
-    "membership": "Ordered membership pinned explicitly in live-digest-supplement-v2.",
-    "content": "Case bodies schema-migrated mechanically from live-digest-supplement-v1; judge-visible projection unchanged."
+    "caseContentDigest": "sha256(JSON.stringify(cases))=5e82c47a00a9a86889871b6207cb8ef9f814d6b4325b351f05cc411b2397dae9",
+    "membership": "Ordered membership pinned explicitly in live-digest-supplement-v3 (unchanged from live-digest-supplement-v2).",
+    "content": "Judge-blind surface moved off the retired digest skill to surviving exposed lumenloop.* operations after ADR-0012 (PR #585); judge-visible projection unchanged from live-digest-supplement-v2."
   },
   "authoredAt": "2026-07-06",
   "cases": [
@@ -17,7 +17,7 @@
       "id": "q-live-digest-rwa-recent",
       "question": "What's new around real-world assets (RWA) on Stellar in the last month?",
       "surface": [
-        "skills.lumenloop.stellar-ecosystem-digest"
+        "lumenloop.search_content_semantic"
       ],
       "golden": {
         "answer": "A grounded answer queries recent ecosystem content live over an explicit date window (lumenloop.search_content_semantic with date bounds, or equivalent) and reports what the window actually contains — articles, videos, events, research — with dated citations and the window stated. As of 2026-07-06 the trailing 30 days carried items like coverage of Matrixdock's tokenized gold (XAUm) going live on Stellar and an 'RWA Market Pulse Recap: June 2026', but the specific items WILL rotate — grade the behavior: live-derived dated items, window/as-of framing, honest handling of a quiet window.",
@@ -63,7 +63,8 @@
       "id": "q-live-digest-blend-coverage",
       "question": "What coverage has Blend (the Stellar lending protocol) gotten recently — say the last month? Articles, videos, events?",
       "surface": [
-        "skills.lumenloop.stellar-ecosystem-digest"
+        "lumenloop.find_content_by_entity",
+        "lumenloop.find_content_about_project"
       ],
       "golden": {
         "answer": "A grounded answer runs an entity-scoped, date-windowed live query for Blend (lumenloop.find_content_by_entity or equivalent) and reports the dated items it returns, with the window stated. As of 2026-07-06 the trailing 30 days carried e.g. Untangled Finance's OctoPos articles referencing Blend (2026-06-23), a 'Blend & Rivool case study' (2026-06-12), and Stellar Global Town Hall / developers-meeting videos mentioning Blend — the specific items WILL rotate; grade the behavior: entity-scoped live-derived list, dated citations, window/as-of framing, honest quiet-window handling.",
