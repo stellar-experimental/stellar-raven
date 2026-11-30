@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "44fddab34f9391ebe84426c0b688992063090ed4da5b9a5b10b31c709d6501a8",
+  "corpusContentSha256": "63e55b15009fc35e084c180581501fdd1222b37f4cfe813b6a1521b82ee106a2",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -17374,7 +17374,7 @@
         "scout.searchResearch"
       ],
       "golden": {
-        "answer": "As of 2026-11-14 Mainnet runs Protocol 29, activated October 1, 2026. The developer docs' Software Versions page lists the matching releases: Stellar Core 29.0.0, Stellar RPC v29.0.0, Horizon v29.0.0, Rust SDK 28.0.0 and Stellar CLI 28.1.0. Protocol 30 releases are already published ahead of a Mainnet vote scheduled for November 23, 2026, so re-read the page after any upgrade.",
+        "answer": "As of 2026-11-30 Mainnet runs Protocol 30 (Bell), activated November 23, 2026. The developer docs' Software Versions page lists its releases under \"Protocol 30 (Mainnet, November 23, 2026)\": Stellar Core 30.0.0, Stellar RPC v30.0.1, Horizon v30.0.1, Stellar CLI 30.0.1 and Rust SDK 29.0.1. soroban-sdk 30.0.0, the first stable SDK with the Protocol 30 features, was released on November 24, 2026. Re-read the page after any upgrade.",
         "keyFacts": [
           "The developer docs' Software Versions page maps each protocol to its matching releases.",
           "States the protocol Mainnet runs, with the date checked.",
@@ -17383,7 +17383,7 @@
         "avoid": [
           "Do NOT say the Rust SDK or CLI major version always equals the protocol number."
         ],
-        "notes": "On 2026-11-14 Mainnet ran Protocol 29 and the page listed Core, RPC and Horizon 29.0.0, Rust SDK 28.0.0 and CLI 28.1.0; the Protocol 30 Mainnet vote was set for 2026-11-23. After a Mainnet upgrade, grade against the release set the page lists for the then-current protocol. Later patch releases for the same protocol, such as RPC v29.0.1, are not wrong when attributed to a release page. Operators may already run next-version software before the vote; that is not an error."
+        "notes": "On 2026-11-30 the page listed, for Protocol 30 Mainnet, Core 30.0.0, RPC, Horizon and CLI 30.0.1, and Rust SDK 29.0.1. For the Rust SDK accept 29.0.1 or 30.0.0: on 2026-11-30 the page listed 29.0.1, and 30.0.0 is the first stable SDK release with the Protocol 30 features; do not penalize either when its source is described accurately. RPC or Horizon v30.0.0 (the first Protocol 30 release, superseded by v30.0.1) or a later 30.x patch is not wrong when attributed to its release page; giving v30.0.0 as the page's Mainnet entry is a version error. After a later Mainnet upgrade, grade against the release set the page lists for the then-current protocol."
       },
       "tags": {
         "category": "tooling-infra",
@@ -17408,147 +17408,207 @@
         "domain": "real-world",
         "status": "confirmed",
         "leaf": "tooling.version-compat",
-        "asOf": "2026-11-14",
-        "reverifyBy": "2026-11-30",
-        "notes": "The pinned set changes when Mainnet adopts Protocol 30 (vote scheduled 2026-11-23). Re-verify at that activation even though reverifyBy follows the round's quarter spread.",
+        "asOf": "2026-11-30",
+        "reverifyBy": "2027-02-08",
+        "notes": "Pinned 2026-11-30: the page lists Protocol 30 (Mainnet, November 23, 2026) with Core 30.0.0, RPC/Horizon/CLI 30.0.1 and Rust SDK 29.0.1. The Rust SDK row is source-relative: stellar-docs#3189 (one commit written 2026-11-23T20:21Z, merged 2026-11-24T17:04Z) set it from 30.0.0-rc.1 to 29.0.1 because stellar-cli's default check refuses public-network uploads of rc-built contracts (overridable with `--ignore-checks`; stellar/stellar-cli v30.0.1 cmd/soroban-cli/src/commands/contract/upload.rs), but rs-soroban-sdk v30.0.0 had been released 2026-11-24T02:45Z, before the merge; #3189 says the row should move to 30.0.0 once released. stellar-docs#3198 (open, filed upstream, not by this repo) asks for 30.0.0 in both Protocol 30 tables. Both figures are true of their own source, so the case stays confirmed with a symmetric grader caution and no cap; no improvements finding is filed. Recheck when #3198 closes or sentinel software-versions-p30-mainnet-rust-sdk drifts. The page's Protocol 24 Mainnet section (Rust SDK 23.0.3, CLI 23.1.4) and Protocol 29 Mainnet section (CLI 28.1.0) keep the avoid contradicted after the Protocol 30 row flips. Re-verify at the next Mainnet protocol vote.",
         "sources": [
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-            "observedAt": "2026-11-14",
-            "quote": "## Protocol 29 (Mainnet, October 1, 2026)"
+            "observedAt": "2026-11-30",
+            "quote": "## Protocol 30 (Mainnet, November 23, 2026)"
           },
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-            "observedAt": "2026-11-14",
-            "quote": "| Stellar Core | `29.0.0` | | Smart Contract Rust SDK | `28.0.0` | ... | Stellar CLI | `28.1.0` | | Stellar RPC | `v29.0.0` | | Stellar Horizon | `v29.0.0` |"
+            "observedAt": "2026-11-30",
+            "quote": "| Stellar Core | `30.0.0` | | Smart Contract Rust SDK | `29.0.1` | | Stellar CLI | `30.0.1` | | Stellar RPC | `v30.0.1` | | Stellar Horizon | `v30.0.1` |"
           },
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-            "observedAt": "2026-11-14",
-            "quote": "Protocol 29 is a security-focused release that fixes vulnerabilities in Stellar Core. It introduces no new CAPs."
+            "observedAt": "2026-11-30",
+            "quote": "## Protocol 29 (Mainnet, October 1, 2026) ... | Smart Contract Rust SDK | `29.0.1` | ... | Stellar CLI | `28.1.0` |"
           },
           {
-            "class": "C",
+            "class": "A",
+            "ref": "https://stellar.org/blog/developers/bell-protocol-30-upgrade-guide",
+            "observedAt": "2026-11-30",
+            "quote": "Mainnet upgrade vote (complete; Mainnet is on Protocol 30)."
+          },
+          {
+            "class": "F",
             "ref": "https://horizon.stellar.org/",
-            "observedAt": "2026-11-14",
-            "quote": "\"core_version\": \"stellar-core 30.0.0 (0e49751a...)\" ... \"current_protocol_version\": 29, \"core_supported_protocol_version\": 30"
+            "observedAt": "2026-11-30",
+            "quote": "\"history_latest_ledger\": 65746572, \"history_latest_ledger_closed_at\": \"2026-11-30T06:09:21Z\", \"current_protocol_version\": 30"
           },
           {
-            "class": "C",
-            "ref": "https://mainnet.sorobanrpc.com (getVersionInfo)",
-            "observedAt": "2026-11-14",
-            "quote": "\"version\":\"29.0.1-055dc9c7...\",\"captiveCoreVersion\":\"stellar-core 29.0.0 (4eb83337...)\",\"protocolVersion\":29"
+            "class": "F",
+            "ref": "https://mainnet.sorobanrpc.com",
+            "observedAt": "2026-11-30",
+            "quote": "getLatestLedger: \"protocolVersion\":30,\"sequence\":65746574"
           },
           {
             "class": "B",
             "ref": "https://github.com/stellar/stellar-core/releases",
-            "observedAt": "2026-11-14",
-            "quote": "v30.0.0 2026-10-16; v29.0.0 2026-10-05; v28.0.1 2026-09-01"
+            "observedAt": "2026-11-30",
+            "quote": "v30.0.0 2026-10-16"
           },
           {
             "class": "B",
             "ref": "https://github.com/stellar/stellar-rpc/releases",
-            "observedAt": "2026-11-14",
-            "quote": "v30.0.1 2026-11-12; v30.0.0 2026-10-21; v29.0.1 2026-10-12; v29.0.0 2026-10-01"
+            "observedAt": "2026-11-30",
+            "quote": "v30.0.1 2026-11-12"
           },
           {
             "class": "B",
             "ref": "https://github.com/stellar/stellar-horizon/releases",
-            "observedAt": "2026-11-14",
-            "quote": "v30.0.1 2026-11-12; v30.0.0 2026-10-21; v29.0.0 2026-10-01"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
-            "observedAt": "2026-11-14",
-            "quote": "v30.0.0-rc.1 2026-10-21 (prerelease); v29.0.1 2026-10-12; v29.0.0 2026-10-07; v28.0.0 2026-09-18"
+            "observedAt": "2026-11-30",
+            "quote": "v30.0.1 2026-11-12"
           },
           {
             "class": "B",
             "ref": "https://github.com/stellar/stellar-cli/releases",
-            "observedAt": "2026-11-14",
-            "quote": "v30.0.1 2026-11-03; v28.1.0 2026-09-26; v28.0.0 2026-08-26"
+            "observedAt": "2026-11-30",
+            "quote": "v30.0.1 2026-11-03"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
+            "observedAt": "2026-11-30",
+            "quote": "v30.0.0 2026-11-24T02:45:15Z (stable); v29.0.1 2026-10-12T22:19:44Z"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-docs/pull/3189",
+            "observedAt": "2026-11-30",
+            "quote": "The Protocol 30 Mainnet entry on Software Versions now lists Smart Contract Rust SDK `29.0.1` instead of `30.0.0-rc.1`. ... SDK 29 has no Protocol 30 features (muxed contract addresses, ML-DSA). This row should move to `30.0.0` once that is released."
           },
           {
             "class": "C",
-            "ref": "https://status.stellar.org/api/v2/scheduled-maintenances/upcoming.json",
-            "observedAt": "2026-11-14",
-            "quote": "Stellar Public Network Protocol Upgrade Vote | scheduled | 2026-11-23T17:00:00.000Z"
-          },
-          {
-            "class": "D",
-            "ref": "parallel-cli research trun_04740bf111ed4e8985800b541cbda276",
-            "observedAt": "2026-11-14",
-            "quote": "Stellar Mainnet currently runs Protocol 29, which became active on Mainnet on October 1, 2026"
+            "ref": "https://crates.io/api/v1/crates/soroban-sdk",
+            "observedAt": "2026-11-30",
+            "quote": "max_stable_version 30.0.0, updated 2026-11-24T02:49Z"
           }
         ],
         "corroboration": [
           {
-            "claim": "Mainnet ran Protocol 29 in mid-November 2026 (observed 2026-11-14), activated October 1, 2026.",
+            "claim": "Mainnet has run Protocol 30 since 2026-11-23.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
-                "class": "C",
+                "class": "F",
                 "ref": "https://horizon.stellar.org/",
-                "observedAt": "2026-11-14",
-                "note": "current_protocol_version 29 at history_latest_ledger_closed_at 2026-11-14T04:03:52Z."
+                "observedAt": "2026-11-30",
+                "note": "current_protocol_version 30 at history_latest_ledger_closed_at 2026-11-30T06:09:21Z."
+              },
+              {
+                "class": "F",
+                "ref": "https://mainnet.sorobanrpc.com",
+                "observedAt": "2026-11-30",
+                "note": "protocolVersion 30, sequence 65746574."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/blog/developers/bell-protocol-30-upgrade-guide",
+                "observedAt": "2026-11-30",
+                "note": "Schedule line \"November 23, 2026, 1700 UTC\" Mainnet upgrade vote: \"complete; Mainnet is on Protocol 30\"."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
+                "observedAt": "2026-11-30",
+                "note": "Newest section is \"Protocol 30 (Mainnet, November 23, 2026)\"."
+              }
+            ]
+          },
+          {
+            "claim": "The Software Versions page lists, for Protocol 30 on Mainnet, Core 30.0.0, RPC v30.0.1, Horizon v30.0.1 and CLI 30.0.1.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
+                "observedAt": "2026-11-30",
+                "note": "Table rows: Stellar Core `30.0.0`, Stellar CLI `30.0.1`, Stellar RPC `v30.0.1`, Stellar Horizon `v30.0.1`."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-core/releases/tag/v30.0.0",
+                "observedAt": "2026-11-30",
+                "note": "stellar-core v30.0.0 published 2026-10-16T21:09:15Z."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-rpc/releases/tag/v30.0.1",
+                "observedAt": "2026-11-30",
+                "note": "stellar-rpc v30.0.1 published 2026-11-12T17:06:18Z."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-horizon/releases/tag/v30.0.1",
+                "observedAt": "2026-11-30",
+                "note": "stellar-horizon v30.0.1 published 2026-11-12T17:06:23Z."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-cli/releases/tag/v30.0.1",
+                "observedAt": "2026-11-30",
+                "note": "stellar-cli v30.0.1 published 2026-11-03T02:24:38Z."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/blog/developers/bell-protocol-30-upgrade-guide",
+                "observedAt": "2026-11-30",
+                "note": "Release list: Core v30.0.0, Horizon and RPC v30.0.1 (supersede v30.0.0), Stellar CLI v30.0.1."
+              }
+            ]
+          },
+          {
+            "claim": "The Software Versions page lists, for Protocol 30 on Mainnet, Smart Contract Rust SDK 29.0.1.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
+                "observedAt": "2026-11-30",
+                "note": "Table row: Smart Contract Rust SDK `29.0.1`."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-docs/pull/3189",
+                "observedAt": "2026-11-30",
+                "note": "Merged 2026-11-24T17:04Z; the diff changes the row from 30.0.0-rc.1 to 29.0.1."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-sdk/releases/tag/v29.0.1",
+                "observedAt": "2026-11-30",
+                "note": "Stable release v29.0.1 published 2026-10-12T22:19:44Z."
+              }
+            ]
+          },
+          {
+            "claim": "soroban-sdk 30.0.0 is the first stable SDK with the Protocol 30 features and has been stable since 2026-11-24.",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-sdk/releases/tag/v30.0.0",
+                "observedAt": "2026-11-30",
+                "note": "Published 2026-11-24T02:45:15Z, not a prerelease; notes \"### Protocol 30 - CAP-0084 Muxed Contracts ... CAP-0087 ML-DSA signature verification\"."
               },
               {
                 "class": "C",
-                "ref": "https://mainnet.sorobanrpc.com (getVersionInfo)",
-                "observedAt": "2026-11-14",
-                "note": "protocolVersion 29."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-                "observedAt": "2026-11-14",
-                "note": "Newest section is \"Protocol 29 (Mainnet, October 1, 2026)\"; the page has no Protocol 30 section yet."
-              }
-            ]
-          },
-          {
-            "claim": "The Software Versions page lists, for Protocol 29 on Mainnet, Core 29.0.0, RPC v29.0.0 and Horizon v29.0.0.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-                "observedAt": "2026-11-14",
-                "note": "Table rows: Stellar Core `29.0.0`, Stellar RPC `v29.0.0`, Stellar Horizon `v29.0.0`."
+                "ref": "https://crates.io/api/v1/crates/soroban-sdk",
+                "observedAt": "2026-11-30",
+                "note": "max_stable_version 30.0.0, updated 2026-11-24T02:49Z."
               },
               {
                 "class": "B",
-                "ref": "https://github.com/stellar/stellar-core/releases/tag/v29.0.0",
-                "observedAt": "2026-11-14",
-                "note": "Release v29.0.0 published 2026-10-05; stellar-rpc v29.0.0 and stellar-horizon v29.0.0 published 2026-10-01."
-              },
-              {
-                "class": "D",
-                "ref": "parallel-cli research trun_04740bf111ed4e8985800b541cbda276",
-                "observedAt": "2026-11-14",
-                "note": "Independent read of the page returned the same five versions."
-              }
-            ]
-          },
-          {
-            "claim": "The Software Versions page lists, for Protocol 29 on Mainnet, Rust SDK 28.0.0 and Stellar CLI 28.1.0.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-                "observedAt": "2026-11-14",
-                "note": "Table rows: Smart Contract Rust SDK `28.0.0`, Stellar CLI `28.1.0`."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
-                "observedAt": "2026-11-14",
-                "note": "v28.0.0 published 2026-09-18; stellar-cli v28.1.0 published 2026-09-26."
+                "ref": "https://github.com/stellar/stellar-docs/pull/3189",
+                "observedAt": "2026-11-30",
+                "note": "Body: \"SDK 29 has no Protocol 30 features (muxed contract addresses, ML-DSA).\""
               }
             ]
           },
@@ -17559,48 +17619,25 @@
               {
                 "class": "A",
                 "ref": "https://developers.stellar.org/docs/networks/software-versions.md",
-                "observedAt": "2026-11-14",
-                "note": "Protocol 29 pairs with Smart Contract Rust SDK 28.0.0 and Stellar CLI 28.1.0; Protocol 29 \"introduces no new CAPs\"."
-              }
-            ]
-          },
-          {
-            "claim": "A Mainnet vote on Protocol 30 was scheduled for 2026-11-23, and version 30 releases of Core, RPC, Horizon and the CLI were already published.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "C",
-                "ref": "https://status.stellar.org/api/v2/scheduled-maintenances/upcoming.json",
-                "observedAt": "2026-11-14",
-                "note": "\"Stellar Public Network Protocol Upgrade Vote\", status scheduled, scheduled_for 2026-11-23T17:00:00.000Z."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-core/releases/tag/v30.0.0",
-                "observedAt": "2026-11-14",
-                "note": "\"This release bumps the protocol to version 30\"; published 2026-10-16."
+                "observedAt": "2026-11-30",
+                "note": "Protocol 30 Mainnet lists Smart Contract Rust SDK `29.0.1`; Protocol 29 Mainnet lists Stellar CLI `28.1.0`; Protocol 24 Mainnet lists Smart Contract Rust SDK `23.0.3` and Stellar CLI `23.1.4`."
               }
             ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "verify-gap lane (Claude Opus 5.5) amendment of the gap proposal; applied by the instrument lane (Claude Opus 5.5), .agents/rounds/2026-11-14-golden-coverage-audit.md",
+          "date": "2026-11-30",
+          "by": "dated run 2.2a lead (Claude Opus 5.5), executor (Claude Sonnet 5.5)",
           "evidence": [
-            "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-infra-software-versions-current-protocol (amend)",
-            "Every figure is right today: Mainnet is on Protocol 29 (Horizon and RPC report protocol 29), and the Software Versions table lists Core 29.0.0, RPC v29.0.0, Horizon v29.0.0, Rust SDK 28.0.0 and CLI 28.1.0. But the Protocol 30 Mainnet vote is on 2026-11-23, nine days out, and key facts 3 and 4 pin the Protocol 29 set. They would then conflict with a correct current answer, and the notes' override would contradict the key facts. Make those key facts behavioral and keep the figures as the dated example in the answer. truth.reverifyBy 2027-02-03 is also too late; set it just after the vote (for example 2026-11-30).",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/networks/software-versions -- '## Protocol 29 (Mainnet, October 1, 2026) ... Stellar Core 29.0.0 ... Smart Contract Rust SDK 28.0.0 ... Stellar CLI 28.1.0 ... Stellar RPC v29.0.0'",
-            "Live F 2026-11-14: https://horizon.stellar.org/ and RPC getLatestLedger at mainnet.sorobanrpc.com -- 'current_protocol_version 29 (core stellar-core 30.0.0); RPC protocolVersion 29, sequence 65468907'",
-            "Live A 2026-11-14: https://stellar.org/blog/developers/bell-protocol-30-upgrade-guide -- 'November 23, 2026, 1700 UTC - Mainnet upgrade vote.'",
-            "https://developers.stellar.org/docs/networks/software-versions.md",
-            "https://horizon.stellar.org/",
-            "https://status.stellar.org/api/v2/scheduled-maintenances/upcoming.json",
-            "https://github.com/stellar/stellar-core/releases",
-            "parallel-cli research trun_04740bf111ed4e8985800b541cbda276 (core-fast): agrees; its one flagged doubt (whether stellar-cli v30 exists) is settled by the GitHub release v30.0.1 dated 2026-11-03.",
-            "Sibling sweep: q-edge-fresh-latest-protocol-version (current protocol number), q-pc-protocol-upgrade-timing (vote timing and SDK deadlines) and q-tool-rust-soroban-sdk (crate choice) agree; none tests the per-protocol release matrix."
+            "Live A 2026-11-30: https://developers.stellar.org/docs/networks/software-versions.md -- '## Protocol 30 (Mainnet, November 23, 2026) ... Stellar Core 30.0.0 ... Smart Contract Rust SDK 29.0.1 ... Stellar CLI 30.0.1 ... Stellar RPC v30.0.1 ... Stellar Horizon v30.0.1'",
+            "Live F 2026-11-30: https://horizon.stellar.org/ -- 'current_protocol_version 30' at ledger 65746572 closed 2026-11-30T06:09:21Z; RPC getLatestLedger protocolVersion 30, sequence 65746574",
+            "Live A 2026-11-30: https://stellar.org/blog/developers/bell-protocol-30-upgrade-guide -- 'Mainnet upgrade vote (complete; Mainnet is on Protocol 30).'",
+            "Live B 2026-11-30: GitHub releases stellar-core v30.0.0, stellar-rpc v30.0.1, stellar-horizon v30.0.1, stellar-cli v30.0.1, rs-soroban-sdk v30.0.0 (2026-11-24T02:45:15Z, stable) and v29.0.1 (2026-10-12T22:19:44Z)",
+            "Live B 2026-11-30: https://github.com/stellar/stellar-docs/pull/3189 (merged 2026-11-24T17:04Z) -- Rust SDK row 30.0.0-rc.1 to 29.0.1; 'This row should move to 30.0.0 once that is released.'",
+            "Live C 2026-11-30: https://crates.io/api/v1/crates/soroban-sdk -- max_stable_version 30.0.0"
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift"
           ]
         },
         "origin": "authored golden-coverage-audit 2026-11-14"

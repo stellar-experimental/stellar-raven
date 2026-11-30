@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Runs 2.2a, 2.2b and 2.2c follow on 2026-11-30, 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
 2. One Workers Logs session on the Mac on 2026-11-25: "Watch sign-in rejects after the
    oauth-provider 1.x deploy", "Decide the `execute` timeout from one more Workers Logs read" (with
    its `recoveryHint`, `skipped`, `errorName` and user-agent questions), "Read the `skill_read`
@@ -201,15 +201,14 @@ date passes. Two cases still keep dates before 2027 (Run 2.1 moved four Bell/qua
   is now due 2027-02-15, `q-pc-protocol-upgrade-timing` 2027-02-22, `q-protocol-version-history-list`
   2027-03-01 and `q-hist-quantum-preparedness-plan` 2027-03-08 (so 2.2b on 2026-12-01 will exit
   "already done" if that date holds). The source sentinels now check Protocol 30, and the register's
-  Bell trap carries the dated disposition. Still open: `q-infra-software-versions-current-protocol`
-  states the Protocol 29 release set and is due 11-30 (run 2.2a). As of 2026-11-23 the live Software
-  Versions page lists `Protocol 30 (Mainnet, November 23, 2026)` and `Protocol 30 (Testnet, November 3, 2026)`
-  (`stellar/stellar-docs#3189` updates the Mainnet SDK row); run 2.2a re-verifies the release rows
-  after `#3189` settles, and no QA headline run should include this case before 2.2a merges.
+  Bell trap carries the dated disposition. Run 2.2a (2026-11-30) moves
+  `q-infra-software-versions-current-protocol` to the Protocol 30 Mainnet set the Software Versions
+  page lists, due 2027-02-08, with sentinels `software-versions-protocol-30-mainnet` and
+  `software-versions-p30-mainnet-rust-sdk` (merged in #580).
 
 Round items carry the work. Item 1.4 staged it as timer-started dated runs
-([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553;
-2.2a, 2.2b and 2.2c follow on 2026-11-30, 2026-12-01 and 2026-12-04. A run that cannot show the
+([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553 and
+2.2a in #580; 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04. A run that cannot show the
 event extends the dates and schedules its own follow-up. Each run updates its own bullet here.
 
 Use the `golden-truth` skill, then `npm run eval:qa:register`.
@@ -227,7 +226,8 @@ closes none when it could not read every member (orchestrator's answer 2 (1) in
 [`QUESTION.md`](rounds/2026-11-16-next-phase/items/1.4/QUESTION.md)). Such an entry stays at
 `reopen`. Count left open so far: 20 (17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
 `cluster-066` reopened 2026-11-27 when `sd-105`/`sd-109` partial caps were lifted; all at `reopen`
-with no `reSwept` written). Each dated run adds its count here.
+with no `reSwept` written). Run 2.2a adds 0 (it closed none; its reopened entries were already
+counted). Each dated run adds its count here.
 
 Next, after round item 2.2c (starts with the 2.2c close-out, no later than 2026-12-11): one
 maintenance lane under the exception reads every member of each left-open entry and closes or
@@ -330,13 +330,14 @@ Recheck only when the named trigger fires (full per-finding tables in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
   [continuation table](rounds/2026-11-06-remaining-sweep/docs.md). Recheck pages after deployment
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
-- **Software Versions (not filed).** As of 2026-11-23,
-  https://developers.stellar.org/docs/networks/software-versions.md lists both
-  `Protocol 30 (Mainnet, November 23, 2026)` and `Protocol 30 (Testnet, November 3, 2026)`, so no
-  upstream finding is needed unless the page regresses (upstream `stellar/stellar-docs#3189`
-  updates the Mainnet SDK row). The dated run 2.2a (2026-11-30, merge before 2026-12-01 00:00 UTC)
-  owns the release-row recheck and case update once `#3189` settles, keeping the contingency in
-  [PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md) if the page lags.
+- **Software Versions (not filed).** As of 2026-11-30,
+  https://developers.stellar.org/docs/networks/software-versions.md lists
+  `Protocol 30 (Mainnet, November 23, 2026)`. Its Smart Contract Rust SDK row reads `29.0.1`
+  (`stellar/stellar-docs#3189`, merged 2026-11-24), while soroban-sdk `30.0.0` has been stable
+  since 2026-11-24; `stellar/stellar-docs#3198` (filed upstream, not by this repo) asks for
+  `30.0.0`. The case accepts either figure when attributed, so no finding is filed. Trigger: #3198
+  closes or sentinel `software-versions-p30-mainnet-rust-sdk` drifts; then refresh the case's
+  answer text. File a finding only if the page regresses.
 - **ll-022, ll-023, ll-024:** original records lack reproducible errors; obtain original/corrected
   records or an owner explanation before closure or renewal
   ([table](rounds/2026-11-05-truth-maintenance/other.md)).
