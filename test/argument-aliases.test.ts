@@ -335,7 +335,7 @@ describe("documented argument aliases reach the wire", () => {
       const url = String(input instanceof Request ? input.url : input);
       const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
       calls.push({ url, body });
-      if (url.includes("mintlify.com")) {
+      if (new URL(url).hostname === "api.mintlify.com") {
         return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
       }
       return Response.json({ success: true, data: { id: 12345, title: "Doc" } });

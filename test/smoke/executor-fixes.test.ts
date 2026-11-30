@@ -116,7 +116,7 @@ it("normalizes canonical numeric strings and exact-origin or slash-less docs pat
     const url = typeof input === "string" || input instanceof URL ? String(input) : input.url;
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     seenBodies.push(body);
-    if (url.includes("mintlify.com")) {
+    if (new URL(url).hostname === "api.mintlify.com") {
       return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
     }
     return Response.json({ success: true, data: { id: 12345, title: "Doc" } });
