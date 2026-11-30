@@ -86,7 +86,7 @@ run near the limit can lose its structured timeout result to the client. Round i
 failed `execute` past 59s in 6.5 days, but platform queries returned no rows for cancelled or
 disconnected `POST /mcp` invocations past 59s. Keep 60s until the read below finishes.
 
-Next: one free Workers Logs read on the Mac on 2026-11-25 (priority 2; Workers Logs keep at most 7
+Next: one free Workers Logs read once Cloudflare MCP is re-authorized with `workers-observability.write` (or a scoped `CLOUDFLARE_API_TOKEN`) (priority 2; Workers Logs keep at most 7
 days) covering:
 
 - Row type discovery: group one recent hour by `$metadata.type` to find which row type carries
@@ -773,7 +773,7 @@ providers (`<origin>/mcp`), a native-callback allowlist (`https`, loopback `http
 grants (<10, all Devin CLI — accepted under 7.3 delegation). Immediate 150s post-deploy tail showed
 0 target rejects (one `token_not_found`).
 
-Next (priority 2, 2026-11-25 Mac Workers Logs read; 7-day window): check for:
+Next (priority 2, Workers Logs read once `workers-observability.write` or a scoped token is available; note the 2026-11-18 deploy window has rolled past 7-day retention, so record the trailing 7-day window dates): check for:
 
 - `auth_reject` with `redirect_refused:<scheme>` (missing native scheme in `NATIVE_REDIRECT_SCHEMES`,
   `src/auth/redirects.ts`; ignore `http` and `other`). Add schemes by name only for real clients.
@@ -1126,7 +1126,7 @@ pre-registered decision rules for `skill_read.shape` and `id` (after 100 organic
 2026-09-30, now overdue). Workers Logs hold ≤7 days; if fewer than 100 organic events exist in that
 window, record the count and re-read later.
 
-Next (priority 2, 2026-11-25 Mac Workers Logs session): run the `cloudflare-observability-review`
+Next (priority 2, Workers Logs session once `workers-observability.write` or a scoped token is available): run the `cloudflare-observability-review`
 calculation and apply the note's rules as written (do not paraphrase them here).
 
 Done when: both questions are answered where the note specifies, and the note is deleted.

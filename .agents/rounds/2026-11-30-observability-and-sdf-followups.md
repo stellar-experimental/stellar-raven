@@ -29,18 +29,19 @@
   or probing alternate scopes.
 - **Privacy boundary.** This ledger holds zero production counts, zero Ray IDs, zero account
   hashes, and zero API key names. Raw private observability figures are stored outside the repo at
-  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md`.
+  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (copied from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`).
 
 ## Lanes
 
 | lane | agent (model, effort) | terminal | write set | status |
 |---|---|---|---|---|
-| `np-2.2a` / `agentpc/t2px` cleanup | Orchestrator (`kalepail-c3614nvxph-mbp/t477`) | `t477` | local backup bundle on `agentpc`; no tracked repo edits | complete |
-| Priority 2 observability & remote KV/D1 pass | Read-only observability lane on `agentpc` (detached at `6c93a3ad`) | `obs-2026-11-30` | read-only (`lane-obs.md` + private external evidence file) | complete (Workers Logs blocked on HTTP `403`) |
-| `live-digest-supplement-v3` maintenance exception | Gemini 4 Neon (`gemini-4-neon`, high) — default implementation tier (`AGENTS.md` routing table), under `eval/qa/README.md` Maintenance Exception | `digest-supp` | `eval/qa/corpus/live/live-digest-supplement-cases.json`, `eval/self-test.mjs` (companion branch `eval/2026-11-30-digest-supplement-check`, commit `a8e0efe1`) | complete |
-| `live-digest-supplement-v3` independent review | Claude Fable (`claude-fable-5-2`, high) — policy/contract review tier, distinct from Gemini Neon author and orchestrator | review lane | read-only independent review | complete |
-| Live paired `eval:partner-docs` diagnostic | Gemini 4 Neon (`gemini-4-neon`, high) — default execution/measurement lane | `partner-docs-2026-11-30` | read-only (zero tracked edits; local ephemeral `wrangler dev` at `6c93a3ad`) | complete |
-| Closeout docs, TODO, and round ledger | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file docs and records tier | `closeout-2026-11-30` | `eval/qa/README.md`, `eval/EVALS.md`, `eval/qa/corpus/README.md`, `.agents/TODO.md`, this ledger | complete |
+| `np-2.2a` / `agentpc/t2px` cleanup | Orchestrator (Gemini 4 Neon, high, `kalepail-c3614nvxph-mbp/t477`) | `t477` | local backup bundle on `agentpc`; no tracked repo edits | complete |
+| Priority 2 observability & remote KV/D1 pass | Gemini 4 Neon (`gemini-4-neon`, high) — default implementation/research tier (`AGENTS.md` routing table), detached at `6c93a3ad` | `agentpc/t2r1` (`obs-2026-11-30`) | read-only (`lane-obs.md` + private external evidence file) | complete (Workers Logs blocked on HTTP `403`) |
+| `live-digest-supplement-v3` maintenance exception | Gemini 4 Neon (`gemini-4-neon`, high) — default implementation tier, under `eval/qa/README.md` Maintenance Exception | `agentpc/t2r2` (`digest-supp`) | `eval/qa/corpus/live/live-digest-supplement-cases.json`, `eval/self-test.mjs` (branch `eval/2026-11-30-digest-supplement-check`, commit `a8e0efe1`, merged as `#586` `c29ea5b6`) | complete |
+| `live-digest-supplement-v3` independent review | Claude Fable (`claude-fable-5-2`, high) — documentation/API review tier, distinct from Gemini Neon author and orchestrator | `agentpc/t2r4` | read-only independent review | complete |
+| Live paired `eval:partner-docs` diagnostic | Gemini 4 Neon (`gemini-4-neon`, high) — default execution/measurement tier | `agentpc/t2r3` (`partner-docs-2026-11-30`) | read-only (zero tracked edits; local ephemeral `wrangler dev` at `6c93a3ad`) | complete |
+| Closeout docs, TODO, and round ledger | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file docs and records tier | `agentpc/t2r6` (`closeout-2026-11-30`) | `eval/qa/README.md`, `eval/EVALS.md`, `eval/qa/corpus/README.md`, `.agents/TODO.md`, this ledger | complete |
+| Closeout independent review | Claude Fable (`claude-fable-5-2`, high) — next best docs/records tier since Gemini Neon was the author; findings fact-checked by orchestrator | `agentpc/t2r7` | read-only independent review (`R1`, `R3`, `S1` adopted; `R2` clarified with both Mac and `agentpc` paths) | complete |
 
 ## Ledger
 
@@ -57,7 +58,7 @@
 
 - **Window checked:** `2026-11-23` through `2026-11-30T19:31Z` (detached at `6c93a3ad`). Raw
   private outputs stored outside the repo at
-  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md`.
+  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (copied from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`).
 - **`npm run mcp-key` on `wrangler 4.164.0`:** Verified installed CLI version `wrangler 4.164.0`.
   Ran read-only `npx wrangler kv key list --binding OAUTH_KV --remote --prefix raven:api-key:v1:`;
   stdout returned clean JSON (no banner noise) with shape
@@ -95,7 +96,7 @@
 ### 2026-11-30 — `live-digest-supplement-v3` maintenance-exception verification and doc sync
 
 - Under `eval/qa/README.md` Maintenance Exception on companion branch
-  `eval/2026-11-30-digest-supplement-check` (commit `a8e0efe1` off `6c93a3ad`), checked
+  `eval/2026-11-30-digest-supplement-check` (commit `a8e0efe1` off `6c93a3ad`, merged as PR `#586` `c29ea5b6`), checked
   `eval/qa/corpus/live/live-digest-supplement-cases.json` against `catalog/manifest.json` after
   ADR-0012 / PR `#585`.
 - **Finding:** Both cases (`q-live-digest-rwa-recent`, `q-live-digest-blend-coverage`) listed the
@@ -194,10 +195,10 @@ Ran bare on `docs/2026-11-30-obs-and-sdf-followups` (all exited 0):
   `17:02:11Z` exception stack trace — recoverable until `2026-12-05T17:02Z`) remain open in
   `.agents/TODO.md` Priority 2 pending `workers-observability.write` authorization. Raw private
   figures stay outside the repo at
-  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md`.
+  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (copied from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`).
 - **SDF-only skills follow-ups:**
   - PR `#584` (`0f009b8c`) two-case repair closed in `.agents/TODO.md`.
-  - `live-digest-supplement-v3` (`a8e0efe1`, Claude Fable reviewed) closed in `.agents/TODO.md`,
+  - `live-digest-supplement-v3` (PR `#586`, `c29ea5b6`; pre-merge `a8e0efe1`, Claude Fable reviewed) closed in `.agents/TODO.md`,
     with live doc references synced in `eval/qa/README.md`, `eval/EVALS.md`, and
     `eval/qa/corpus/README.md`.
   - Paired live `eval:partner-docs` at `6c93a3ad` recorded (`29/96` official combined clipped vs.
