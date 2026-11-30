@@ -4517,6 +4517,28 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/stellar-light-scout/sls-115-horizon-ceiling-note-scan-drift.md"
     },
     {
+      "id": "sls-116",
+      "title": "Scout SCF award records miss awards that official SCF project pages publish for rounds before 45. For example, three official pages mark…",
+      "service": "stellar-light-scout",
+      "discovered": "2026-11-12",
+      "resolved": "2026-11-30",
+      "repo": "Stellar-Light/stellarlight",
+      "upstreamRefs": [
+        "https://github.com/Stellar-Light/stellarlight/issues/1952",
+        "https://github.com/Stellar-Light/stellarlight/pull/1962",
+        "https://github.com/Stellar-Light/stellarlight/pull/1992"
+      ],
+      "resolvingRefs": [
+        "https://github.com/Stellar-Light/stellarlight/pull/1962",
+        "https://github.com/Stellar-Light/stellarlight/pull/1992",
+        "https://github.com/Stellar-Light/stellarlight/pull/1999"
+      ],
+      "liveRecheck": "2026-11-30T17:00Z-17:16Z Scout 1.9.173 (GET /api/status): full walk of GET /api/projects/search?scfAwarded=true&limit=100&offset=0..700 returned 729 distinct rows, 0 null scfSourceUrl/scfAsOf; soroban-contract-source-verification-service carries SCF #44 (USD 73,500 Build, citing soroban-contract-source-verification-service-bax); peer carries rounds [22,26] and honey-coin has scfAwarded=false; GET /api/projects/scf-rounds rounds 1-44 shows 893 listed, 887 carried, 0 carriedOnSeveralRows, 6 explicitly disclosed notCarried (rounds 22, 18, 15, 11, 10, 5); original triggers (soropass #44, gatewayfm [16,44], stellarpay [2]) all hold.",
+      "reviewEvidence": "Distinct review by Codex workhorse gpt-6.2-sol (high effort) on 2026-11-30T17:15Z-17:18Z (hc agentpc/t2qb): independently re-ran full 729-row search walk, /api/projects/scf-rounds, official SCF spot-checks, repo-wide sls-116 ref scan, and cap-finding lint without sls-116; verdict RETIRE. Record: .agents/rounds/2026-11-30-improvements-maintenance/review-sls116-sol.md. Resolution comment posted and read back: https://github.com/Stellar-Light/stellarlight/issues/1952#issuecomment-7286615967",
+      "sourceCommit": "392c02765f358d49cf6d27975dace19dce4e73ff",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/392c02765f358d49cf6d27975dace19dce4e73ff/improvements/stellar-light-scout/sls-116-scf-earlier-round-award-coverage.md"
+    },
+    {
       "id": "sls-117",
       "title": "The sdf-org source of the Scout research corpus holds nine SDF pages. It does not hold four pages that answer common questions about SDF",
       "service": "stellar-light-scout",
