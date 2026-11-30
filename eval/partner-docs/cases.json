@@ -102,7 +102,9 @@
       "caseType": "page-derived",
       "question": "What is in the current OpenZeppelin Stellar smart-contract suite?",
       "baseline": [
-        { "type": "operation", "id": "stellarDocs.search_docs" }
+        { "type": "skill", "id": "skills.stellar-dev.dapp#file:smart-accounts.md" },
+        { "type": "operation", "id": "stellarDocs.search_docs" },
+        { "type": "skill", "id": "skills.stellar-dev.standards#file:ecosystem.md" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/index.mdx"
@@ -124,7 +126,9 @@
       "caseType": "page-derived",
       "question": "How do OpenZeppelin Stellar smart accounts compose context rules, signers, verifiers, and policies?",
       "baseline": [
-        { "type": "operation", "id": "stellarDocs.search_docs" }
+        { "type": "skill", "id": "skills.stellar-dev.dapp#file:smart-accounts.md" },
+        { "type": "operation", "id": "stellarDocs.search_docs" },
+        { "type": "skill", "id": "skills.stellar-dev.smart-contracts" }
       ],
       "candidateUrls": [
         "https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/accounts/smart-account.mdx"
@@ -146,6 +150,7 @@
       "caseType": "page-derived",
       "question": "How does OpenZeppelin's Stellar RWA suite implement regulated security tokens and identity checks?",
       "baseline": [
+        { "type": "skill", "id": "skills.stellar-dev.assets#file:regulated-assets.md" },
         { "type": "operation", "id": "stellarDocs.search_docs" }
       ],
       "candidateUrls": [

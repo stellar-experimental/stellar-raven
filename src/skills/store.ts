@@ -106,7 +106,7 @@ function editDistance(a: string, b: string): number {
 }
 
 /** Suggest the nearest readable skill id on an exact-match miss (never resolves). */
-export function nearestSkillId(catalog: Catalog, name: string): string | undefined {
+function nearestSkillId(catalog: Catalog, name: string): string | undefined {
   const candidates = catalog.entries.filter(
     (e) => e.kind === "skill" && e.transport?.type === "file"
   );

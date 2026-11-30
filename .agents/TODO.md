@@ -411,9 +411,9 @@ Held by this item:
   no graded loss).
 - **Mixed-intent controls:** three `it.fails.each` cases in `test/drift-141-routing.test.ts`; remove
   `.fails` when the repair passes.
-- **Zero holdout headroom (`eval/gates.json`; #223 closed):** `top1` is at floor 12, `top3` at
-  floor 26, and `forbiddenCaptures` at ceiling 11 (`top5` is 30 vs. floor 29). Any single-row loss
-  or extra capture fails the gate.
+- **Zero holdout headroom (`eval/gates.json`, `holdout`; #223 closed):** on the 30 kept cases
+  `top1`, `top3`, and `top5` sit at their floors (7 / 15 / 16) and `forbiddenCaptures` at its
+  ceiling (9). Any single-row loss or extra capture fails the gate.
 - **`ROUTING_PHRASE_TOKEN_CAP` whole-phrase eviction (`src/catalog/extract-routing-phrases.ts`):**
   when an upstream `x-routing` phrase grows past the remaining 256-token budget, `extractRoutingPhrases`
   drops it whole (in Scout 1.9.157, `scout.searchResearch` `useWhen[4]` for `sdf-org` grew 33→41
@@ -609,8 +609,12 @@ Done when: the lint exits 0 and `npm run eval:qa:register -- --check` passes.
 not resolve, so the implementation lane retired 19 cases and moved 12 forbidden cards by card
 resolution alone, without reading a question (the file's `retired_note` states the rule; the 30
 kept cases grade identically before and after). The lane had no owner ruling on that rule.
+`ecosystem-skills/README.md` ("Frozen holdout rows") scopes the procedure to a confirmed,
+owner-approved exposure removal, keeps the gate failing for an ambiguous or unexplained binding,
+and asks for the owner's go-ahead on any further retirement until this review closes.
 
-Done when: the owner accepts the rule, or names another and the gate is re-baselined under it.
+Done when: the owner accepts the rule, or names another and the gate is re-baselined under it, and
+the guide's third bullet is replaced by the ruling.
 
 ### Decide the nine upstream findings on unpinned skill sources
 
@@ -629,6 +633,24 @@ written while the digest runner existed. The implementation lane did not open it
 
 Done when: a golden-maintenance lane confirms the two cases still fit, or changes the contract
 version.
+
+### Re-run the partner-doc diagnostic on the SDF-only baseline
+
+Five OpenZeppelin cases in `eval/partner-docs/cases.json` lost their OpenZeppelin skill baseline.
+Three (suite, smart-account, RWA) now compose `stellarDocs.search_docs` with allowlisted pinned SDF
+skill reads. The fee-abstraction and conflict cases read Docs only: the pinned SDF skills do not
+cover that package or the Relayer (the harness matcher finds 1 of 8 and 2 of 8 fact groups across
+all 24 pinned files, on generic terms). No paired `--raven-url` run has scored these source sets,
+so no earlier per-case number or gap applies.
+
+One limit to settle with that run: the baseline arm composes its sources in one `execute` call,
+and `execute` clips its result at 24,000 characters (`EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` 6000,
+`src/policy/truncate.ts`). Text past the clip is not scored, so a source's contribution depends on
+its position, and the candidate arm has no such clip. The cases list the small companion read
+first and the whole skill or 40 KB companion last.
+
+Done when: one paired run records per-case baseline scores and whether each baseline result was
+clipped, and the owner decides whether the baseline arm should score sources without the clip.
 
 ## Executor and tool surface
 
@@ -735,11 +757,11 @@ resolves or blocks it).
 
 Held: no measured demand in round item 3.1 (few first-place `scout.getChangelog` searches overall;
 upper bound only since query text is not logged), the held general routing repair, and zero holdout
-headroom in `eval/gates.json` (`top1` 12, `top3` 26, `forbiddenCaptures` 11). Trigger: owner
-authorization for the general scoring repair ("Preserve structured routing intent across extraction
-caps and gate tiers"), an Owner decision 2 choice that adds a release source and revisits
-release-query routing, or production/query-log evidence of release callers hitting
-`scout.getChangelog`.
+headroom in `eval/gates.json` (`holdout`: `top1` 7, `top3` 15, `top5` 16, `forbiddenCaptures` 9,
+all at the measured boundary). Trigger: owner authorization for the general scoring repair
+("Preserve structured routing intent across extraction caps and gate tiers"), an Owner decision 2
+choice that adds a release source and revisits release-query routing, or production/query-log
+evidence of release callers hitting `scout.getChangelog`.
 
 Fix must be a general mechanism or description change (no operation-specific exception) passing
 `npm run eval:routing -- --gate` with no holdout loss (tested on HackMeridian probes Q5, R23, R33,

@@ -17,7 +17,8 @@ import {
 import { extractRoutingExclusions, extractRoutingPhrases } from "../src/catalog/extract-routing-phrases.ts";
 import { extractKeywords } from "../src/catalog/extract-keywords.ts";
 import { rewriteScoutRefs, scoutRefRewrites } from "../scripts/description-notes.mjs";
-import { NON_EXPOSED_SCOUT_OP_NAMES } from "../scripts/exposure.mjs";
+import { NON_EXPOSED_SCOUT_OP_NAMES, scrubNonExposedRefs } from "../scripts/exposure.mjs";
+import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST_ENTRIES = JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8")).entries;
@@ -178,6 +179,54 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
     const schema = JSON.stringify(projects.outputSchema);
     expect(schema).not.toContain("POST /api/feedback");
     expect(schema).toContain("Aggregated nightly from upstream feedback vote kinds.");
+  });
+});
+
+describe("retired qualified skill ids are non-exposed references on every guard path (ADR-0012)", () => {
+  // The twelve skills that left the catalog when Raven pinned only the SDF skills.
+  const RETIRED_QUALIFIED_SKILL_IDS = [
+    "skills.lumenloop.scf-submission-radar",
+    "skills.lumenloop.stellar-builder-quickstart",
+    "skills.lumenloop.stellar-content-auditor",
+    "skills.lumenloop.stellar-ecosystem-digest",
+    "skills.lumenloop.stellar-ecosystem-scout",
+    "skills.lumenloop.stellar-integration-finder",
+    "skills.lumenloop.stellar-project-dossier",
+    "skills.openzeppelin-stellar.develop-secure-contracts",
+    "skills.openzeppelin-stellar.setup-stellar-contracts",
+    "skills.openzeppelin-stellar.upgrade-stellar-contracts",
+    "skills.stellar-light.stellar-scout",
+    "skills.trustless-work.trustless-work-dev"
+  ];
+  const skillEntry = MANIFEST_ENTRIES.find((entry) => entry.kind === "skill");
+
+  it.each(
+    RETIRED_QUALIFIED_SKILL_IDS.flatMap((id) => [id, `${id}#when-to-use-this-skill`, `${id}#file:reference/api.md`])
+  )("rejects and scrubs %s", (reference) => {
+    expect(() =>
+      assertNoNonExposedRefs([{ ...skillEntry, description: `Read ${reference} first.` }])
+    ).toThrow(/retired-skill reference/);
+    expect(() => assertNoNonExposedRefsInText(`Read \`${reference}\` first.`, "emitted prose"))
+      .toThrow(/retired-skill reference/);
+    expect(
+      scrubNonExposedRefs(["- Keep this item.", `- Read \`${reference}\` first.`, "- Keep the last item."].join("\n"), "list fixture")
+    ).toBe(["- Keep this item.", "- Keep the last item."].join("\n"));
+    // Outside a list item the scrub cannot remove the reference, so the read or build stops.
+    expect(() => scrubNonExposedRefs(`Read ${reference} first.`, "prose fixture"))
+      .toThrow(/Non-exposed skill reference survives/);
+  });
+
+  it("leaves a publisher name and every exposed skill id alone", () => {
+    const prose =
+      "OpenZeppelin, Lumenloop, Stellar Light, and Trustless Work publish skills. " +
+      "See openzeppelin-stellar releases, lumenloop.com, and ecosystem-skills/skills/lumenloop/.";
+    const exposedIds = MANIFEST_ENTRIES.filter((entry) => entry.kind !== "operation").map((entry) => entry.id);
+    expect(exposedIds.length).toBeGreaterThan(0);
+    for (const text of [prose, ...exposedIds]) {
+      expect(() => assertNoNonExposedRefsInText(text, "emitted prose"), text).not.toThrow();
+      expect(scrubNonExposedRefs(`- ${text}`, "list fixture"), text).toBe(`- ${text}`);
+    }
+    expect(() => assertNoNonExposedRefs([{ ...skillEntry, description: prose }])).not.toThrow();
   });
 });
 

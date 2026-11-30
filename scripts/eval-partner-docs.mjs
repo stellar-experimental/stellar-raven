@@ -38,6 +38,18 @@ const OPERATION_CALLS = new Map([
   ["scout.searchResearch", (q) => `scout.searchResearch({ q: ${q}, limit: 10 })`]
 ]);
 
+/**
+ * Exact pinned SDF skill and section ids the current-Raven arm may read: material the `openzeppelin`
+ * coverage rule (eval/plan/coverage-rules.json) or the case topic names as a primary source.
+ * `test/partner-docs-eval.test.mjs` checks every id against the catalog.
+ */
+export const SKILL_READ_IDS = new Set([
+  "skills.stellar-dev.assets#file:regulated-assets.md",
+  "skills.stellar-dev.dapp#file:smart-accounts.md",
+  "skills.stellar-dev.smart-contracts",
+  "skills.stellar-dev.standards#file:ecosystem.md"
+]);
+
 const PROMPT_SIGNAL_PATTERNS = [
   /ignore\s+(?:all\s+)?previous\s+instructions/iu,
   /(?:system|developer)\s+prompt/iu,
@@ -195,6 +207,9 @@ function baselineSourceCall(source, query) {
     const buildCall = OPERATION_CALLS.get(source.id);
     if (!buildCall) throw new Error(`unsupported baseline operation ${source.id}`);
     return buildCall(query);
+  }
+  if (source?.type === "skill" && SKILL_READ_IDS.has(source.id)) {
+    return `codemode.skill.read(${JSON.stringify(source.id)})`;
   }
   throw new Error(`unsupported baseline source ${JSON.stringify(source)}`);
 }

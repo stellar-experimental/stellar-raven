@@ -49,6 +49,7 @@ export {
 // which mislead models inside sandbox `execute`. None is pinned (ADR-0012): the public
 // connector skill and the six partner lumenloop-api-* skills are kept solely as scrub
 // and emitted-text guard targets (src/skills/scrub.ts, scripts/emitted-text-guard.mjs).
+// Qualified ids under an unpinned source are matched by RETIRED_SKILL_SOURCES there.
 export const RETIRED_ONBOARDING_SKILLS = new Set(["lumenloop-mcp-connect"]);
 
 export const RETIRED_PARTNER_ONBOARDING_SKILLS = new Set([

@@ -490,7 +490,7 @@ function failedCallReason(entry: CatalogEntry, result: AdapterResult, refused = 
 }
 
 /** Service-namespace map of host operation closures: `ops[service][operation](args)`. */
-export type OpsFacade = Record<
+type OpsFacade = Record<
   string,
   Record<string, (args?: unknown) => Promise<AdapterResult>>
 >;

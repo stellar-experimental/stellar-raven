@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 import { loadSkillTexts } from "../scripts/lib/skill-mirror.mjs";
 import { EXCLUDED_SCOUT_PATHS, findExcludedScoutPath } from "../src/policy/scout-exposure.ts";
 import {

@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   PHASE1_MIN_INDEPENDENT_CASES,
+  SKILL_READ_IDS,
   allowedCandidateUrl,
   baselineCode as buildBaselineCode,
   matchFacts,
@@ -181,6 +182,44 @@ describe("partner docs eval harness", () => {
     expect(composed).toContain("scout.searchResearch({ q:");
     expect(composed).not.toContain("scout.searchResearch({ query:");
     expect(composed).toContain("stellarDocs.search_rpc_horizon_data_docs({ query:");
+  });
+
+  it("reads only allowlisted pinned SDF skill ids, each an exact catalog entry", () => {
+    const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+    const catalogIds = new Set(readJson("../catalog/manifest.json").entries.map((entry) => entry.id));
+    expect(SKILL_READ_IDS.size).toBeGreaterThan(0);
+    for (const id of SKILL_READ_IDS) {
+      expect(id.startsWith("skills.stellar-dev."), id).toBe(true);
+      expect(catalogIds.has(id), `${id} is not a catalog entry`).toBe(true);
+    }
+    // The schema documents the same allowlist the harness enforces.
+    const schemaIds = readJson("../eval/partner-docs/cases.schema.json")
+      .properties.cases.items.properties.baseline.items.oneOf
+      .find((source) => source.properties.type.const === "skill").properties.id.enum;
+    expect(new Set(schemaIds)).toEqual(SKILL_READ_IDS);
+
+    const suite = validateSuite(readJson("../eval/partner-docs/cases.json"));
+    const used = new Set(suite.cases.flatMap((testCase) =>
+      testCase.baseline.filter((source) => source.type === "skill").map((source) => source.id)));
+    expect(used).toEqual(SKILL_READ_IDS);
+
+    // OpenZeppelin cases with primary SDF skill material compose it with Docs in the same run.
+    const smartAccount = suite.cases.find((testCase) => testCase.id === "openzeppelin-smart-account");
+    const composed = buildBaselineCode(smartAccount);
+    expect(composed).toContain('codemode.skill.read("skills.stellar-dev.dapp#file:smart-accounts.md")');
+    expect(composed).toContain('codemode.skill.read("skills.stellar-dev.smart-contracts")');
+    expect(composed).toContain("stellarDocs.search_docs({ query:");
+
+    for (const id of [
+      "skills.openzeppelin-stellar.setup-stellar-contracts",
+      "skills.stellar-dev.zk-proofs",
+      "skills.stellar-dev.dapp#file:react.md"
+    ]) {
+      expect(() => validateSuite({
+        contract: "partner-docs-retrieval-v1",
+        cases: [{ ...smartAccount, baseline: [{ type: "skill", id }] }]
+      }), id).toThrow(/unsupported baseline/);
+    }
   });
 
   it("holds the phase-1 floor: independent cases are what admit the retrieval gate", () => {

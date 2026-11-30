@@ -48,6 +48,23 @@
                       ]
                     }
                   }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "id"],
+                  "properties": {
+                    "type": { "const": "skill" },
+                    "id": {
+                      "description": "An exact pinned SDF skill or section id, read with codemode.skill.read.",
+                      "enum": [
+                        "skills.stellar-dev.assets#file:regulated-assets.md",
+                        "skills.stellar-dev.dapp#file:smart-accounts.md",
+                        "skills.stellar-dev.smart-contracts",
+                        "skills.stellar-dev.standards#file:ecosystem.md"
+                      ]
+                    }
+                  }
                 }
               ]
             }

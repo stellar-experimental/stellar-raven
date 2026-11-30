@@ -61,7 +61,11 @@ dossier, integration finder, SCF submission radar, content auditor, builder quic
 OpenZeppelin Stellar contract skills (setup, develop-secure, upgrade), the Stellar Light Scout
 skill with its API reference, and the Trustless Work escrow skill. `lumenloop-mcp-connect` was
 pinned and never emitted; it is now unpinned. Its name and the six partner `lumenloop-api-*` names
-stay as scrub and emitted-text guard targets.
+stay as scrub and emitted-text guard targets. So does every qualified id under the four unpinned
+sources (`skills.lumenloop.*`, `skills.openzeppelin-stellar.*`, `skills.stellar-light.*`,
+`skills.trustless-work.*`, with or without a section or file suffix): `RETIRED_SKILL_SOURCES` in
+`src/skills/scrub.ts` feeds the one matcher behind the served-body scrub and both build guards.
+A publisher's name in prose is not a reference.
 
 `stellar-dev` stays at commit `9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b` with the selection
 reviewed on 2026-11-27. Upstream `main` had not moved on 2026-11-30.
@@ -121,6 +125,9 @@ no longer resolves moves to `retired_forbidden_cards` on its case. The 19 retire
 top-1 5, top-3 11, top-5 14, with 2 captures and 12 passes.
 
 The owner had not ruled on that rule when it was applied. `.agents/TODO.md` carries the review.
+The pin guide (`ecosystem-skills/README.md`, "Frozen holdout rows") limits the rule to a confirmed,
+owner-approved exposure removal. A card that matches two or more entries, or none without an
+approved removal behind it, keeps the gate failing.
 
 ### One search repair shipped with the change
 
@@ -142,9 +149,12 @@ the previous manifest.
 - The holdout rule above needs the owner's review.
 - Nine upstream findings concern skills Raven no longer serves.
 - The digest QA supplement was written while the digest runner existed.
+- The partner-docs diagnostic has no paired run on its SDF-only baseline.
 
 The partner-docs diagnostic used two OpenZeppelin skills as its current-Raven baseline for five
-cases; those baselines are now `stellarDocs.search_docs`, and the skill baseline type is gone.
+cases. All five now read `stellarDocs.search_docs`, and the suite, smart-account, and RWA cases
+compose it with allowlisted pinned SDF skill reads (`SKILL_READ_IDS`,
+`scripts/eval-partner-docs.mjs`), because the SDF skills are a primary source for those topics.
 
 ## Reopening
 

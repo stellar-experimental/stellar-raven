@@ -10,7 +10,9 @@ Reuse the running local Raven server and substitute its bound URL (omitting `--r
 npm run eval:partner-docs -- --raven-url http://localhost:8787/mcp
 ```
 
-[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops and `scout.searchResearch` composed in one `execute` call), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
+[cases.json](cases.json) defines questions, baseline sources (Stellar Docs ops, `scout.searchResearch`, and allowlisted pinned SDF skill reads composed in one `execute` call), candidate URLs, and literal fact groups (`cases.schema.json` documents the fields; `validateSuite` in `scripts/eval-partner-docs.mjs` enforces the runtime checks).
+
+A skill source is an exact `skills.stellar-dev.*` skill or section id from `SKILL_READ_IDS`, read with `codemode.skill.read`. The OpenZeppelin suite, smart-account, and RWA cases compose one with Docs, because the pinned SDF skills are a primary source for those topics (`eval/plan/coverage-rules.json`, `openzeppelin`). A baseline without them overstates the candidate's advantage. List a narrow section read first and a whole skill or large companion last: `execute` clips its result at the model boundary (`EXECUTE_MODEL_BOUNDARY_MAX_TOKENS`), and text past the clip is not scored.
 
 ## Fetch boundaries
 
