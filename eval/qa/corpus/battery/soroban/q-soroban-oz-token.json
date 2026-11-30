@@ -2,7 +2,8 @@
   "id": "q-soroban-oz-token",
   "question": "Does OpenZeppelin have a Soroban contracts library, and what's in it for building a SEP-41 token?",
   "surface": [
-    "skills.openzeppelin-stellar.develop-secure-contracts"
+    "stellarDocs.search_sdk_cli_tools_docs",
+    "stellarDocs.search_docs"
   ],
   "golden": {
     "answer": "Yes. OpenZeppelin maintains `OpenZeppelin/stellar-contracts`, a Rust library for Stellar separate from its Solidity packages. Its tokens package provides a SEP-41 fungible base with extensions such as burnable, capped, allowlist, blocklist and votes (v0.8.0, 2026-10-20). Pausing, upgrading, access control and accounts are separate modules to compose. Audits are scoped to specific releases and do not make an application audited.",
@@ -18,7 +19,7 @@
   },
   "tags": {
     "category": "soroban",
-    "service": "skills",
+    "service": "stellarDocs",
     "freshness": "scheduled"
   },
   "truth": {

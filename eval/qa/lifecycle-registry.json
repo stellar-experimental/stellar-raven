@@ -4345,7 +4345,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-oz-token.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "6bde1a728a52463c1d8d8a8f8457fa7a5619cbacaea23399a96f9e9389abe313"
+      "caseContentSha256": "303ed5fac4a0573d71abab5770193991d37542ff38ebdc7c466ec8eb6202ae90"
     },
     {
       "id": "q-soroban-oz-upgradeable-macro",
@@ -4423,7 +4423,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-storage-migration.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "1ca783207655a02b5c0d817830eb9125666c34b837d70992ab7beee00db4f8ef"
+      "caseContentSha256": "8febdd55ce0ff8cbec2463988aa116edf77a31f714a53e7f84e8747fd6c35bae"
     },
     {
       "id": "q-soroban-storage-types",
