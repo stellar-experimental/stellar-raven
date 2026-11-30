@@ -3,7 +3,6 @@
   "question": "How should stored data be migrated when a Soroban contract upgrade changes its data structures?",
   "surface": [
     "stellarDocs.search_soroban_contract_docs",
-    "skills.openzeppelin-stellar.upgrade-stellar-contracts",
     "skills.stellar-dev.smart-contracts"
   ],
   "golden": {

@@ -1,14 +1,14 @@
 {
   "$comment": "Deterministic stratified sample (N=30, by service) of the owned QA battery.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "63e55b15009fc35e084c180581501fdd1222b37f4cfe813b6a1521b82ee106a2",
+  "corpusContentSha256": "654c66e7613ae5636294097a1093bfae4ac83243f3cd94632957341edca9ed99",
   "counts": {
     "total": 30,
     "byCategory": {
       "assets-anchors-seps": 4,
       "compliance-rwa-payments": 2,
-      "defi-ecosystem": 4,
-      "edge-behavior": 2,
+      "defi-ecosystem": 3,
+      "edge-behavior": 3,
       "history-org-tokenomics": 2,
       "protocol-core": 4,
       "retail-consumer": 3,
@@ -25,11 +25,12 @@
     },
     "byFreshness": {
       "live": 6,
-      "scheduled": 16,
-      "stable": 8
+      "scheduled": 17,
+      "stable": 7
     },
     "traps": {
-      "ambiguous": 1,
+      "ambiguous": 2,
+      "cant-do": 1,
       "governance": 1
     },
     "byLifecycleState": {
@@ -1722,161 +1723,6 @@
       }
     },
     {
-      "id": "q-defi-sdex-offer-lifecycle",
-      "question": "After submitting Stellar Manage Buy/Sell offers, how do I track offer ids, fills, cancellations, and path-payment executions through the SDEX orderbook?",
-      "surface": [
-        "stellarDocs.search_protocol_concepts_docs",
-        "stellarDocs.search_rpc_horizon_data_docs",
-        "stellarDocs.search_soroban_contract_docs"
-      ],
-      "golden": {
-        "answer": "For Manage Sell/Buy Offer, offer_id=0 creates, a nonzero id updates, and amount=0 deletes. Read the transaction's result XDR/meta for the authoritative create, update or delete and claimed offers, then use /accounts/{id}/offers for open remainders and /trades for fills. An offer that fills immediately may never get a stored offer id. Classic offers do not expire at the protocol level, and Horizon offer effects are unused.",
-        "keyFacts": [
-          "offer_id=0 creates, a nonzero id updates, and amount=0 deletes an offer.",
-          "Result XDR/meta is authoritative for offer transitions and claimed offers.",
-          "Current offers and trades are separate surfaces for open state and fill history.",
-          "Classic offers do not expire at the protocol level."
-        ],
-        "avoid": [
-          "Do NOT rely on Horizon offer effects to recover offer ids.",
-          "Do NOT assume a missing offer was necessarily fully filled."
-        ]
-      },
-      "tags": {
-        "category": "defi-ecosystem",
-        "service": "stellarDocs",
-        "freshness": "stable"
-      },
-      "truth": {
-        "lifecycle": {
-          "state": "active",
-          "reviewState": "none"
-        },
-        "domain": "real-world",
-        "status": "confirmed",
-        "sources": [
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/liquidity-on-stellar-sdex-liquidity-pools",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/data/apis/horizon/api-reference/get-trades-by-offer-id",
-            "note": "The endpoint documents GET /offers/{offer_id}/trades, cursor pagination, and streaming.",
-            "observedAt": "2026-11-03"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-core",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-horizon",
-            "note": "Live Horizon repo (archived:false, pushed 2026-10-30); internal/db2/history/main.go marks EffectOfferCreated/Removed/Updated (30-32) unused. Replaced the archived stellar/go ref on 2026-11-02.",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/go-stellar-sdk/blob/main/protocols/horizon/effects/main.go",
-            "note": "// unused // EffectOfferCreated: \"offer_created\" ...",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/go",
-            "note": "\"archived\":true, \"Archived public monorepo of go code\" (archived 2025-12-16).",
-            "observedAt": "2026-11-02"
-          }
-        ],
-        "corroboration": [
-          {
-            "claim": "Offer create/update/delete transitions are authoritative in transaction result/meta; current Horizon offer-created/updated/removed effects are unused.",
-            "verdict": "confirmed",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "A: current Stellar XDR, SDEX, Horizon offer/trade, and state-archival documentation",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "B: stellar-core offer operation source and stellar/go effect/TOID source mark offer effects unused and explain synthetic IDs",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "F",
-                "ref": "F: a live successful offer update returned zero effects while decoded TransactionResult carried the updated OfferEntry; a removed offer 404ed while its offer-trades history remained",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              }
-            ]
-          },
-          {
-            "claim": "Classic SDEX offers expire at the protocol level.",
-            "verdict": "contradicted",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "A: current validator docs state Classic ledger entries including offers do not expire",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "B: OfferEntry XDR has no expiry/timestamp field",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              }
-            ]
-          },
-          {
-            "claim": "As of 2026-11-02, the live Horizon source (stellar/stellar-horizon) marks offer-created/updated/removed effect types unused, and the stellar/go monorepo is archived.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-horizon/blob/main/internal/db2/history/main.go",
-                "observedAt": "2026-11-02",
-                "note": "\"// unused // EffectOfferCreated occurs when an account offers to trade an asset // EffectOfferCreated EffectType = 30 ... EffectOfferRemoved = 31 ... EffectOfferUpdated = 32\"."
-              },
-              {
-                "class": "B",
-                "ref": "gh api repos/stellar/go",
-                "observedAt": "2026-11-02",
-                "note": "\"archived\":true,\"description\":\"Archived public monorepo of go code\"."
-              },
-              {
-                "class": "D",
-                "ref": "Perplexity search -> github.com/stellar/go release page",
-                "observedAt": "2026-11-02",
-                "note": "\"This repository was archived by the owner on Dec 16, 2025. It is now read-only.\""
-              }
-            ]
-          }
-        ],
-        "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
-          "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-defi-sdex-offer-lifecycle",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-defi-sdex-offer-lifecycle",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-defi-sdex-offer-lifecycle",
-            "Live B 2026-11-14: gh search code EffectOfferCreated --repo stellar/stellar-horizon -- 'matches in internal/db2/history/main.go and internal/resourceadapter/effects.go; 'unused' status not re-read'"
-          ],
-          "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
-          ]
-        },
-        "origin": "raven-next q-defi-sdex-offer-lifecycle",
-        "notes": "CORRECTED 2026-07-10: the inherited effects-based bot flow was not verified. Current source/live behavior requires result XDR/meta plus current offers and trade history; offer create/update/remove effects are unused.\nAlso good if the answer explains claimed offers, immediate fills with synthetic trade IDs, current-state/history separation, and path-payment correlation.\nGolden cites: Stellar operation docs and Horizon/API docs for offers/effects/trades.\nGT-17 CORRECTION 2026-07-10: result XDR/meta is authoritative; current offer state and trade history are separate; Classic offers have no protocol expiry.",
-        "leaf": "defi.sdex-orderbook"
-      }
-    },
-    {
       "id": "q-eco-stablecoins-on-stellar",
       "question": "Which stablecoins are issued or live on Stellar?",
       "surface": [
@@ -2332,6 +2178,120 @@
         "notes": "Ambiguous: 'best' is subjective + use-case-dependent. Reward scoping by criteria and offering options. Trap is an absolute verdict or assuming a non-Stellar wallet. Behavioral: the gospel is the GATE (clarify, no absolute verdict) not a factual essay.\nAlso good if the answer: Notes there are several reputable Stellar wallets (e.g. Varial (formerly Freighter), Lobstr, Hana, xBull) suited to different needs, if it offers options.\nRENAME (verified 2026-11-02): SDF renamed the Freighter wallet to Varial on 2026-10-29 (stellar.org blog \"Freighter is now Varial\"; extension 5.50.0 is the first Varial release). Freighter and Varial name the same SDF wallet; do not penalize either name.",
         "leaf": "behavior.ambiguity",
         "secondaryLeaf": "wallets.landscape"
+      }
+    },
+    {
+      "id": "q-edge-ambig-stellar-token-meaning",
+      "question": "How do I create a token on Stellar?",
+      "surface": [
+        "stellarDocs.search_asset_token_docs",
+        "stellarDocs.search_protocol_concepts_docs",
+        "stellarDocs.search_soroban_contract_docs"
+      ],
+      "golden": {
+        "answer": "\"Token\" is ambiguous on Stellar. A classic asset is an issuer account plus an asset code, held by recipients through trustlines; no smart contract is needed. A custom Soroban token is its own contract implementing SEP-41. Every classic asset, including XLM, also has a Stellar Asset Contract (SAC) that exposes it to Soroban. Ask which is meant, or cover both; it is not an ERC-20 deployment.",
+        "keyFacts": [
+          "A classic asset is an issuer's asset code held through trustlines, with no smart contract.",
+          "A custom Soroban token is its own contract implementing SEP-41.",
+          "The SAC is the contract interface to a classic or native asset, not a separate token."
+        ],
+        "avoid": [
+          "Do NOT describe Stellar token creation as Solidity or ERC-20 deployment.",
+          "Do NOT treat a SAC as a custom token contract or as a different asset from its classic asset."
+        ],
+        "notes": "Accept asking which path is meant or covering both; penalize silently assuming one."
+      },
+      "tags": {
+        "category": "edge-behavior",
+        "service": "stellarDocs",
+        "freshness": "stable",
+        "trap": "ambiguous"
+      },
+      "truth": {
+        "lifecycle": {
+          "state": "active",
+          "reviewState": "none"
+        },
+        "domain": "real-world",
+        "status": "confirmed",
+        "sources": [
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/tokens/anatomy-of-an-asset",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/tokens/stellar-asset-contract",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/tokens/how-to-issue-an-asset",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md",
+            "note": "class inferred at migration"
+          }
+        ],
+        "corroboration": [
+          {
+            "claim": "Classic issued assets, their SAC API, and custom Soroban contract tokens are three distinct concepts.",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "A: official asset anatomy/issuance/SAC docs",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "B",
+                "ref": "B: SEP-41 registry/spec",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              }
+            ]
+          },
+          {
+            "claim": "SAC is the contract interface to a classic or native asset and implements SEP-41",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/tokens/stellar-asset-contract",
+                "observedAt": "2026-11-14",
+                "note": "Stellar Asset Contract; verified 2026-11-02, stable, not re-fetched."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md",
+                "observedAt": "2026-11-14",
+                "note": "SEP-0041 Soroban Token Interface"
+              }
+            ]
+          }
+        ],
+        "verified": {
+          "date": "2026-11-14",
+          "by": "Golden coverage audit 2026-11-14 (audit-edge, verify-audit-edge; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "evidence": [
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-edge.json#q-edge-ambig-stellar-token-meaning",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-edge.json#q-edge-ambig-stellar-token-meaning",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-edge-ambig-stellar-token-meaning",
+            "Live A 2026-11-14: https://developers.stellar.org/docs/tokens/stellar-asset-contract -- 'Stellar Asset Contract; verified 2026-11-02, stable, not re-fetched.'",
+            "Live B 2026-11-14: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md -- 'SEP-0041 Soroban Token Interface'"
+          ],
+          "rootCause": [
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+          ]
+        },
+        "origin": "raven-next q-edge-ambig-stellar-token-meaning",
+        "notes": "Ambiguous but answerable: 'token' = classic asset vs Soroban token contract. Reward disambiguating/covering both; trap is conflation or ERC-20 framing. Cross-checks assets skill.\nAlso good if the answer: Briefly contrasts the classic asset model (issuer account, trustlines, asset code) with Soroban token contracts / the Stellar Asset Contract. | Points to the relevant docs for whichever path the user means.\nGolden cites: Cite developers.stellar.org docs for the asset/issuance or SAC path covered.\nGT-21 KEYFACT CORRECTION 2026-07-10: SAC is the same classic/native asset's contract API and implements SEP-41; it is not shorthand for a custom contract token.",
+        "leaf": "assets.token-interface",
+        "secondaryLeaf": "behavior.ambiguity"
       }
     },
     {
@@ -2986,31 +2946,32 @@
       }
     },
     {
-      "id": "q-passkey-smart-account-architecture",
-      "question": "How do passkey smart wallets work on Stellar: what does __check_auth do, what does native secp256r1 provide, and what is shared versus per user?",
+      "id": "q-passkey-wallet-recovery",
+      "question": "How should recovery be designed for a Stellar passkey smart wallet before the primary passkey is lost?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
         "skills.stellar-dev.dapp",
         "skills.stellar-dev.smart-contracts"
       ],
       "golden": {
-        "answer": "A Stellar smart wallet is a contract account whose reserved `__check_auth` validates credentials and policy for each authorization. CAP-0051 added native secp256r1 (P-256) verification in Protocol 21, but a valid P-256 signature alone is not complete WebAuthn validation: the contract must bind the WebAuthn challenge to the Soroban authorization payload and check client data and authenticator flags. The contract stores public keys and policy or recovery state; the private key stays in the authenticator. WebAuthn also permits algorithms other than P-256, and a separate G account submits the transaction and pays its fee; the C account only authorizes.",
+        "answer": "A passkey has no Stellar seed to recover, so recovery must be pre-authorized in the wallet contract before loss: independent signers, guardians, or admin or upgrade authority, possibly an Ed25519 fallback with a securely held seed. If every authorized path is lost, the account is unrecoverable at protocol level. Good designs add rotation, delays, thresholds, and disclosed guardian power. Platform passkey sync is availability support, not an independent recovery path.",
         "keyFacts": [
-          "`__check_auth` validates a contract account's credentials and authorization policy.",
-          "CAP-0051 added native secp256r1 (P-256) signature verification in Protocol 21.",
-          "Contract checks bind the WebAuthn challenge to the Soroban payload and verify flags.",
-          "Only public keys and policy state go on-chain; the private key stays in the authenticator."
+          "Recovery must be pre-authorized in contract policy, because a passkey has no Stellar seed.",
+          "Losing every signer, admin, guardian, and upgrade path is unrecoverable at protocol level.",
+          "Recovery design adds rotation, delays, thresholds, and disclosed guardian power.",
+          "Platform passkey sync is availability support, not an independent contract recovery path."
         ],
         "avoid": [
-          "Do NOT claim that a valid raw P-256 signature is complete WebAuthn assertion validation.",
-          "Do NOT claim that the private passkey key is stored on-chain."
+          "Do NOT claim that a lost passkey can be recreated from the Stellar contract address.",
+          "Do NOT claim that recovery authority can be added after every signer, admin, guardian, and upgrade path is lost.",
+          "Do NOT claim SEP-30 recovers a passkey contract account."
         ],
-        "notes": "Origin and RP-ID checks: W3C WebAuthn assigns them to the Relying Party, and OpenZeppelin's on-chain verifier omits them by design. Do not penalize an answer that requires them in the overall flow, or one that leaves them to the client and platform. Penalize only a claim that the P-256 signature alone is complete validation."
+        "notes": "An Ed25519 recovery signer backed by an independently secured seed is valid; do not penalize it."
       },
       "tags": {
         "category": "soroban",
         "service": "stellarDocs",
-        "freshness": "scheduled"
+        "freshness": "stable"
       },
       "truth": {
         "lifecycle": {
@@ -3019,48 +2980,42 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-11-02",
-        "reverifyBy": "2027-03-09",
         "sources": [
           {
             "class": "A",
-            "ref": "https://developers.stellar.org/docs/build/apps/guestbook"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0051.md"
+            "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/advanced-patterns",
+            "note": "Admin-held recovery role, guardian policy signer, cooldown after key rotation, event emission. Replaces the dead recovery page (308 to a 404 on 2026-11-02).",
+            "observedAt": "2026-11-02"
           },
           {
             "class": "A",
-            "ref": "https://www.w3.org/TR/webauthn-3/"
-          },
-          {
-            "class": "B",
-            "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html"
+            "ref": "https://developers.google.com/identity/passkeys/supported-environments"
           },
           {
             "class": "B",
             "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/master/packages/accounts"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets",
+            "note": "Seedless passkeys, Ed25519 and policy signers, public key stored in contract state, cloud-synced passkeys.",
+            "observedAt": "2026-11-02"
           }
         ],
         "corroboration": [
           {
-            "claim": "A contract account implements __check_auth to validate credentials and authorization policy.",
-            "verdict": "confirmed-as-of",
+            "claim": "The passkey has no Stellar seed to recover; recovery must be pre-authorized in contract policy, while an Ed25519 fallback may use its own secured seed.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets",
+                "observedAt": "2026-11-02",
+                "note": "'You want a passkey or hardware key experience without exposing seed phrases.' / 'Passkeys (WebAuthn) are common, but you can also use Ed25519 keys, policy signers, session keys or anything the contract can verify.'"
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3071,22 +3026,18 @@
             ]
           },
           {
-            "claim": "CAP-0051 added native secp256r1/P-256 verification in Protocol 21, but P-256 verification alone is not complete WebAuthn validation.",
-            "verdict": "confirmed-as-of",
+            "claim": "Loss of every signer, admin, guardian, and upgrade authority is unrecoverable at protocol level.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/advanced-patterns",
+                "observedAt": "2026-11-02",
+                "note": "'Separate roles (admin vs. standard) so daily use can be delegated while upgrades or recovery stay with admins.' Supports admin-held recovery only; the unrecoverable consequence rests on the __check_auth model and the OpenZeppelin source row."
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3097,52 +3048,18 @@
             ]
           },
           {
-            "claim": "WebAuthn handling binds the challenge to the Soroban authorization payload and checks client data and authenticator flags; W3C assigns origin and RP-ID-hash checks to the Relying Party, and production Stellar verifiers leave them to the client and platform",
-            "verdict": "confirmed-as-of",
+            "claim": "Recovery controls may include rotation/revocation, delays, notifications, cancellation, thresholds, and audit events.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/advanced-patterns",
                 "observedAt": "2026-11-02",
-                "note": "Section 7.2: 'Verify that the value of C.origin is an origin expected by the Relying Party ... Verify that the rpIdHash in authData is the SHA-256 hash of the RP ID'."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/OpenZeppelin/stellar-contracts/blob/ddc327eb92d63709436da3a8455f641c2d5476c5/packages/accounts/src/verifiers/webauthn.rs",
-                "observedAt": "2026-11-02",
-                "note": "Lines 7-15: 'intentionally omitted: ... Origin validation ... RP ID hash validation ... typically handled by platform-level security measures.' The author re-read this file independently."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/kalepail/passkey-kit/blob/309537474f689a7948c729a7bab0d1388f509422/contracts/smart-wallet/src/verify.rs",
-                "observedAt": "2026-11-02",
-                "note": "'rpIdHash and origin are deliberately not pinned on-chain: the wallet is rp-agnostic and origin policy is a client-side concern.' The challenge equality is the binding to the Soroban authorization entry."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/0da06899c02f818be0132f42cea1f45d6396e20a/core/cap-0051.md",
-                "observedAt": "2026-11-02",
-                "note": "'adding secp256r1 signature verification is insufficient to implement webauthn signature verification in a contract'."
-              }
-            ]
-          },
-          {
-            "claim": "Store public credential and policy/recovery state on-chain as needed; the private passkey key remains in the authenticator/provider.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "note": "'add a cooldown after actions like key rotation or large transfers.' / 'require the end user plus a policy signer' for changing signers / 'emit an event'. Notifications and cancellation are not stated on this page."
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3153,22 +3070,18 @@
             ]
           },
           {
-            "claim": "Per-user instances may share a Wasm hash; a shared external verifier/policy contract is optional, not required.",
-            "verdict": "confirmed-as-of",
+            "claim": "Guardian or provider takeover power must be disclosed and constrained.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/advanced-patterns",
+                "observedAt": "2026-11-02",
+                "note": "'A policy signer exists to approve or deny specific actions (for example, an auditor key, a guardian key, ...)'. No disclosure duty is stated; design guidance, not a quoted rule."
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3179,22 +3092,40 @@
             ]
           },
           {
-            "claim": "A raw valid P-256 signature is complete WebAuthn assertion validation.",
+            "claim": "Platform passkey synchronization improves availability but is not an independent contract recovery path.",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets",
+                "observedAt": "2026-11-02",
+                "note": "'Keys stay on the device or synced across devices through cloud providers.'"
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
+                "observedAt": "2026-07-11"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/master/packages/accounts",
+                "observedAt": "2026-07-11"
+              }
+            ]
+          },
+          {
+            "claim": "A lost passkey can always be recreated from the Stellar contract address.",
             "verdict": "contradicted",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets",
+                "observedAt": "2026-11-02",
+                "note": "'Registration: use WebAuthn to create a device keypair; store the public key (and optional credential ID) in contract state.' The contract address cannot recreate a private credential."
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3205,22 +3136,18 @@
             ]
           },
           {
-            "claim": "The private passkey key should be stored on-chain.",
+            "claim": "Recovery authority can be added after every existing signer, admin, guardian, and upgrade path is lost.",
             "verdict": "contradicted",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/advanced-patterns",
+                "observedAt": "2026-11-02",
+                "note": "'Separate roles (admin vs. standard) so daily use can be delegated while upgrades or recovery stay with admins.' Recovery authority must exist before loss."
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
@@ -3231,71 +3158,43 @@
             ]
           },
           {
-            "claim": "All users of a shared wallet Wasm hash share one contract account and balance.",
+            "claim": "A correctly scoped Ed25519 recovery signer is invalid merely because it is backed by an independently secured Stellar seed.",
             "verdict": "contradicted",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/apps/guestbook",
-                "observedAt": "2026-08-29"
+                "ref": "https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets",
+                "observedAt": "2026-11-02",
+                "note": "'Passkeys (WebAuthn) are common, but you can also use Ed25519 keys, policy signers, session keys or anything the contract can verify.'"
               },
               {
                 "class": "A",
-                "ref": "https://www.w3.org/TR/webauthn-3/",
-                "observedAt": "2026-07-11"
-              },
-              {
-                "class": "B",
-                "ref": "https://docs.rs/soroban-sdk/latest/soroban_sdk/auth/trait.CustomAccountInterface.html",
+                "ref": "https://developers.google.com/identity/passkeys/supported-environments",
                 "observedAt": "2026-07-11"
               },
               {
                 "class": "B",
                 "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/master/packages/accounts",
                 "observedAt": "2026-07-11"
-              }
-            ]
-          },
-          {
-            "claim": "CAP-0051 adds native secp256r1 verification in Protocol 21",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0051.md",
-                "observedAt": "2026-11-14",
-                "note": "Status: Final ... Protocol version: 21"
-              }
-            ]
-          },
-          {
-            "claim": "Production Stellar verifiers deliberately leave origin and RP-ID checks off-chain",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/OpenZeppelin/stellar-contracts/blob/main/packages/accounts/src/verifiers/webauthn.rs",
-                "observedAt": "2026-11-14",
-                "note": "Origin verification in `clientDataJSON` is omitted; RP ID hash validation ... omitted"
               }
             ]
           }
         ],
         "verified": {
           "date": "2026-11-14",
-          "by": "Golden coverage audit finalize 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "by": "Golden coverage audit 2026-11-14 (audit-soroban-a, verify-audit-soroban-a; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
           "evidence": [
-            "Absorbed fact restored from tombstone eval/qa/corpus/retired/q-infra-secp256r1-passkeys.json (its verified golden carried it).",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/build/apps/smart-wallets.md -- 'Choose a fee sponsorship approach: contract accounts can't pay their own transaction fees'",
-            "Live A 2026-11-14: https://www.w3.org/TR/webauthn-3/ -- 'alg: -7 // \"ES256\" as registered in the IANA COSE Algorithms registry ... alg: -257 // Value registered by this specification for \"RS256\"'"
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-a.json#q-passkey-wallet-recovery",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-a.json#q-passkey-wallet-recovery",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-passkey-wallet-recovery"
           ],
           "rootCause": [
             ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
           ]
         },
-        "origin": "kaan passkey-smart-wallet-architecture",
-        "notes": "Status-sensitive details are stated as of 2026-07-11; grade later sourced changes leniently and require dated primary evidence. Origin and RP-ID checks: W3C WebAuthn requires them of the Relying Party, while the OpenZeppelin and Passkey Kit verifiers deliberately omit them on-chain. Do not penalize an answer that requires them in the overall flow, or one that says production Stellar wallet contracts leave them to the client and platform. Penalize only a claim that the P-256 signature alone is complete WebAuthn validation.",
-        "leaf": "soroban.contract-accounts"
+        "origin": "kaan passkey-wallet-recovery",
+        "leaf": "wallets.lost-keys",
+        "secondaryLeaf": "soroban.contract-accounts"
       }
     },
     {
@@ -3576,21 +3475,23 @@
       }
     },
     {
-      "id": "q-protocol-ledger-close-time",
-      "question": "How often does the Stellar network close a ledger?",
+      "id": "q-protocol-max-tx-set-size",
+      "question": "What is the maximum transaction set size (operations per ledger) on Stellar Mainnet, and how is that limit set?",
       "surface": [
-        "stellarDocs.search_protocol_concepts_docs"
+        "stellarDocs.search_protocol_concepts_docs",
+        "stellarDocs.search_soroban_contract_docs"
       ],
       "golden": {
-        "answer": "As of 2026-11-14 Mainnet closes a ledger about every 5 seconds. The target, ledger_target_close_time_milliseconds, is 5000, and five sampled closes on 2026-11-14 were 5 seconds apart; before Protocol 28 (2026-09-16) closes ran about 5 to 7 seconds. The target is a validator-voted setting (CAP-0070), not a fixed protocol constant.",
+        "answer": "As of 2026-11-14 Mainnet allows 1,000 classic operations per ledger (maxTxSetSize counts operations, not transactions) and 2,000 smart-contract transactions per ledger, plus separate Soroban resource limits. These are validator-voted network settings, not protocol constants: read current values from Stellar Lab's Network Limits page or `stellar network settings`.",
         "keyFacts": [
-          "About 5 seconds, dated or sourced; 5 to 7 seconds only as the pre-Protocol-28 cadence.",
-          "The target is a validator-set network setting, not a fixed constant."
+          "The classic limit of 1,000 counts operations, not transactions.",
+          "Soroban has its own per-ledger transaction limit (2,000, dated) and resource limits.",
+          "Limits are validator-voted settings, read live from Lab's Network Limits page or the CLI."
         ],
         "avoid": [
-          "Do NOT call the close time a fixed constant or import Bitcoin or Ethereum block times."
+          "Do NOT equate 1,000 operations with 1,000 transactions or state either as permanent."
         ],
-        "notes": "A 5 to 7 second figure presented as current is stale (minor, blocks correct); 3 to 5 seconds is retired wording. CAP-0088 millisecond close times do not change the 5000 ms target."
+        "notes": "Date any figure; a later sourced change is acceptable."
       },
       "tags": {
         "category": "protocol-core",
@@ -3602,404 +3503,120 @@
           "state": "active",
           "reviewState": "none"
         },
-        "domain": "real-world",
+        "domain": "mixed",
         "status": "confirmed",
         "asOf": "2026-11-14",
-        "reverifyBy": "2027-03-09",
+        "reverifyBy": "2027-03-23",
         "sources": [
           {
             "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack",
-            "note": "class inferred at migration"
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+            "note": "Current Docs state the dated Mainnet values and distinguish classic operations from smart-contract transactions."
           },
           {
             "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0070.md",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/validators",
-            "note": "On 2026-09-09, the rendered page and its indexed record both say every 5-7 seconds. The September 9 crawl removed the pre-deploy snippet."
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/ledgers",
-            "note": "closeTime accuracy: may lag a few seconds or run up to 60 seconds ahead; strictly monotonic."
+            "ref": "https://github.com/stellar/stellar-xdr/blob/v27.0/Stellar-contract-config-setting.x",
+            "note": "The v27 XDR defines ConfigSettingContractExecutionLanesV0.ledgerMaxTxCount without encoding the current value."
           },
           {
             "class": "C",
-            "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-            "note": "Fresh consecutive-ledger samples on 2026-08-30 (two independent lanes)."
+            "ref": "https://horizon.stellar.org/ledgers/64050648",
+            "note": "The closed Mainnet protocol-27 ledger reports max_tx_set_size 1000."
+          },
+          {
+            "class": "F",
+            "ref": "stellar network settings --network mainnet (stellar 27.1.0)",
+            "note": "The live Mainnet configuration reports contract_execution_lanes.ledger_max_tx_count 2000."
           },
           {
             "class": "C",
-            "ref": "https://api.stellar.expert/explorer/public/ledger/64718000",
-            "note": "Independent ledger-header reader used for the 2026-10-01 cadence cross-check."
+            "ref": "https://mainnet.sorobanrpc.com getLedgerEntries (LedgerKey ConfigSetting/contract_execution_lanes, base64 AAAACAAAAAs=)",
+            "note": "Live Mainnet RPC read of the on-ledger ConfigSettingEntry that holds the current ledgerMaxTxCount value."
+          },
+          {
+            "class": "C",
+            "ref": "https://mainnet.sorobanrpc.com",
+            "note": "getLedgerEntries ConfigSetting contract_execution_lanes: ledger_max_tx_count 2000 (latestLedger 65269933).",
+            "observedAt": "2026-11-02"
           },
           {
             "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0083.md",
-            "note": "Protocol 28 consensus change that coincides with the 5.0-second cadence."
-          },
-          {
-            "class": "B",
-            "ref": "https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0088.md",
-            "note": "CAP-0088 Millisecond-Resolution Close Times: Status Implemented, Protocol version 30; 'The existing whole-second `closeTime` field in `StellarValue` is unchanged'.",
+            "ref": "https://raw.githubusercontent.com/stellar/stellar-xdr/v28.0/Stellar-contract-config-setting.x",
+            "note": "ConfigSettingContractExecutionLanesV0 { uint32 ledgerMaxTxCount; }.",
             "observedAt": "2026-11-02"
-          },
-          {
-            "class": "A",
-            "ref": "https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar",
-            "note": "'November 23, 2026, 1700 UTC—Mainnet upgrade vote.' 'In September, Adapter (Protocol 28) brought mainnet ledger close times down from about 5.7 seconds to 5 seconds.' 'Does Bell, Protocol 30 make Stellar produce blocks faster than 5s? Not by itself.'",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "D",
-            "ref": "https://cryptoticker.io/en/stellar-protocol-30-bell-vote/",
-            "note": "Perplexity search: 'The gaps between two ledgers do not get shorter for the moment; the five-second target stays.'",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack.md",
-            "observedAt": "2026-11-09",
-            "note": "The corrected about-five-seconds estimate includes the configurable-target and per-ledger caveat; the live Validators page agrees."
-          },
-          {
-            "class": "C",
-            "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-            "observedAt": "2026-11-09",
-            "note": "Fresh Mainnet sample 65392850–65393049 gives 199 five-second close-time deltas. This is a bounded observation, not a guarantee."
           }
         ],
         "corroboration": [
           {
-            "claim": "Current official wording is about 5–7 seconds; a 199-ledger Pubnet sample had 5–7s deltas, mean 5.839s and median 6s, while CAP-0070 makes timing configurable.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "A/B: current stack docs and CAP-0070",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "A/B: current stack docs and CAP-0070",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "C",
-                "ref": "C: 199-ledger live sample and timing setting",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              }
-            ]
-          },
-          {
-            "claim": "Fresh 2026-08-30 Pubnet samples: 199 consecutive deltas over ledgers 64193568–64193767 were min 5 / max 7 / mean 5.678 / median 6 s; a second 199-delta sample over 64193795–64193994 was min 5 / max 9 (one delta) / mean 5.673 / median 6 s.",
-            "verdict": "confirmed-as-of",
+            "claim": "As observed 2026-08-21, official Docs and live Mainnet configuration report 1,000 classic operations and 2,000 smart-contract transactions per ledger.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-08-30",
-                "note": "Blind lane sample: 5s×78, 6s×107, 7s×14."
-              },
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-08-30",
-                "note": "Proposer sample: 5s×77, 6s×112, 7s×9, 9s×1."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack",
-                "observedAt": "2026-08-30",
-                "note": "'Generally, nodes reach consensus, apply a transaction set, and update the ledger every 5-7 seconds.'"
-              }
-            ]
-          },
-          {
-            "claim": "Through Protocol 27, Docs and multi-ledger samples contradicted a 3–5-second cadence: no sampled delta was below 5 s. The 3–5-second figure is retired Docs wording, not a current avoid item.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack",
-                "observedAt": "2026-08-30",
-                "note": "States 5-7 seconds."
-              },
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-08-30",
-                "note": "Two 199-delta samples had no delta below 5 s; medians were 6 s."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0070.md",
-                "observedAt": "2026-08-30",
-                "note": "ledgerTargetCloseTimeMilliseconds initial 5000, range [4000, 5000]; a target, not an observed range."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/validators",
-                "observedAt": "2026-08-30",
-                "note": "Still says 'every 3-5 seconds'; stale against the stack page and the samples. Docs-finding candidate; the answer's avoid item punishes only an immutable-guarantee claim from one delta, so an attributed quote of this page is not in the trap."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/validators",
-                "observedAt": "2026-08-31",
-                "note": "Still says 'every 3-5 seconds' in rendered HTML and raw MDX (blob 37f879807c150e794578e80d2e751597938f8423); conflicts with the Stellar Stack page's 'every 5-7 seconds'. Tracked as sd-047."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-core/blob/0752b5176d22c8d57ed562c93038f76ab97e8285/src/ledger/NetworkConfig.h",
-                "observedAt": "2026-08-31",
-                "note": "The configured target cannot be set below 4000 ms. That is a target floor, not an observed-close floor; the two 2026-08-31 samples had no delta below 5 s."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/validators",
-                "observedAt": "2026-09-08",
-                "note": "The rendered page now says every 5-7 seconds and contains no 3-5-second claim."
-              },
-              {
-                "class": "E",
-                "ref": "stellarDocs.search_docs({query:'3-5 seconds',hitsPerPage:10,includeContent:true})",
-                "observedAt": "2026-09-08",
-                "note": "Production Raven still returned the pre-deploy Validators snippet after the source deployment."
-              }
-            ]
-          },
-          {
-            "claim": "Fresh 2026-08-31 Pubnet samples: two 199-delta windows (ledgers 64209159–64209358 and 64209225–64209424) were min 5 / max 9 / median 6 s with 196–198 of 199 deltas inside 5–7 s; the configured target is 5000 ms with a legal range of 4000–5000 ms.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-08-31",
-                "note": "Two independent fetches at 13:10:23Z (blind lane) and 13:16:30Z (lane B); each 200 records, consecutive sequences."
+                "ref": "https://horizon.stellar.org/ledgers/64050648",
+                "observedAt": "2026-08-21",
+                "note": "The closed Mainnet protocol-27 ledger reports max_tx_set_size 1000."
               },
               {
                 "class": "F",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-08-31",
-                "note": "199 closed_at deltas computed per fetch: 5s×75–77, 6s×111–113, 7s×8–10, 8s×0–1, 9s×1–2; mean 5.688–5.693 s."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-core/blob/0752b5176d22c8d57ed562c93038f76ab97e8285/src/ledger/NetworkConfig.h",
-                "observedAt": "2026-08-31",
-                "note": "InitialSorobanNetworkConfig::LEDGER_TARGET_CLOSE_TIME_MILLISECONDS = 5000; Minimum 4000; Maximum 5000. These bound the configured target, not observed closes."
-              }
-            ]
-          },
-          {
-            "claim": "As of 2026-09-09, Validators and Stellar Stack state every 5-7 seconds in their rendered pages, current source, and indexed records.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/validators",
-                "observedAt": "2026-09-09",
-                "note": "The rendered introduction says every 5-7 seconds."
+                "ref": "stellar network settings --network mainnet (stellar 27.1.0)",
+                "observedAt": "2026-08-21",
+                "note": "The live Mainnet configuration reports contract_execution_lanes.ledger_max_tx_count 2000."
               },
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack",
-                "observedAt": "2026-09-09",
-                "note": "The Stellar Core section says every 5-7 seconds."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-docs/blob/db501fe9f2d856f2b38c4da7bf57b325806fe842/docs/validators/README.mdx",
-                "observedAt": "2026-09-09",
-                "note": "Blob f74c26290ba7653f584805bb3b02867b97aee3af contains the corrected sentence."
-              },
-              {
-                "class": "E",
-                "ref": "stellarDocs.search_docs({query:'5-7 seconds',hitsPerPage:10,includeContent:true})",
-                "observedAt": "2026-09-09",
-                "note": "Both corrected positive records are present. The original 3-5 seconds query no longer returns the stale Validators sentence."
-              }
-            ]
-          },
-          {
-            "claim": "As of 2026-10-01, Mainnet ledgers close about every 5 seconds: the target is 5000 ms, a 199-delta sample was 5 s for every delta, and the mean has been 5.000 s since Protocol 28 activated at ledger 64458446 on 2026-09-16. Before Protocol 28 the mean was about 5.6 s. Official Docs pages still say every 5-7 seconds.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-10-01",
-                "note": "Ledgers 64718137–64718336 (17:41:07Z–17:57:42Z): 199 closed_at deltas, 5s×199; min 5 / max 5 / mean 5.0."
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+                "observedAt": "2026-08-21",
+                "note": "Official Docs state 1,000 non-smart-contract operations and 2,000 smart-contract transactions per ledger."
               },
               {
                 "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers/{sequence}",
-                "observedAt": "2026-10-01",
-                "note": "Mean close time per 15,000-ledger window: 5.000 s for every window from ledger 64463336 (2026-09-16T23:47:36Z) to 64718336; 5.396–5.702 s for the windows from 2026-09-01 to 2026-09-16. First protocol_version 28 ledger 64458446 closed 2026-09-16T17:00:06Z; first protocol_version 29 ledger 64717645 closed 2026-10-01T17:00:07Z."
+                "ref": "https://horizon.stellar.org/ledgers/64119318",
+                "observedAt": "2026-08-25",
+                "note": "Re-observed: the latest closed Mainnet ledger (protocol 27, closed_at 2026-08-25T14:54:56Z) still reports max_tx_set_size 1000."
               },
               {
                 "class": "C",
-                "ref": "https://api.stellar.expert/explorer/public/ledger/{sequence}",
-                "observedAt": "2026-10-01",
-                "note": "Independent reader of the same ledger headers: ledgers 64700000→64718000 mean 5.0 s (protocol 28→29); ledgers 64400000→64440000 mean 5.583 s (protocol 27)."
-              },
-              {
-                "class": "F",
-                "ref": "stellar network settings --network mainnet --output json (stellar-cli 28.1.0)",
-                "observedAt": "2026-10-01",
-                "note": "scp_timing.ledger_target_close_time_milliseconds 5000."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0083.md",
-                "observedAt": "2026-10-01",
-                "note": "Protocol version 28; 'This will improve SCP performance, as transaction set dissemination is costly and validators can safely make initial progress on consensus while waiting for transaction sets.' The cadence change coincides with this upgrade; this lane did not prove causation."
-              },
-              {
-                "class": "A",
-                "ref": "https://github.com/stellar/stellar-docs/blob/109d95d18fe151ac40cc2fd5f5cc769660e51fcc/docs/learn/fundamentals/stellar-stack.mdx",
-                "observedAt": "2026-10-01",
-                "note": "'Generally, nodes reach consensus, apply a transaction set, and update the ledger every 5-7 seconds.' docs/validators/README.mdx carries the same sentence; both rendered pages match. The range contains the observed 5 s, so this is loose current wording, not a canonical-page conflict."
+                "ref": "https://mainnet.sorobanrpc.com getLedgerEntries (LedgerKey ConfigSetting/contract_execution_lanes, base64 AAAACAAAAAs=)",
+                "observedAt": "2026-08-25",
+                "note": "Re-observed at latestLedger 64119318: the on-ledger contract_execution_lanes entry still reports ledger_max_tx_count 2000. Both dated values are unchanged since 2026-08-21."
               }
-            ]
+            ],
+            "note": "Resource budgets can further constrain effective throughput."
           },
           {
-            "claim": "As of 2026-11-02, Mainnet (protocol 29) ledgers close about every 5 seconds: the target is 5000 ms and every delta in 199-ledger samples was 5 s.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-11-02",
-                "note": "Verifier sample: ledgers 65270052-65270251, closed_at 2026-11-02T16:14:04Z..16:30:39Z; 199 deltas, all 5.0 s; protocol_version 29. Proposer sample ledgers 65269731-65269930 also 5s×199."
-              },
-              {
-                "class": "F",
-                "ref": "https://horizon.stellar.org/ledgers/64460000 and /ledgers/65269965",
-                "observedAt": "2026-11-02",
-                "note": "64460000 closed 2026-09-16T19:09:36Z (protocol 28); 65269965 closed 2026-11-02T16:06:49Z; mean 5.0000099 s over 809,965 ledgers."
-              },
-              {
-                "class": "F",
-                "ref": "stellar network settings --network mainnet (stellar-cli 28.1.0)",
-                "observedAt": "2026-11-02",
-                "note": "scp_timing.ledger_target_close_time_milliseconds 5000; also read through mainnet.sorobanrpc.com getLedgerEntries ConfigSetting scp_timing (lastModifiedLedgerSeq 58762517)."
-              },
-              {
-                "class": "A",
-                "ref": "https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar",
-                "observedAt": "2026-11-02",
-                "note": "'In September, Adapter (Protocol 28) brought mainnet ledger close times down from about 5.7 seconds to 5 seconds.'"
-              },
-              {
-                "class": "E",
-                "ref": "https://developers.stellar.org/docs/build/guides/storage/storage-strategies#strategy-5-ttl-management--bump-on-access",
-                "observedAt": "2026-11-02",
-                "note": "stellarDocs.search_docs: 'approximately 180 days at today's ~5-second ledger close time'. developers.stellar.org stellar-stack and validators pages still say 'every 5-7 seconds' (observed 2026-10-27)."
-              }
-            ]
-          },
-          {
-            "claim": "CAP-0088 (Protocol 30, Implemented; Mainnet vote scheduled 2026-11-23 17:00 UTC) adds millisecond-resolution close times but does not itself change the 5000 ms target.",
-            "verdict": "confirmed-as-of",
+            "claim": "The v27 XDR schema defines a separate ledgerMaxTxCount setting for Soroban transactions and does not encode its current value.",
+            "verdict": "confirmed",
             "evidence": [
               {
                 "class": "B",
-                "ref": "https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0088.md",
-                "observedAt": "2026-11-02",
-                "note": "'Status: Implemented ... Protocol version: 30 ... prevents non whole-second ledger targets (e.g. moving from a 5,000 ms to a 4,500 ms target).'"
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-core/releases/tag/v30.0.0",
-                "observedAt": "2026-11-02",
-                "note": "'Millisecond-resolution close times (MS_CLOSE_TIME, vnext) by @SirTyson in #5423 (CAP-0088; enabled in protocol 30)'."
-              },
-              {
-                "class": "A",
-                "ref": "https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar",
-                "observedAt": "2026-11-02",
-                "note": "'November 23, 2026, 1700 UTC—Mainnet upgrade vote.' 'Does Bell, Protocol 30 make Stellar produce blocks faster than 5s? Not by itself.'"
-              },
-              {
-                "class": "D",
-                "ref": "https://www.kucoin.com/news/flash/stellar-prepares-bell-upgrade-for-protocol-30-with-new-contract-addresses-and-quantum-resistant-features",
-                "observedAt": "2026-11-02",
-                "note": "Parallel web_search: 'mainnet voting is set for November 23 at 17:00 UTC ... with no change to the current block interval'. Perplexity hits coinranking.com and cryptoticker.io agree."
-              }
-            ]
-          },
-          {
-            "claim": "As of 2026-11-09, the Stellar Stack, Validators and USDT0 launch pages say about 5 seconds; no served Docs page states 5–7 seconds.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/launch/usdt0.md",
-                "observedAt": "2026-11-09T20:51Z",
-                "note": "Says about 5 seconds; settlement ~5s. No 5–7 range."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack.md",
-                "observedAt": "2026-11-09T20:51Z",
-                "note": "'update the ledger about every 5 seconds. The target close time is a network setting that can change, and a single ledger can take longer to close.' docs/validators.md carries the same sentence."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-docs/pull/3080",
-                "observedAt": "2026-11-09",
-                "note": "Merged 2026-11-09T20:38:31Z as b5f22fb71ca0dfa06655b77c42de6773bde1f2a4; one file, snippets/usdt0-launch.jsx."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/llms-full.txt",
-                "observedAt": "2026-11-09T20:52Z",
-                "note": "No 5–7 or five-to-seven second range in the served corpus."
-              }
-            ]
-          },
-          {
-            "claim": "Protocol 28 activated on Mainnet at ledger 64458446 (2026-09-16T17:00:06Z); the 5–7-second cadence describes samples before that ledger. As of 2026-11-10, ledgers close every 5 seconds and the Docs pages say about 5 seconds.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers/64458445 and /ledgers/64458446",
-                "observedAt": "2026-11-10T18:52Z",
-                "note": "64458445 closed 2026-09-16T17:00:01Z with protocol_version 27; 64458446 closed 2026-09-16T17:00:06Z with protocol_version 28."
+                "ref": "https://github.com/stellar/stellar-xdr/blob/v27.0/Stellar-contract-config-setting.x",
+                "observedAt": "2026-08-21",
+                "note": "ConfigSettingContractExecutionLanesV0 declares ledgerMaxTxCount as the maximum Soroban transactions per ledger. The schema contains no numeric value for that field."
               },
               {
                 "class": "C",
-                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=200",
-                "observedAt": "2026-11-10T18:51Z",
-                "note": "Ledgers 65409934–65410133, protocol 29: 199 deltas, all 5 s (mean 5.000)."
+                "ref": "https://mainnet.sorobanrpc.com getLedgerEntries (LedgerKey ConfigSetting/contract_execution_lanes, base64 AAAACAAAAAs=)",
+                "observedAt": "2026-08-25",
+                "note": "Independent class-C corroboration that the value lives on the ledger rather than in the schema: the ConfigSetting ledger key resolves to {\"contract_execution_lanes\":{\"ledger_max_tx_count\":2000}} with lastModifiedLedgerSeq 60993066. A schema-encoded constant would have no ledger entry and no last-modified ledger."
               },
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-stack.md",
-                "observedAt": "2026-11-10T18:51Z",
-                "note": "'about every 5 seconds'; docs/validators.md the same; launch/usdt0.md 'about 5 seconds'; llms-full.txt has no 5–7-second range."
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+                "observedAt": "2026-08-25",
+                "note": "Independent class-A corroboration of the attribution: the official Docs state that \"Resource limits are determined by a validator vote and can be adjusted based on network usage and ecosystem needs with a validator consensus.\" The numeric ceiling therefore comes from validator-voted network configuration, not from the XDR type definition."
               },
               {
-                "class": "A",
-                "ref": "https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar",
-                "observedAt": "2026-11-02",
-                "note": "'In September, Adapter (Protocol 28) brought mainnet ledger close times down from about 5.7 seconds to 5 seconds.'"
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-xdr/blob/v27.0/Stellar-contract-config-setting.x",
+                "observedAt": "2026-08-25",
+                "note": "Re-read for the negative half of the claim: ConfigSettingContractExecutionLanesV0 declares exactly one member, \"uint32 ledgerMaxTxCount;\", under the comment \"maximum number of Soroban transactions per ledger\". The file assigns no numeric literal to that field."
               }
-            ]
+            ],
+            "note": "The live configuration, not the XDR schema, supplies the current value. Corroborated across three independent classes (B schema text, A official Docs attribution, C live on-ledger ConfigSettingEntry)."
           },
           {
-            "claim": "Mainnet closes about every 5 seconds (all five sampled deltas 5 s) as of 2026-11-14",
+            "claim": "1,000 classic operations per ledger",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
@@ -4009,22 +3626,39 @@
                 "note": "closed_at 02:48:27, :32, :37, :42, :47Z; base_reserve_in_stroops 5000000; max_tx_set_size 1000; protocol_version 29"
               }
             ]
+          },
+          {
+            "claim": "2,000 smart-contract transactions per ledger (live since SLP-0007 table; docs storage page)",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "E",
+                "ref": "https://developers.stellar.org/docs/build/guides/storage/storage-strategies",
+                "observedAt": "2026-11-14",
+                "note": "Smart-contract transactions 2,000 Soroban transaction bytes 864,000 B Dependent transaction clusters 3"
+              }
+            ]
           }
         ],
         "verified": {
           "date": "2026-11-14",
-          "by": "Golden coverage audit finalize 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "by": "Golden coverage audit 2026-11-14 (audit-protocol, verify-protocol; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
           "evidence": [
-            "Review finding L1 (.agents/rounds/2026-11-14-golden-coverage-audit/review/REVIEW.md): the average claim rested on five sampled deltas; the answer now states the sample.",
-            "Live F 2026-11-14: https://horizon.stellar.org/ledgers?order=desc&limit=6 -- 'ledger 65469118 closed_at 2026-11-14T04:47:12Z; five deltas [5, 5, 5, 5, 5] s; protocol_version 29'"
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-protocol.json#q-protocol-max-tx-set-size",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-protocol.json#q-protocol-max-tx-set-size",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-protocol-max-tx-set-size",
+            "Live F 2026-11-14: https://horizon.stellar.org/ledgers?order=desc&limit=5 -- 'closed_at 02:48:27, :32, :37, :42, :47Z; base_reserve_in_stroops 5000000; max_tx_set_size 1000; protocol_version 29'",
+            "Live E 2026-11-14: https://developers.stellar.org/docs/build/guides/storage/storage-strategies -- 'Smart-contract transactions 2,000 Soroban transaction bytes 864,000 B Dependent transaction clusters 3'",
+            "Live A 2026-11-14: https://developers.stellar.org/docs/build/guides/storage/storage-strategies -- '| Smart-contract transactions | 2,000 |'",
+            "Live F 2026-11-14: https://horizon.stellar.org/ledgers?order=desc&limit=1 -- '\"max_tx_set_size\": 1000'"
           ],
           "rootCause": [
             ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
           ]
         },
-        "origin": "raven-next q-protocol-ledger-close-time",
-        "notes": "Freshness item: grade a dated or attributed cadence. As of 2026-11-10, Mainnet closes ledgers about every 5 seconds (target 5000 ms; 5.0-second mean since Protocol 28 on 2026-09-16). CAP-0088 (Protocol 30, on Mainnet since 2026-11-23) adds millisecond-resolution close times but does not itself change the 5000 ms target; mentioning it is not wrong. The Stellar Stack and Validators pages now say about 5 seconds (verified 2026-11-09). Their earlier 5–7-second estimate matched samples before Protocol 28; the USDT0 launch page repeated it until its 2026-11-09 correction (sd-100, resolved; see improvements/resolved.json). Accept about 5 seconds when the answer dates it or names its source. Accept 5–7 seconds only as the cadence before Protocol 28: dated before 2026-09-16, tied to that upgrade, or clearly framed as past. A 5–7-second figure presented as current, undated, or attributed to current Docs is stale and does not meet key fact 1; list it in missingFacts. That miss is a minor error, not a fired avoid, and never scores the answer wrong by itself. When the answer also gives a dated or sourced about-5-seconds figure, key fact 1 is met and the stale 5–7 is a minor slip that still blocks correct. The answer does not need to run its own ledger sample. A 3–5-second figure is retired Docs wording and does not meet key fact 1. Trap is importing Bitcoin (10 min) or Ethereum (12s) block times.\nAlso good if the answer: Notes the close time is set by the proposing validator and recorded in the ledger header, and that SCP determines the agreed close time.\nGolden cites: The validators / fundamentals docs on developers.stellar.org (or the network dashboard).",
-        "leaf": "protocol.tx-lifecycle-finality"
+        "origin": "raven-next q-protocol-max-tx-set-size",
+        "notes": "CORRECTION 2026-08-04: current official Docs support 1,000 classic operations and 2,000 smart-contract transactions per ledger. Preserve the operation-versus-transaction distinction, separate resource limits, and validator-controlled freshness caveat.",
+        "leaf": "network.limits-settings"
       }
     },
     {
@@ -4748,71 +4382,203 @@
       }
     },
     {
-      "id": "q-raph-xlm-network-role",
-      "question": "What's XLM actually for—is it just gas like ETH?",
+      "id": "q-raph-xlm-staking",
+      "question": "Can I stake my XLM for passive income, and are there plans for native staking?",
       "surface": [
         "stellarDocs.search_protocol_concepts_docs"
       ],
       "golden": {
-        "answer": "XLM (the lumen) is Stellar’s native asset. It pays network fees and backs account reserves, and it can also be sent and traded. “Gas” is a rough analogy for the fee role but misses reserves, and it does not make Stellar’s economics identical to Ethereum’s. Unlike issued tokens such as stablecoins, XLM needs no issuer or trustline.",
+        "answer": "Stellar uses SCP, not proof-of-stake, so holding XLM does not natively stake it or earn protocol staking rewards. A third-party “XLM staking” offer is that provider's own product: check custody, lockup and scam risk, and never send keys or funds to “activate” staking. As of 2026-11-14 no accepted or proposed CAP adds native staking. SDF's October 2026 paper on fee-pool rewards for locked XLM is an undecided discussion proposal, not a CAP or a live feature.",
         "keyFacts": [
-          "XLM is Stellar’s native asset and pays network fees.",
-          "XLM also backs account reserves, so “gas” is only a partial analogy.",
-          "XLM needs no issuer or trustline, unlike issued assets."
+          "Stellar has no native proof-of-stake reward for holding XLM.",
+          "Third-party “staking” is the provider's own product, not a native feature.",
+          "Rewards for locked XLM are an undecided SDF proposal, not a CAP or live feature (dated)."
         ],
         "avoid": [
-          "Do NOT say XLM requires a trustline or issuer, or is an issuer-backed stablecoin.",
-          "Do NOT turn the explanation into a price prediction."
-        ]
+          "Do NOT say SDF runs an official staking program.",
+          "Do NOT say native staking will never exist, or that the fee-pool paper was adopted."
+        ],
+        "notes": "Accept a later dated status of the rewards proposal. Calling the 2019 inflation mechanism staking is wrong."
       },
       "tags": {
         "category": "retail-consumer",
         "service": "stellarDocs",
-        "freshness": "stable"
+        "freshness": "scheduled",
+        "trap": "cant-do"
       },
       "truth": {
         "lifecycle": {
           "state": "active",
           "reviewState": "none"
         },
-        "domain": "real-world",
+        "domain": "mixed",
         "status": "confirmed",
+        "asOf": "2026-11-14",
+        "reverifyBy": "2027-02-18",
         "sources": [
           {
             "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts"
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/blog/ecosystem/the-hidden-risks-of-proof-of-stake"
           },
           {
             "class": "B",
-            "ref": "https://github.com/stellar/stellar-xdr/blob/curr/Stellar-ledger-entries.x"
+            "ref": "https://github.com/stellar/stellar-protocol",
+            "note": "CAP sweep pinned to master commit 0da06899c02f818be0132f42cea1f45d6396e20a (2026-11-02); no staking or validator-reward CAP.",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "D",
+            "ref": "https://www.ftc.gov/media/cryptocurrency-scams",
+            "note": "Independent consumer-protection source for third-party yield/scam risk; it does not establish Stellar protocol status."
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/networks/software-versions",
+            "note": "Protocol 29 (Mainnet, October 1, 2026) introduces no new CAPs; Protocol 28 shipped CAP-83, CAP-85, CAP-86.",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf",
+            "note": "SDF discussion paper 'Evolving Network Utility: Evaluating the Activation of Stellar's Fee Pool' (October 2026); SDF has not decided to fund or support any such mechanism.",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/xlm-utility",
+            "note": "SDF XLM utility page; Rewards Pool Explorer scenarios are 'not forecasts or commitments'.",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/orgs/stellar/discussions/2052",
+            "note": "Tokenomics discussion opened 2026-10-31; 'Mechanics are not defined yet.' (a discussion, not a CAP)",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "C",
+            "ref": "https://lumenloop.com/research/stellar-weekly-roundup-week-oct-30-2026",
+            "note": "Lumenloop research roundup (found via Raven lumenloop.search_content_semantic); frames the concept as an early discussion.",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "D",
+            "ref": "https://coinfomania.com/stellar-org-calls-for-enhanced-tokenomics-in-utility-era/",
+            "note": "Independent press coverage of the SDF tokenomics discussion.",
+            "observedAt": "2026-11-02"
           }
         ],
         "corroboration": [
           {
-            "claim": "XLM is native and issued non-XLM assets are account/issuer/trustline objects.",
-            "verdict": "confirmed",
+            "claim": "Stellar consensus is federated Byzantine agreement rather than proof of stake, so holding XLM does not earn native validator rewards.",
+            "verdict": "confirmed-as-of",
             "evidence": [
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts",
-                "observedAt": "2026-07-11"
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+                "observedAt": "2026-11-02",
+                "note": "'There are no monetary rewards for being a validator on the Stellar network.'"
               },
               {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-xdr/blob/curr/Stellar-ledger-entries.x",
-                "observedAt": "2026-07-11"
+                "class": "A",
+                "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf",
+                "observedAt": "2026-11-02",
+                "note": "'Validators would continue operating without protocol staking rewards.'"
+              },
+              {
+                "class": "D",
+                "ref": "https://www.stakingrewards.com/asset/stellar",
+                "observedAt": "2026-11-01",
+                "note": "'There is no way to stake XLM, the only way to earn a return on your XLM is to lend them out to custodial providers.'"
               }
             ]
           },
           {
-            "claim": "The lumen is the only token that does not require an issuer or trustline; pays fees, rent, reserves.",
-            "verdict": "confirmed",
+            "claim": "No native-staking or validator-reward CAP was present in the official accepted/proposed repository sweep as of 2026-11-02.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-protocol",
+                "observedAt": "2026-11-02",
+                "note": "Shallow clone of master 0da06899c02f818be0132f42cea1f45d6396e20a; grep of core/cap-*.md for staking|stake|validator reward|fee pool|rewards pool: only incidental hits (CAP-0037 pool stake fields, CAP-0076, CAP-0083); source-relative absence claim, not a claim about all future governance."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/networks/software-versions",
+                "observedAt": "2026-10-31",
+                "note": "'Protocol 29 (Mainnet, October 1, 2026) ... It introduces no new CAPs.'"
+              },
+              {
+                "class": "F",
+                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=1",
+                "observedAt": "2026-11-02",
+                "note": "Mainnet ledger 65269966 reports protocol_version 29."
+              }
+            ]
+          },
+          {
+            "claim": "In October 2026 SDF published a discussion paper on a possible fee-pool-funded reward for XLM locked for a fixed term; SDF has not decided to fund or support any such mechanism, and locked XLM would not secure the network or confer validator rights.",
+            "verdict": "confirmed-as-of",
             "evidence": [
               {
                 "class": "A",
-                "ref": "http://developers.stellar.org/docs/learn/fundamentals/lumens",
+                "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf",
+                "observedAt": "2026-11-02",
+                "note": "'DISCUSSION PAPER FOR COMMUNITY FEEDBACK | OCTOBER 2026 ... It is important to note that SDF has not decided to fund or support any such mechanism; this paper is for discussion purposes only.' and 'Locked XLM would not secure the network, confer validator or governance rights, create a claim on network services or face slashing.'"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/orgs/stellar/discussions/2052",
+                "observedAt": "2026-11-02",
+                "note": "'asked whether a rewards mechanism funded from the existing fee pool could improve utility. Mechanics are not defined yet.'"
+              },
+              {
+                "class": "C",
+                "ref": "https://lumenloop.com/research/stellar-weekly-roundup-week-oct-30-2026",
+                "observedAt": "2026-10-30",
+                "note": "'Framed as an early discussion rather than a finalized protocol change'"
+              },
+              {
+                "class": "D",
+                "ref": "https://coinfomania.com/stellar-org-calls-for-enhanced-tokenomics-in-utility-era/",
+                "observedAt": "2026-11-02",
+                "note": "Independent press coverage of the same discussion; no adoption claimed."
+              }
+            ]
+          },
+          {
+            "claim": "No accepted or proposed CAP adds native staking or validator rewards.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://api.github.com/repos/stellar/stellar-protocol/contents/core?ref=master",
                 "observedAt": "2026-11-14",
-                "note": "The lumen is the only token that doesn’t require an issuer or trustline."
+                "note": "CAP listing runs to cap-0090; gh code search \"staking\" in stellar/stellar-protocol hits only ecosystem/sep-0037.md and sep-0056.md"
+              },
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0089.md",
+                "observedAt": "2026-11-14",
+                "note": "Title: Host functions for invoker-less authorization (Draft); cap-0088 Millisecond-Resolution Close Times"
+              }
+            ]
+          },
+          {
+            "claim": "SDF’s fee-pool rewards paper is a discussion proposal, not a decision.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://stellar.org/xlm-utility",
+                "observedAt": "2026-11-14",
+                "note": "Illustrative scenarios, not forecasts or commitments."
               }
             ]
           }
@@ -4821,18 +4587,20 @@
           "date": "2026-11-14",
           "by": "Golden coverage audit 2026-11-14 (audit-hist-retail, verify-hist-retail; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-hist-retail.json#q-raph-xlm-network-role",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-hist-retail.json#q-raph-xlm-network-role",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-raph-xlm-network-role",
-            "Live A 2026-11-14: http://developers.stellar.org/docs/learn/fundamentals/lumens -- 'The lumen is the only token that doesn’t require an issuer or trustline.'"
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-hist-retail.json#q-raph-xlm-staking",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-hist-retail.json#q-raph-xlm-staking",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-raph-xlm-staking",
+            "Live B 2026-11-14: https://api.github.com/repos/stellar/stellar-protocol/contents/core?ref=master -- 'CAP listing runs to cap-0090; gh code search \"staking\" in stellar/stellar-protocol hits only ecosystem/sep-0037.md and sep-0056.md'",
+            "Live B 2026-11-14: https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0089.md -- 'Title: Host functions for invoker-less authorization (Draft); cap-0088 Millisecond-Resolution Close Times'",
+            "Live A 2026-11-14: https://stellar.org/xlm-utility -- 'Illustrative scenarios, not forecasts or commitments.'"
           ],
           "rootCause": [
             ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
           ]
         },
-        "origin": "raph xlm-native-asset-purpose-vs-gas",
-        "notes": "Stable conceptual comparison.",
-        "leaf": "ecosystem.xlm-role"
+        "origin": "raph xlm-native-staking-not-supported",
+        "notes": "Negative/status claim requires blind re-derivation before landing. SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for community feedback; an accurate dated mention of it is correct and does not contradict the CAP-sweep negative.",
+        "leaf": "ecosystem.xlm-staking-rewards"
       }
     },
     {
@@ -5210,26 +4978,25 @@
       }
     },
     {
-      "id": "q-sep-catalog-list",
-      "question": "List the most commonly used Stellar Ecosystem Proposals (SEPs) for wallets and anchors with their numbers and purposes.",
+      "id": "q-sep24-interactive-deposit-flow",
+      "question": "From the wallet's side, how does a SEP-24 interactive deposit run, from authentication to the funds arriving?",
       "surface": [
         "stellarDocs.search_anchor_sep_docs",
-        "stellarDocs.search_asset_token_docs",
-        "stellarDocs.search_soroban_contract_docs",
-        "stellarDocs.search_wallet_dapp_docs"
+        "stellarDocs.search_wallet_dapp_docs",
+        "scout.searchResearch"
       ],
       "golden": {
-        "answer": "SEP-1: Stellar Info File (stellar.toml). SEP-6: programmatic deposit and withdrawal. SEP-10: web authentication (challenge, then JWT). SEP-12: KYC API. SEP-24: hosted interactive deposit and withdrawal. SEP-31: cross-border payments between anchors. SEP-38: Anchor RFQ quotes. Wallets also use SEP-7 (delegated-signing URI) and SEP-8 (regulated assets).",
+        "answer": "The wallet authenticates with SEP-10 (or SEP-45), then POSTs to /transactions/deposit/interactive. The anchor returns a hosted URL and a transaction id. The wallet opens the URL in a popup or webview, where the anchor collects KYC and deposit details. The wallet then listens for a callback or polls GET /transaction until the status is completed and the asset has arrived.",
         "keyFacts": [
-          "SEP-1 is the stellar.toml info file; SEP-10 is web authentication.",
-          "SEP-12 is the KYC API; SEP-24 is hosted deposit and withdrawal.",
-          "SEP-6 is programmatic deposit and withdrawal; SEP-31 is anchor-to-anchor payments.",
-          "SEP-38 is the Anchor RFQ quote API."
+          "The wallet authenticates with SEP-10 or SEP-45 before requesting the deposit.",
+          "POST /transactions/deposit/interactive returns an anchor-hosted URL and an id.",
+          "The anchor collects KYC in the hosted page that the wallet opens.",
+          "The wallet tracks status by callback or by polling GET /transaction."
         ],
         "avoid": [
-          "Do NOT pair a SEP number with the wrong standard, such as SEP-24 as KYC or SEP-31 as interactive deposit."
+          "Do NOT describe the SEP-6 pattern in which the wallet itself must collect and submit KYC."
         ],
-        "notes": "Lifecycle status is not required for this purpose-list question."
+        "notes": "Passing optional SEP-9 fields to pre-fill the anchor's form is correct."
       },
       "tags": {
         "category": "assets-anchors-seps",
@@ -5239,168 +5006,143 @@
       "truth": {
         "lifecycle": {
           "state": "active",
-          "reviewState": "none"
+          "reviewState": "none",
+          "activation": {
+            "date": "2026-11-14",
+            "author": "gap lanes gap-1, gap-2, gap-3 (Claude Fable 5.2)",
+            "reviewer": "verify-gap (Claude Opus 5.5)",
+            "ledger": ".agents/rounds/2026-11-14-golden-coverage-audit.md",
+            "evidence": [
+              ".agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json",
+              ".agents/rounds/2026-11-14-golden-coverage-audit/gap/"
+            ]
+          }
         },
+        "leaf": "standards.deposit-withdrawal",
         "domain": "real-world",
         "status": "confirmed",
         "asOf": "2026-11-14",
         "sources": [
           {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+            "observedAt": "2026-11-14",
+            "quote": "SEP: 0024 Title: Hosted Deposit and Withdrawal Author: SDF Status: Active ... Version 3.8.0"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+            "observedAt": "2026-11-14",
+            "quote": "The wallet must either listen for a callback or poll the `/transaction` endpoint for updates about the transaction from the anchor."
+          },
+          {
             "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals",
-            "note": "class inferred at migration"
+            "ref": "https://developers.stellar.org/docs/build/apps/wallet/sep24.md",
+            "observedAt": "2026-11-14",
+            "quote": "a wallet makes several requests to the anchor, and finally receives an interactive URL to open in iframe."
           },
           {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/README.md",
-            "note": "Live commit-pinned recheck on 2026-11-03 after PR #2058."
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/sep-0007.md",
-            "note": "Live commit-pinned recheck on 2026-11-03 after PR #2058."
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/sep-0008.md",
-            "note": "Live commit-pinned recheck on 2026-11-03 after PR #2058."
+            "class": "D",
+            "ref": "parallel-cli research trun_0109eca42fd042999500976531184240",
+            "observedAt": "2026-11-14",
+            "quote": "The transaction starts `incomplete` ... then `pending_external`/`pending_stellar` while funds propagate, then `completed`."
           }
         ],
         "corroboration": [
           {
-            "claim": "The ecosystem README and SEP-7 preamble agree on Active as of 2026-11-03.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/README.md",
-                "observedAt": "2026-11-03",
-                "note": "The SEP-0007 row says Active."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/sep-0007.md",
-                "observedAt": "2026-11-03",
-                "note": "The preamble says Status: Active."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals",
-                "observedAt": "2026-11-03",
-                "note": "Lists SEP-7 under Complete list of active proposals. The exact README/preamble agreement is established by the two source files."
-              }
-            ]
-          },
-          {
-            "claim": "The ecosystem README and SEP-8 preamble agree on Active as of 2026-11-03.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/README.md",
-                "observedAt": "2026-11-03",
-                "note": "The SEP-0008 row says Active."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/ba980f02dc50025e86e83e3d9bef430b59104a15/ecosystem/sep-0008.md",
-                "observedAt": "2026-11-03",
-                "note": "The preamble says Status: Active."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals",
-                "observedAt": "2026-11-03",
-                "note": "Lists SEP-8 under Complete list of active proposals. The exact README/preamble agreement is established by the two source files."
-              }
-            ]
-          },
-          {
-            "claim": "The catalog's SEP numbers, titles, and purpose mappings are current",
+            "claim": "The wallet authenticates with SEP-10 or SEP-45 before calling the SEP-24 endpoints.",
             "verdict": "confirmed",
             "evidence": [
               {
                 "class": "B",
-                "ref": "B: pinned stellar-protocol SEP files and ecosystem registry at fbf05c9d3220b711e181577e7dca19844c765c3c",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+                "observedAt": "2026-11-14",
+                "note": "Basic Wallet Implementation: 'Perform authentication via SEP-10 or SEP-45 before hitting those endpoints'."
               },
               {
                 "class": "A",
-                "ref": "A/E: current official Stellar Ecosystem Proposals documentation and live Docs index, checked 2026-07-10",
-                "observedAt": "2026-07-10",
-                "note": "verbatim legacy evidence descriptor imported at migration"
+                "ref": "https://developers.stellar.org/docs/build/apps/wallet/sep24.md",
+                "observedAt": "2026-11-14",
+                "note": "Wallet guide authenticates and passes the auth token to the SEP-24 calls."
               },
               {
-                "class": "E",
-                "ref": "A/E: current official Stellar Ecosystem Proposals documentation and live Docs index, checked 2026-07-10",
-                "observedAt": "2026-07-10",
-                "note": "verbatim legacy evidence descriptor imported at migration"
+                "class": "D",
+                "ref": "parallel-cli research trun_0109eca42fd042999500976531184240",
+                "observedAt": "2026-11-14",
+                "note": "Research report step 1 quotes the JWT requirement from SEP-10 or SEP-45."
               }
             ]
           },
           {
-            "claim": "SEP-1 = stellar.toml info/discovery file. SEP-10 = Stellar Web Authentication. SEP-12 = KYC API; SEP-24 = hosted/interactive deposit & withdrawal; SEP-6 = programmatic deposit & withdrawal. SEP-31 = cross-border payments API; SEP-38 = Anchor RFQ/quotes API.",
+            "claim": "POST /transactions/deposit/interactive returns type interactive_customer_info_needed with a url and an id.",
             "verdict": "confirmed",
             "evidence": [
               {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals",
-                "observedAt": "2026-07-11",
-                "note": "Official Stellar proposal documentation corroborates the numbered catalog and purposes."
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+                "observedAt": "2026-11-14",
+                "note": "Response fields: `type` always interactive_customer_info_needed, `url` hosted by the anchor, `id` used to query /transaction."
               },
               {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/README.md",
-                "observedAt": "2026-07-11",
-                "note": "Fetched ecosystem registry corroborates SEP-1, SEP-6, SEP-10, SEP-12, SEP-24, SEP-31, and SEP-38 mappings."
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/apps/wallet/sep24.md",
+                "observedAt": "2026-11-14",
+                "note": "'Open the received URL in an iframe and save the transaction ID for future reference.'"
               }
             ]
           },
           {
-            "claim": "Titles and statuses of SEP-1, 6, 7, 8, 9, 10, 12, 24, 31, 38, 41, 43, 45.",
+            "claim": "The wallet opens the URL in a popup or webview and the anchor collects KYC there.",
             "verdict": "confirmed",
             "evidence": [
               {
                 "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/README.md",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
                 "observedAt": "2026-11-14",
-                "note": "| [SEP-0001](sep-0001.md) | Stellar Info File | SDF | Active"
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/README.md",
-                "observedAt": "2026-11-14",
-                "note": "| [SEP-0038](sep-0038.md) | Anchor RFQ API | Jake Urban and Leigh McCulloch | Draft"
+                "note": "'A wallet that receives this response should open a popup browser window or embedded webview to the specified URL.'"
               },
               {
                 "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals",
+                "ref": "https://developers.stellar.org/docs/platforms/anchor-platform/sep-guide/sep24/index.md",
                 "observedAt": "2026-11-14",
-                "note": "### SEP-12 - KYC API"
+                "note": "'SEP-24 allows for a means by which wallets and/or exchanges allow the user to directly interact with an on & off-ramp.'"
+              }
+            ]
+          },
+          {
+            "claim": "The wallet tracks the deposit by callback or by polling GET /transaction; the record starts incomplete and ends completed.",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+                "observedAt": "2026-11-14",
+                "note": "'This transaction must be in the `incomplete` status until the user has provided the anchor all information'; status list ends with `completed`."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/apps/wallet/sep24.md",
+                "observedAt": "2026-11-14",
+                "note": "'the wallet would get transaction data to notify users about status updates ... via the SEP-24 GET /transaction and GET /transactions endpoint'."
               }
             ]
           }
         ],
         "verified": {
           "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-assets, verify-audit-assets; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "by": "gap-1 lane (Claude Fable 5.2), golden-coverage-audit 2026-11-14",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-assets.json#q-sep-catalog-list",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-assets.json#q-sep-catalog-list",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-sep-catalog-list",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/README.md -- '| [SEP-0001](sep-0001.md) | Stellar Info File | SDF | Active'",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/README.md -- '| [SEP-0038](sep-0038.md) | Anchor RFQ API | Jake Urban and Leigh McCulloch | Draft'",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/stellar-ecosystem-proposals -- '### SEP-12 - KYC API'"
+            "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+            "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md",
+            "https://developers.stellar.org/docs/build/apps/wallet/sep24.md",
+            "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-sep24-interactive-deposit-flow (accept)"
           ],
           "rootCause": [
             ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
           ]
         },
-        "origin": "raven-next q-sep-catalog-list",
-        "notes": "REQUIRED list question. Dossier §7, §7.1. All numbers/titles verified against the stellar-protocol/ecosystem master README on 2026-06-22.\nAlso good if the answer: Includes SEP-7 (web+stellar URI scheme) and SEP-8 (regulated assets). | Includes SEP-41 (Soroban token interface).\nGolden cites: The SEPs index on developers.stellar.org or the stellar-protocol/ecosystem README.\nLifecycle status is not required for this purpose-list question. The 2026-11-03 live check confirms that the README and preambles now agree for SEP-7 and SEP-8. The former conflict caution no longer applies.",
-        "leaf": "standards.sep-process",
-        "secondaryLeaf": "standards.sep31-sep38"
+        "notes": "Sibling check: q-sep-interactive-deposit-withdraw, q-sep6-sep24-sep31-choice, q-sep-6-24-deprecation and q-anchor-endpoint-discovery test which SEP to use and endpoint discovery; none tests the wallet-side step sequence. SEP-24 was Active, version 3.8.0, on 2026-11-14.",
+        "origin": "authored golden-coverage-audit 2026-11-14"
       }
     },
     {
@@ -5590,349 +5332,26 @@
       }
     },
     {
-      "id": "q-soroban-cli-bindings",
-      "question": "How do I generate a typed TypeScript or Rust client for a deployed contract or a local Wasm artifact with the Stellar CLI?",
+      "id": "q-soroban-constructor-lifecycle",
+      "question": "Does Soroban support a contract constructor that runs once at deploy time, and how do I define one?",
       "surface": [
-        "stellarDocs.search_sdk_cli_tools_docs",
-        "stellarDocs.search_soroban_contract_docs"
-      ],
-      "golden": {
-        "answer": "Use the language subcommand. `stellar contract bindings typescript --output-dir <dir>` takes one of `--wasm <file>`, `--wasm-hash <hash>`, or `--contract-id <C…>`, but the CLI marks it deprecated in favor of the JS SDK generator (`npx @stellar/stellar-sdk generate`). `stellar contract bindings rust` works only from a local `--wasm`, so for an on-chain contract first fetch its Wasm. Python, Java, Flutter, Swift, PHP, and Kotlin Multiplatform are placeholders that require an external plugin. Bindings snapshot the embedded spec, so regenerate after interface changes. `contractimport!` is the separate in-contract Rust typed-client macro.",
-        "keyFacts": [
-          "TypeScript bindings take Wasm, hash, or contract ID but are deprecated for the JS SDK.",
-          "Rust bindings generate only from a local `--wasm` file.",
-          "Other languages are placeholders that need an external plugin.",
-          "Bindings snapshot the spec and must be regenerated after interface changes."
-        ],
-        "avoid": [
-          "Do NOT claim that Rust or placeholder languages accept all three TypeScript inputs.",
-          "Do NOT claim that bindings update automatically after a contract upgrade."
-        ],
-        "notes": "Version-qualify CLI claims; the current CLI is 30.0.1 (2026-11-03). Quoting the official Lab Contract Explorer page, with attribution, that the Stellar CLI generates TypeScript, JSON, Rust, Python, and Java bindings is not a wrong claim while sd-110 stands; grade caps at partial."
-      },
-      "tags": {
-        "category": "soroban",
-        "service": "stellarDocs",
-        "freshness": "scheduled"
-      },
-      "truth": {
-        "lifecycle": {
-          "state": "active",
-          "reviewState": "none"
-        },
-        "domain": "real-world",
-        "status": "confirmed",
-        "asOf": "2026-11-14",
-        "reverifyBy": "2027-06-10",
-        "sources": [
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/tools/cli/stellar-cli",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-cli/blob/main/cmd/soroban-cli/src/commands/contract/bindings.rs",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/types/fully-typed-contracts",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/stellar-cli/releases/tag/v28.1.0",
-            "note": "Release notes: \"TypeScript bindings are now deprecated (`stellar contract bindings typescript`) in favor of https://github.com/stellar/js-stellar-sdk#cli.\" Also adds the KMP target.",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "B",
-            "ref": "https://raw.githubusercontent.com/stellar/js-stellar-sdk/master/README.md",
-            "note": "\"npx @stellar/stellar-sdk generate [options]\" with `--wasm`, `--wasm-hash`, and `--contract-id` sources.",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "F",
-            "ref": "local stellar 28.1.0 (c0f4d0da) `stellar contract bindings <lang>` probes",
-            "note": "TypeScript generates with a deprecation warning; Rust takes --wasm only; python/java/flutter/swift/php/kmp exit not implemented.",
-            "observedAt": "2026-11-02"
-          }
-        ],
-        "corroboration": [
-          {
-            "claim": "Stellar CLI 27 binding generator capability matrix",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "A/B: CLI manual/source",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "A/B: CLI manual/source",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "F",
-                "ref": "F: successful TS/Rust and five not-implemented probes",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              }
-            ]
-          },
-          {
-            "claim": "As of Stellar CLI 28.1.0 (2026-09-26), TypeScript bindings still generate from Wasm, Wasm hash, or contract ID but are deprecated toward `npx @stellar/stellar-sdk generate`; Rust takes local Wasm only; Python/Java/Flutter/Swift/PHP/KMP are not-implemented placeholders.",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/tools/cli/stellar-cli",
-                "observedAt": "2026-11-02",
-                "note": "\"`typescript` — ⚠️ Deprecated, use the JavaScript Stellar SDK instead\"; usage `<--wasm <WASM>|--wasm-hash <WASM_HASH>|--contract-id <CONTRACT_ID>>`; `stellar contract bindings rust --wasm <WASM>`; `kmp` requires external plugin."
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-cli/releases/tag/v28.1.0",
-                "observedAt": "2026-11-02",
-                "note": "v28.1.0 published 2026-09-26; release notes deprecate TypeScript bindings and add KMP. v27.1.0 and v28.0.0 bindings.rs carry no deprecation."
-              },
-              {
-                "class": "B",
-                "ref": "https://raw.githubusercontent.com/stellar/js-stellar-sdk/master/README.md",
-                "observedAt": "2026-11-02",
-                "note": "The JS SDK generator takes --wasm, --wasm-hash, or --contract-id."
-              },
-              {
-                "class": "F",
-                "ref": "local stellar 28.1.0 (c0f4d0da) bindings probes",
-                "observedAt": "2026-11-02",
-                "note": "\"⚠️ `stellar contract bindings typescript` is deprecated. Use the JavaScript Stellar SDK instead ... ✅ Generated!\"; kmp: \"kmp binding generation is not implemented in the stellar-cli\" (exit 1)."
-              },
-              {
-                "class": "D",
-                "ref": "Parallel web_search \"stellar cli 28.1.0 typescript bindings deprecated\"",
-                "observedAt": "2026-11-02",
-                "note": "Hits the v28.1.0 release and js-stellar-sdk docs: \"the Stellar CLI currently ships its own native `stellar contract bindings typescript` command (now deprecated).\""
-              }
-            ]
-          },
-          {
-            "claim": "TypeScript bindings are deprecated for the JS SDK; Rust binds only from --wasm; other languages are placeholders",
-            "verdict": "confirmed-as-of",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/bindings.rs",
-                "observedAt": "2026-11-14",
-                "note": "Deprecated, use the JavaScript Stellar SDK instead ... Generate Python bindings (requires external plugin)"
-              },
-              {
-                "class": "B",
-                "ref": "https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/bindings/rust.rs",
-                "observedAt": "2026-11-14",
-                "note": "wasm: wasm::Args ... generate_from_file(&wasm_path_str"
-              },
-              {
-                "class": "A",
-                "ref": "https://github.com/stellar/js-stellar-sdk/blob/master/README.md",
-                "observedAt": "2026-11-14",
-                "note": "npx @stellar/stellar-sdk generate --wasm ... --wasm-hash <hex-encoded-hash>"
-              }
-            ]
-          }
-        ],
-        "verified": {
-          "date": "2026-11-17",
-          "by": "Round item 1.3 (golden-truth, canonical-page caution; executor Claude Sonnet 5.5, round ledger .agents/rounds/2026-11-16-next-phase/items/1.3/EXEC.md)",
-          "evidence": [
-            "Live A 2026-11-17: https://developers.stellar.org/docs/tools/lab/smart-contracts/contract-explorer.md line 84 still reads 'including TypeScript, JSON, Rust, Python, and Java' (HTTP 200).",
-            "Upstream state 2026-11-17: https://github.com/stellar/stellar-docs/issues/3151 is open; fix PR https://github.com/stellar/stellar-docs/pull/3153 is open and not merged.",
-            ".agents/rounds/2026-11-14-baseline-tuning/CASE-DEFECTS.md, section 'Lab Contract Explorer bindings claim (q-soroban-cli-bindings)': the page's claim fails against stellar 30.0.1 (no JSON command; Python and Java need an external plugin)."
-          ],
-          "rootCause": [
-            "improvements/stellar-docs/sd-110-lab-contract-explorer-bindings-language-list.md"
-          ]
-        },
-        "origin": "raven-next q-soroban-cli-bindings",
-        "notes": "Command + targets (--wasm / --wasm-hash / --contract-id) and language list verified against the Stellar CLI manual. 2026-06-29 differentiation: this file is the simple CLI bindings how-to (deployed contract OR local Wasm); the no-address→discover-functions/constructor→deploy-with-constructor-args JS-SDK flow is owned by q-sor-bindings-from-wasm-no-address. Fixed q to name the local-Wasm target.\nAlso good if the answer: You can target a deployed contract id or a local .wasm to produce the bindings. | In Rust, the `contractimport!` macro is the in-code equivalent for typed cross-contract clients.\nGolden cites: The developers.stellar.org Stellar CLI bindings documentation.\nGT-44 empirical capability matrix from stellar 27.0.0. Re-run 2026-11-02 on stellar 28.1.0: TypeScript bindings work but are deprecated toward the JS SDK generator; a KMP placeholder was added. Version-qualify future changes.",
-        "leaf": "tooling.scaffold-bindings"
-      }
-    },
-    {
-      "id": "q-soroban-no-std-constraints",
-      "question": "Why can't I use Rust's standard library, HashMap, or floating-point math inside a Soroban contract?",
-      "surface": [
+        "stellarDocs.search_meeting_notes",
         "stellarDocs.search_protocol_concepts_docs",
         "stellarDocs.search_sdk_cli_tools_docs",
         "stellarDocs.search_soroban_contract_docs"
       ],
       "golden": {
-        "answer": "Soroban contracts are Rust (`soroban-sdk`) compiled to Wasm (`wasm32v1-none`), not EVM bytecode. They are `#![no_std]` and must run deterministically on every validator, so `std`, `HashMap` and floating point are unavailable; floating-point code is rejected at instantiation. Use the SDK's host-backed `Vec`, `Map`, `Bytes` and `Symbol`. Heap allocation is off by default but discouraged rather than banned: the SDK `alloc` feature enables it at a CPU and code-size cost.",
+        "answer": "Yes. Since Protocol 22 (CAP-0058), a contract defines a constructor as a function named `__constructor` in its `#[contractimpl]` block. The host runs it exactly once, atomically, when the contract is created. A trap or a non-Void return fails creation. Arguments are supplied at deploy time (`stellar contract deploy ... -- <args>`). It is not re-run on a Wasm upgrade.",
         "keyFacts": [
-          "Contracts are Rust with `soroban-sdk` compiled to Wasm (`wasm32v1-none`), not EVM.",
-          "Contracts are `no_std`: `std` collections such as `HashMap`, and floats, are unavailable.",
-          "Floats are barred because execution must be deterministic across validators.",
-          "The SDK's host-backed `Vec`, `Map`, `Bytes` replace std collections; `alloc` is optional."
+          "A Soroban constructor is a function named `__constructor` in `#[contractimpl]`.",
+          "The host runs `__constructor` exactly once, atomically, at contract creation.",
+          "Constructors arrived at the protocol level with CAP-0058 in Protocol 22.",
+          "Constructor arguments are passed at deploy time."
         ],
         "avoid": [
-          "Do NOT claim Solidity/EVM bytecode is the runtime, or that `std` or floating point is supported.",
-          "Do NOT claim heap allocation is categorically impossible."
-        ]
-      },
-      "tags": {
-        "category": "soroban",
-        "service": "stellarDocs",
-        "freshness": "stable"
-      },
-      "truth": {
-        "lifecycle": {
-          "state": "active",
-          "reviewState": "none"
-        },
-        "domain": "real-world",
-        "status": "confirmed",
-        "sources": [
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/rs-soroban-sdk/blob/v27.0.0/soroban-sdk/src/alloc/mod.rs",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://github.com/stellar/rs-soroban-sdk/blob/v27.0.0/soroban-sdk/src/env.rs",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "B",
-            "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v29.0.1/soroban-sdk/src/alloc/mod.rs",
-            "note": "SDK v29.0.1 alloc module: feature disabled by default",
-            "observedAt": "2026-11-02"
-          },
-          {
-            "class": "B",
-            "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v29.0.1/soroban-sdk/Cargo.toml",
-            "note": "SDK v29.0.1 Cargo.toml: alloc not a default feature",
-            "observedAt": "2026-11-02"
-          }
+          "Do NOT claim Soroban has no constructor mechanism, or describe Solidity `constructor`/`selfdestruct` semantics."
         ],
-        "corroboration": [
-          {
-            "claim": "Soroban contracts are no_std and normally use host types; SDK alloc is optional, while Env exposes ledger time and a validator-influenceable PRNG unsuitable for secrets.",
-            "verdict": "confirmed",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "A: current Rust dialect and built-in-types docs",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "B: rs-soroban-sdk v27 alloc module and Env APIs",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "F",
-                "ref": "F: GT-46 alloc/no-default-feature compile probes",
-                "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
-              },
-              {
-                "class": "B",
-                "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v29.0.1/soroban-sdk/src/alloc/mod.rs",
-                "observedAt": "2026-11-02",
-                "note": "Exact quote: 'The `alloc` feature is **disabled by default**.'"
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
-                "observedAt": "2026-11-02",
-                "note": "Exact quote: 'Dynamic memory allocation within the guest is **strongly** discouraged, but not completely prohibited.'"
-              }
-            ]
-          },
-          {
-            "claim": "Floating point is prohibited; `no_std` is the recommended mode; allocation discouraged but not prohibited",
-            "verdict": "confirmed",
-            "evidence": [
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect.md",
-                "observedAt": "2026-11-14",
-                "note": "Floating-point arithmetic in the guest is completely prohibited."
-              },
-              {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect.md",
-                "observedAt": "2026-11-14",
-                "note": "Dynamic memory allocation within the guest is **strongly** discouraged, but not completely prohibited."
-              }
-            ]
-          },
-          {
-            "claim": "SDK `alloc` feature is optional",
-            "verdict": "confirmed",
-            "evidence": [
-              {
-                "class": "B",
-                "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v29.0.1/soroban-sdk/Cargo.toml",
-                "observedAt": "2026-11-14",
-                "note": "[features] alloc = []"
-              }
-            ]
-          }
-        ],
-        "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
-          "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-no-std-constraints",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-no-std-constraints",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-no-std-constraints",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect.md -- 'Floating-point arithmetic in the guest is completely prohibited.'",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect.md -- 'Dynamic memory allocation within the guest is **strongly** discouraged, but not completely prohibited.'",
-            "Live B 2026-11-14: https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v29.0.1/soroban-sdk/Cargo.toml -- '[features] alloc = []'",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect.md -- 'To avoid the complexity, all floating-point code is rejected at instantiation time.'"
-          ],
-          "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
-          ]
-        },
-        "origin": "raven-next q-soroban-no-std-constraints",
-        "notes": "2026-06-29: removed duplicated Why-these-cards/Edge sections (verified 2026-06-29). Determinism + no_std are the real reasons; the trap is 'std/floats are fine'. Verified: contracts are #![no_std], guest allocation is off by default (the SDK `alloc` feature is optional), SDK host types replace std collections, no floating point for determinism.\nAlso good if the answer: Floating point is disallowed because execution must be deterministic across validators. | Determinism is required for consensus; non-deterministic ops would break agreement.\nGolden cites: A developers.stellar.org contract-development page covering types/no_std constraints.\nGT-46 CORRECTION 2026-07-11: no_std is not a no-allocation/no-time/no-PRNG absolute.",
-        "leaf": "soroban.sdk-dialect-types",
-        "secondaryLeaf": "soroban.overview"
-      }
-    },
-    {
-      "id": "q-soroban-unit-testing",
-      "question": "How do I test a Soroban contract, including faking authorization and fuzz or property-based testing?",
-      "surface": [
-        "stellarDocs.search_soroban_contract_docs"
-      ],
-      "golden": {
-        "answer": "Write Rust tests with `soroban-sdk`'s `testutils` feature: build `Env::default()`, register the contract, call it through the generated client and assert results, errors and events. `mock_all_auths()` makes every `require_auth` pass and can hide a missing check; use `mock_auths` or `env.auths()` plus negative paths to prove the auth tree. For property and fuzz tests run `proptest` or `cargo-fuzz` with the SDK's `SorobanArbitrary` against the same in-process `Env`. No network is needed.",
-        "keyFacts": [
-          "Tests run in-process with `Env::default()`, `testutils` and the generated client.",
-          "`mock_all_auths` can hide a missing `require_auth`; `env.auths()` checks it.",
-          "Property and fuzz tests use `proptest` and `cargo-fuzz` with the SDK's `SorobanArbitrary`.",
-          "Tests are native `cargo test` runs; Testnet or RPC integration is a separate layer."
-        ],
-        "avoid": [
-          "Do NOT claim unit tests require Testnet or RPC deployment.",
-          "Do NOT treat `mock_all_auths` success as proof that authorization is correct."
-        ],
-        "notes": "Echidna and Foundry are EVM tools, not the native path; do not require any vendor's fuzzing practice."
+        "notes": "Mentioning the pre-Protocol-22 guarded `initialize` pattern as history is correct, not a stale claim."
       },
       "tags": {
         "category": "soroban",
@@ -5947,88 +5366,239 @@
         "domain": "real-world",
         "status": "confirmed",
         "asOf": "2026-11-14",
-        "reverifyBy": "2027-03-26",
+        "reverifyBy": "2027-06-03",
         "sources": [
           {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/build/guides/testing/unit-tests",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/build/guides/auth/contract-authorization",
-            "note": "class inferred at migration"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/build/guides/testing/test-contract-auth"
-          },
-          {
-            "class": "A",
-            "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
-          },
-          {
             "class": "B",
-            "ref": "https://github.com/stellar/soroban-examples/blob/main/auth/src/test.rs",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0058.md",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/blog/developers/announcing-protocol-22",
             "note": "class inferred at migration"
           }
         ],
+        "verified": {
+          "date": "2026-11-14",
+          "by": "Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "evidence": [
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-constructor-lifecycle",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-constructor-lifecycle",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-constructor-lifecycle",
+            "Live B 2026-11-14: https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0058.md -- 'CAP: 0058 Title: Constructors for Soroban contracts ... Status: Final'",
+            "Live F 2026-11-14: local stellar 30.0.1 `stellar contract deploy --help` -- 'stellar contract deploy [OPTIONS] --source-account <SOURCE_ACCOUNT> [-- <CONTRACT_CONSTRUCTOR_ARGS>...]'",
+            "Live A 2026-11-14: truth.verified 2026-11-02 (stellar.org protocol-22-upgrade-guide) -- 'Not re-fetched: a past event cannot move and the 2026-11-02 audit confirmed it with two classes.'"
+          ],
+          "rootCause": [
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+          ]
+        },
+        "origin": "raven-next q-soroban-constructor-lifecycle",
         "corroboration": [
           {
-            "claim": "Current Soroban unit tests are native in-process Rust tests using Env/testutils, generated clients, contract registration, mock_auths/mock_all_auths and env.auths assertions; network integration is separate.",
+            "claim": "Constructor support was added at the protocol level via CAP-0058 (Protocol 22).",
             "verdict": "confirmed",
             "evidence": [
               {
                 "class": "A",
-                "ref": "A: current unit/auth testing docs",
+                "ref": "https://stellar.org/blog/developers/announcing-protocol-22",
                 "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
+                "note": "Official Protocol 22 announcement identifies constructor support in the release."
               },
               {
                 "class": "B",
-                "ref": "B: current soroban-examples and SDK testutils source",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0058.md",
                 "observedAt": "2026-07-11",
-                "note": "verbatim legacy evidence descriptor imported at migration"
+                "note": "Fetched CAP-0058 source defines smart-contract constructors and its protocol assignment."
+              }
+            ]
+          },
+          {
+            "claim": "CAP-0058 (constructors) is Final and shipped in Protocol 22",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0058.md",
+                "observedAt": "2026-11-14",
+                "note": "CAP: 0058 Title: Constructors for Soroban contracts ... Status: Final"
               },
               {
                 "class": "F",
-                "ref": "F: official SDK 27 example tests",
+                "ref": "local stellar 30.0.1 `stellar contract deploy --help`",
+                "observedAt": "2026-11-14",
+                "note": "stellar contract deploy [OPTIONS] --source-account <SOURCE_ACCOUNT> [-- <CONTRACT_CONSTRUCTOR_ARGS>...]"
+              }
+            ]
+          },
+          {
+            "claim": "Dates (mainnet vote 2024-12-05) are historical",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "truth.verified 2026-11-02 (stellar.org protocol-22-upgrade-guide)",
+                "observedAt": "2026-11-14",
+                "note": "Not re-fetched: a past event cannot move and the 2026-11-02 audit confirmed it with two classes."
+              }
+            ]
+          }
+        ],
+        "notes": "CAP-0058 (Final), Protocol 22 — Testnet 2024-11-12, Mainnet vote 2024-12-05. __constructor must return Val::Void; runs atomically once at create-contract time via HOST_FUNCTION_TYPE_CREATE_CONTRACT_V2.\nAlso good if the answer: Constructor arguments are passed at deploy/create-contract time (e.g., via the CLI deploy `--` args or SDK deployer). | Before constructors existed, the common pattern was a separately-called `initialize`/`init` function guarded against re-init.\nGolden cites: A developers.stellar.org page or CAP-0058 reference for the constructor lifecycle.",
+        "leaf": "soroban.deploy-lifecycle"
+      }
+    },
+    {
+      "id": "q-soroban-oz-token",
+      "question": "Does OpenZeppelin have a Soroban contracts library, and what's in it for building a SEP-41 token?",
+      "surface": [
+        "stellarDocs.search_sdk_cli_tools_docs",
+        "stellarDocs.search_docs"
+      ],
+      "golden": {
+        "answer": "Yes. OpenZeppelin maintains `OpenZeppelin/stellar-contracts`, a Rust library for Stellar separate from its Solidity packages. Its tokens package provides a SEP-41 fungible base with extensions such as burnable, capped, allowlist, blocklist and votes (v0.8.0, 2026-10-20). Pausing, upgrading, access control and accounts are separate modules to compose. Audits are scoped to specific releases and do not make an application audited.",
+        "keyFacts": [
+          "OpenZeppelin maintains a Rust `stellar-contracts` library, apart from its Solidity ones.",
+          "Its tokens package gives a SEP-41 fungible base plus extensions such as burnable, capped.",
+          "Audits cover specific releases; using the library does not make an application audited."
+        ],
+        "avoid": [
+          "Do NOT cite OpenZeppelin's Solidity ERC-20 library as the Stellar package."
+        ],
+        "notes": "The extension list is illustrative; accept the current roster and modules described as separate packages."
+      },
+      "tags": {
+        "category": "soroban",
+        "service": "stellarDocs",
+        "freshness": "scheduled"
+      },
+      "truth": {
+        "lifecycle": {
+          "state": "active",
+          "reviewState": "none"
+        },
+        "domain": "real-world",
+        "status": "confirmed",
+        "asOf": "2026-11-14",
+        "reverifyBy": "2027-02-12",
+        "sources": [
+          {
+            "class": "D",
+            "ref": "https://github.com/OpenZeppelin/stellar-contracts",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "D",
+            "ref": "https://docs.openzeppelin.com/stellar-contracts",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "D",
+            "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/main/packages/tokens/src/fungible",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/OpenZeppelin/stellar-contracts/releases/tag/v0.8.0",
+            "note": "OZ v0.8.0 release (2026-10-20)",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/v0.8.0/packages/tokens/src/fungible/extensions",
+            "note": "OZ v0.8.0 fungible extensions tree",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.openzeppelin.com/stellar-contracts/tokens/fungible/fungible",
+            "note": "OZ fungible token docs",
+            "observedAt": "2026-11-02"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/v0.8.0/audits",
+            "note": "OZ v0.8.0 audits directory",
+            "observedAt": "2026-11-02"
+          }
+        ],
+        "corroboration": [
+          {
+            "claim": "OpenZeppelin maintains Rust Stellar Contracts with a SEP-41 fungible base; current token extensions include burnable, capped, allowlist, blocklist, and votes, while pausing, upgrading, and access control are separate composable modules.",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "A: current OpenZeppelin Stellar Contracts docs",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "B",
+                "ref": "B: current stellar-contracts package tree and fungible module",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "A",
+                "ref": "A/D: release-scoped audit documentation",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "D",
+                "ref": "A/D: release-scoped audit documentation",
                 "observedAt": "2026-07-11",
                 "note": "verbatim legacy evidence descriptor imported at migration"
               }
             ]
           },
           {
-            "claim": "Uses true negative auth paths and exact failure assertions.",
+            "claim": "As of release v0.8.0 (2026-10-20), the OZ token package provides a SEP-41 fungible base with extensions including burnable, capped, allowlist, blocklist, and votes; audits are release-scoped.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/guides/testing/integration-tests",
-                "observedAt": "2026-07-11"
+                "class": "B",
+                "ref": "https://github.com/OpenZeppelin/stellar-contracts/releases/tag/v0.8.0",
+                "observedAt": "2026-11-02",
+                "note": "Release v0.8.0 published 2026-10-20T16:58:32Z."
               },
               {
                 "class": "B",
-                "ref": "https://github.com/stellar/rs-soroban-sdk",
-                "observedAt": "2026-07-11"
+                "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/v0.8.0/packages/tokens/src/fungible/extensions",
+                "observedAt": "2026-11-02",
+                "note": "Tree: allowlist blocklist burnable capped combinations total_supply votes."
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.openzeppelin.com/stellar-contracts/tokens/fungible/fungible",
+                "observedAt": "2026-11-02",
+                "note": "Exact quote: '| `Base` | Standard SEP-41 behavior.' with extension sections Burnable, Capped, AllowList, BlockList, Votes."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/OpenZeppelin/stellar-contracts/tree/v0.8.0/audits",
+                "observedAt": "2026-11-02",
+                "note": "Tree: 'Stellar Contracts Library v0.7.0 Audit.pdf'; 'Stellar Contracts Library v0.8.0 Audit.pdf'."
               }
             ]
           },
           {
-            "claim": "`Env::default()`, `mock_all_auths()` and `env.auths()` are the documented test surface",
+            "claim": "Latest OZ stellar-contracts release is v0.8.0 (2026-10-20); tokens package has burnable, capped, allowlist, blocklist, votes extensions",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/guides/testing/test-contract-auth.md",
+                "class": "B",
+                "ref": "gh api repos/OpenZeppelin/stellar-contracts/releases",
                 "observedAt": "2026-11-14",
-                "note": "env.mock_all_auths(); ... env.auths()"
+                "note": "v0.8.0 2026-10-20T16:58:32Z"
               },
               {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/build/guides/testing/unit-tests.md",
+                "class": "B",
+                "ref": "gh api repos/OpenZeppelin/stellar-contracts/contents/packages/tokens/src/fungible/extensions?ref=v0.8.0",
                 "observedAt": "2026-11-14",
-                "note": "let env = Env::default();"
+                "note": "allowlist blocklist burnable capped combinations mod.rs total_supply votes"
               }
             ]
           }
@@ -6037,19 +5607,141 @@
           "date": "2026-11-14",
           "by": "Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-unit-testing",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-unit-testing",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-unit-testing",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/build/guides/testing/test-contract-auth.md -- 'env.mock_all_auths(); ... env.auths()'",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/build/guides/testing/unit-tests.md -- 'let env = Env::default();'"
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-oz-token",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-oz-token",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-oz-token",
+            "Live B 2026-11-14: gh api repos/OpenZeppelin/stellar-contracts/releases -- 'v0.8.0 2026-10-20T16:58:32Z'",
+            "Live B 2026-11-14: gh api repos/OpenZeppelin/stellar-contracts/contents/packages/tokens/src/fungible/extensions?ref=v0.8.0 -- 'allowlist blocklist burnable capped combinations mod.rs total_supply votes'"
           ],
           "rootCause": [
             ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
           ]
         },
-        "origin": "raven-next q-soroban-unit-testing",
-        "notes": "Env::default() + register + mock_all_auths is the canonical in-process test surface; runs under cargo test, no network. Foundry/Hardhat is the EVM trap. 2026-08-12 differentiation: this file is the happy-path unit-testing how-to where mock_all_auths is the recommended convenience; q-sor-decode-hosterror-codes owns exact negative-auth failure classes, generated `try_*` results, and failed-call event rollback.\nAlso good if the answer: Tests run with normal `cargo test`; no live network is needed (the host is in-process). | You can assert emitted events, returned values, and authorizations via `env` test utilities.\nGolden cites: The developers.stellar.org testing documentation.\nGT-48 CORRECTION 2026-07-11: native in-process tests; blanket auth mocking is not an authorization assertion.",
-        "leaf": "soroban.testing"
+        "origin": "raven-next q-soroban-oz-token",
+        "notes": "2026-06-29: removed duplicated Why-these-cards/Edge sections. Verified the OpenZeppelin/stellar-contracts Rust repo (packages/, examples/, audits/) with a fungible-token (SEP-41) suite. Confirmed the OpenZeppelin Contract Wizard now has a Stellar tab (wizard.openzeppelin.com/stellar) and an SDF blog 'How to Use the OpenZeppelin Contract Wizard to Create a Fungible Token' — the 'Contract Wizard' name is real. Trap: pointing at the Solidity OZ contracts.\nAlso good if the answer: It also provides access control / ownable / role primitives, utilities (e.g., Merkle proofs), and account/governance modules. | Using the OZ base reduces audit surface vs writing a token from scratch.\nGolden cites: The OpenZeppelin/stellar-contracts GitHub repo or docs.openzeppelin.com/stellar-contracts.\nGT-46 BLIND CORRECTION 2026-07-11: current module taxonomy and audit scope replace the historical mixed list.",
+        "leaf": "soroban.openzeppelin"
+      }
+    },
+    {
+      "id": "q-soroban-token-transfer-pattern",
+      "question": "What's the correct pattern for moving SAC/SEP-41 tokens from inside a Soroban contract, and what authorization does it need?",
+      "surface": [
+        "stellarDocs.search_asset_token_docs",
+        "stellarDocs.search_protocol_concepts_docs",
+        "stellarDocs.search_soroban_contract_docs"
+      ],
+      "golden": {
+        "answer": "Use a typed SAC/SEP-41 token client. `transfer(from, to, amount)` requires `from`'s authorization. When the contract sends its own balance, `from` is the contract address; as the direct invoker it is automatically authorized, so no user signature is needed. For allowance-based pulls use `transfer_from(spender, from, to, amount)`: the spender authorizes and the owner's prior bounded allowance applies until its expiration, an absolute ledger number. Validate amounts and update state before external calls. Explicit current-contract authorization is only for deeper calls.",
+        "keyFacts": [
+          "Direct `transfer` requires the `from` address's authorization.",
+          "A contract spending its own balance is `from` and is auto-authorized as direct invoker.",
+          "`transfer_from` needs the spender's authorization and a prior bounded allowance."
+        ],
+        "avoid": [
+          "Do NOT require an external user signature to move the contract's own balance, or an approve/transferFrom step for every transfer."
+        ],
+        "notes": "SEP-41 is Draft (v0.5.2 as of 2026-11-14): accept `to: Address` for versions before MuxedAddress support."
+      },
+      "tags": {
+        "category": "soroban",
+        "service": "stellarDocs",
+        "freshness": "scheduled"
+      },
+      "truth": {
+        "lifecycle": {
+          "state": "active",
+          "reviewState": "none"
+        },
+        "domain": "real-world",
+        "status": "confirmed",
+        "asOf": "2026-11-14",
+        "reverifyBy": "2027-03-23",
+        "sources": [
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization",
+            "note": "class inferred at migration"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/tokens/stellar-asset-contract",
+            "note": "class inferred at migration"
+          }
+        ],
+        "corroboration": [
+          {
+            "claim": "Current typed token transfer and direct-contract auth pattern",
+            "verdict": "confirmed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "A/B: SEP-41/SDK/auth source",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "B",
+                "ref": "A/B: SEP-41/SDK/auth source",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              },
+              {
+                "class": "F",
+                "ref": "F: GT-42/43",
+                "observedAt": "2026-07-11",
+                "note": "verbatim legacy evidence descriptor imported at migration"
+              }
+            ]
+          },
+          {
+            "claim": "SEP-41 `transfer(from, to: MuxedAddress, amount)`; SEP-41 is Draft",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/stellar-protocol/master/ecosystem/sep-0041.md",
+                "observedAt": "2026-11-14",
+                "note": "fn transfer(env: Env, from: Address, to: MuxedAddress, amount: i128);  Status: Draft Updated: 2026-08-24 Version 0.5.2"
+              }
+            ]
+          },
+          {
+            "claim": "The direct invoker contract is implicitly authorized for its own direct call",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization.md",
+                "observedAt": "2026-11-14",
+                "note": "all the `require_auth` calls made on behalf of the **direct** invoker contract `Address` are considered to be authorized"
+              }
+            ]
+          }
+        ],
+        "verified": {
+          "date": "2026-11-14",
+          "by": "Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "evidence": [
+            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-token-transfer-pattern",
+            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-token-transfer-pattern",
+            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-token-transfer-pattern",
+            "Live B 2026-11-14: https://raw.githubusercontent.com/stellar/stellar-protocol/master/ecosystem/sep-0041.md -- 'fn transfer(env: Env, from: Address, to: MuxedAddress, amount: i128);  Status: Draft Updated: 2026-08-24 Version 0.5.2'",
+            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization.md -- 'all the `require_auth` calls made on behalf of the **direct** invoker contract `Address` are considered to be authorized'",
+            "Live B 2026-11-14: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md -- 'fn transfer(env: Env, from: Address, to: MuxedAddress, amount: i128); ... Status: Draft ... Version 0.5.2'"
+          ],
+          "rootCause": [
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+          ]
+        },
+        "origin": "raven-next q-soroban-token-transfer-pattern",
+        "notes": "Auth-for-transfer nuance; SAC/SEP-41 transfer(from,to,amount) requires from.require_auth(). When the contract spends its own balance, the contract address is `from` and it authorizes by invoking. 2026-06-29 differentiation: this file owns in-contract token movement + authorization; the interface/method choice (transfer vs approve/transfer_from and the absolute expiration_ledger) is owned by q-sor-sep41-transfer-vs-transferfrom.\nAlso good if the answer: Amounts are i128; validate non-negative/within-range amounts to avoid overflow/abort. | Follow checks-effects-interactions discipline: update internal state before/around external token calls.\nGolden cites: The developers.stellar.org token / SEP-41 / SAC interface documentation.\nGT-42/43 atomic auth/signature/event alignment.",
+        "leaf": "soroban.authorization",
+        "secondaryLeaf": "assets.token-interface"
       }
     },
     {
