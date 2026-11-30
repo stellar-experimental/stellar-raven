@@ -155,6 +155,51 @@ describe("host structural service evidence", () => {
     expect(opEvents[4]).not.toHaveProperty("reason");
   });
 
+  it("refuses traversal path aliases at the guard with zero fetches and emits bounded reason on op", async () => {
+    const opEvents: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "op") opEvents.push(parsed);
+      } catch {
+        // non-telemetry log line
+      }
+    });
+    const fetchMock = vi.fn<FetchLike>();
+    try {
+      const providers = buildSandbox(catalog, skillSource, env, { fetchImpl: fetchMock });
+      const slashless = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/../api" });
+      const encodedOrigin = await fnsOf(providers, "stellarDocs").get_doc_page!({
+        path: "https://developers.stellar.org/docs/%2e%2e/api"
+      });
+      expect(slashless).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+      expect(encodedOrigin).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(opEvents).toHaveLength(2);
+    for (const event of opEvents) {
+      expect(event).toMatchObject({
+        evt: "op",
+        id: "stellarDocs.get_doc_page",
+        outcome: "error",
+        reason: "invalid-args: path",
+        attempts: 0,
+        finalStatus: "none"
+      });
+      expect(JSON.stringify(event)).not.toContain("/api");
+      expect(JSON.stringify(event)).not.toContain("%2e");
+    }
+  });
+
   it.each([
     ["positive rows", { projects: [{ slug: "soroswap" }], meta: { total: 1 } }, true],
     ["detail data with an empty auxiliary collection", { name: "Reflector", tags: [] }, true],

@@ -131,6 +131,15 @@ describe("canonical integer-string coercion for numeric parameters", () => {
     expect(guard(entry(id), out)).toBeNull();
   });
 
+  it("preserves exact Number(value) conversion for signed zero", () => {
+    const out = applyArgumentAliases(entry("lumenloop.get_document"), { collection: "articles", id: "-0" }) as {
+      collection: string;
+      id: number;
+    };
+    expect(Object.is(out.id, -0)).toBe(true);
+    expect(guard(entry("lumenloop.get_document"), out)).toBeNull();
+  });
+
   it("preserves exact object identity when numeric arguments are already numbers", () => {
     const numArgs = { collection: "articles", id: 12345 };
     expect(applyArgumentAliases(entry("lumenloop.get_document"), numArgs)).toBe(numArgs);
@@ -203,7 +212,10 @@ describe("leading-slash and exact-origin path normalization", () => {
     ["slash-less docs path", "docs/build/smart-contracts/overview", "/docs/build/smart-contracts/overview"],
     ["slash-less meetings path", "meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"],
     ["exact siteOrigin docs URL", "https://developers.stellar.org/docs/build/smart-contracts", "/docs/build/smart-contracts"],
-    ["exact siteOrigin meetings URL", "https://developers.stellar.org/meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"]
+    ["exact siteOrigin meetings URL", "https://developers.stellar.org/meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"],
+    ["slash-less docs path with query and fragment", "docs/build/guide?tab=ts#intro", "/docs/build/guide?tab=ts#intro"],
+    ["exact siteOrigin docs URL with fragment", "https://developers.stellar.org/docs/build/guide#intro", "/docs/build/guide#intro"],
+    ["exact siteOrigin docs URL with query and fragment", "https://developers.stellar.org/docs/build/guide?tab=ts#step-1", "/docs/build/guide?tab=ts#step-1"]
   ])("normalizes %s and passes guard", (_label, input, expected) => {
     const args = { path: input };
     const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
@@ -223,11 +235,30 @@ describe("leading-slash and exact-origin path normalization", () => {
     "https://developers.stellar.org.evil.example/docs/build/smart-contracts",
     "http://developers.stellar.org/docs/build/smart-contracts",
     "https://developers.stellar.org/api/v1/search",
+    "https://developers.stellar.org//evil.example/docs/build/smart-contracts",
     "api/v1/search",
     "/api/v1/search",
     "//evil.example/docs/build/smart-contracts",
+    "docs/../api",
+    "https://developers.stellar.org/docs/../api",
+    "docs/../docs/guide",
+    "docs/./guide",
+    "docs/%2e%2e/api",
+    "https://developers.stellar.org/docs/%2E%2E/api",
+    "docs/%252e%252e/api",
+    "docs\\..\\api",
+    "https://developers.stellar.org/docs\\..\\api",
+    "docs/build\nfoo",
+    "docs/build\tfoo",
+    "docs/build\rfoo",
+    "docs/build\u0000foo",
+    "docs/build\u007ffoo",
+    "docs/build%0afoo",
+    "docs/build%7ffoo",
+    "docs/build%2f..%2fapi",
+    "docs/build%5c..%5capi",
     ""
-  ])("leaves invalid or foreign-origin path %j untouched so guard refuses it", (raw) => {
+  ])("leaves invalid, traversal, or foreign-origin path %j untouched so guard refuses it", (raw) => {
     const args = { path: raw };
     const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
     expect(out).toBe(args);

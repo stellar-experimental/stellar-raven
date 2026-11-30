@@ -112,8 +112,10 @@ when an `include` scope ran). Each hit is `{ url, path, title, section?, snippet
 Before schema validation, host argument normalization ([src/policy/argument-aliases.ts](../src/policy/argument-aliases.ts))
 accepts slash-less `docs/...` or `meetings/...` paths and exact `siteOrigin`
 (`https://developers.stellar.org/...`) URLs by prepending `/` or stripping `siteOrigin` only when
-the result matches the `^/(docs|meetings)/` schema pattern; foreign origins and non-matching paths
-stay unchanged and are refused by the guard.
+the candidate and its resolved pathname stay on `siteOrigin` without dot segments, ambiguous
+separators, or control characters and match the `^/(docs|meetings)/` schema pattern; foreign
+origins, traversal/encoded-separator paths, and non-matching paths stay unchanged and are refused
+by the guard.
 
 `get_doc_page` then normalizes `path` (strips origin, query/fragment, trailing slash, `.md`/`.mdx`,
 leading slashes) and queries the page endpoint:

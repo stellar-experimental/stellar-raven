@@ -22,6 +22,8 @@ export const ARGUMENT_ALIASES: Readonly<Record<string, readonly ArgumentAlias[]>
 
 const CANONICAL_INT_RE = /^-?(0|[1-9]\d{0,14})$/;
 const SCHEME_PREFIX_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+const UNSAFE_PATH_CHARS_RE = /[\\\u0000-\u001f\u007f]/;
+const ENCODED_UNSAFE_PATH_RE = /%(?:25)*(?:0[0-9a-f]|1[0-9a-f]|7f|2e|2f|5c)/i;
 
 type SchemaProperty = {
   type?: string;
@@ -55,7 +57,7 @@ export function applyArgumentAliases(entry: CatalogEntry, args: unknown): unknow
       const list = commaList(value);
       if (list.length > 0) out = { ...out, [name]: list };
     } else if ((parameter.type === "number" || parameter.type === "integer") && CANONICAL_INT_RE.test(value)) {
-      out = { ...out, [name]: Number(value) || 0 };
+      out = { ...out, [name]: Number(value) };
     } else if (
       parameter.type === "string" &&
       siteOrigin.length > 0 &&
@@ -69,6 +71,10 @@ export function applyArgumentAliases(entry: CatalogEntry, args: unknown): unknow
   return out;
 }
 
+function hasDotSegment(pathname: string): boolean {
+  return pathname.split("/").some((segment) => segment === "." || segment === "..");
+}
+
 function normalizeOriginPath(value: string, siteOrigin: string, pattern: string): string | undefined {
   let candidate: string | undefined;
   if (value.startsWith(`${siteOrigin}/`)) {
@@ -76,9 +82,21 @@ function normalizeOriginPath(value: string, siteOrigin: string, pattern: string)
   } else if (!value.startsWith("/") && !SCHEME_PREFIX_RE.test(value)) {
     candidate = `/${value}`;
   }
-  if (candidate === undefined) return undefined;
+  if (candidate === undefined || UNSAFE_PATH_CHARS_RE.test(candidate)) return undefined;
+  const rawPathname = candidate.split(/[?#]/, 1)[0] ?? "";
+  if (ENCODED_UNSAFE_PATH_RE.test(rawPathname) || hasDotSegment(rawPathname)) return undefined;
   try {
-    return new RegExp(pattern).test(candidate) ? candidate : undefined;
+    const regex = new RegExp(pattern);
+    if (!regex.test(candidate)) return undefined;
+    const expectedOrigin = new URL(siteOrigin).origin;
+    const parsed = new URL(candidate, expectedOrigin);
+    if (parsed.origin !== expectedOrigin) return undefined;
+    if (ENCODED_UNSAFE_PATH_RE.test(parsed.pathname) || hasDotSegment(parsed.pathname)) return undefined;
+    if (!regex.test(parsed.pathname)) return undefined;
+    const decodedPathname = decodeURIComponent(parsed.pathname);
+    if (UNSAFE_PATH_CHARS_RE.test(decodedPathname) || hasDotSegment(decodedPathname)) return undefined;
+    if (!regex.test(decodedPathname)) return undefined;
+    return candidate;
   } catch {
     return undefined;
   }
