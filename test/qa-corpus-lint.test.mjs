@@ -430,11 +430,13 @@ describe("QA corpus lint lanes", () => {
         schema: "qa-lifecycle-policy-v1",
         massReview: { rules: "qa-mass-review-rules-v1", cadenceAnchorOn: "2026-08-29", state: "none" }
       }, null, 2)}\n`);
+      // The fixture policy has no open review, so pin the date inside its first quarter.
       const args = [
         LINT_CLI,
         "--corpus", "eval/qa/corpus/battery",
         "--manifest", "catalog/manifest.json",
-        "--ledger", "eval/qa/corpus/migration-ledger.json"
+        "--ledger", "eval/qa/corpus/migration-ledger.json",
+        "--today", "2026-08-30"
       ];
       const run = (name, payload) => {
         const eventPath = join(repo, `${name}.json`);

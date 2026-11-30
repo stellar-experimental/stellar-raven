@@ -3,6 +3,10 @@
   "massReview": {
     "rules": "qa-mass-review-rules-v1",
     "cadenceAnchorOn": "2026-08-29",
-    "state": "none"
+    "state": "in-review",
+    "startedOn": "2026-11-30",
+    "ledger": ".agents/rounds/2026-11-30-quarterly-mass-review.md",
+    "frozenActiveIdsSha256": "7d4b1ba00930867a6795764762d78bca0f719c8ee077c89fc90defa31660460a",
+    "rulesSha256": "168d077a2d748c4356dc216c6b4438fe830719e1d6dc0551498838d036cd73a1"
   }
 }
