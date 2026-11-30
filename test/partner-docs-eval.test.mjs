@@ -348,9 +348,12 @@ describe("partner docs eval harness", () => {
       error: null
     });
     expect(baseline.sources[1].rawChars).toBeGreaterThan(MODEL_BOUNDARY_MAX_CHARS);
+    expect(baseline.sources[0].softEmpty).toBe(false);
+    expect(baseline.sources[1].softEmpty).toBe(false);
     expect(baseline.sources[2]).toMatchObject({
       type: "operation",
       id: "scout.searchResearch",
+      softEmpty: true,
       exceeds24k: false,
       matched: 0,
       total: 4,

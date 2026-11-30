@@ -346,6 +346,7 @@ export async function evaluateBaseline(testCase, executeFn) {
       sources.push({
         type: source.type,
         id: source.id,
+        softEmpty: parsed.softEmpty,
         rawChars: parsed.rawChars,
         exceeds24k: parsed.exceeds24k,
         matched: parsed.score.matched,
@@ -359,6 +360,7 @@ export async function evaluateBaseline(testCase, executeFn) {
       sources.push({
         type: source.type,
         id: source.id,
+        softEmpty: null,
         rawChars: null,
         exceeds24k: null,
         matched: null,
