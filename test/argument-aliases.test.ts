@@ -220,7 +220,11 @@ describe("leading-slash and exact-origin path normalization", () => {
     ["slash-less docs path with markdown extension", "docs/build/guide.md", "/docs/build/guide.md"],
     ["slash-less docs path with ordinary period in segment", "docs/sdk/v1.2", "/docs/sdk/v1.2"],
     ["slash-less docs path with encoded period inside segment", "docs/sdk/v1%2E2", "/docs/sdk/v1%2E2"],
-    ["exact siteOrigin docs URL with encoded period inside segment", "https://developers.stellar.org/docs/sdk/v1%2E2", "/docs/sdk/v1%2E2"]
+    ["exact siteOrigin docs URL with encoded period inside segment", "https://developers.stellar.org/docs/sdk/v1%2E2", "/docs/sdk/v1%2E2"],
+    ["slash-less docs path with valid literal percent", "docs/sdk/100%25", "/docs/sdk/100%25"],
+    ["exact siteOrigin docs URL with valid literal percent", "https://developers.stellar.org/docs/sdk/100%25", "/docs/sdk/100%25"],
+    ["slash-less docs path with uppercase .MD segment", "docs/.MD", "/docs/.MD"],
+    ["slash-less docs path with double .md extension", "docs/.md.md", "/docs/.md.md"]
   ])("normalizes %s and passes guard", (_label, input, expected) => {
     const args = { path: input };
     const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
@@ -271,9 +275,16 @@ describe("leading-slash and exact-origin path normalization", () => {
     "docs/build/...md",
     "docs/build/%2e.md",
     "docs/build/%252e%252e.md",
+    "docs/sdk/100%25/%252e%252emd",
+    "docs/sdk/100%25/%252f",
+    "docs/sdk/100%25/%255c",
+    "docs/sdk/100%25/%2500",
+    "docs/sdk/100%25/%251f",
+    "docs/sdk/100%25/%257f",
     "docs/.md",
     "docs/.mdx",
     "https://developers.stellar.org/docs/.md",
+    "docs/%ZZ",
     "docs/build/guide%ZZ",
     ""
   ])("leaves invalid, traversal, or foreign-origin path %j untouched so guard refuses it", (raw) => {

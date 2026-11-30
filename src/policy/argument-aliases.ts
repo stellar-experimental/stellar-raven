@@ -79,35 +79,49 @@ function hasDotSegment(pathname: string): boolean {
 }
 
 function canonicalizePathname(pathname: string): string {
-  // Mirror stellar-docs normalizePagePath (strip trailing slashes and .md/.mdx),
-  // plus strip any trailing slash exposed when a terminal segment was only `.md`/`.mdx`.
+  // Mirror stellar-docs normalizePagePath (single case-sensitive strip of trailing
+  // slashes and .md/.mdx), plus trim any trailing slash exposed when a terminal
+  // segment was only `.md`/`.mdx`.
   return pathname
     .replace(/\/+$/, "")
-    .replace(/\.mdx?$/i, "")
+    .replace(/\.mdx?$/, "")
     .replace(/\/+$/, "");
+}
+
+function decodeSafePercentRuns(value: string): string {
+  return value.replace(/(?:%[0-9a-fA-F]{2})+/g, (run) => {
+    try {
+      return decodeURIComponent(run);
+    } catch {
+      return run.replace(/%[0-7][0-9a-fA-F]/g, (ascii) =>
+        String.fromCharCode(Number.parseInt(ascii.slice(1), 16))
+      );
+    }
+  });
 }
 
 function decodePathnamePasses(pathname: string): string[] {
   const first = decodeURIComponent(pathname);
-  if (!/%25/i.test(pathname)) return [first];
-  const second = decodeURIComponent(first);
+  if (!/%25/i.test(pathname) || !/%[0-9a-fA-F]{2}/.test(first)) return [first];
+  const second = decodeSafePercentRuns(first);
   return second === first ? [first] : [first, second];
 }
 
-function isSafeResolvedPathname(pathname: string, regex: RegExp): boolean {
+function isSafePathname(pathname: string, regex: RegExp): boolean {
   if (!pathname.startsWith("/")) return false;
   if (UNSAFE_PATH_CHARS_RE.test(pathname) || ENCODED_UNSAFE_PATH_RE.test(pathname) || hasDotSegment(pathname)) {
     return false;
   }
-  if (!regex.test(pathname)) return false;
+  return regex.test(pathname);
+}
+
+function isSafeResolvedPathname(pathname: string, regex: RegExp, checkCanonical: boolean): boolean {
+  if (!isSafePathname(pathname, regex)) return false;
   for (const decoded of decodePathnamePasses(pathname)) {
-    if (UNSAFE_PATH_CHARS_RE.test(decoded) || ENCODED_UNSAFE_PATH_RE.test(decoded) || hasDotSegment(decoded)) {
-      return false;
-    }
-    if (!regex.test(decoded)) return false;
-    const canonicalDecoded = canonicalizePathname(decoded);
-    if (!canonicalDecoded.startsWith("/") || hasDotSegment(canonicalDecoded) || !regex.test(canonicalDecoded)) {
-      return false;
+    if (!isSafePathname(decoded, regex)) return false;
+    if (checkCanonical) {
+      const canonicalDecoded = canonicalizePathname(decoded);
+      if (!isSafePathname(canonicalDecoded, regex)) return false;
     }
   }
   return true;
@@ -129,13 +143,13 @@ function normalizeOriginPath(value: string, siteOrigin: string, pattern: string)
     const expectedOrigin = new URL(siteOrigin).origin;
     const parsed = new URL(candidate, expectedOrigin);
     if (parsed.origin !== expectedOrigin) return undefined;
-    if (!isSafeResolvedPathname(parsed.pathname, regex)) return undefined;
+    if (!isSafeResolvedPathname(parsed.pathname, regex, true)) return undefined;
 
     const canonicalPath = canonicalizePathname(parsed.pathname);
-    if (!canonicalPath.startsWith("/") || hasDotSegment(canonicalPath)) return undefined;
+    if (!isSafePathname(canonicalPath, regex)) return undefined;
     const canonicalResolved = new URL(canonicalPath, expectedOrigin);
     if (canonicalResolved.origin !== expectedOrigin) return undefined;
-    if (!isSafeResolvedPathname(canonicalResolved.pathname, regex)) return undefined;
+    if (!isSafeResolvedPathname(canonicalResolved.pathname, regex, false)) return undefined;
 
     return candidate;
   } catch {
