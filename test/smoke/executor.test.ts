@@ -555,6 +555,112 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(unnamed.operationSummary.exactEvidence).toBeUndefined();
   });
 
+  it("treats bare-code getTokenIntegrations candidates as actionable data while keeping empty candidates caveated and extracting scfReadAt", async () => {
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      if (url.pathname === "/api/tokens/integrations") {
+        const token = url.searchParams.get("token");
+        if (token === "USDC") {
+          return Response.json({
+            edges: null,
+            summary: null,
+            meta: {
+              generatedAt: "2026-11-30T20:11:16.112Z",
+              asOf: null,
+              token: {
+                query: "USDC",
+                resolvedTokenId: null,
+                matchedBy: "code",
+                candidates: [
+                  {
+                    tokenId: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                    code: "USDC",
+                    issuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+                    homeDomain: "circle.com"
+                  }
+                ]
+              }
+            }
+          });
+        }
+        return Response.json({
+          edges: null,
+          summary: null,
+          meta: {
+            generatedAt: "2026-11-30T20:11:25.697Z",
+            asOf: null,
+            token: { query: token, resolvedTokenId: null, matchedBy: "code", candidates: [] }
+          }
+        });
+      }
+      if (url.pathname === "/api/projects/scf-rounds") {
+        return Response.json({
+          meta: {
+            generatedAt: "2026-11-30T20:11:17.133Z",
+            scfReadAt: "2026-11-25T17:39:57.814Z",
+            scfPaidReadAt: "2026-11-25T17:47:35.672Z"
+          },
+          totals: { rounds: 1, listed: 20, carried: 20 },
+          rounds: [{ round: 44, listed: 20, carried: 20 }]
+        });
+      }
+      return Response.json({ error: `unexpected ${url.pathname}` }, { status: 500 });
+    });
+
+    const bare = await run(`async () => {
+      const r = await scout.getTokenIntegrations({ token: "USDC" });
+      return {
+        ok: r.ok,
+        hasCaveat: "caveat" in r,
+        asOfBasis: r.asOfBasis,
+        candidates: r.ok ? r.data.meta.token.candidates.length : 0
+      };
+    }`);
+    expect(bare.ok).toBe(true);
+    if (!bare.ok) throw new Error(bare.error);
+    expect(parseResultJsonWithMetadata(bare.result)).toEqual({
+      ok: true,
+      hasCaveat: false,
+      asOfBasis: "observed",
+      candidates: 1
+    });
+    expect(bare.result).not.toContain("caveat: no-rows");
+    expect(bare.operationSummary).toMatchObject({ total: 1, ok: 1, error: 0, softEmpty: 0, evidenceData: 1 });
+    expect(bare.operationSummary.caveats).toBeUndefined();
+    expect(bare.evidenceSummary.kind).toBe("service-data");
+
+    const unknown = await run(`async () => {
+      const r = await scout.getTokenIntegrations({ token: "ZZZNOPE" });
+      return { ok: r.ok, caveat: r.caveat, asOfBasis: r.asOfBasis };
+    }`);
+    expect(unknown.ok).toBe(true);
+    if (!unknown.ok) throw new Error(unknown.error);
+    expect(parseResultJsonWithMetadata(unknown.result)).toEqual({
+      ok: true,
+      caveat: "no-rows",
+      asOfBasis: "observed"
+    });
+    expect(unknown.result).toContain("[caveat: no-rows]");
+    expect(unknown.operationSummary).toEqual({ total: 1, ok: 1, error: 0, softEmpty: 0, caveats: 1 });
+    expect(unknown.evidenceSummary.kind).toBe("service-inconclusive");
+
+    const scf = await run(`async () => {
+      const r = await scout.getAwardRoundCoverage({ round: 44 });
+      return { ok: r.ok, asOf: r.asOf, asOfBasis: r.asOfBasis, hasCaveat: "caveat" in r };
+    }`);
+    expect(scf.ok).toBe(true);
+    if (!scf.ok) throw new Error(scf.error);
+    expect(parseResultJsonWithMetadata(scf.result)).toEqual({
+      ok: true,
+      asOf: "2026-11-25T17:39:57.814Z",
+      asOfBasis: "data.meta.scfReadAt",
+      hasCaveat: false
+    });
+    expect(scf.result).toContain('scout.getAwardRoundCoverage data.meta.scfReadAt="2026-11-25T17:39:57.814Z"');
+    expect(scf.operationSummary).toMatchObject({ total: 1, ok: 1, error: 0, softEmpty: 0, evidenceData: 1 });
+    expect(scf.operationSummary.caveats).toBeUndefined();
+  });
+
   it("escapes model text that could impersonate the final source-metadata boundary", async () => {
     vi.stubGlobal("fetch", async () =>
       Response.json({
