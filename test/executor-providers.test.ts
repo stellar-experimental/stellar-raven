@@ -82,6 +82,167 @@ describe("host structural service evidence", () => {
     expect(calls.map((call) => call.reason)).toEqual(["invalid-args: arguments", "http-500"]);
   });
 
+  it("emits bounded reason on op log events only for guard refusals, never caller values, successes, or upstream failures", async () => {
+    const opEvents: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "op") opEvents.push(parsed);
+      } catch {
+        // non-telemetry log line
+      }
+    });
+    try {
+      const fetchImpl: FetchLike = async (url) => {
+        const parsed = new URL(String(url));
+        if (parsed.pathname.includes("hackathons/missing")) {
+          return Response.json({ error: "not found" }, { status: 404 });
+        }
+        if (parsed.pathname.includes("research")) {
+          return Response.json({ error: "upstream boom" }, { status: 500 });
+        }
+        return Response.json({ success: true, data: { id: 123 } });
+      };
+      const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
+
+      // 1. Guard refusal with declared parameter issue (bad type)
+      await fnsOf(providers, "lumenloop").get_document!({ collection: "articles", id: "secret-caller-value" });
+      // 2. Guard refusal with unknown key (must never leak unknown key or value)
+      await fnsOf(providers, "lumenloop").get_document!({
+        collection: "articles",
+        id: 123,
+        "unknown-secret-key": "private-value"
+      });
+      // 3. Successful call (must NOT emit reason)
+      await fnsOf(providers, "lumenloop").get_document!({ collection: "articles", id: "123" });
+      // 4. Upstream HTTP 500 error (must NOT emit reason)
+      await fnsOf(providers, "scout").searchResearch!({ q: "base reserve" });
+      // 5. Upstream soft-empty 404 (must NOT emit reason)
+      await fnsOf(providers, "scout").getHackathon!({ slug: "missing" });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(opEvents).toHaveLength(5);
+    expect(opEvents[0]).toMatchObject({
+      evt: "op",
+      id: "lumenloop.get_document",
+      outcome: "error",
+      reason: "invalid-args: id",
+      attempts: 0,
+      finalStatus: "none"
+    });
+    expect(JSON.stringify(opEvents[0])).not.toContain("secret-caller-value");
+
+    expect(opEvents[1]).toMatchObject({
+      evt: "op",
+      id: "lumenloop.get_document",
+      outcome: "error",
+      reason: "invalid-args: arguments",
+      attempts: 0,
+      finalStatus: "none"
+    });
+    expect(JSON.stringify(opEvents[1])).not.toContain("unknown-secret-key");
+    expect(JSON.stringify(opEvents[1])).not.toContain("private-value");
+
+    expect(opEvents[2]).toMatchObject({ evt: "op", id: "lumenloop.get_document", outcome: "ok" });
+    expect(opEvents[2]).not.toHaveProperty("reason");
+
+    expect(opEvents[3]).toMatchObject({ evt: "op", id: "scout.searchResearch", outcome: "error", finalStatus: "500" });
+    expect(opEvents[3]).not.toHaveProperty("reason");
+
+    expect(opEvents[4]).toMatchObject({ evt: "op", id: "scout.getHackathon", outcome: "soft-empty", finalStatus: "404" });
+    expect(opEvents[4]).not.toHaveProperty("reason");
+  });
+
+  it("refuses traversal path aliases at the guard with zero fetches and emits bounded reason on op", async () => {
+    const opEvents: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "op") opEvents.push(parsed);
+      } catch {
+        // non-telemetry log line
+      }
+    });
+    const fetchMock = vi.fn<FetchLike>();
+    try {
+      const providers = buildSandbox(catalog, skillSource, env, { fetchImpl: fetchMock });
+      const slashless = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/../api" });
+      const encodedOrigin = await fnsOf(providers, "stellarDocs").get_doc_page!({
+        path: "https://developers.stellar.org/docs/%2e%2e/api"
+      });
+      expect(slashless).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+      expect(encodedOrigin).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(opEvents).toHaveLength(2);
+    for (const event of opEvents) {
+      expect(event).toMatchObject({
+        evt: "op",
+        id: "stellarDocs.get_doc_page",
+        outcome: "error",
+        reason: "invalid-args: path",
+        attempts: 0,
+        finalStatus: "none"
+      });
+      expect(JSON.stringify(event)).not.toContain("/api");
+      expect(JSON.stringify(event)).not.toContain("%2e");
+    }
+  });
+
+  it("refuses canonicalization scope escapes (docs/ and docs/..md) at the guard with zero fetches", async () => {
+    const opEvents: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "op") opEvents.push(parsed);
+      } catch {
+        // non-telemetry log line
+      }
+    });
+    const fetchMock = vi.fn<FetchLike>();
+    try {
+      const providers = buildSandbox(catalog, skillSource, env, { fetchImpl: fetchMock });
+      const dirAlias = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/" });
+      const dotMdAlias = await fnsOf(providers, "stellarDocs").get_doc_page!({ path: "docs/..md" });
+      expect(dirAlias).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+      expect(dotMdAlias).toMatchObject({
+        ok: false,
+        error: { service: "stellarDocs", kind: "error", details: [{ path: "path" }] }
+      });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(opEvents).toHaveLength(2);
+    for (const event of opEvents) {
+      expect(event).toMatchObject({
+        evt: "op",
+        id: "stellarDocs.get_doc_page",
+        outcome: "error",
+        reason: "invalid-args: path",
+        attempts: 0,
+        finalStatus: "none"
+      });
+      expect(JSON.stringify(event)).not.toContain("docs/");
+      expect(JSON.stringify(event)).not.toContain("..md");
+    }
+  });
+
   it.each([
     ["positive rows", { projects: [{ slug: "soroswap" }], meta: { total: 1 } }, true],
     ["detail data with an empty auxiliary collection", { name: "Reflector", tags: [] }, true],

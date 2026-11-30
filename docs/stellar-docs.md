@@ -109,7 +109,16 @@ when an `include` scope ran). Each hit is `{ url, path, title, section?, snippet
 
 ## Page retrieval
 
-`get_doc_page` normalizes `path` (strips origin, query/fragment, trailing slash, `.md`/`.mdx`,
+Before schema validation, host argument normalization ([src/policy/argument-aliases.ts](../src/policy/argument-aliases.ts))
+accepts slash-less `docs/...` or `meetings/...` paths and exact `siteOrigin`
+(`https://developers.stellar.org/...`) URLs by prepending `/` or stripping `siteOrigin` only when
+the candidate, its resolved pathname, and its post-canonicalization pathname (after stripping
+trailing slashes and `.md`/`.mdx`) stay on `siteOrigin` without dot segments, ambiguous
+separators, or control characters and match the `^/(docs|meetings)/` schema pattern; foreign
+origins, traversal/encoded-separator paths, and non-matching paths stay unchanged and are refused
+by the guard.
+
+`get_doc_page` then normalizes `path` (strips origin, query/fragment, trailing slash, `.md`/`.mdx`,
 leading slashes) and queries the page endpoint:
 
 - **Index pages.** A "Page not found" without `/index` retries `<path>/index`; any other failure

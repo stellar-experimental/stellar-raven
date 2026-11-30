@@ -537,16 +537,18 @@ export function buildOpsFns(
     if (!VALID_IDENT.test(entry.service) || !VALID_IDENT.test(name)) continue;
     (byService[entry.service] ??= {})[name] = async (rawArgs?: unknown) => {
       const t0 = Date.now();
-      // Documented upstream aliases first (policy/argument-aliases.ts), then
+      // Host argument normalization first (policy/argument-aliases.ts), then
       // validation of what will actually be sent.
       const args = applyArgumentAliases(entry, rawArgs);
       const refused = guard(entry, args); // arg validation only (ADR-0003)
       if (refused) {
         // guard only ever returns the error variant; narrow for the compiler.
         const ms = Date.now() - t0;
+        const reason = failedCallReason(entry, refused, true);
         logEvent("op", {
           id: entry.id,
           outcome: refused.ok ? "ok" : refused.error.kind,
+          ...(reason ? { reason } : {}),
           attempts: 0,
           finalStatus: "none",
           ms
@@ -554,7 +556,7 @@ export function buildOpsFns(
         deps?.onOpCall?.({
           op: entry.id,
           outcome: refused.ok ? "ok" : refused.error.kind,
-          reason: failedCallReason(entry, refused, true),
+          reason,
           attempts: 0,
           finalStatus: "none",
           ms
