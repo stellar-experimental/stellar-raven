@@ -15,7 +15,7 @@ commands, and the CI contract are documented in `eval/qa/README.md`.
 - `lifecycle-policy.json` — the mass-review cadence and frozen-review state. An open review
   binds the named `qa-mass-review-rules-v1` digest and the frozen active-ID digest.
 - `live/` — the two frozen whole-file live contracts (`live-data-canonical-v3`,
-  `live-digest-supplement-v2`), membership- and digest-pinned by `eval/self-test.mjs`.
+  `live-digest-supplement-v3`), membership- and digest-pinned by `eval/self-test.mjs`.
 - `migration-ledger.json` — the permanent losslessness ledger (schema
   `qa-migration-ledger-v1`). Rows carry `sourceId`, `source`, `disposition`
   (`carry | merge | redefine | retire`), `destination`, and `reason`; destinations are

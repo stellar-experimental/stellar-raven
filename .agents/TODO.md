@@ -15,12 +15,17 @@ the linked ledger. Every item follows the spend rules in
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
 1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
-2. One Workers Logs session on the Mac on 2026-11-25: "Watch sign-in rejects after the
-   oauth-provider 1.x deploy", "Decide the `execute` timeout from one more Workers Logs read" (with
-   its `recoveryHint`, `skipped`, `errorName` and user-agent questions), "Read the `skill_read`
-   shape distribution", "Confirm `npm run mcp-key` on wrangler 4.164.0", and inspect the isolated
-   pre-deploy `exception` usage receipt (`2026-11-23T10:41:23Z`; none after deploy; confirm
-   `Usage archive health` returns green after `2026-11-24T11:26Z`).
+2. One Workers Logs session (once Cloudflare MCP is re-authorized with `workers-observability.write`,
+   or with a scoped `CLOUDFLARE_API_TOKEN`): "Watch sign-in rejects after the oauth-provider 1.x
+   deploy" (`auth_reject`/`oauth_error`), "Decide the `execute` timeout from one more Workers Logs
+   read" (`EXECUTE_TIMEOUT_MS`, plus its `recoveryHint`, `skipped`, `errorName`, and user-agent
+   questions), "Read the `skill_read` shape distribution", and inspect the Nov 28 `17:02:11Z`
+   producer `exception` stack trace before it ages out of 7-day retention on `2026-12-05T17:02Z`.
+   (`Usage archive health` for Nov 23 and Nov 28–29 was verified green on 2026-11-30 via remote D1
+   `usage_receipts`: both alerts were isolated producer `exception`s, hourly canaries stayed
+   continuous, and D1 collector write failures were zero; `npm run mcp-key` on `wrangler 4.164.0`
+   also passed on 2026-11-30 — see
+   [2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md).)
 3. Owner decisions (the list at the end).
 4. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -588,21 +593,6 @@ Done when: re-exposed via steps 1–4, or owner decides to keep it removed and d
 The owner decided on 2026-11-30 to pin only the official SDF `stellar-dev` skills and to remove
 `codemode.skill.run` ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)).
 
-### Repair the two QA cases that name unpinned skills
-
-`npm run eval:qa:lint -- --stale --enforce-floors` exits 1 with two errors, and CI runs that
-command:
-
-```text
-[lint-corpus] ERROR [surface] q-soroban-oz-token: non-exposed surface id: skills.openzeppelin-stellar.develop-secure-contracts
-[lint-corpus] ERROR [surface] q-soroban-storage-migration: non-exposed surface id: skills.openzeppelin-stellar.upgrade-stellar-contracts
-```
-
-Next step: a `golden-truth` lane decides, per case, whether another exposed surface answers it or
-the case retires. The implementation lane did not open either case.
-
-Done when: the lint exits 0 and `npm run eval:qa:register -- --check` passes.
-
 ### Review the mechanical holdout membership change
 
 `eval/holdout-cases.json` is frozen and blind-authored. The routing run stops on a card that does
@@ -626,31 +616,33 @@ Raven no longer serves those skills, so a recurrence probe that reads one throug
 Done when: the owner keeps them as upstream courtesy reports or retires them through
 `improvements-pipeline`.
 
-### Check the digest QA supplement against the surface without the runner
+### Decide whether `eval:partner-docs` should score composed baseline sources separately and unclipped
 
-`eval/qa/corpus/live/live-digest-supplement-cases.json` (`live-digest-supplement-v2`, two cases) was
-written while the digest runner existed. The implementation lane did not open it.
+Paired live `eval:partner-docs` completed on 2026-11-30 against the SDF-only baseline at `6c93a3ad`
+([2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md); 0 baseline/fetch errors,
+`4/4` independent cases):
 
-Done when: a golden-maintenance lane confirms the two cases still fit, or changes the contract
-version.
+- **Scores:** `29/96` (`30.2%`) official combined clipped (incl. host footers; `27/96` body-only)
+  vs. `34/96` (`35.4%`) completely unclipped body-only union (`32/96` separate 24k/source body-only).
+  The 5 changed OpenZeppelin cases move from `8/40` (`20.0%`) combined to `12/40` (`30.0%`)
+  unclipped (`openzeppelin-stellar-suite` `2/8` → `6/8`; `openzeppelin-fee-abstraction-token-fees`
+  and `openzeppelin-sponsored-fee-token-scope-conflict` stay `0/8` unclipped). Candidate scored
+  `95/96` (`99.0%`); Phase 1 retrieval admission gate **PASSES** either way (`+68.8 pp` combined,
+  `+63.5 pp` unclipped vs. `+20 pp` floor; `11` wins, `1` tie, `0` regressions unclipped).
+- **Harness artifacts confirmed:** `10/12` cases (every composed multi-source case) hit the
+  `24,000`-char `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` clip (`7/10` composed cases dropped their final
+  baseline source 100%, and `13/24` individual baseline sources exceed 24k chars alone). In
+  addition, host-appended `CORROBORATION_GUARD` footer text (`"its post-mortem"`) normalized to
+  `"post mortem"` and inflated baseline recall by `+2` spurious `["POST"]` matches
+  (`alchemy-stellar-transfers`, `alchemy-stellar-balances`).
 
-### Re-run the partner-doc diagnostic on the SDF-only baseline
+Decision needed: whether to update `scripts/eval-partner-docs.mjs` to score composed baseline
+sources separately and unclipped (without raising `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS`) and strip
+host-appended footers (`--- SOURCE BASIS ---` / `--- SOURCE METADATA ---` / `CORROBORATION_GUARD`)
+before `matchFacts`.
 
-Five OpenZeppelin cases in `eval/partner-docs/cases.json` lost their OpenZeppelin skill baseline.
-Three (suite, smart-account, RWA) now compose `stellarDocs.search_docs` with allowlisted pinned SDF
-skill reads. The fee-abstraction and conflict cases read Docs only: the pinned SDF skills do not
-cover that package or the Relayer (the harness matcher finds 1 of 8 and 2 of 8 fact groups across
-all 24 pinned files, on generic terms). No paired `--raven-url` run has scored these source sets,
-so no earlier per-case number or gap applies.
-
-One limit to settle with that run: the baseline arm composes its sources in one `execute` call,
-and `execute` clips its result at 24,000 characters (`EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` 6000,
-`src/policy/truncate.ts`). Text past the clip is not scored, so a source's contribution depends on
-its position, and the candidate arm has no such clip. The cases list the small companion read
-first and the whole skill or 40 KB companion last.
-
-Done when: one paired run records per-case baseline scores and whether each baseline result was
-clipped, and the owner decides whether the baseline arm should score sources without the clip.
+Done when: the owner approves that harness update and it merges, or declines it and keeps the
+combined clipped baseline as-is.
 
 ## Executor and tool surface
 
@@ -1093,18 +1085,6 @@ OpenAI-compatible transport unverified.
 Trigger & done when: before the next Grok control-model lane, the gauntlet (`--models`) confirms xAI
 accepts it, or a reviewed change omits `strict` for that transport.
 
-### Confirm `npm run mcp-key` on wrangler 4.164.0
-
-`scripts/mcp-key.mjs` wraps `wrangler kv key list/put/delete` (fail-closed; `rotate` overwrites
-without deleting). Local list and `--help` flags passed on wrangler 4.164.0 (2026-11-18); only the
-remote path is unchecked.
-
-Next (priority 2, 2026-11-25 Mac session): run read-only `wrangler kv key list --binding OAUTH_KV
---remote --prefix raven:api-key:v1:` and record output shape only (never a key name). Fix any error
-before any `npm run mcp-key` use, including revoking `openai-review-20261007`.
-
-Done when: remote list parses as expected and shape is recorded, or the script is fixed.
-
 ## Deferred programs
 
 ### Write ADRs for the per-origin OAuth design and the stellar.org admission
@@ -1172,7 +1152,7 @@ and correspondence first; re-run the rehearsal because the trimmed surface chang
 Before publication, resolve publisher verification and privacy coverage (the `/terms` 30-day
 allowance vs. 7-day metadata-only practice is tracked in "Keep 30 days of observability data,
 including queries and responses"). After the final decision, revoke reviewer key
-`openai-review-20261007` (only after "Confirm `npm run mcp-key` on wrangler 4.164.0").
+`openai-review-20261007`.
 
 Done when: OpenAI grants the exceptions, or owner approves another approach.
 
