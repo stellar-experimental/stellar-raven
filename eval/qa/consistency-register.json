@@ -499,15 +499,15 @@
           "reason": "Reconcile re-check 2026-11-14 (instrument lane, .agents/rounds/2026-11-14-golden-coverage-audit/apply/RECONCILE.md): q-pc-protocol-27-zipper gained a grader note: SDF's Zipper guide says the old SOROBAN_CREDENTIALS_ADDRESS type stays valid only until Protocol 28, but CAP-0071-02 keeps it valid and Protocol 28 did not remove it. No activation date, ledger, CAP status or protocol number changed. No member carries the old Software Versions caution; the note adds none.",
           "verdict": "consistent"
         },
-        "note": "No member carries the older-copy Software Versions caution tied to improvements/resolved.json entry sd-008 (stellar-docs PR #2743 merged; receipt resolved 2026-08-28). q-pc-protocol-upgrade-timing, q-protocol-27-cap-0071, and q-edge-fresh-latest-protocol-version removed their copies on 2026-11-02 because the trigger expired. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
+        "note": "No member carries the older-copy Software Versions caution tied to improvements/resolved.json entry sd-008 (stellar-docs PR #2743 merged; receipt resolved 2026-08-28). q-pc-protocol-upgrade-timing, q-protocol-27-cap-0071, and q-edge-fresh-latest-protocol-version removed their copies on 2026-11-02 because the trigger expired. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. 2026-11-30: q-infra-software-versions-current-protocol pins the Protocol 30 Mainnet release set and carries a symmetric Rust SDK caution (page 29.0.1, stable 30.0.0; no cap).",
         "memberContentSha256": {
-          "q-infra-software-versions-current-protocol": "66372bde786eda3de6af3d448d6741987e27a9a9d5e81fe1292c8931b4bc458f",
+          "q-infra-software-versions-current-protocol": "037e33051c93b4f50164cfff417c52492fb2ff12385fd9e928c1bdd6ffd0c004",
           "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-11-30",
           "reason": "member-content-changed"
         }
       },
@@ -2438,7 +2438,7 @@
       {
         "triggerDateEvent": "the next Mainnet protocol vote, any later Mainnet protocol activation, or any AddressV2 successor change",
         "requiredRecheck": "Re-probe Mainnet current_protocol_version on Horizon or RPC and re-verify every case that names the current or next protocol, or AddressV2 status; update the 'Mainnet protocol activation history' invariant and hashes.",
-        "disposition": "2026-11-23 dated run 2.1: Protocol 30 (Bell) activated on Mainnet at ledger 65633432 (closed 2026-11-23T17:00:06Z; ledger 65633431 is Protocol 29), read on Horizon and RPC. No next Mainnet protocol vote is announced as of 2026-11-23. q-edge-fresh-latest-protocol-version reverifyBy 2027-02-15, q-pc-protocol-upgrade-timing reverifyBy 2027-02-22, and q-protocol-version-history-list reverifyBy 2027-03-01. q-infra-software-versions-current-protocol reverifyBy 2026-11-30 re-reads the Software Versions page after the vote.",
+        "disposition": "2026-11-23 dated run 2.1: Protocol 30 (Bell) activated on Mainnet at ledger 65633432 (closed 2026-11-23T17:00:06Z; ledger 65633431 is Protocol 29), read on Horizon and RPC. No next Mainnet protocol vote is announced as of 2026-11-23. q-edge-fresh-latest-protocol-version reverifyBy 2027-02-15, q-pc-protocol-upgrade-timing reverifyBy 2027-02-22, and q-protocol-version-history-list reverifyBy 2027-03-01. 2026-11-30 dated run 2.2a: the Software Versions page lists Protocol 30 (Mainnet, November 23, 2026); q-infra-software-versions-current-protocol reverifyBy 2027-02-08.",
         "caseIds": [
           "q-edge-fresh-latest-protocol-version",
           "q-pc-protocol-27-zipper",
@@ -2448,7 +2448,7 @@
         ],
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-infra-software-versions-current-protocol": "66372bde786eda3de6af3d448d6741987e27a9a9d5e81fe1292c8931b4bc458f",
+          "q-infra-software-versions-current-protocol": "037e33051c93b4f50164cfff417c52492fb2ff12385fd9e928c1bdd6ffd0c004",
           "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
@@ -2461,7 +2461,7 @@
         },
         "lastChecked": "2026-11-14",
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-11-30",
           "reason": "member-content-changed"
         }
       },

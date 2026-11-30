@@ -233,6 +233,26 @@
         "pattern": "Protocol 31\\b",
         "guard": "Protocol 30\\b"
       }
+    },
+    {
+      "id": "software-versions-protocol-30-mainnet",
+      "caseId": "q-infra-software-versions-current-protocol",
+      "caseAsOf": "2026-11-30",
+      "url": "https://developers.stellar.org/docs/networks/software-versions.md",
+      "check": {
+        "kind": "present",
+        "pattern": "Protocol 30 \\(Mainnet"
+      }
+    },
+    {
+      "id": "software-versions-p30-mainnet-rust-sdk",
+      "caseId": "q-infra-software-versions-current-protocol",
+      "caseAsOf": "2026-11-30",
+      "url": "https://developers.stellar.org/docs/networks/software-versions.md",
+      "check": {
+        "kind": "present",
+        "pattern": "Protocol 30 \\(Mainnet(?:(?!## Protocol).)*?Smart Contract Rust SDK \\| `29\\.0\\.1`"
+      }
     }
   ]
 }
