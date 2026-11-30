@@ -1,7 +1,9 @@
 /**
- * Documented upstream argument aliases, normalized host-side BEFORE schema validation.
- * Cross-parameter aliases are keyed by exact operation id; same-parameter comma lists are
- * derived from manifest array parameter descriptions and pinned by test. Never bypasses validation.
+ * Host-side argument normalization BEFORE schema validation.
+ * Cross-parameter aliases are keyed by exact operation id; same-parameter comma lists,
+ * canonical integer-string coercion for numeric parameters, and exact-origin/leading-slash
+ * normalization for `^/`-patterned `siteOrigin` paths are derived from the manifest and
+ * pinned by test. Never bypasses validation.
  */
 import type { CatalogEntry } from "../catalog/types.ts";
 
@@ -18,13 +20,19 @@ export const ARGUMENT_ALIASES: Readonly<Record<string, readonly ArgumentAlias[]>
   "scout.searchResearch": [{ kind: "comma-list", from: "source", to: "sources" }]
 });
 
+const CANONICAL_INT_RE = /^-?(0|[1-9]\d{0,14})$/;
+const SCHEME_PREFIX_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+
+type SchemaProperty = {
+  type?: string;
+  description?: string;
+  pattern?: string;
+};
+
 /**
- * Return the arguments with every documented alias applied. Non-object input
- * passes through untouched so the validator reports it. An alias applies only
- * when the scalar holds a comma with at least one non-empty item, and the
- * array parameter is absent. Other combinations remain subject to validation.
- * A string in an array parameter
- * is split only when that parameter documents a comma-separated form.
+ * Return the arguments with documented aliases and manifest-derived normalizations
+ * applied. Non-object input passes through untouched so the validator reports it.
+ * When no argument changes, the original `args` object reference is returned.
  */
 export function applyArgumentAliases(entry: CatalogEntry, args: unknown): unknown {
   if (args === null || typeof args !== "object" || Array.isArray(args)) return args;
@@ -37,15 +45,43 @@ export function applyArgumentAliases(entry: CatalogEntry, args: unknown): unknow
     const { [alias.from]: _dropped, ...rest } = out;
     out = { ...rest, [alias.to]: list };
   }
-  const properties = entry.inputSchema?.properties as Record<string, { type?: string; description?: string }> | undefined;
+  const properties = entry.inputSchema?.properties as Record<string, SchemaProperty> | undefined;
+  const rawSiteOrigin = (entry.transport as { siteOrigin?: unknown } | null)?.siteOrigin;
+  const siteOrigin = typeof rawSiteOrigin === "string" ? rawSiteOrigin.replace(/\/+$/, "") : "";
   for (const [name, parameter] of Object.entries(properties ?? {})) {
-    if (parameter.type !== "array" || !/\bcomma[- ](?:separated|separable)\b/i.test(parameter.description ?? "")) continue;
     const value = out[name];
     if (typeof value !== "string") continue;
-    const list = commaList(value);
-    if (list.length > 0) out = { ...out, [name]: list };
+    if (parameter.type === "array" && /\bcomma[- ](?:separated|separable)\b/i.test(parameter.description ?? "")) {
+      const list = commaList(value);
+      if (list.length > 0) out = { ...out, [name]: list };
+    } else if ((parameter.type === "number" || parameter.type === "integer") && CANONICAL_INT_RE.test(value)) {
+      out = { ...out, [name]: Number(value) || 0 };
+    } else if (
+      parameter.type === "string" &&
+      siteOrigin.length > 0 &&
+      typeof parameter.pattern === "string" &&
+      parameter.pattern.startsWith("^/")
+    ) {
+      const normalized = normalizeOriginPath(value, siteOrigin, parameter.pattern);
+      if (normalized !== undefined) out = { ...out, [name]: normalized };
+    }
   }
   return out;
+}
+
+function normalizeOriginPath(value: string, siteOrigin: string, pattern: string): string | undefined {
+  let candidate: string | undefined;
+  if (value.startsWith(`${siteOrigin}/`)) {
+    candidate = value.slice(siteOrigin.length);
+  } else if (!value.startsWith("/") && !SCHEME_PREFIX_RE.test(value)) {
+    candidate = `/${value}`;
+  }
+  if (candidate === undefined) return undefined;
+  try {
+    return new RegExp(pattern).test(candidate) ? candidate : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function commaList(value: string): string[] {

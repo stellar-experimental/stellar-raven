@@ -88,10 +88,10 @@ Public cards render each hit with a ≤220-char description, input-only signatur
 [buildSandbox](src/executor/providers.ts) binds one function per manifest operation under its service namespace (function name = terminal ID segment; unknown names fail via proxy). Excluded operations do not exist. Every service call follows:
 
 ```text
-manifest entry → argument guard (splitting documented comma arrays first) → adapter → normalization → secret redaction
+manifest entry → host argument normalization → argument guard → adapter → normalization → secret redaction
 ```
 
-Model code supplies arguments; the manifest owns endpoint, credential mapping, and schema. Providers keep per-execute ledgers; module caches reuse catalog views and resolved specs. Each run wraps in a `codemode.execute` span and emits an `op` event per call with identity, outcome, timing, `attempts` (counting Docs `/index` retries, site probes, and stellar.org redirects), and `finalStatus` (HTTP status, `timeout`, `network`, or `none`). Failures return `isError: true` and bounded text; MCP `execute` emits text `content` only (no `structuredContent` or `outputSchema`).
+Model code supplies arguments; the manifest owns endpoint, credential mapping, and schema. Before validation, [argument-aliases.ts](src/policy/argument-aliases.ts) applies manifest-derived host normalizations (documented cross-parameter aliases and comma-separated array strings, canonical integer-string coercion for `number`/`integer` parameters, and leading-slash or exact-`siteOrigin` normalization for `^/`-patterned string parameters kept only when the normalized value matches the schema pattern) without bypassing the guard. Providers keep per-execute ledgers; module caches reuse catalog views and resolved specs. Each run wraps in a `codemode.execute` span and emits an `op` event per call with identity, outcome, timing, `attempts` (counting Docs `/index` retries, site probes, and stellar.org redirects), `finalStatus` (HTTP status, `timeout`, `network`, or `none`), and—on guard refusals only—bounded `reason` (`invalid-args: <declared names>`). Failures return `isError: true` and bounded text; MCP `execute` emits text `content` only (no `structuredContent` or `outputSchema`).
 
 ### Result, log, and error boundaries
 
@@ -240,7 +240,7 @@ Generated files come from scripts, never hand edits. The manifest defines the ex
 - Execute events: outcomes, sizing, truncation, artifact use, and bounded `sourceBasis` (`calls.first` carries telemetry-only `attempts` and `finalStatus`).
 - Execute per-service `sources`: calls, attempts, outcomes, and status buckets (`2xx`, `3xx`, `4xx`, `429`, `5xx`, `timeout`, `network`, `none`; exact statuses stay on `op`).
 - Execute `errorName`: `null` on success, else `SyntaxError`, `TypeError`, `ReferenceError`, `timeout`, or `other` (also set as `sandbox.errorName` on `codemode.execute`; classified from `@cloudflare/codemode`'s `err.message` via [script-hints.ts](src/executor/script-hints.ts), so model-thrown matching text can misclassify).
-- Op and `skill_read` events: IDs, outcomes, timing (`skill_read` distinguishes `memo`, `cache`, `upstream`).
+- Op and `skill_read` events: IDs, outcomes, timing (`op` adds bounded `reason` with declared parameter names only on guard refusals—never caller values, unknown keys, successes, or upstream failures; `skill_read` distinguishes `memo`, `cache`, `upstream`).
 
 Procedures live in [cloudflare-observability-review](.agents/skills/cloudflare-observability-review/SKILL.md).
 

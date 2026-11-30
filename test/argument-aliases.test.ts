@@ -116,6 +116,135 @@ describe("documented argument aliases", () => {
   });
 });
 
+describe("canonical integer-string coercion for numeric parameters", () => {
+  it.each([
+    ["number parameter positive id", "lumenloop.get_document", { collection: "articles", id: "12345" }, { collection: "articles", id: 12345 }],
+    ["number parameter zero", "lumenloop.get_document", { collection: "articles", id: "0" }, { collection: "articles", id: 0 }],
+    ["number parameter negative integer", "lumenloop.get_document", { collection: "articles", id: "-5" }, { collection: "articles", id: -5 }],
+    ["number parameter 15-digit integer", "lumenloop.get_document", { collection: "articles", id: "999999999999999" }, { collection: "articles", id: 999999999999999 }],
+    ["integer parameter positive", "scout.getAwardRoundCoverage", { round: "44" }, { round: 44 }],
+    ["integer parameter zero within bounds", "scout.getBuilders", { offset: "0" }, { offset: 0 }],
+    ["integer parameter bounded search limit", "stellarDocs.search_docs", { query: "soroban", hitsPerPage: "10" }, { query: "soroban", hitsPerPage: 10 }]
+  ])("coerces %s and passes guard", (_label, id, args, expected) => {
+    const out = applyArgumentAliases(entry(id), args);
+    expect(out).toEqual(expected);
+    expect(guard(entry(id), out)).toBeNull();
+  });
+
+  it("preserves exact object identity when numeric arguments are already numbers", () => {
+    const numArgs = { collection: "articles", id: 12345 };
+    expect(applyArgumentAliases(entry("lumenloop.get_document"), numArgs)).toBe(numArgs);
+    const intArgs = { round: 44 };
+    expect(applyArgumentAliases(entry("scout.getAwardRoundCoverage"), intArgs)).toBe(intArgs);
+  });
+
+  it.each(["abc", "05", "-05", "1e3", " 5", "5 ", "", "12.3", "+5", "1234567890123456", "-1234567890123456"])(
+    "leaves non-canonical numeric string %j unchanged for validation",
+    (raw) => {
+      const numberArgs = { collection: "articles", id: raw };
+      const numberOut = applyArgumentAliases(entry("lumenloop.get_document"), numberArgs);
+      expect(numberOut).toBe(numberArgs);
+      expect(guard(entry("lumenloop.get_document"), numberOut)).toMatchObject({
+        ok: false,
+        error: { details: [{ path: "id", message: "expected number, got string" }] }
+      });
+
+      const intArgs = { round: raw };
+      const intOut = applyArgumentAliases(entry("scout.getAwardRoundCoverage"), intArgs);
+      expect(intOut).toBe(intArgs);
+      expect(guard(entry("scout.getAwardRoundCoverage"), intOut)).toMatchObject({
+        ok: false,
+        error: { details: [{ path: "round", message: "expected integer, got string" }] }
+      });
+    }
+  );
+
+  it("still enforces minimum and maximum bounds after integer-string coercion", () => {
+    const belowMin = applyArgumentAliases(entry("scout.getAwardRoundCoverage"), { round: "0" });
+    expect(belowMin).toEqual({ round: 0 });
+    expect(guard(entry("scout.getAwardRoundCoverage"), belowMin)).toMatchObject({
+      ok: false,
+      error: { details: [{ path: "round", message: "must be >= 1" }] }
+    });
+
+    const negativeBelowMin = applyArgumentAliases(entry("scout.getBuilders"), { offset: "-1" });
+    expect(negativeBelowMin).toEqual({ offset: -1 });
+    expect(guard(entry("scout.getBuilders"), negativeBelowMin)).toMatchObject({
+      ok: false,
+      error: { details: [{ path: "offset", message: "must be >= 0" }] }
+    });
+
+    const aboveMax = applyArgumentAliases(entry("stellarDocs.search_docs"), { query: "soroban", hitsPerPage: "21" });
+    expect(aboveMax).toEqual({ query: "soroban", hitsPerPage: 21 });
+    expect(guard(entry("stellarDocs.search_docs"), aboveMax)).toMatchObject({
+      ok: false,
+      error: { details: [{ path: "hitsPerPage", message: "must be <= 20" }] }
+    });
+  });
+});
+
+describe("leading-slash and exact-origin path normalization", () => {
+  it("pins the exact manifest operation and parameter set for ^/ siteOrigin path normalization", () => {
+    const matched: string[][] = [];
+    for (const operation of catalog.entries.filter((item) => item.kind === "operation")) {
+      const properties = operation.inputSchema?.properties as Record<string, { type?: string; pattern?: string }> | undefined;
+      const siteOrigin = (operation.transport as { siteOrigin?: unknown } | null)?.siteOrigin;
+      if (typeof siteOrigin !== "string" || siteOrigin.length === 0) continue;
+      for (const [parameter, schema] of Object.entries(properties ?? {})) {
+        if (schema.type === "string" && typeof schema.pattern === "string" && schema.pattern.startsWith("^/")) {
+          matched.push([operation.id, parameter]);
+        }
+      }
+    }
+    expect(matched.sort()).toEqual([["stellarDocs.get_doc_page", "path"]]);
+  });
+
+  it.each([
+    ["slash-less docs path", "docs/build/smart-contracts/overview", "/docs/build/smart-contracts/overview"],
+    ["slash-less meetings path", "meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"],
+    ["exact siteOrigin docs URL", "https://developers.stellar.org/docs/build/smart-contracts", "/docs/build/smart-contracts"],
+    ["exact siteOrigin meetings URL", "https://developers.stellar.org/meetings/2025/protocol-meeting", "/meetings/2025/protocol-meeting"]
+  ])("normalizes %s and passes guard", (_label, input, expected) => {
+    const args = { path: input };
+    const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
+    expect(out).toEqual({ path: expected });
+    expect(args.path).toBe(input);
+    expect(guard(entry("stellarDocs.get_doc_page"), out)).toBeNull();
+  });
+
+  it("preserves object identity for already-normalized paths", () => {
+    const args = { path: "/docs/build/smart-contracts" };
+    expect(applyArgumentAliases(entry("stellarDocs.get_doc_page"), args)).toBe(args);
+    expect(guard(entry("stellarDocs.get_doc_page"), args)).toBeNull();
+  });
+
+  it.each([
+    "https://evil.example/docs/build/smart-contracts",
+    "https://developers.stellar.org.evil.example/docs/build/smart-contracts",
+    "http://developers.stellar.org/docs/build/smart-contracts",
+    "https://developers.stellar.org/api/v1/search",
+    "api/v1/search",
+    "/api/v1/search",
+    "//evil.example/docs/build/smart-contracts",
+    ""
+  ])("leaves invalid or foreign-origin path %j untouched so guard refuses it", (raw) => {
+    const args = { path: raw };
+    const out = applyArgumentAliases(entry("stellarDocs.get_doc_page"), args);
+    expect(out).toBe(args);
+    expect(guard(entry("stellarDocs.get_doc_page"), out)).toMatchObject({
+      ok: false,
+      error: { details: [{ path: "path" }] }
+    });
+  });
+
+  it("leaves stellarOrg.get_page untouched (no ^/ pattern or siteOrigin)", () => {
+    for (const raw of ["https://stellar.org/foundation/strategy", "foundation/strategy"]) {
+      const args = { path: raw };
+      expect(applyArgumentAliases(entry("stellarOrg.get_page"), args)).toBe(args);
+    }
+  });
+});
+
 describe("documented argument aliases reach the wire", () => {
   it("sends the split sources array as the upstream comma-joined query parameter", async () => {
     const { buildOpsFns } = await import("../src/executor/providers.ts");
@@ -137,5 +266,42 @@ describe("documented argument aliases reach the wire", () => {
     expect(url.searchParams.get("sources")).toBe("cap,sep");
     expect(url.searchParams.get("source")).toBeNull();
     expect(url.searchParams.get("perSource")).toBe("2");
+  });
+
+  it("sends coerced numeric ids and normalized docs paths on the wire while stellarOrg.get_page still refuses full URLs", async () => {
+    const { buildOpsFns } = await import("../src/executor/providers.ts");
+    const calls: Array<{ url: string; body: unknown }> = [];
+    const fetchImpl: typeof fetch = async (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+      calls.push({ url, body });
+      if (url.includes("mintlify.com")) {
+        return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
+      }
+      return Response.json({ success: true, data: { id: 12345, title: "Doc" } });
+    };
+    const ops = buildOpsFns(
+      catalog,
+      { LUMENLOOP_API_KEY: "test-key", MINTLIFY_ASSISTANT_API_KEY: "test-key" },
+      { fetchImpl }
+    );
+
+    const doc = await ops.lumenloop!.get_document!({ collection: "articles", id: "12345" });
+    expect(doc.ok).toBe(true);
+    expect(calls[0]?.body).toEqual({ collection: "articles", id: 12345 });
+
+    const slashless = await ops.stellarDocs!.get_doc_page!({ path: "docs/build/smart-contracts" });
+    expect(slashless.ok).toBe(true);
+    expect(calls[1]?.body).toEqual({ path: "docs/build/smart-contracts" });
+
+    const exactOrigin = await ops.stellarDocs!.get_doc_page!({
+      path: "https://developers.stellar.org/docs/build/smart-contracts"
+    });
+    expect(exactOrigin.ok).toBe(true);
+    expect(calls[2]?.body).toEqual({ path: "docs/build/smart-contracts" });
+
+    const orgRefused = await ops.stellarOrg!.get_page!({ path: "https://stellar.org/foundation/strategy" });
+    expect(orgRefused).toMatchObject({ ok: false, error: { service: "stellarOrg", kind: "error" } });
+    expect(calls).toHaveLength(3);
   });
 });
