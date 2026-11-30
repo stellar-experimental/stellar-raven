@@ -151,11 +151,11 @@
           "q-soroban-oz-token",
           "q-sep31-flow-sep38-quotes"
         ],
-        "verdict": "reopen",
-        "lastChecked": "2026-11-14",
+        "verdict": "consistent",
+        "lastChecked": "2026-11-30",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read all 11 members. Every status a member states agrees (SEP-30/41/45/55/57/58 and SEP-38 Draft; SEP-6/24/31 Active; SEP-6 only its interactive flow deprecated, now stated only in q-sep6-sep24-sep31-choice). q-tool-lab-what-is states no SEP at all, so it no longer belongs. Applied drop-member: Remove q-tool-lab-what-is from cluster-009 members. Also edit the note: replace 'the only-partial-deprecation nuance is stated identically in all 3 cases that touch it' with 'the SEP-6 only-partial-deprecation nuance is stated in q-sep6-sep24-sep31-choice', and drop the SEP-39/43/46/48 status claims, which no member states now (SEP-1/9/10/12/24/31 Active; SEP-30/38/41/45/55/57/58 Draft). Re-checked by the instrument lane after the finalize edits: q-crp-oz-rwa-erc3643-trex, q-soroban-contract-build-verification changed only judge-blind truth fields (asOf and verification evidence); added member q-sep31-flow-sep38-quotes states the note's claims without conflict. Members remain consistent.",
+          "date": "2026-11-30",
+          "reason": "Independent review by Codex workhorse gpt-6.2-sol (high, agentpc/t2qk) confirmed member q-soroban-oz-token changed only judge-blind surface and tags.service fields (commit cc75072b); all 11 member judge-facing and truth fields are unchanged and remain consistent.",
           "verdict": "consistent"
         },
         "note": "SEP-1/9/10/12/24/31 Active; SEP-6 Active with only interactive components deprecated in favor of SEP-24 (the SEP-6 only-partial-deprecation nuance is stated in q-sep6-sep24-sep31-choice); SEP-30/38/41/45/55/57/58 Draft — consistent everywhere. SEP-7 and SEP-8 README rows and preambles agree on Active as of 2026-11-03.",
@@ -171,10 +171,6 @@
           "q-sep6-sep24-sep31-choice": "7a69f81311b0672dfd418e58d50d583ca78158ca4b2b34fb18deb755d19001d2",
           "q-soroban-contract-build-verification": "3e5358c2f419279f17b8e6b5a65e7f69352a601b22db13eee444d664dfc1ee44",
           "q-soroban-oz-token": "dfd64d67555084f235cda19bbae45827eec029d829fc7c20d3fff195ebfe4218"
-        },
-        "reopened": {
-          "date": "2026-11-30",
-          "reason": "member-content-changed"
         }
       },
       {
