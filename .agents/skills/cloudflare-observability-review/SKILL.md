@@ -18,8 +18,11 @@ correlation ID unless production evidence shows this fails for common investigat
 ## Safety
 
 - Never print secrets from `.env`, `.dev.vars`, Wrangler, Cloudflare, or MCP responses.
-- Use the Cloudflare API MCP for historical evidence. `wrangler tail` is a convenience stream; a
-  miss there is not evidence that logs are absent.
+- Use either sanctioned query surface for historical evidence: the Cloudflare API MCP or the `cf`
+  CLI (`cf o11y telemetry query`). Both require the `workers-observability` scope (`wrangler` OAuth
+  does not carry it); on HTTP `403`, stop and report the block rather than probing alternate scopes
+  or credentials. `wrangler tail` is a convenience stream; a miss there is not evidence that logs
+  are absent.
 - Platform fields that carry IPs, geo, TLS, or client fingerprints may be queried inside a bounded
   investigation to join or separate requests. Report them only when directly relevant, never copy
   them into app logs, and never infer identity from them outside an abuse review with its own
@@ -29,10 +32,14 @@ correlation ID unless production evidence shows this fails for common investigat
 
 One invocation:
 
-- The response `cf-ray` header joins to Workers Logs. Strip the colo suffix:
-  `a15a1ed37fa5b049-ATL` becomes `a15a1ed37fa5b049`.
-- App JSON logs have `$metadata.type = "cf-worker"`; platform invocation logs have
-  `"cf-worker-event"`; OTel spans have `"span"` and join by `cloudflare.ray_id`.
+- The response `cf-ray` header (with its `-<COLO>` suffix stripped to the 16-hex Ray ID) joins the
+  platform row (`$metadata.type = "cf-worker-event"`), app rows (`"cf-worker"`), and the **root**
+  span (`"span"`) via `$metadata.rayId`. OTel span queries also match the root span on
+  `cloudflare.ray_id`.
+- Child spans (including `codemode.execute`) do not reliably carry Ray or request keys; join every
+  span for an invocation through `$metadata.traceId`, taken from any row of that invocation.
+- `$metadata.requestId` is a separate 32-character invocation ID. Once you hold one from any row, it
+  joins the same rows as `$metadata.rayId`; a Ray ID never matches it.
 
 A controlled eval or research run: a narrow time window plus a unique non-secret marker in
 `clientInfo.name` or the user-agent, grouped by path, method, status, and Ray ID.
@@ -79,8 +86,13 @@ Wait 30 to 90 seconds for ingestion before you query.
 
 ## Query
 
-1. Discover fields when needed: Cloudflare API MCP `/workers/observability/telemetry/keys`.
-2. Events for one request:
+Run queries through the Cloudflare API MCP (`/workers/observability/telemetry/query`) or the `cf`
+CLI (`cf o11y telemetry query --quiet --body '<json>'`, setting `"ignoreSeries": true` when
+time-series buckets are unnecessary).
+
+1. Discover fields when needed: Cloudflare API MCP `/workers/observability/telemetry/keys` or
+   `cf o11y telemetry keys`.
+2. Events for one request by `cf-ray` (platform row, app rows, and root span):
 
    ```json
    [
@@ -88,35 +100,43 @@ Wait 30 to 90 seconds for ingestion before you query.
      { "key": "$metadata.rayId", "operation": "eq", "type": "string", "value": "<ray-without-colo>" }
    ]
    ```
-   *(On `cf-worker-event` and `cf-worker`, `$metadata.rayId` carries the Cloudflare Ray ID without colo, whereas `$metadata.requestId` carries the Workers invocation ID (`faas.invocation_id`). Look up a Ray ID with `$metadata.rayId`, then join sibling rows of the same invocation by `$metadata.requestId` or `$metadata.traceId`.)*
-3. Spans for one request:
+3. All rows and spans for one invocation (take `$metadata.traceId` from any row in step 2; add
+   `$metadata.type = "span"` for spans only — `cloudflare.ray_id` matches only the root span):
 
    ```json
    [
-     { "key": "cloudflare.script_name", "operation": "eq", "type": "string", "value": "stellar-raven-codemode" },
-     { "key": "cloudflare.ray_id", "operation": "eq", "type": "string", "value": "<ray-without-colo>" }
+     { "key": "$metadata.service", "operation": "eq", "type": "string", "value": "stellar-raven-codemode" },
+     { "key": "$metadata.traceId", "operation": "eq", "type": "string", "value": "<trace-id>" }
    ]
    ```
-4. Broader reviews: group counts by `$metadata.type`, `$workers.event.path` (on
-   `cf-worker-event` platform rows; `$workers.event.request.path` exists only on `cf-worker` app
-   log rows), `$workers.event.response.status`, `$workers.event.request.headers.user-agent`, or
-   `$metadata.rayId` / `cloudflare.ray_id`.
+4. Broader reviews: group counts by `$metadata.type`, `$workers.event.path` (on `cf-worker-event`
+   platform rows; `$workers.event.request.path` is populated on `cf-worker` app rows and returns
+   zero groups on `cf-worker-event`), `$workers.event.response.status`,
+   `$workers.event.request.headers.user-agent`, or `cloudflare.ray_id`.
 5. Cross-request OAuth review: filter `evt = "mcp_request"`, group by `subjectHash` or
-   `clientHash`, then join child events and spans by `$metadata.requestId`.
+   `clientHash`, then join the invocation's app, platform, and root-span rows by
+   `$metadata.requestId` or `$metadata.rayId`, and pull all child spans by `$metadata.traceId`.
 
 ## Measurement traps
 
 Each of these fails silently: the query succeeds and the number looks plausible.
 
-- **Filter `$metadata.type` before counting requests.** App log rows inherit their invocation's
-  status, so unfiltered counts inflate totals with log volume.
+- **Filter `$metadata.type` before counting requests.** Platform invocation rows use
+  `$metadata.type = "cf-worker-event"` (carrying `$workers.wallTimeMs`, `$workers.cpuTimeMs`,
+  `$workers.outcome`, and request/response metadata); app log rows (`"cf-worker"`) inherit their
+  invocation's status, so unfiltered counts inflate totals with log volume.
 - **Filter by `evt`, not `source.evt`**, unless the keys endpoint shows `source.*`.
 - **New field values lag filter indexing (~20 min).** If a filter returns zero unexpectedly, query
-  by service and filter client-side, or join by `$metadata.requestId`.
+  by service and filter client-side, or join by `$metadata.rayId` / `$metadata.requestId`.
 - **The `keys` endpoint ignores event filters and caps its list** (which flattened arrays fill).
   Before a long run, search the keys by name and confirm each key with a 1-hour group-by.
+- **Group queries can silently saturate at the group limit (`parameters.limit` or top-level
+  `limit`)** and may not return an `atGroupLimit` flag. Compare the returned group count to that
+  limit; if equal, narrow the window or split the filter before trusting totals.
 - **Wide `view: "events"` queries return a small, unrepresentative slice.** Slice windows wider
   than ~6 hours and sum; never conclude "never happens" from one multi-day query.
+- **7-day retention can clip the oldest slice.** Check the returned event/slice bounds and drop any
+  clipped leading slice before summing across slices.
 - **ABR sampling shifts with window size and traffic volume** (`abr_level` is usually 1 on
   <=12-hour windows and can jump to 10 on busy 24-hour windows). Use equal, narrow windows for
   ratios and always report the observed `abr_level`.
@@ -171,11 +191,13 @@ recent window (about 10 hours, or the stated window) in slices:
 - Spans for `codemode.execute`, grouped by `$metadata.message` and `sandbox.ok`, to separate
   model-code failures from sandbox failures.
 
-Then join each failing request by `$metadata.requestId`: `demo-search` (limits, hit and omitted
-counts, top IDs), `demo-execute` (`ok`, `evidenceOutcome`, `codeChars`, truncation, `ms`), `op`
-(operation IDs, outcomes, timings), `demo-chat` (`searchCalls`, `executeCalls`, `executeFailures`,
-`finishReason`, `budgetExhausted`, `finalNeededButMissing`), and `demo-chat-start` (`model`,
-`openAiApiMode`, `reasoningEffort`, message counts and sizes, `subjectHash`).
+Then join each failing request by `$metadata.requestId` (when starting from a `codemode.execute`
+span, take `$metadata.traceId` first to reach the invocation's app rows, then continue by
+`$metadata.requestId`): `demo-search` (limits, hit and omitted counts, top IDs), `demo-execute`
+(`ok`, `evidenceOutcome`, `codeChars`, truncation, `ms`), `op` (operation IDs, outcomes, timings),
+`demo-chat` (`searchCalls`, `executeCalls`, `executeFailures`, `finishReason`, `budgetExhausted`,
+`finalNeededButMissing`), and `demo-chat-start` (`model`, `openAiApiMode`, `reasoningEffort`,
+message counts and sizes, `subjectHash`).
 
 Question, code, result, answer, and provider-error text is not logged. Use text the user supplies,
 and mark inference from counts and IDs as best-effort.
@@ -184,6 +206,17 @@ and mark inference from counts and IDs as best-effort.
   outage.
 - `Execution timed out` after successful `op` lines usually means a slow or broad script hit the
   60-second sandbox cap. Check `codeChars`, list limits, and operation timings first.
+
+## Worker exceptions
+
+Join a failing invocation by `$metadata.rayId`, then pull all spans via `$metadata.traceId`
+(`cloudflare.ray_id` matches only the root span):
+
+- **Memory-limit exception:** observed as a platform row (`$metadata.type = "cf-worker-event"`)
+  with `$workers.outcome = "exception"` (filtering for `exceededMemory` misses this), HTTP `503`,
+  and near-zero `$workers.cpuTimeMs`, paired with a `cf-worker` runtime exception record (not an
+  `evt` app log) and a span with `$metadata.spanStatus = "error"` naming the memory limit. Those
+  rows establish the failure class; the allocating operation is not recoverable from them.
 
 ## Field map
 
@@ -203,12 +236,15 @@ and mark inference from counts and IDs as best-effort.
   `codeChars`, `latestUserChars`, `historyChars`, `historyMessages`, `userMessages`, `model`,
   `openAiApiMode`, `reasoningEffort`. `omittedCount` is `total - hits` for the consulted tiers and,
   like `total`, a floor. A null `effectiveLimit` means validation or a refusal stopped the search.
-- **Metadata**: `$metadata.service`, `.rayId` (Ray ID without colo), `.requestId` (invocation ID),
-  `.type`, `.trigger`, `.message`.
-- **Platform**: `$workers.event.rayId`, `$workers.requestId`, `$workers.event.path`
-  (`cf-worker-event`; `$workers.event.request.path` on `cf-worker`),
-  `.method`, `.headers.user-agent`, `.headers.mcp-protocol-version`, `.headers.cf-ray`,
-  `$workers.event.response.status`.
+- **Metadata**: `$metadata.service`, `.rayId`, `.requestId`, `.traceId`, `.type`, `.trigger`,
+  `.message`, `.spanStatus`.
+- **Platform**: `$workers.outcome`, `$workers.wallTimeMs`, `$workers.cpuTimeMs`,
+  `$workers.requestId`, `$workers.event.path` (on `cf-worker-event` platform rows;
+  `$workers.event.request.path` appears on `cf-worker` app rows and returns zero groups on
+  `cf-worker-event`), `$workers.event.request.method`, `.headers.user-agent`,
+  `.headers.mcp-protocol-version`, `.headers.cf-ray`, `$workers.event.response.status` (may be
+  absent on a minority of rows). `$workers.event.rayId` returns no groups on platform fetch rows;
+  join by `$metadata.rayId` instead.
 - **OTel**: `cloudflare.script_name`, `cloudflare.ray_id`, `cloudflare.colo`, `cloudflare.asn`,
   `http.response.status_code`, `url.full`, `user_agent.original`, `traceId`, `spanId`.
 - **Privacy-sensitive, already in platform logs**: `cf-connecting-ip`, `x-real-ip`, precise geo,
