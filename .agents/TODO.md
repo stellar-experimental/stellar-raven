@@ -325,14 +325,6 @@ is authored or declined with a reason.
 Recheck only when the named trigger fires (full per-finding tables in the
 [2026-11-05 ledger](rounds/2026-11-05-truth-maintenance.md)).
 
-- **sls-116** (stellarlight#1952; inbound handoffs #427 closed 2026-11-19 and #549 closed 2026-11-23):
-  item (3) (`peer` null `scfSourceUrl`/`scfAsOf`) is fixed as of 2026-11-23 (Scout 1.9.157, PR #1992;
-  0/711 awarded rows have null source or date). Trigger: Scout release or operator update on #1952.
-  Check: (1) `GET /api/projects/search?scfAwarded=true&limit=100` (offsets 0–700) carries
-  `soroban-contract-source-verification-service-bax` (SCF #44); (2) the 27 earlier-round awards
-  awaiting operator decisions (866/893 served) are sourced or declared out of scope; (3) the shared
-  `peer`/`honey-coin` (`peer-by-honeycoin-inz`) award attribution is reconciled. Retire only when
-  resolved or declared out of scope; comment upstream only on a change.
 - **Docs pull requests:** unmerged PRs, blockers, and triggers (including draft2752 and
   author-owned protocol PR2059; generated-skill PR3069 merged 2026-11-06) live in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
