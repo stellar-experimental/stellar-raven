@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a (2026-11-30) has its pull request open: it cannot merge while CI `test` is red on `main` from the mass-review quarter trigger (owner decision 6). Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
 2. One Workers Logs session on the Mac on 2026-11-25: "Watch sign-in rejects after the
    oauth-provider 1.x deploy", "Decide the `execute` timeout from one more Workers Logs read" (with
    its `recoveryHint`, `skipped`, `errorName` and user-agent questions), "Read the `skill_read`
@@ -204,12 +204,11 @@ date passes. Two cases still keep dates before 2027 (Run 2.1 moved four Bell/qua
   Bell trap carries the dated disposition. Run 2.2a (2026-11-30) moves
   `q-infra-software-versions-current-protocol` to the Protocol 30 Mainnet set the Software Versions
   page lists, due 2027-02-08, with sentinels `software-versions-protocol-30-mainnet` and
-  `software-versions-p30-mainnet-rust-sdk`. Until that pull request merges, the case on `main` still
-  states the Protocol 29 set, so no QA headline run should include it.
+  `software-versions-p30-mainnet-rust-sdk` (merged in #580).
 
 Round items carry the work. Item 1.4 staged it as timer-started dated runs
-([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553;
-2.2a, 2.2b and 2.2c follow on 2026-11-30, 2026-12-01 and 2026-12-04. A run that cannot show the
+([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553 and
+2.2a in #580; 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04. A run that cannot show the
 event extends the dates and schedules its own follow-up. Each run updates its own bullet here.
 
 Use the `golden-truth` skill, then `npm run eval:qa:register`.
@@ -1155,13 +1154,6 @@ delete it here.
    and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
    deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
    and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
-6. **Start the QA mass review, or move its cadence anchor.** `eval/qa/corpus/lifecycle-policy.json`
-   has `cadenceAnchorOn` 2026-08-29 and `massReview.state` `none`, so from 2026-11-29 the QA lint
-   reports "mass review is required by quarter" and `npm test` fails one case in
-   `test/qa-corpus-lint.test.mjs`. That turns CI `test` red on `main` and every pull request, and
-   blocks dated runs from merging. Safe default: start the mass review under
-   `qa-mass-review-rules-v1` (the `golden-truth` lifecycle rule) and set the state it requires;
-   moving the anchor only defers it.
 
 Owner-blocked actions that already have an item (no decision needed here):
 

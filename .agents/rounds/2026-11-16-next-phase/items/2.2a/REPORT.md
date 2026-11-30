@@ -1,28 +1,26 @@
 # Run 2.2a report: Software Versions case
 
-> **Blocker (not merged).** CI `test` is red on `main` and on this pull request for a reason
-> outside this run. Since 2026-11-29 the QA lint reports `[mass-review] mass review is required by
-> quarter`, because `eval/qa/corpus/lifecycle-policy.json` has `cadenceAnchorOn` 2026-08-29 and
-> `massReview.state` `none`. `test/qa-corpus-lint.test.mjs` fails one case on the same trigger
-> ("resolves PR and push gospel bases and skips zero-SHA new refs"). Both reproduce on an untouched
-> `origin/main` (`eb71eb66`) checkout. The last green CI on `main` ran 2026-11-27. The fix (start the
-> mass review, or move the anchor) is an owner decision and outside this run's write set (PRESTAGE
-> section 1: no policy, lint or test logic). Alerted in issue
-> [#579](https://github.com/stellar-experimental/stellar-raven/issues/579). The `hc` alert to the
-> orchestrator was denied ("agentpc may only reach the terminals here that started its own").
-> Recorded as TODO owner decision 6. The pull request stays open and is mergeable once `main` is
-> green: merge `main` into this branch, re-run compile and register, then squash-merge.
+> **Blocker, resolved the same day.** CI `test` was red on `main` and on this pull request for a
+> reason outside this run. From 2026-11-29 the QA lint reported `[mass-review] mass review is
+> required by quarter` (`eval/qa/corpus/lifecycle-policy.json`: `cadenceAnchorOn` 2026-08-29,
+> `massReview.state` `none`), and `test/qa-corpus-lint.test.mjs` failed one case on the same
+> trigger. Both reproduced on an untouched `origin/main` (`eb71eb66`). The fix was an owner decision
+> outside this run's write set (PRESTAGE section 1). The lead alerted in issue
+> [#579](https://github.com/stellar-experimental/stellar-raven/issues/579); the `hc` alert to the
+> orchestrator was denied ("agentpc may only reach the terminals here that started its own"). At
+> 17:47Z #582 opened the quarterly mass review, and its ledger lets run 2.2a proceed during the
+> review. The lead merged `main` (`cd36bfc4`) into this branch, re-ran compile, register and every
+> gate (below), and merged before the 20:00Z cutoff.
 >
 > **Deviation:** PRESTAGE says to switch to outcome X after two red attempts. This run did not.
-> The red check comes from a date and fails identically on `main`, so an X commit (a `reverifyBy`
-> extension only) would be just as red. X would also drop verified Protocol 30 truth, and
-> `lintStale` adds a second red error on `main` from 2026-12-01 until this case moves. The end state
-> PRESTAGE prescribes is the same either way: pull request open, alert raised.
+> The red check came from a date and failed identically on `main`, so an X commit (a `reverifyBy`
+> extension only) would have been just as red, and it would have dropped verified Protocol 30
+> truth.
 
 - **Outcome: page lists Mainnet Protocol 30 (pin).** Mainnet runs Protocol 30. The Software Versions
   page lists `Protocol 30 (Mainnet, November 23, 2026)`.
 - **Lead:** Claude Opus 5.5 (`claude-opus-5-5`), agentpc `t2px`, timer-started, no parent.
-- **Pull request:** see the PR for branch `np/2.2a-software-versions`.
+- **Pull request:** [#580](https://github.com/stellar-experimental/stellar-raven/pull/580), squash-merged by the lead; the post-merge report records the merge commit.
 - **Deploy:** not needed (`eval/qa` data and records; no Worker bytes change).
 - **Exposure: 0.**
 - **Spend:** no model-calling eval, no paid call, no re-judge. Stored verdicts on the edited id
@@ -52,16 +50,17 @@ exists.
 | Heading "Protocol 30 (Mainnet" and its rows | A | `https://developers.stellar.org/docs/networks/software-versions.md` | 06:00Z, 06:10Z | `## Protocol 30 (Mainnet, November 23, 2026)`: Core `30.0.0`, Rust SDK `29.0.1`, CLI `30.0.1`, RPC `v30.0.1`, Horizon `v30.0.1` |
 | Release set for Protocol 30 | A, B, C | Bell upgrade guide; GitHub releases of `stellar-core`, `stellar-rpc`, `stellar-horizon`, `stellar-cli`, `rs-soroban-sdk`; crates.io | 06:05Z | Guide: Core v30.0.0, Horizon/RPC v30.0.1 ("install v30.0.1 rather than v30.0.0"), CLI v30.0.1, Rust SDK 30.0.0-rc.1 "(stable release to follow)". GitHub: core v30.0.0 2026-10-16; rpc and horizon v30.0.1 2026-11-12; cli v30.0.1 2026-11-03; rs-soroban-sdk v30.0.0 2026-11-24 (stable), v29.0.1 2026-10-12. crates.io soroban-sdk `max_stable_version` 30.0.0 |
 
-## Gates (run bare by the lead at the final edit)
+## Gates (run bare by the lead after merging `main` at `cd36bfc4`)
 
-- `eval:qa:compile`: exit 0.
-- `eval:qa:lint -- --since origin/main --stale --enforce-floors`: exit 1, 1 error (`[mass-review]`,
-  the blocker above, also on `main`), 99 warnings, none on the edited case.
-- `eval:qa:register`: exit 0. `-- --check`: exit 0.
+- `eval:qa:compile`: exit 0, no change after the merge.
+- `eval:qa:lint -- --since origin/main --stale --enforce-floors`: exit 0, 0 errors, 99 warnings,
+  none on the edited case. (Before #582: exit 1, 1 `[mass-review]` error, also on `main`.)
+- `eval:qa:register`: exit 0, up to date. `-- --check`: exit 0.
 - `eval:qa:sentinels -- --ids software-versions-protocol-30-mainnet,software-versions-p30-mainnet-rust-sdk`:
   exit 0, both hold (matches 1).
 - `eval:selftest`: exit 0.
-- `npm test`: exit 1. 4196 passed, 1 failed (the mass-review test above, also on `main`).
+- `npm test`: exit 0, 4197 passed, 3 expected fail, 5 skipped. (Before #582: 1 failure, the
+  mass-review test.)
 - `secrets:scan -- --tree`: exit 0.
 - Parsed compare against `origin/main`: `cases.json` 247/247 cases and `lifecycle-registry.json`
   differ only on the edited id; `sample.json` differs only in `corpusContentSha256`;
