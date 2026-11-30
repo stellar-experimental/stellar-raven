@@ -91,7 +91,7 @@ type SourceMetadataRule = {
 /**
  * These are the only response locations the host may copy into the provenance
  * sidecar. They cover payload-root metadata, the standard `meta` block and its
- * `counts` block, plus Scout's named `meta.scfRound` scheduling summary.
+ * `counts` block, plus Scout's named `meta.scfRound` scheduling summary and `meta.scfReadAt` timestamp.
  * No recursive walk occurs, so row content, credentials and partner details
  * cannot enter through an unexpected nested field with a familiar name.
  */
@@ -183,17 +183,15 @@ function detailReadyOf(catalog: Catalog, entry: CatalogEntry, data: unknown): { 
 }
 
 /**
- * Actionable disambiguation lists carried inside `meta` when upstream refuses to pick
- * a single identity silently (e.g. `scout.getTokenIntegrations` returning `edges: null`
- * with non-empty `meta.token.candidates` so the caller can pick an issuer).
+ * Named token-candidate list carried inside `meta.token.candidates`
+ * (`scout.getTokenIntegrations`), which can be non-empty even when `edges` and
+ * `summary` are `null` on a bare-code query so the caller can pick an issuer.
  */
 function hasDisambiguationCandidates(value: unknown): boolean {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const meta = (value as Record<string, unknown>).meta;
   if (meta === null || typeof meta !== "object" || Array.isArray(meta)) return false;
-  const metaObj = meta as Record<string, unknown>;
-  if (Array.isArray(metaObj.candidates) && metaObj.candidates.length > 0) return true;
-  const token = metaObj.token;
+  const token = (meta as Record<string, unknown>).token;
   return (
     token !== null &&
     typeof token === "object" &&
