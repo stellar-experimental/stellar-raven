@@ -143,18 +143,14 @@ export async function readSkillFileWithDigest(source, skillName, file, { noCache
 }
 
 /**
- * Every pinned file of every non-excluded skill, fetched (or cache-read) once
- * and returned as `"<source id>/<skill>/<file path>" -> { text, sha256 }`.
+ * Every pinned file of every skill, fetched (or cache-read) once and returned as
+ * `"<source id>/<skill>/<file path>" -> { text, sha256 }`.
  * Builders take this map and stay synchronous below it.
- *
- * `skip` receives a skill name and returns true to leave it out entirely —
- * retired skills contribute zero bytes to any build (ADR-0003).
  */
-export async function loadSkillTexts(manifest, { skip = () => false } = {}) {
+export async function loadSkillTexts(manifest) {
   const jobs = [];
   for (const source of manifest.sources) {
     for (const skill of source.skills) {
-      if (skip(skill.name)) continue;
       for (const file of skill.files ?? []) {
         if (!file.path.endsWith(".md")) continue;
         jobs.push(

@@ -1,7 +1,10 @@
 # Stellar/Soroban ecosystem skills — pin set
 
-A version-pinned reference to the agent skills (`SKILL.md` playbooks) that the Stellar ecosystem
-publishes, plus snapshots of two ecosystem directories.
+A version-pinned reference to the official Stellar Development Foundation agent skills (`SKILL.md`
+playbooks), plus snapshots of two ecosystem directories. Raven pins only SDF's `stellar-dev` skills
+([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md));
+skills from other publishers appear in the directory snapshots and through Scout pass-through, and
+are not pinned or served as `skills.*`.
 
 **This directory stores no skill body.** It stores addresses: a commit SHA per source, and a path
 and git blob hash per file. Four consumers need the text: the catalog build, the super-spec
@@ -20,40 +23,36 @@ that `skill.read` can read but search does not return
 | File | Role |
 | --- | --- |
 | `MANIFEST.json` | The artifact: each source's pinned commit, and each file's path, size, and blob hash. It is the provenance record and the runtime integrity contract. |
-| `sources.json` | Each source's selection mode (`all`, `root`, `pick`), pick list, and optional `excludeFiles` (`mode: "root"` only) |
+| `sources.json` | The pinned source's selection mode (`all`, `root`, `pick`), pick list, and optional `excludeFiles` (`mode: "root"` only) |
 | `PIN-REVIEW.md` | Review ledger: one `sel:` digest per reviewed pin selection (CI-gated) |
 | `groups.json` | Theme-to-skill mapping for `INDEX.md`; `unpinnedUpstream` records each skipped sibling with a reason |
 | `catalog.json` | Snapshot of the [stellarlight.xyz](https://stellarlight.xyz/api/skills) directory. It also lists SDKs, MCP servers, and CLIs, which Raven does not download or serve. |
 | `community.json` | Snapshot of Community names and links from `stellar/stellar-dev-skill` `main` |
 | `INDEX.md` | Generated themed directory, linked upstream at the pinned commits. Start here. |
 | `build-index.mjs` | Regenerates `INDEX.md` from the files above |
-| `update.sh` | Re-pins every source, prints the body diff, rebuilds the index |
+| `update.sh` | Re-pins the source, prints the body diff, rebuilds the index |
 | `.cache/` | Ignored cache of fetched bodies, keyed by blob hash. Safe to delete. |
 
 ## Sources
 
 | Source id | Origin | What |
 | --- | --- | --- |
-| `lumenloop` | [`lumenloop/lumenloop-skills`](https://github.com/lumenloop/lumenloop-skills) `skills/` | Public Stellar-ecosystem analyst skills |
-| `openzeppelin-stellar` | [`OpenZeppelin/openzeppelin-skills`](https://github.com/OpenZeppelin/openzeppelin-skills) `skills/` | Stellar/Soroban contract skills, picked from a multi-chain repo |
-| `stellar-dev` | [`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill) `skills/` | SDF developer skills |
-| `stellar-light` | [`Stellar-Light/stellar-scout`](https://github.com/Stellar-Light/stellar-scout) (root) | Ecosystem-analyst skill |
-| `trustless-work` | [`Trustless-Work/trustlesswork-skill`](https://github.com/Trustless-Work/trustlesswork-skill) `trustless-work-dev/` | Escrow-integration skill, picked from the repo root |
+| `stellar-dev` | [`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill) `skills/` | The eight official SDF developer skills |
 
-Every source is public, and the re-pin needs no Raven or service credential, only your own `gh`
-login. That is a deliberate publish-safety property: no re-pin can add private content. `MANIFEST.json` records each source's upstream
+The source is public, and the re-pin needs no Raven or service credential, only your own `gh`
+login. That is a deliberate publish-safety property: no re-pin can add private content. `MANIFEST.json` records the source's upstream
 `LICENSE` and `NOTICE` file names (`license_files`) at the pinned commit.
 
-The Lumenloop API also lists partner-set skills (`lumenloop-api-*`) from a private repository,
-beyond the public set that matches the GitHub repository. Raven pins only the public set. Partner-tier content must never be in this repository; the partner skills appear only as
-name-only stubs in `inventory/lumenloop.json`.
+The Lumenloop API lists its own public and partner-set skills. Raven emits none of that metadata.
+Partner-tier content must never be in this repository; the partner skills appear only as name-only
+stubs in `inventory/lumenloop.json`.
 
 ## Re-pin
 
 `update.sh` needs an authenticated `gh` CLI, `jq`, `node`, and `git`, and no API key.
 
 ```bash
-./ecosystem-skills/update.sh                 # re-pin every source, refresh directories, and rebuild INDEX.md
+./ecosystem-skills/update.sh                 # re-pin the source, refresh directories, and rebuild INDEX.md
 node scripts/refresh-skill-directories.mjs   # refresh directory snapshots and INDEX.md only (no pin changes)
 node ecosystem-skills/build-index.mjs        # rebuild the index only (after editing groups.json)
 ```
@@ -79,12 +78,19 @@ node scripts/check-mirrors.mjs --fetch   # also verify upstream resolution and h
 
 ### Catalog build guards
 
-Both guards fail loudly rather than changing exposure silently:
+These guards fail loudly rather than changing exposure silently:
 
-- **Retirement guard** (`assertRetirementNamesResolve`, `scripts/build-catalog.mjs`): fails if a sync renames or removes a skill listed in `RETIRED_ONBOARDING_SKILLS` (`scripts/exposure.mjs`). Retire the new name if renamed, or drop the entry if removed upstream. `RETIRED_PARTNER_ONBOARDING_SKILLS` lists unpinned partner skills that `src/skills/scrub.ts` strips at read time.
 - **Orphaned description notes** (`scripts/description-notes.mjs`): keyed by exact upstream ID, so renames fail affected generators. Overrides change only host discovery text, never pinned bytes.
+- **Orphaned build-authority roles** (`assertBuildAuthorityIdsResolve`, `scripts/build-catalog.mjs`): a role keyed to a renamed or removed skill fails the build.
+- **Non-exposed skill names** (`RETIRED_ONBOARDING_SKILLS` and `RETIRED_PARTNER_ONBOARDING_SKILLS`, `scripts/exposure.mjs`) **and unpinned sources** (`RETIRED_SKILL_SOURCES`, `src/skills/scrub.ts`): none of these skills is pinned, and no `skills.<source>.<skill>` id under an unpinned source resolves. `src/skills/scrub.ts` strips a reference to one from a served body, and the emitted-text guard fails a build that would emit one. Pinning a source again removes it from `RETIRED_SKILL_SOURCES` in the same change.
 
-**Eval coupling.** When a skill leaves exposure, move its `eval/skills-cases.json` rows to `retiredCases` (with rationale and date), re-baseline the skills floor in `eval/gates.json` in the same commit, and log the decision ([`run-evals`](../.agents/skills/run-evals/SKILL.md)).
+**Eval coupling.** When a skill leaves exposure, move its `eval/skills-cases.json` rows to `retiredCases` (with rationale and date), re-baseline the skills floor in `eval/gates.json` in the same commit, and log the decision ([`run-evals`](../.agents/skills/run-evals/SKILL.md)). Then run `npm run eval:qa:lint -- --stale --enforce-floors`; a `[surface]` error on a QA case goes to a `golden-truth` lane.
+
+**Frozen holdout rows.** The routing run stops when a card in the frozen `eval/holdout-cases.json` does not resolve to exactly one searchable entry. That stop is a gate; a failing gate is not by itself a reason to retire a row.
+
+- **Retire only for a confirmed, owner-approved exposure removal.** The card resolved to one entry on the manifest before the removal and resolves to none after it, and the removed entry is one the owner decided to drop. Move those rows and forbidden cards by card resolution alone, without reading or editing a question, under the rule in the file's `retired_note`, and re-baseline the holdout floors on the kept rows in the same commit.
+- **Otherwise leave the gate failing and fix the cause.** A card that matches two or more searchable entries is ambiguous. A card that matches none with no approved removal behind it means a generator dropped or renamed an entry. Retiring the row in either case hides a regression.
+- **The rule itself awaits the owner's review.** The 2026-11-30 retirements applied it before the owner ruled ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md), "The holdout set changed, mechanically"; `.agents/TODO.md`, "Review the mechanical holdout membership change"). Until that review closes, ask the owner before retiring another holdout row.
 
 ## Drift detection
 
@@ -97,7 +103,7 @@ The Community check parses literal titles/links from `ECOSYSTEM_CARDS` in [`site
 
 ## Adding a source
 
-Adding a source is an exposure decision, not a re-pin (worked example: [Trustless Work](../.agents/rounds/2026-09-16-trustless-work-acceptance.md); rejection: [ADR-0010](../research/decisions/0010-scf-community-fund-skills-stay-unpinned.md)).
+Adding a source is an exposure decision, not a re-pin, and it reverses the standing owner decision to pin only official SDF skills ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)); get that decision first. Prior records: the [Trustless Work acceptance](../.agents/rounds/2026-09-16-trustless-work-acceptance.md) (since unpinned) and the [ADR-0010](../research/decisions/0010-scf-community-fund-skills-stay-unpinned.md) rejection.
 
 **Admission bar** (answer in the round's source review before pinning):
 

@@ -39,7 +39,7 @@
     },
     {
       "id": "openzeppelin",
-      "why": "OpenZeppelin-on-Stellar knowledge lives primarily in the bundled skills (catalog/manifest.json: skills.openzeppelin-stellar.develop-secure-contracts / setup / upgrade) with a thin docs page (manifest docs taxonomy: /docs/tools/openzeppelin-contracts, 1 page) — the agentic README lists this exact overlap.",
+      "why": "OpenZeppelin-on-Stellar knowledge spans the pinned SDF skills (catalog/manifest.json: skills.stellar-dev.smart-contracts security and development files, skills.stellar-dev.dapp smart accounts, skills.stellar-dev.standards ecosystem reference) and a thin docs page (manifest docs taxonomy: /docs/tools/openzeppelin-contracts, 1 page) — the agentic README lists this exact overlap.",
       "match": { "question": "openzeppelin" },
       "plan": {
         "required": [],
@@ -50,7 +50,7 @@
     },
     {
       "id": "scf-grants-builders",
-      "why": "SCF/grants coverage legitimately overlaps: scout has structured SCF data (stellar-light.md: rfps SCF-funded, projects/search scfAwarded filter, scf-handbook + scf-proposal research sources, hackathons/builders) AND lumenloop has SCF submissions + semantic SCF content (lumenloop.md: get_scf_submissions, find_similar_scf_submissions, search_content_semantic); the skills bundle ships skills.lumenloop.scf-submission-radar (manifest). Specific-answer questions need list→detail (e.g. getRfps→getHackathon, find_similar_scf_submissions→get_scf_submissions).",
+      "why": "SCF/grants coverage legitimately overlaps: scout has structured SCF data (stellar-light.md: rfps SCF-funded, projects/search scfAwarded filter, scf-handbook + scf-proposal research sources, hackathons/builders) AND lumenloop has SCF submissions + semantic SCF content (lumenloop.md: get_scf_submissions, find_similar_scf_submissions, search_content_semantic). Specific-answer questions need list→detail (e.g. getRfps→getHackathon, find_similar_scf_submissions→get_scf_submissions).",
       "match": { "category": "scf-grants-builders" },
       "plan": {
         "required": [],
@@ -83,7 +83,7 @@
     },
     {
       "id": "soroban",
-      "why": "Soroban how-to/code questions: docs (stellar-docs-mintlify.md; stellarDocs.search_soroban_contract_docs, sdk/cli category) OR the bundled skills (manifest: skills.stellar-dev.smart-contracts, skills.openzeppelin-stellar.*) — either is a legitimate primary. scout repos/explainRepo acceptable for example code (stellar-light.md). Docs sections carry content directly — no progression demanded.",
+      "why": "Soroban how-to/code questions: docs (stellar-docs-mintlify.md; stellarDocs.search_soroban_contract_docs, sdk/cli category) OR the pinned skills (manifest: skills.stellar-dev.smart-contracts) — either is a legitimate primary. scout repos/explainRepo acceptable for example code (stellar-light.md). Docs sections carry content directly — no progression demanded.",
       "match": { "category": "soroban" },
       "plan": {
         "required": [],

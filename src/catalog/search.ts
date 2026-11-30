@@ -58,13 +58,10 @@ export type SearchHit = {
   tier: "gated" | "backfill";
   description: string;
   /**
-   * Rendered TypeScript signature — operation entries and runnable-skill
-   * entries (src/skills/README.md: a runnable skill's hit carries
-   * the `codemode.skill.run("<id>", …)` callable line, the adoption surface
-   * of that design). Input type and callable envelope line are always full;
-   * an output type block over COMPACT_OUTPUT_THRESHOLD chars is stubbed down
-   * to its top-level field names. The full shape is
-   * `codemode.describe(id)`'s job.
+   * Rendered TypeScript signature (operation entries only). Input type and
+   * callable envelope line are always full; an output type block over
+   * COMPACT_OUTPUT_THRESHOLD chars is stubbed down to its top-level field
+   * names. The full shape is `codemode.describe(id)`'s job.
    */
   signature?: string;
   /**
@@ -210,8 +207,8 @@ export function catalogServices(catalog: Catalog): readonly string[] {
 
 /**
  * Cross-entry manifest invariants enforced at load: unique ids, unique legal JS identifiers
- * per service for sandbox function names, runnable skills carry both schemas, every recovery
- * edge targets a distinct exposed operation, and every `detail` edge has valid join keys.
+ * per service for sandbox function names, every recovery edge targets a distinct exposed
+ * operation, and every `detail` edge has valid join keys.
  */
 const refinedCatalogSchema = catalogSchema.superRefine((catalog, ctx) => {
   const seenIds = new Set<string>();
@@ -221,21 +218,6 @@ const refinedCatalogSchema = catalogSchema.superRefine((catalog, ctx) => {
       ctx.addIssue({ code: "custom", message: `duplicate catalog id: ${entry.id}` });
     }
     seenIds.add(entry.id);
-
-    if (entry.runnable === true) {
-      if (entry.kind !== "skill") {
-        ctx.addIssue({
-          code: "custom",
-          message: `runnable entry ${entry.id} has kind "${entry.kind}" — runnable is a skill-entry affordance (one skill, one id, read + run)`
-        });
-      }
-      if (!entry.inputSchema || !entry.outputSchema) {
-        ctx.addIssue({
-          code: "custom",
-          message: `runnable skill ${entry.id} is missing ${!entry.inputSchema ? "inputSchema" : "outputSchema"} — a runnable entry must carry both schemas (the callable contract)`
-        });
-      }
-    }
 
     if (entry.cardCaveat !== undefined && entry.kind !== "operation") {
       ctx.addIssue({ code: "custom", message: `card caveat entry ${entry.id} is not an operation` });
@@ -596,7 +578,7 @@ function withShortFieldDocs(schema: JsonSchema): JsonSchema {
 
 /**
  * Render TypeScript input/output types and the envelope-typed callable line for an
- * operation or runnable skill. `compactOversizedOutput` stubs output blocks over
+ * operation. `compactOversizedOutput` stubs output blocks over
  * `COMPACT_OUTPUT_THRESHOLD` (search hits); `inputOnly` omits the output type declaration
  * while keeping short-doc input types and the two-arm callable line (public cards);
  * default renders full types (`codemode.describe`).
@@ -605,8 +587,7 @@ export function renderSignature(
   entry: CatalogEntry,
   opts?: { compactOversizedOutput?: boolean; inputOnly?: boolean }
 ): string | undefined {
-  const callableEntry = entry.kind === "operation" || entry.runnable === true;
-  if (!callableEntry || !entry.inputSchema) return undefined;
+  if (entry.kind !== "operation" || !entry.inputSchema) return undefined;
   const typeBase = toPascalCase(sanitizeToolName(entryName(entry)));
   const parts: string[] = [];
   const inputSchema = entry.inputSchema as JsonSchema;
@@ -620,12 +601,8 @@ export function renderSignature(
     );
   }
   const outputType = entry.outputSchema ? `${typeBase}Output` : "unknown";
-  // Callable line as the model uses it inside `execute`: the namespaced
-  // global for operations; the codemode.skill.run dispatch for runnable
-  // skills (exact-id first argument — ids are exact-match, never fuzzy).
-  const callable = entry.runnable
-    ? `codemode.skill.run(${JSON.stringify(entry.id)}, input: ${typeBase}Input)`
-    : `${entry.id}(input: ${typeBase}Input)`;
+  // Callable line as the model uses it inside `execute`: the namespaced global.
+  const callable = `${entry.id}(input: ${typeBase}Input)`;
   parts.push(
     opts?.inputOnly
       ? `${callable}: Promise<{ ok: true, data } | { ok: false, error }>`
@@ -882,7 +859,8 @@ function preserveIntentWithinServiceQuota(
 
   const preserved = selected.slice();
   for (const [service, indexes] of selectedIndexes) {
-    if (indexes.length !== quota) continue;
+    // At or above the quota: a service can exceed it when too few services pass the gate.
+    if (indexes.length < quota) continue;
     const replacement = candidates.find(
       (candidate) =>
         candidate.entry.service === service &&
@@ -1219,9 +1197,6 @@ export function searchCatalogPage(catalog: Catalog, opts: SearchOptions): Search
     };
     // Search-hit rendering mode: oversized output type blocks become stubs
     // (COMPACT_OUTPUT_THRESHOLD above) — the full signature is describe's job.
-    // Runnable-skill hits render one too (the skill.run callable line, the
-    // src/skills/README.md) AND keep availableSections below — one skill, one
-    // id, two affordances (read + run).
     const signature = renderSignature(entry, { compactOversizedOutput: true });
     if (signature) hit.signature = signature;
     const outputKeys = outputKeysOf(entry);

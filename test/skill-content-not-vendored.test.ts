@@ -25,7 +25,7 @@ describe("skill bodies are not vendored", () => {
     const sections = skillEntries.filter(
       (e) => e.kind === "skill-section" && !e.id.includes("#file:")
     );
-    expect(sections.length).toBeGreaterThan(150);
+    expect(sections.length).toBeGreaterThan(50);
     for (const e of sections) {
       const heading = (e.transport as { section?: string }).section;
       expect(typeof heading, e.id).toBe("string");

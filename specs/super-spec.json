@@ -220,7 +220,7 @@
     "description": "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout (Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation with operationId 'lumenloop.search_directory' is invoked inside the execute tool's sandbox as `await lumenloop.search_directory(args)` — args is ONE object matching the operation's requestBody schema (POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. `asOf` is the upstream data date (dataAsOf or asOf) when the payload states one, else the host observation time, and `asOfBasis` names which; `caveat` is \"no-rows\" or \"unverified-match\" when the host can show it. Every path in this spec is callable — exposure is filtered at build time, so nothing uncallable is described. Auth is handled host-side — code never sees keys.",
     "title": "stellar-raven-codemode — unified super spec",
     "version": "1.0.0",
-    "x-generatedAt": "2026-11-27T22:04:23Z"
+    "x-generatedAt": "2026-11-30T18:30:31Z"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5255,164 +5255,20 @@
     },
     "/skills/list_skills": {
       "get": {
-        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 20 skills across 5 pinned upstream sources (lumenloop, openzeppelin-stellar, stellar-dev, stellar-light, trustless-work), 205 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
+        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 8 skills across 1 pinned upstream sources (stellar-dev), 87 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
         "operationId": "skills.list_skills",
         "responses": {
           "200": {
             "description": "The x-skill-index array on this operation."
           }
         },
-        "summary": "List all 20 pinned skills (agent playbooks) with descriptions and section headings.",
+        "summary": "List all 8 pinned skills (agent playbooks) with descriptions and section headings.",
         "tags": [
           "skills"
         ],
         "x-execute": "(await codemode.spec()).paths[\"/skills/list_skills\"].get[\"x-skill-index\"]",
         "x-service": "skills",
         "x-skill-index": [
-          {
-            "description": "Position a Stellar Community Fund (SCF) idea against prior submissions before applying, using LumenLoop's SCF data. Use when the user is preparing an SCF application, wants to find similar past proposals, check what's been funded in an area, or sharpen their SCF positioning.",
-            "id": "skills.lumenloop.scf-submission-radar",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The tools you use",
-              "Recipe",
-              "Worked example: \"on-chain invoice financing for SMEs\"",
-              "Output: a positioning brief",
-              "Pointers",
-              "file:reference/positioning-brief-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Go from a Stellar product idea to a build path: pick the right Stellar primitives, check ecosystem prior art via LumenLoop, and route to the relevant build skill (Soroban, SDK/dapp, assets, oracles). Use when the user wants to start building something on Stellar and needs orientation on approach and existing work.",
-            "id": "skills.lumenloop.stellar-builder-quickstart",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The recipe",
-              "Worked example: \"an RWA tokenization marketplace on Stellar\"",
-              "Gotchas",
-              "Read next",
-              "file:reference/build-plan-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Audit and enrich a draft (blog post, talking points, tweet, announcement) against the LumenLoop Stellar ecosystem data — resolve the projects you mention to their canonical names and X/@ handles, pull supporting facts and citations from indexed content, and flag wrong handles or unsupported claims. Use when the user shares draft copy about Stellar and wants project handles/names/facts checked, or asks to fact-check, enrich, or add citations and links to a post.",
-            "id": "skills.lumenloop.stellar-content-auditor",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The audit workflow",
-              "Worked example",
-              "Gotchas",
-              "Pointers",
-              "file:reference/audit-report-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Produce a dated, cited digest of recent Stellar ecosystem activity on a theme or named entity from LumenLoop's news, audio-video, event, and published research content. Use when the user asks what's new or recent or happening in an area of Stellar, or wants a roundup or newsletter-style summary.",
-            "id": "skills.lumenloop.stellar-ecosystem-digest",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The pipeline",
-              "Pass 1 — newest items per collection",
-              "Pass 2 — theme filter (semantic, dated)",
-              "Pass 3 — entity focus",
-              "Pass 4 — quotes from talks",
-              "Pass 5 — research library",
-              "Pass 6 — expand a flagged item",
-              "Worked example — \"What's new in Stellar RWA in the last 30 days?\"",
-              "News",
-              "Talks & Video",
-              "Events",
-              "Research",
-              "Entities to watch",
-              "Quality rules",
-              "Pointers",
-              "file:reference/digest-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Map a sector or topic of the Stellar ecosystem into a landscape of projects, categories, regions, and related content using the LumenLoop directory and semantic search. Use when the user asks to survey, map, or get an overview of an area of Stellar (e.g. 'what RWA projects exist', 'map Stellar DeFi', 'who is building wallets').",
-            "id": "skills.lumenloop.stellar-ecosystem-scout",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The scouting recipe",
-              "Worked example — mapping RWA / tokenization",
-              "Output: the landscape",
-              "Gotchas",
-              "Further reading",
-              "file:reference/landscape-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Find the right existing Stellar project or tool to integrate — wallet, oracle, anchor, RWA issuer, DEX, indexer — via the LumenLoop directory and semantic search, then route to the matching build skill. Use when the user asks 'what should I use for X on Stellar' or needs to pick an ecosystem dependency to integrate.",
-            "id": "skills.lumenloop.stellar-integration-finder",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "Recipe",
-              "Worked example: \"What oracle should I use to read prices on Stellar?\"",
-              "Gotchas"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Build a due-diligence profile of a single Stellar project from the LumenLoop directory — details, related content, talks, SCF history, and similar projects. Use when the user names a project and asks to vet, profile, research, or summarize it, or wants a dossier or background on a Stellar team.",
-            "id": "skills.lumenloop.stellar-project-dossier",
-            "sections": [
-              "When to use this skill",
-              "Related skills",
-              "The dossier pipeline (run in order)",
-              "Worked example: the \"lobstr\" dossier",
-              "Output: the dossier",
-              "Gotchas",
-              "Further reading",
-              "file:reference/dossier-template.md"
-            ],
-            "source": "lumenloop"
-          },
-          {
-            "description": "Develop secure smart contracts using OpenZeppelin Contracts libraries. Use when users need to integrate OpenZeppelin library components — including token standards (ERC20, ERC721, ERC1155), access control (Ownable, AccessControl, AccessManager), security primitives (Pausable, ReentrancyGuard), governance (Governor, timelocks), or accounts (multisig, account abstraction) — into existing or new contracts. Covers pattern discovery from library source, CLI contract generators, and library-first integration. Supports Solidity, Cairo, Stylus, Stellar, and Sui Move.",
-            "id": "skills.openzeppelin-stellar.develop-secure-contracts",
-            "sections": [
-              "Core Workflow",
-              "Pattern Discovery and Integration",
-              "CLI Generators"
-            ],
-            "source": "openzeppelin-stellar"
-          },
-          {
-            "description": "Set up a Stellar/Soroban smart contract project with OpenZeppelin Contracts for Stellar. Use when users need to: (1) install Stellar CLI and Rust toolchain for Soroban, (2) create a new Soroban project, (3) add OpenZeppelin Stellar dependencies to Cargo.toml, or (4) understand Soroban import conventions and contract patterns for OpenZeppelin.",
-            "id": "skills.openzeppelin-stellar.setup-stellar-contracts",
-            "sections": [
-              "Soroban/Stellar Development Setup",
-              "OpenZeppelin Dependencies",
-              "Code Patterns",
-              "Platform Notes",
-              "Build & Test"
-            ],
-            "source": "openzeppelin-stellar"
-          },
-          {
-            "description": "Upgrade Stellar/Soroban smart contracts using OpenZeppelin's upgradeable module. Use when users need to: (1) make Soroban contracts upgradeable via native WASM replacement, (2) use Upgradeable or UpgradeableMigratable derive macros, (3) implement atomic upgrade-and-migrate patterns with an Upgrader contract, (4) ensure storage key compatibility across upgrades, or (5) test upgrade paths for Soroban contracts.",
-            "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts",
-            "sections": [
-              "Contents",
-              "Soroban Upgrade Model",
-              "Using the OpenZeppelin Upgradeable Module",
-              "Access Control",
-              "Upgrade Safety"
-            ],
-            "source": "openzeppelin-stellar"
-          },
           {
             "description": "Agentic and machine-to-machine payments on Stellar. Covers x402 (HTTP 402 paid APIs through a facilitator, fee-sponsored clients; the guide configures OZ Channels) and MPP (Machine Payments Protocol) in both Charge mode (per-request SAC) and Session mode (channel-backed off-chain commits, high-frequency; formerly called Channel mode). Defaults to USDC (SEP-41 SAC) on `stellar:testnet`/`stellar:pubnet` (CAIP-2). Use when selling a paid API to AI agents, building an x402 client, or designing a payment-channel architecture for high-frequency agent traffic.",
             "id": "skills.stellar-dev.agentic-payments",
@@ -5555,64 +5411,6 @@
               "References"
             ],
             "source": "stellar-dev"
-          },
-          {
-            "description": "Scouts the Stellar ecosystem before you build. Validates ideas against existing projects, matches open SCF-funded RFPs, drafts SCF pitches, finds audit firms, compares RFPs, recommends Soroban SDK skills, and cites primary sources (audits, SEPs, papers). Use whenever someone asks what to build on Stellar, vets an idea, preps an SCF grant application or hackathon entry, needs an auditor, or needs prior-art / security findings on a Soroban protocol.",
-            "id": "skills.stellar-light.stellar-scout",
-            "sections": [
-              "When to use this skill",
-              "Two modes",
-              "Specialized workflows",
-              "Evidence floor",
-              "Output contract",
-              "Key endpoints (quick reference)",
-              "References (load these on demand)",
-              "Stellar-native topic clusters",
-              "Known integration partners",
-              "Data freshness",
-              "Limitations",
-              "Companion skills",
-              "Attribution",
-              "file:README.md",
-              "file:references/api-reference.md",
-              "file:references/examples.md"
-            ],
-            "source": "stellar-light"
-          },
-          {
-            "description": "Escrow-as-a-service integration for single-release and multi-release escrows, milestone releases, dispute handling, and the provider REST API, React SDK, or Blocks UI.",
-            "id": "skills.trustless-work.trustless-work-dev",
-            "sections": [
-              "Quick Start",
-              "Gotchas",
-              "Reference Files",
-              "API Base URLs",
-              "Common Transaction Flow",
-              "MCP Integration",
-              "Resources",
-              "file:constitution.md",
-              "file:skills/api/core-concepts.md",
-              "file:skills/api/multi-release-escrow.md",
-              "file:skills/api/single-release-escrow.md",
-              "file:skills/api/trustlines.md",
-              "file:skills/api/types.md",
-              "file:skills/api/v2/core-concepts.md",
-              "file:skills/api/v2/multi-release.md",
-              "file:skills/api/v2/single-release.md",
-              "file:skills/blocks/components.md",
-              "file:skills/blocks/hooks.md",
-              "file:skills/blocks/introduction.md",
-              "file:skills/blocks/providers.md",
-              "file:skills/blocks/vibe-coding.md",
-              "file:skills/js-sdk/js-sdk.md",
-              "file:skills/protocol/v1.md",
-              "file:skills/protocol/v2.md",
-              "file:skills/react-sdk/hooks-reference.md",
-              "file:skills/react-sdk/react-sdk.md",
-              "file:skills/react-sdk/v2/react-sdk.md",
-              "file:skills/react-sdk/vibe-coding.md"
-            ],
-            "source": "trustless-work"
           }
         ]
       }
@@ -5630,16 +5428,6 @@
                   "name": {
                     "description": "Exact skill id.",
                     "enum": [
-                      "skills.lumenloop.scf-submission-radar",
-                      "skills.lumenloop.stellar-builder-quickstart",
-                      "skills.lumenloop.stellar-content-auditor",
-                      "skills.lumenloop.stellar-ecosystem-digest",
-                      "skills.lumenloop.stellar-ecosystem-scout",
-                      "skills.lumenloop.stellar-integration-finder",
-                      "skills.lumenloop.stellar-project-dossier",
-                      "skills.openzeppelin-stellar.develop-secure-contracts",
-                      "skills.openzeppelin-stellar.setup-stellar-contracts",
-                      "skills.openzeppelin-stellar.upgrade-stellar-contracts",
                       "skills.stellar-dev.agentic-payments",
                       "skills.stellar-dev.assets",
                       "skills.stellar-dev.cross-chain",
@@ -5647,9 +5435,7 @@
                       "skills.stellar-dev.data",
                       "skills.stellar-dev.smart-contracts",
                       "skills.stellar-dev.standards",
-                      "skills.stellar-dev.zk-proofs",
-                      "skills.stellar-light.stellar-scout",
-                      "skills.trustless-work.trustless-work-dev"
+                      "skills.stellar-dev.zk-proofs"
                     ],
                     "type": "string"
                   },
@@ -5680,282 +5466,6 @@
           "skills"
         ],
         "x-execute": "await codemode.skill.read(name, { sections })",
-        "x-service": "skills"
-      }
-    },
-    "/skills/run_skill": {
-      "post": {
-        "description": "1 of the pinned skills are RUNNABLE: their mechanical fetch-and-project core also executes as vetted host-side code, composing several service calls into one compact, typed result. Pass the exact skill id (enum below — ids are exact-match, never fuzzy) and an input object; input is validated host-side against the skill's inputSchema in x-runnable-index on this operation, which also carries each skill's outputSchema (the `data` payload contract). The result rides the standard service-call envelope, and `data.calls` is a host-recorded audit trail of every constituent call ({ op, ok, errorKind?, ms }). Judgment steps (quote selection, synthesis) stay with you — the same skills remain readable via codemode.skill.read(id, { sections }).",
-        "operationId": "skills.run_skill",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "input": {
-                    "description": "Arguments for the skill, validated against its inputSchema in x-runnable-index (unknown keys are refused, never ignored).",
-                    "type": "object"
-                  },
-                  "name": {
-                    "description": "Exact runnable skill id.",
-                    "enum": [
-                      "skills.lumenloop.stellar-ecosystem-digest"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "input"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "{ ok: true, data } | { ok: false, error: { kind: \"error\" | \"soft-empty\", message, hint? } } — the service-call envelope; data matches the skill's outputSchema in x-runnable-index and always includes the host-recorded `calls` audit trail."
-          }
-        },
-        "summary": "Execute a runnable skill's data-gathering pipeline host-side and get one compact composed result.",
-        "tags": [
-          "skills"
-        ],
-        "x-execute": "await codemode.skill.run(name, input)",
-        "x-runnable-index": [
-          {
-            "description": "Produce a dated, cited digest of recent Stellar ecosystem activity on a theme or named entity from LumenLoop's news, audio-video, event, and published research content. Use when the user asks what's new or recent or happening in an area of Stellar, or wants a roundup or newsletter-style summary.",
-            "id": "skills.lumenloop.stellar-ecosystem-digest",
-            "inputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "days": {
-                  "default": 30,
-                  "maximum": 90,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                "perTypeLimit": {
-                  "default": 5,
-                  "maximum": 10,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                "subject": {
-                  "description": "Theme phrase (\"RWA tokenization\") or entity name (\"Soroswap\").",
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "subjectType": {
-                  "default": "theme",
-                  "description": "theme = semantic search over content; entity = entity-mention lookup.",
-                  "enum": [
-                    "theme",
-                    "entity"
-                  ],
-                  "type": "string"
-                }
-              },
-              "required": [
-                "subject"
-              ],
-              "type": "object"
-            },
-            "outputSchema": {
-              "additionalProperties": false,
-              "properties": {
-                "calls": {
-                  "description": "Host-recorded constituent-call audit trail — attached by runSkill, never runner-authored.",
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "errorKind": {
-                        "enum": [
-                          "error",
-                          "soft-empty"
-                        ],
-                        "type": "string"
-                      },
-                      "ms": {
-                        "minimum": 0,
-                        "type": "number"
-                      },
-                      "ok": {
-                        "type": "boolean"
-                      },
-                      "op": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "op",
-                      "ok",
-                      "ms"
-                    ],
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                "counts": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "articles": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "av": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "events": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "research": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "articles",
-                    "av",
-                    "events",
-                    "research"
-                  ],
-                  "type": "object"
-                },
-                "items": {
-                  "description": "Flat, url/id-deduped, date-desc; shape-stable across both modes. null ⇔ the call errored.",
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "date": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "summary": {
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "enum": [
-                          "articles",
-                          "av",
-                          "events",
-                          "research"
-                        ],
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "title",
-                      "url",
-                      "date",
-                      "summary"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array",
-                    "null"
-                  ]
-                },
-                "softEmpty": {
-                  "description": "true ⇔ the window matched nothing — a quiet window, not a failure.",
-                  "type": "boolean"
-                },
-                "subject": {
-                  "type": "string"
-                },
-                "subjectType": {
-                  "enum": [
-                    "theme",
-                    "entity"
-                  ],
-                  "type": "string"
-                },
-                "upcomingEvents": {
-                  "description": "theme mode: null ⇔ that call errored; entity mode: always null (not attempted).",
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "startAt": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "title",
-                      "url",
-                      "startAt"
-                    ],
-                    "type": "object"
-                  },
-                  "type": [
-                    "array",
-                    "null"
-                  ]
-                },
-                "window": {
-                  "additionalProperties": false,
-                  "description": "As-of framing, always present — answers must state the window they cover.",
-                  "properties": {
-                    "dateEnd": {
-                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                      "type": "string"
-                    },
-                    "dateStart": {
-                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "dateStart",
-                    "dateEnd"
-                  ],
-                  "type": "object"
-                }
-              },
-              "required": [
-                "subject",
-                "subjectType",
-                "window",
-                "items",
-                "counts",
-                "softEmpty",
-                "upcomingEvents",
-                "calls"
-              ],
-              "type": "object"
-            }
-          }
-        ],
         "x-service": "skills"
       }
     },
@@ -7638,7 +7148,7 @@
       "name": "stellarOrg"
     },
     {
-      "description": "Ecosystem agent-skill playbooks, served from their pinned upstream commit and hash-verified at read time: list, targeted section reads, and ranked search. The skill index is embedded in /skills/list_skills x-skill-index. Skills marked runnable also execute host-side via /skills/run_skill (codemode.skill.run).",
+      "description": "The Stellar Development Foundation's official developer skill playbooks, served from their pinned upstream commit and hash-verified at read time: list, targeted section reads, and ranked search. The skill index is embedded in /skills/list_skills x-skill-index.",
       "name": "skills"
     },
     {
@@ -7692,8 +7202,8 @@
   ],
   "x-generated": {
     "builder": "scripts/build-super-spec.mjs",
-    "catalogEntries": 288,
-    "generatedAt": "2026-11-27T22:04:23Z"
+    "catalogEntries": 158,
+    "generatedAt": "2026-11-30T18:30:31Z"
   },
   "x-services": {
     "lumenloop": {
@@ -7711,32 +7221,15 @@
     },
     "skills": {
       "mirror": "ecosystem-skills/",
-      "note": "Deliberately 4 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index (design doc §3); runnable-skill contracts live in /skills/run_skill x-runnable-index (research/skill-run-design.md §5).",
-      "runnableSkillCount": 1,
-      "skillCount": 20,
+      "note": "Deliberately 3 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index.",
+      "skillCount": 8,
       "sources": [
-        {
-          "id": "lumenloop",
-          "skills": 8
-        },
-        {
-          "id": "openzeppelin-stellar",
-          "skills": 3
-        },
         {
           "id": "stellar-dev",
           "skills": 8
-        },
-        {
-          "id": "stellar-light",
-          "skills": 1
-        },
-        {
-          "id": "trustless-work",
-          "skills": 1
         }
       ],
-      "syncedAt": "2026-11-27T22:04:23Z"
+      "syncedAt": "2026-11-30T18:30:31Z"
     },
     "stellarDocs": {
       "authoredAt": "2026-11-02T00:00:00Z",

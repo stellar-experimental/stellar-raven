@@ -16,8 +16,6 @@ export const LUMENLOOP_DESCRIPTION_NOTES = {
 // Host-owned discovery descriptions (exact-ID; generators fail if a key goes stale).
 // Does not alter pinned bytes served by skill.read.
 export const SKILL_DESCRIPTION_OVERRIDES = Object.freeze({
-  "skills.trustless-work.trustless-work-dev":
-    "Escrow-as-a-service integration for single-release and multi-release escrows, milestone releases, dispute handling, and the provider REST API, React SDK, or Blocks UI.",
   // Omits upstream "Blux is also an option.", whose short tokens noisy-match unrelated queries.
   // Remove once short-token routing stops matching alone.
   "skills.stellar-dev.dapp":

@@ -5,8 +5,8 @@
 # Stellar Raven
 
 Stellar Raven is a remote MCP server on Cloudflare Workers exposing two tools over one catalog of
-Stellar ecosystem sources: Lumenloop, Stellar Light/Scout, Stellar Docs, stellar.org, and pinned
-ecosystem skills.
+Stellar ecosystem sources: Lumenloop, Stellar Light/Scout, Stellar Docs, stellar.org, and the
+pinned official SDF developer skills.
 
 - `search` finds service operations and skills, and describes each source family's scope.
 - `execute` runs agent-written JavaScript in a networkless Dynamic Worker isolate. Host adapters
@@ -21,9 +21,9 @@ ecosystem skills.
 | Stellar Docs (`stellarDocs.*`) | Stellar Development Foundation ([developers.stellar.org](https://developers.stellar.org/docs)) | Official docs search and page API |
 | stellar.org (`stellarOrg.*`) | Stellar Development Foundation ([stellar.org](https://stellar.org)) | Keyless site search (excluding blog, press, and events) and single-page reads |
 
-Pinned ecosystem skills come from Lumen Loop, OpenZeppelin, the Stellar Development Foundation,
-Stellar Light, and Trustless Work at reviewed commits; each keeps its own license
-([`ecosystem-skills/README.md`](./ecosystem-skills/README.md)).
+Pinned skills are the Stellar Development Foundation's official developer skills
+([`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill)) at a reviewed commit,
+under their own license ([`ecosystem-skills/README.md`](./ecosystem-skills/README.md)).
 
 ## Connect
 

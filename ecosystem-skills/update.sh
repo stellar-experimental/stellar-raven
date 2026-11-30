@@ -11,23 +11,14 @@
 # raw.githubusercontent.com at the pinned commit and verify it against the
 # blob sha recorded here (scripts/lib/skill-mirror.mjs, src/skills/source.ts).
 #
-# Sources, each grouped under <source>/<skill>/ in the manifest:
+# Sources come from sources.json, each grouped under <source>/<skill>/ in the manifest.
+# Raven pins one source (research/decisions/0012):
 #
-#   lumenloop            github  lumenloop/lumenloop-skills        (8 public skills)
-#   openzeppelin-stellar github  OpenZeppelin/openzeppelin-skills  (3 Stellar skills, cherry-picked)
 #   stellar-dev          github  stellar/stellar-dev-skill         (every SDF skill under skills/)
-#   stellar-light        github  Stellar-Light/stellar-scout       (1 skill, repo root)
-#   trustless-work       github  Trustless-Work/trustlesswork-skill (1 skill dir at the repo root, cherry-picked)
 #
-# Public sources ONLY, no credentials. The lumenloop-api partner source (6
-# partner skills from the private lumenloop-api-skills repo, fetched via the
-# credentialed /v1/skills/archive/partner endpoint) was REMOVED 2026-07-06:
-# the skills were retired from catalog exposure 2026-07-03
-# (RETIRED_ONBOARDING_SKILLS in scripts/exposure.mjs), their description
-# harvest is complete, and partner-tier content must not live in this public
-# repo. Do NOT re-add a credentialed source here — this script staying
-# keyless is what guarantees future agent-run syncs can never pull
-# partner-confidential content into the repo.
+# Public sources ONLY, no credentials. Do NOT add a credentialed source here —
+# this script staying keyless is what guarantees future agent-run syncs can
+# never pull partner-confidential content into the repo.
 #
 # Each GitHub source's upstream LICENSE/NOTICE file NAMES are recorded in the
 # manifest (provenance, not redistribution — nothing is copied here). See
@@ -60,8 +51,7 @@ command -v node  >/dev/null || { echo "error: node not found" >&2; exit 1; }
 command -v git   >/dev/null || { echo "error: git not found" >&2; exit 1; }
 
 # Every source is public and every step fails closed, so a run that reaches the
-# swap has pinned everything. (The credentialed partner source and its
-# ALLOW_PARTIAL escape hatch were removed 2026-07-06; see the header note.)
+# swap has pinned everything.
 MIRROR_STATUS="complete"
 MISSING_SOURCES="[]"
 

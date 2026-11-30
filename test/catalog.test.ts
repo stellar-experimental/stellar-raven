@@ -9,7 +9,6 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest, type Catalog } from "../src/catalog/search.ts";
-import { RUNNERS } from "../src/skills/runners/index.ts";
 // Import-safe: build-catalog.mjs is main-guarded (see its footer).
 import {
   assertNoNonExposedRefs,
@@ -369,9 +368,8 @@ describe("build-catalog.mjs", () => {
     expect(count((e) => e.id === "lumenloop.list_my_research")).toBe(0);
     expect(count((e) => e.id === "lumenloop.list_research")).toBe(1);
 
-    // Lumenloop's 14 API-served skills are never emitted: each duplicates a
-    // canonical skills.* mirror entry (the lumenloop.skill.* twin namespace is
-    // dead — assertLumenloopSkillsMirrored guards the assumption).
+    // Lumenloop's 14 API-served skills are never emitted (ADR-0003); none is
+    // pinned either (ADR-0012), so no lumenloop.skill.* or skills.lumenloop.* id exists.
     expect(count((e) => e.service === "lumenloop" && e.kind === "skill")).toBe(0);
     expect(count((e) => e.id.startsWith("lumenloop.skill."))).toBe(0);
     expect(
@@ -426,11 +424,10 @@ describe("build-catalog.mjs", () => {
       expect(op.inputSchema).not.toBeNull();
     }
 
-    // Skills mirror: 20 whole-skill entries — the 7 retired Lumenloop
-    // API-onboarding skills are never emitted, skill or sections (see
-    // build-catalog.mjs RETIRED_ONBOARDING_SKILLS + the rename-guard).
-    expect(count((e) => e.service === "skills" && e.kind === "skill")).toBe(20);
-    expect(count((e) => e.service === "skills" && e.kind === "skill-section")).toBe(205);
+    // Skills: the 8 official SDF skills from the single pinned source (ADR-0012).
+    expect(count((e) => e.service === "skills" && e.kind === "skill")).toBe(8);
+    expect(count((e) => e.service === "skills" && e.kind === "skill-section")).toBe(87);
+    expect(count((e) => e.service === "skills" && !e.id.startsWith("skills.stellar-dev."))).toBe(0);
     expect(count((e) => e.id.includes("lumenloop-api-"))).toBe(0);
     expect(count((e) => e.id.includes("lumenloop-mcp-connect"))).toBe(0);
 
@@ -441,8 +438,8 @@ describe("build-catalog.mjs", () => {
       ["stellarOrg.search_site", "search"]
     ]);
 
-    // Grand total: 63 operations + 20 whole skills + 205 skill sections.
-    expect(catalog.entries).toHaveLength(288);
+    // Grand total: 63 operations + 8 whole skills + 87 skill sections.
+    expect(catalog.entries).toHaveLength(158);
   });
 
   it("carries exactly version/generatedAt/entries at the top level", () => {
@@ -742,42 +739,19 @@ describe("x-side-effecting exposure gate (coverage review 2026-07-12)", () => {
   });
 });
 
-describe("runnable skills — flag + schemas attached from the RUNNERS registry (design §5)", () => {
-  it("exactly the registry's ids carry runnable: true, kind skill, with the registry's schemas", () => {
-    const runnable = catalog.entries.filter((e) => e.runnable === true);
-    expect(runnable.map((e) => e.id).sort()).toEqual(Object.keys(RUNNERS).sort());
-    for (const entry of runnable) {
-      expect(entry.kind, entry.id).toBe("skill");
-      // JSON round-trip equality (key order aside — the manifest is
-      // sortKeysDeep'd): the same pinning assertRunnersWired makes at
-      // provider build, checked here at the artifact level.
-      expect(entry.inputSchema, entry.id).toEqual(
-        JSON.parse(JSON.stringify(RUNNERS[entry.id]!.inputSchema))
-      );
-      expect(entry.outputSchema, entry.id).toEqual(
-        JSON.parse(JSON.stringify(RUNNERS[entry.id]!.outputSchema))
-      );
-    }
-  });
-
-  it("every other entry is untouched: non-runnable skills keep null schemas; no flag leaks elsewhere", () => {
+describe("skills are read-only catalog entries (ADR-0012)", () => {
+  it("skill and section entries carry no callable schema", () => {
     for (const entry of catalog.entries) {
-      if (entry.runnable === true) continue;
-      expect(entry.runnable, entry.id).toBeUndefined();
-      if (entry.kind === "skill" || entry.kind === "skill-section") {
-        expect(entry.inputSchema, entry.id).toBeNull();
-        expect(entry.outputSchema, entry.id).toBeNull();
-      }
+      if (entry.kind !== "skill" && entry.kind !== "skill-section") continue;
+      expect(entry.inputSchema, entry.id).toBeNull();
+      expect(entry.outputSchema, entry.id).toBeNull();
     }
   });
 
-  it("declared ops all resolve to emitted operation entries (the drift guard's steady state)", () => {
-    const opIds = new Set(catalog.entries.filter((e) => e.kind === "operation").map((e) => e.id));
-    for (const [id, runner] of Object.entries(RUNNERS)) {
-      for (const op of runner.ops) {
-        expect(opIds.has(op), `${id} declares ${op}`).toBe(true);
-      }
-    }
+  it("no committed entry carries a runnable flag", () => {
+    // Asserted on raw bytes because loadManifest strips unknown keys.
+    const rawEntries = JSON.parse(raw).entries as Array<Record<string, unknown>>;
+    expect(rawEntries.filter((entry) => "runnable" in entry)).toEqual([]);
   });
 });
 

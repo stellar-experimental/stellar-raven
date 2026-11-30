@@ -27,7 +27,7 @@ The vendored [lexical scorer](vendor/search-scoring.ts) sets field weights (ID 1
 Candidates sort by descending score, then ascending ID, with per-service diversity quota `max(2, ceil(0.4 * limit))` (overflow fills unused slots). Short gated pages fill remaining slots from the full ungated pool; full gated pages score only gate-failed candidates eligible for replacement:
 
 - `preserveStrongBackfill`: replaces one weak non-first hit when a service exceeds quota if a candidate has ≥1.6× score margin, better intent coverage, and quota space.
-- `preserveIntentWithinServiceQuota`: accepts gated or backfill candidates for same-service (non-first) or cross-service (lowest-scored non-first hit of a multi-hit service lacking targeted intent) replacement when stronger intent witnesses match. See [search.ts](search.ts) for exact witness and victim rules.
+- `preserveIntentWithinServiceQuota`: accepts gated or backfill candidates for same-service (non-first, in a service holding its quota or more) or cross-service (lowest-scored non-first hit of a multi-hit service lacking targeted intent) replacement when stronger intent witnesses match. See [search.ts](search.ts) for exact witness and victim rules.
 
 ## Ordering and counts
 

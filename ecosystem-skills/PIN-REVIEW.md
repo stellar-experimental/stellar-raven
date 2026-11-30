@@ -48,6 +48,29 @@ reference survived the scrub and will fail the catalog build until the scrub is 
 
 ## Entries
 
+### 2026-11-30 — pin only the official SDF skills; four sources removed
+
+Owner decision ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)):
+Raven pins only `stellar/stellar-dev-skill`. This entry serves no new bytes. It removes four sources
+and everything they served (12 exposed skills, 118 sections, and the retired `lumenloop-mcp-connect`
+file that was pinned but never emitted).
+
+| Source | Last pinned commit | Change | Reason |
+| --- | --- | --- | --- |
+| `lumenloop` | `d92c56bda17ab702d3202335cfe814d64e70e191` | removed: `lumenloop` | not an official SDF skill source |
+| `openzeppelin-stellar` | `f82d2d95880076cac83b8d3ee1bfe48defec0aff` | removed: `openzeppelin-stellar` | not an official SDF skill source |
+| `stellar-light` | `2527e7b2ff19a03857d7cf066cf68d1d9c33cc06` | removed: `stellar-light` | not an official SDF skill source |
+| `trustless-work` | `80e2467f34041b9f70e66d6c2f567fc76ba9b1bb` | removed: `trustless-work` | not an official SDF skill source |
+
+`stellar-dev` stays at `9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b` with the selection reviewed on
+2026-11-27 (its `sel:` digest is unchanged, and upstream `main` had not moved on 2026-11-30).
+`./ecosystem-skills/update.sh` printed 44 `### REMOVED` files and no added or changed file, so there
+is no body diff to read. The `stellar-light` `excludeFiles` entry and every `unpinnedUpstream`
+sibling record left `sources.json` and `groups.json` with their sources. The live `lumenloop.*` and
+`scout.*` operations are unaffected: they come from the service inventories, not from these pins.
+
+Independent review: outstanding (the implementation lane cannot start agents).
+
 ### 2026-11-27 — stellar-dev WalletConnect & Boundless refs; Scout 1.9.173 token integrations, SCF rounds & discussions (#565, #566, #567, #572, #573, #574)
 
 | Source | Pinned commit | Selection | Reviewed |

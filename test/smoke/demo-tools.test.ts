@@ -53,7 +53,6 @@ describe("demo tools at the worker boundary", () => {
         evidenceSummary: {
           kind: "service-inconclusive",
           skillRead: false,
-          skillRuns: 0,
           artifactReads: 0
         }
       })
@@ -66,7 +65,7 @@ describe("demo tools at the worker boundary", () => {
     [{ total: 2, ok: 0, error: 2, softEmpty: 0 }, "service-error"],
     [{ total: 3, ok: 1, error: 1, softEmpty: 1 }, "service-no-rows+soft-empty+error"]
   ] as const)("labels service evidence without rows by outcome: %j", (operations, label) => {
-    const evidence = { kind: "service-inconclusive", skillRead: false, skillRuns: 0, artifactReads: 0 } as const;
+    const evidence = { kind: "service-inconclusive", skillRead: false, artifactReads: 0 } as const;
     expect(evidenceLabel({ ...operations }, evidence)).toBe(label);
     expect(evidenceLabel({ ...operations }, { ...evidence, kind: "service-data" })).toBe("service-data");
   });
@@ -482,7 +481,6 @@ describe("demo tools at the worker boundary", () => {
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       }
     }));
@@ -498,7 +496,6 @@ describe("demo tools at the worker boundary", () => {
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       }
     }));
@@ -519,21 +516,6 @@ describe("demo tools at the worker boundary", () => {
     expect(prepareDemoStep({ steps: [], stepNumber: 2, budget })?.system).toContain(
       "returned only errors"
     );
-  });
-
-  it("clips long signatures without amputating the final callable line", async () => {
-    const { search } = makeTools();
-    const result = (await search.execute({
-      query: "stellar ecosystem digest",
-      kind: "skill",
-      limit: 6
-    })) as { hits: Array<{ id: string; signature?: string }> };
-    const digest = result.hits.find((hit) => hit.id === "skills.lumenloop.stellar-ecosystem-digest");
-    expect(digest?.signature).toBeTruthy();
-    const signature = digest!.signature!;
-    expect(signature).toContain("… [middle clipped for the demo]");
-    expect(signature).toContain('codemode.skill.run("skills.lumenloop.stellar-ecosystem-digest"');
-    expect(signature.split("\n").at(-1)).toContain('codemode.skill.run("skills.lumenloop.stellar-ecosystem-digest"');
   });
 
   it("names required input fields that a clipped signature hides", async () => {
@@ -665,7 +647,6 @@ describe("demo tools at the worker boundary", () => {
         evidenceSummary: {
           kind: "none",
           skillRead: false,
-          skillRuns: 0,
           artifactReads: 0
         },
         evidenceOutcome: "execute-error"
@@ -792,7 +773,6 @@ describe("demo tools at the worker boundary", () => {
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       },
       recoveryHint: hints.shift()

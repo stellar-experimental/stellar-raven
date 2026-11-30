@@ -305,7 +305,6 @@ function buildInventoryItem(inv, runUrl) {
       key,
       files: inv.files ?? [],
       classificationLines: inv.classificationLines ?? [],
-      runnerHits: inv.runnerHits ?? [],
       contentHash: inv.contentHash ?? null
     })
   );
@@ -316,7 +315,7 @@ function buildInventoryItem(inv, runUrl) {
       "",
       "Use `.agents/skills/live-drift-resolution/SKILL.md` to resolve this. The summary below is CI-derived evidence, not a verdict. Regenerate locally and classify from the actual diff before committing.",
       "",
-      "Minimum checks before close: drift class, ADR-0003 exposure decision if needed, routing gate when routing text/keywords changed, runner live smoke if runner ops intersect, `npm run secrets:scan -- --tree`, independent review, and production deploy when approved."
+      "Minimum checks before close: drift class, ADR-0003 exposure decision if needed, routing gate when routing text/keywords changed, `npm run secrets:scan -- --tree`, independent review, and production deploy when approved."
     ].join("\n"),
     [
       "#### Files changed",
@@ -332,18 +331,6 @@ function buildInventoryItem(inv, runUrl) {
         : "- Inspect the file diff and workflow run logs."
     ].join("\n")
   ];
-
-  if (inv.source === "lumenloop" || inv.source === "stellar-light" || (inv.runnerHits?.length ?? 0) > 0) {
-    sections.push(
-      [
-        "#### Runner-affecting hints",
-        "",
-        inv.runnerHits?.length
-          ? `${inv.runnerHits.join("\n")}\n\nRe-run the affected runnable skills live and verify projections before closing.`
-          : "- No current runner declared ops intersect the CI-detected operation/tool changes."
-      ].join("\n")
-    );
-  }
 
   const body = renderKeyedBody({
     key,

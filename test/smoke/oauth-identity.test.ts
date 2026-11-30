@@ -24,7 +24,6 @@ vi.mock("../../src/executor/run", () => ({
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       }
     };

@@ -89,3 +89,11 @@ skill Raven does not expose.
 
 Because emitted text changes when the mirror artifacts are regenerated, the routing gate is required
 for this follow-up scrub.
+
+## 2026-11-30 update
+
+The owner decided to pin only the official SDF `stellar-dev` skills
+([ADR-0012](decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)). The JSON
+inventory now records the seven Lumenloop public skills, the three OpenZeppelin Stellar skills,
+`stellar-scout`, and `trustless-work-dev` as `removed`; the eight `stellar-dev` skills are the only
+`exposed` rows. The source review above describes the state on its date.

@@ -16,14 +16,30 @@ export type ScrubOptions = {
 };
 
 /**
+ * Skill sources that left the pin set (ADR-0012). A qualified Raven id under one of them names a
+ * skill no caller can read. Remove a source here in the change that pins it again.
+ */
+export const RETIRED_SKILL_SOURCES = [
+  "lumenloop",
+  "openzeppelin-stellar",
+  "stellar-light",
+  "trustless-work"
+] as const;
+
+/**
  * Matches any reference to a non-exposed skill in prose or a relative markdown
- * link (`../lumenloop-mcp-connect/SKILL.md`, "lumenloop-api-query"). The
+ * link (`../lumenloop-mcp-connect/SKILL.md`, "lumenloop-api-query"), and any
+ * qualified id under a retired source (`skills.<source>.<skill>`, with or without
+ * a `#section` or `#file:` suffix). A publisher's name alone ("OpenZeppelin",
+ * "Lumenloop") is not a reference and does not match. The
  * stellar-developer-activity id is internal-guidance only; Scout upstream links
  * it as a companion skill, but ADR-0003 says non-exposed ids cannot appear in
  * emitted model-facing text.
  */
-export const RETIRED_SKILL_REF_RE =
-  /lumenloop-api-[a-z]+|lumenloop-mcp-connect|stellar-developer-activity/;
+export const RETIRED_SKILL_REF_RE = new RegExp(
+  "lumenloop-api-[a-z]+|lumenloop-mcp-connect|stellar-developer-activity|" +
+    `skills\\.(?:${RETIRED_SKILL_SOURCES.join("|")})\\.[a-z0-9]`
+);
 
 export function scrubRetiredSkillRefs(text: string, context: string): string {
   if (!RETIRED_SKILL_REF_RE.test(text)) return text;

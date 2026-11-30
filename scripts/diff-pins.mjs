@@ -6,7 +6,7 @@
  * Exits 0 on success; non-zero if an incoming pinned file cannot be fetched.
  */
 import { readFileSync } from "node:fs";
-import { RETIRED_ONBOARDING_SKILLS, scrubNonExposedRefs } from "./exposure.mjs";
+import { scrubNonExposedRefs } from "./exposure.mjs";
 import { readSkillFile } from "./lib/skill-mirror.mjs";
 
 const [, , oldPath, newPath] = process.argv;
@@ -63,8 +63,7 @@ function unified(a, b, label) {
 }
 
 /** Surface any new or changed sentence narrowed by the exposure scrub so the reviewer reads the served wording. */
-function reportScrubNarrowings(newText, key, skillName, oldText = null) {
-  if (RETIRED_ONBOARDING_SKILLS.has(skillName)) return;
+function reportScrubNarrowings(newText, key, oldText = null) {
   const narrowed = [];
   try {
     scrubNonExposedRefs(newText, key, { onNarrow: (change) => narrowed.push(change) });
@@ -104,7 +103,7 @@ for (const [key, next] of after) {
     for (const line of unified("", newText, key)) {
       console.log(line);
     }
-    reportScrubNarrowings(newText, key, next.skill.name);
+    reportScrubNarrowings(newText, key);
     continue;
   }
   // New bytes are required; old bytes are best-effort so a GC'd upstream pin can still be replaced.
@@ -118,13 +117,13 @@ for (const [key, next] of after) {
     console.log(`### OLD SIDE UNAVAILABLE (${e.message})`);
     console.log("### Showing the incoming file in full — review it as if new.");
     for (const line of unified("", newText, key)) console.log(line);
-    reportScrubNarrowings(newText, key, next.skill.name);
+    reportScrubNarrowings(newText, key);
     continue;
   }
   console.log(`\n### CHANGED ${key}`);
   console.log(`### ${prev.file.sha.slice(0, 12)} -> ${next.file.sha.slice(0, 12)}`);
   for (const line of unified(oldText, newText, key)) console.log(line);
-  reportScrubNarrowings(newText, key, next.skill.name, oldText);
+  reportScrubNarrowings(newText, key, oldText);
 }
 for (const key of before.keys()) {
   if (!after.has(key)) {

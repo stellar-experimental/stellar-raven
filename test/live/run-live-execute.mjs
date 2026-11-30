@@ -152,25 +152,26 @@ export const CASES = [
     }
   },
   {
-    label: "8. oversized whole-skill read returns the FULL body plus an advisory notice",
+    label: "8. oversized companion-file read returns the FULL body plus an advisory notice",
     code: `async () => {
-      const r = await codemode.skill.read("skills.stellar-light.stellar-scout");
+      const r = await codemode.skill.read("skills.stellar-dev.standards", { sections: ["file:ecosystem.md"] });
+      const content = r.ok ? r.data.sections[0].content : "";
       return {
-        pass: r.ok && typeof r.data.content === "string" && r.data.content.length > 24000 && typeof r.data.notice === "string" && r.data.availableSections.length > 10,
+        pass: r.ok && r.data.sections.length === 1 && content.length > 24000 && typeof r.data.notice === "string" && r.data.availableSections.length > 5,
         notice: r.ok ? (r.data.notice?.slice(0, 140) ?? null) : r.error,
-        chars: r.ok ? r.data.content.length : 0,
+        chars: content.length,
         sectionCount: r.ok ? r.data.availableSections.length : 0
       };
     }`,
     expect: '"pass":true'
   },
   {
-    label: "9. section-first read of the same oversized skill returns full section content, no notice",
+    label: "9. section-first read of the same skill returns full section content, no notice",
     code: `async () => {
-      const index = await codemode.skill.read("skills.stellar-light.stellar-scout");
+      const index = await codemode.skill.read("skills.stellar-dev.standards");
       if (!index.ok) return { pass: false, error: index.error };
       const slug = index.data.availableSections.find((s) => !s.startsWith("file:"));
-      const r = await codemode.skill.read("skills.stellar-light.stellar-scout", { sections: [slug] });
+      const r = await codemode.skill.read("skills.stellar-dev.standards", { sections: [slug] });
       return {
         pass: r.ok && r.data.sections.length === 1 && r.data.sections[0].content.length > 50 && r.data.notice === undefined,
         slug,

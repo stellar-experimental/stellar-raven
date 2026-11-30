@@ -1,5 +1,9 @@
 # codemode.skill.run — full design (2026-07-06, Solo todo 806)
 
+Status, 2026-11-30: `codemode.skill.run` and the runner registry were removed
+([ADR-0012](decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)). The text below
+is the design as built on its date; the paths it names no longer exist.
+
 **Supersedes the 2026-07-03 design round** that lived at this path (decision then: *do not
 build now*, with reopen triggers). This document is the build-ready design: every contract,
 schema, and file touch is settled below; an implementer should never have to guess. Two

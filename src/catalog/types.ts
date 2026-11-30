@@ -142,19 +142,11 @@ const catalogEntryBaseSchema = z.object({
   cardCaveat: z.string().min(1).max(135).regex(/^[^\r\n\u2028\u2029]*$/u, "must be one line").optional(),
   /** Build domains covered by this whole skill for the host's prior-art composition cue; metadata only. */
   buildAuthorityRoles: z.array(z.enum(BUILD_AUTHORITY_ROLES)).min(1).optional(),
-  /** Literal `false` hides the entry from search while keeping it exposed for exact-id describe/read/run (ADR-0005). */
+  /** Literal `false` hides the entry from search while keeping it exposed for exact-id describe/read (ADR-0005). */
   searchable: z.literal(false).optional(),
-  /** Literal `true` on skills with a bundled host runner (`src/skills/runners/`); requires both schemas. */
-  runnable: z.literal(true).optional(),
-  /**
-   * JSON Schema for call args (operations) or for `codemode.skill.run` input
-   * (runnable skills); null for prose-only skills and sections.
-   */
+  /** JSON Schema for call args (operations); null for skills and sections. */
   inputSchema: jsonSchemaShape.nullable(),
-  /**
-   * JSON Schema for the result where the upstream declares one, or the
-   * runner's declared `data` payload contract (runnable skills); else null.
-   */
+  /** JSON Schema for the result where the upstream declares one; else null. */
   outputSchema: jsonSchemaShape.nullable(),
   transport: transportSchema.nullable(),
   provenance: provenanceSchema

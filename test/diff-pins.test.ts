@@ -14,9 +14,9 @@ const MANIFEST = join(ROOT, "ecosystem-skills/MANIFEST.json");
 
 /** A real, small pinned file — the diff has to fetch it from its pinned commit. */
 const TARGET = {
-  source: "lumenloop",
-  skill: "stellar-content-auditor",
-  path: "reference/audit-report-template.md",
+  source: "stellar-dev",
+  skill: "assets",
+  path: "regulated-assets.md",
 };
 
 function runDiff(oldManifest: unknown): string {

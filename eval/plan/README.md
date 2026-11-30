@@ -42,7 +42,7 @@ Ordered rules, **first match wins**, ending with a catch-all; `overrides` (by ca
 
 ## Op extraction and classes
 
-Extracts direct calls via `\b(lumenloop|scout|stellarDocs|stellarOrg)\.(\w+)\s*\(`, recognizes `codemode.skill.read`/`run` (and aliases) as `skills`, expands known `skill.run` IDs through declared runner operations (`via: <skillId>`, not proof of host execution), and extracts direct `mcp__<server>__<service>_<operation>` tools. Top-level MCP `search` and `codemode.search`/`catalog`/`spec`/`describe` are `meta-discovery` (outside touched services; MCP `search`, `codemode.search`, and `codemode.catalog` satisfy the broad step before a skill call).
+Extracts direct calls via `\b(lumenloop|scout|stellarDocs|stellarOrg)\.(\w+)\s*\(`, recognizes `codemode.skill.read` (and its `skill_read` alias) as `skills`, and extracts direct `mcp__<server>__<service>_<operation>` tools. Top-level MCP `search` and `codemode.search`/`catalog`/`spec`/`describe` are `meta-discovery` (outside touched services; MCP `search`, `codemode.search`, and `codemode.catalog` satisfy the broad step before a skill call).
 
 Rebuild generated `op-classes.json` with `node eval/plan/build-op-classes.mjs` after catalog changes (never hand-edit). Operations class as `broad` (`search_`/`list_`/`find_` + plural `get*` overrides), `detail` (`get_`/`read_`/`explain`/`compare`), or `meta` (default, warning on unmatched ops).
 

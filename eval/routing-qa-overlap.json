@@ -173,13 +173,13 @@
     },
     "skills": {
       "source": "eval/skills-cases.json",
-      "total": 23,
+      "total": 12,
       "listed": 0,
       "ids": []
     },
     "holdout": {
       "source": "eval/holdout-cases.json",
-      "total": 49,
+      "total": 30,
       "listed": 0,
       "ids": []
     },

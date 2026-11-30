@@ -12,8 +12,8 @@ mechanical regeneration plus one judgment:
 > Is this a clean bump to absorb, or does it change the exposed surface or routing behavior, which
 > needs a policy or baseline decision in the same change?
 
-Size the work to the class: pure provenance drift (the common daily case) needs steps 1, 2, 4, 6,
-7, and 8, with no paid evals or reviewer lanes (step 6 ends in recorded "no edit needed" evidence
+Size the work to the class: pure provenance drift (the common daily case) needs steps 1, 2, 4, 5,
+6, and 7, with no paid evals or reviewer lanes (step 5 ends in recorded "no edit needed" evidence
 or a routed edit). For a pass across evals, goldens, and improvements as well,
 `truth-maintenance` coordinates and this skill is the drift lane.
 
@@ -32,8 +32,8 @@ node eval/plan/build-op-classes.mjs   # catalog -> eval/plan/op-classes.json
 ```
 
 - `refresh-inventory.mjs` rewrites a service file only when its content moved (ignoring
-  `fetchedAt`), so the working tree isolates the drift. `git status --short` must show only generated artifacts, plus the policy,
-  runner, or baseline edits the class below requires. Anything else: stop and investigate.
+  `fetchedAt`), so the working tree isolates the drift. `git status --short` must show only generated artifacts, plus the policy
+  or baseline edits the class below requires. Anything else: stop and investigate.
 - **Anchors.** When `stellar-docs-anchors.json` changes, read the summary's changed pages, removed
   pages, and ambiguous headings, then run `test/adapters.test.ts` and the two
   `test/stellar-docs-anchor*` tests. An anchor change does not touch the catalog or routing.
@@ -71,27 +71,18 @@ Exit `0` is equal, `1` is drift, `2` is an input error to correct. Run all three
 | Provenance/data | Versions, changelog, counts, and nothing else; all three modes equal | Absorb as-is |
 | Operation surface | An operation was added, removed, or renamed (`surface` drift) | Policy decision (step 3) |
 | Routing text | A `summary`, `description`, `operationId`, or `x-routing` changed (`text` drift) | Baseline decision (step 4) |
-| Runner-affecting | Any drift on an operation a runnable-skill runner declares in `ops` | Live runner check (step 5); stacks on the others |
 
 - `operationCount` hides a rename; trust the `surface` mode.
 - The four text fields are not sufficient. The whole spec ships into the sandbox, so `parameters`,
   `requestBody`, `responses`, `x-execute`, and `components` are model-visible contract. A `deep`
   drift with equal `text` is at least routing-relevant and can be a surface change.
-- Runner-affecting is machine-checked. List the declared operations and intersect them with the
-  operations the diff touched:
-
-  ```sh
-  node -e 'import("./src/skills/runners/index.ts").then(m => {
-    for (const [id, r] of Object.entries(m.RUNNERS)) console.log(id, JSON.stringify(r.ops));
-  })'
-  ```
 
 ## 3. Operation surface: policy decision
 
 The manifest is the exposed surface (ADR-0003). For each new operation, expose it or add it to the
 exclusion data in `scripts/exposure.mjs` in the same change. A removed operation that something
-still references fails `build-catalog.mjs`; that failure is the signal. Reconcile the reference or
-the runner's `ops`, and never loosen the guard. The paid Lumenloop research operations stay
+still references fails `build-catalog.mjs`; that failure is the signal. Reconcile the reference,
+and never loosen the guard. The paid Lumenloop research operations stay
 excluded as a unit (`AGENTS.md` "Hard rules"). Record the exposure call and its reason in the
 commit body.
 
@@ -107,16 +98,7 @@ npm run eval:routing -- --gate
 - Re-baseline `eval/gates.json` only when a routing-text change caused an intended improvement.
   Justify it separately in the commit body. Never re-baseline to make a red gate green.
 
-## 5. Runner-affecting: live check
-
-A runner's output schema is self-authored, so it cannot prove an upstream shape. Against the
-existing dev server, `execute` a `codemode.skill.run(...)` call for each affected runner with a
-representative input. Confirm `ok` as expected, every `data.calls[].ok` true, and no section
-unexpectedly `null` or `softEmpty`. Compare each projected field with the live payload. Treat a
-`null` section, a spurious `softEmpty`, or `outputSchemaOk: false` as drift to fix in the runner.
-Refresh `test/fixtures/skill-runners/` in the same change when shapes moved.
-
-## 6. Check what else consumed the old facts
+## 5. Check what else consumed the old facts
 
 Search for consumers of what changed and record "no edit needed" with its evidence:
 
@@ -124,14 +106,14 @@ Search for consumers of what changed and record "no edit needed" with its eviden
   stale facts, terms, or operation names. Change a golden only through `golden-truth`.
 - **Improvements**: a finding the drift fixed, left reproducing, or newly revealed. Use
   `improvements-pipeline` and re-run the original trigger before any status change.
-- **Runtime source and docs**: adapters, runners, tests, and runbooks that quote the old behavior.
+- **Runtime source and docs**: adapters, tests, and runbooks that quote the old behavior.
 
 For pure provenance drift this is a bounded local search: versions, changelog entries, and counts
 can still make a golden stale or resolve a finding. Record what you searched and the result in the
 commit body. For a larger drift, give each category to a reviewer lane that returns file:line
 evidence.
 
-## 7. Verify, review, commit
+## 6. Verify, review, commit
 
 - `node scripts/build-catalog.mjs` exits 0 with the expected exclusions.
 - The routing gate matches the class: unchanged pass, or the intended movement.
@@ -143,14 +125,14 @@ evidence.
   carries the new `transport.url` and `sha` for every exposed changed Markdown skill file.
 - `npm run secrets:scan -- --tree` and `git diff --check` are clean. A regenerated artifact must
   never carry an upstream key.
-- **Independent review** is required for surface, routing-text, runner, or skill-pin drift, and not
+- **Independent review** is required for surface, routing-text, or skill-pin drift, and not
   for pure provenance drift. Follow `AGENTS.md` "Coordination": a reviewer other than the author
   re-derives the class from `git diff`, re-runs the guards and gate, and returns file:line
   evidence. Reconcile every finding before the commit.
 - Commit as `catalog: absorb <service> <version> drift — <class>`, state what was verified in the
   body, and push.
 
-## 8. Deploy and close
+## 7. Deploy and close
 
 The catalog, spec, and skill pins compile into the Worker, and CI does not deploy. Production
 serves the old surface until someone deploys.

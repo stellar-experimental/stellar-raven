@@ -15,8 +15,6 @@ import {
   SOURCE_BASIS_MARKER,
   SOURCE_METADATA_MARKER
 } from "../../src/policy/source-basis";
-import fxSemantic from "../fixtures/skill-runners/lumenloop.search_content_semantic.ts";
-import fxListDocs from "../fixtures/skill-runners/lumenloop.list_documents.ts";
 
 // The cast bridges OAUTH_PROVIDER: workos.ts augments the global Env with
 // it (injected at runtime by workers-oauth-provider), but the runners never
@@ -126,7 +124,6 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       });
     }
@@ -1138,7 +1135,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
   it("guards a skill.read result: reading .content points to data.content", async () => {
     const outcome = await run(`async () => {
-      const skill = await codemode.skill.read("skills.lumenloop.stellar-project-dossier");
+      const skill = await codemode.skill.read("skills.stellar-dev.assets");
       let dataReadError = "";
       try {
         skill.content; // wrong level: content lives under data
@@ -1163,7 +1160,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
   it("returns skill sections and errors in service-call envelopes across RPC", async () => {
     const outcome = await run(`async () => {
-      const id = "skills.lumenloop.stellar-project-dossier";
+      const id = "skills.stellar-dev.assets";
       const whole = await codemode.skill.read(id);
       if (!whole.ok) throw new Error(whole.error.message);
       const key = whole.data.availableSections[0];
@@ -1239,7 +1236,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     const outcome = await run(`async () => {
       const found = await codemode.search("search directory");
       const catalog = await codemode.catalog();
-      const skill = await codemode.skill.read("skills.lumenloop.stellar-project-dossier");
+      const skill = await codemode.skill.read("skills.stellar-dev.assets");
       return {
         topHit: found.ok ? found.hits[0]?.id ?? null : null,
         confidence: found.ok ? found.confidence : null,
@@ -1291,108 +1288,22 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
         skillRead: false,
         buildAuthoritySkillIds: [],
         buildAuthorityRoles: [],
-        skillRuns: 0,
         artifactReads: 0
       });
     }
   });
 });
 
-describe("codemode.skill.run at the real worker boundary (design §12 smoke)", () => {
-  /** Stubs host-side lumenloop fetches with test/fixtures/skill-runners/ payloads. */
-  const stubLumenloop = (routes: Record<string, unknown>) => {
-    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
-      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.pathname.startsWith("/v1/tools/")).toBe(true);
-      const tool = url.pathname.slice("/v1/tools/".length);
-      const data = routes[tool];
-      if (data === undefined) {
-        return Response.json(
-          { success: false, error: `smoke stub: unstubbed lumenloop tool "${tool}"` },
-          { status: 500 }
-        );
-      }
-      return Response.json({ success: true, data, meta: { tool, format: "json" } });
-    });
-  };
-
-  it("digest run (theme mode): envelope, sections non-null, host `calls` ledger all ok, guard traps live", async () => {
-    stubLumenloop({
-      search_content_semantic: fxSemantic.data,
-      list_documents: fxListDocs.data
-    });
-    const outcome = await run(`async () => {
-      const r = await codemode.skill.run("skills.lumenloop.stellar-ecosystem-digest", { subject: "RWA tokenization" });
-      let envelopeTrap = "";
-      try {
-        r.items; // payload read on the envelope — must throw an r.data.* pointer
-      } catch (e) {
-        envelopeTrap = String(e && e.message);
-      }
-      return {
-        ok: r.ok,
-        window: r.data.window,
-        softEmpty: r.data.softEmpty,
-        sectionsNonNull: [r.data.items, r.data.upcomingEvents].every((s) => s !== null),
-        itemCount: r.data.items === null ? null : r.data.items.length,
-        avDates: r.data.items === null
-          ? null
-          : r.data.items.filter((item) => item.type === "av").map((item) => item.date),
-        upcomingCount: r.data.upcomingEvents === null ? null : r.data.upcomingEvents.length,
-        calls: r.data.calls.map((c) => ({ op: c.op, ok: c.ok })),
-        envelopeTrap
-      };
-    }`);
+describe("skills are read-only at the real worker boundary (ADR-0012)", () => {
+  it("exposes codemode.skill.read and no codemode.skill.run", async () => {
+    const outcome = await run(`async () => ({
+      read: typeof codemode.skill.read,
+      run: typeof codemode.skill.run,
+      keys: Object.keys(codemode.skill)
+    })`);
     expect(outcome.ok).toBe(true);
-    if (outcome.ok) {
-      const parsed = JSON.parse(outcome.result.split(`\n${SOURCE_METADATA_MARKER}`)[0]!) as {
-        ok: boolean;
-        window: { dateStart: string; dateEnd: string };
-        softEmpty: boolean;
-        sectionsNonNull: boolean;
-        itemCount: number | null;
-        avDates: Array<string | null> | null;
-        upcomingCount: number | null;
-        calls: { op: string; ok: boolean }[];
-        envelopeTrap: string;
-      };
-      expect(parsed.ok).toBe(true);
-      expect(parsed.window.dateStart).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(parsed.window.dateEnd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(parsed.softEmpty).toBe(false);
-      expect(parsed.sectionsNonNull).toBe(true);
-      expect(parsed.itemCount).toBeGreaterThan(0);
-      expect(parsed.avDates).toEqual([null]);
-      expect(parsed.upcomingCount).toBeGreaterThan(0);
-      expect(parsed.calls.map((c) => c.op).sort()).toEqual([
-        "lumenloop.list_documents",
-        "lumenloop.search_content_semantic"
-      ]);
-      expect(parsed.calls.every((c) => c.ok)).toBe(true);
-      expect(parsed.envelopeTrap).toContain("r.data.items");
-      // The runner's calls reach the host ledger: one request each, both ended 200.
-      expect(outcome.sourceSummary).toEqual({
-        lumenloop: { calls: 2, attempts: 2, ok: 2, error: 0, softEmpty: 0, finalStatus: { "2xx": 2 } }
-      });
-    }
-  });
-
-  it("unknown runnable name fails AS DATA naming the runnable set + nearest suggestion (no fetch needed)", async () => {
-    const outcome = await run(`async () => {
-      const r = await codemode.skill.run("skills.lumenloop.stellar-ecosystem-diges", { subject: "RWA" });
-      const dataIsUndefined = r.data === undefined; // ok:false envelope — logs the [envelope] warning
-      return { ok: r.ok, message: r.error.message, dataIsUndefined };
-    }`);
-    expect(outcome.ok).toBe(true);
-    if (outcome.ok) {
-      const parsed = JSON.parse(outcome.result) as { ok: boolean; message: string; dataIsUndefined: boolean };
-      expect(parsed.ok).toBe(false);
-      expect(parsed.message).toContain('unknown runnable skill "skills.lumenloop.stellar-ecosystem-diges"');
-      expect(parsed.message).toContain("skills.lumenloop.stellar-ecosystem-digest");
-      expect(parsed.message).toContain('Did you mean "skills.lumenloop.stellar-ecosystem-digest"?');
-      expect(parsed.message).not.toContain("stellar-project-dossier");
-      expect(parsed.dataIsUndefined).toBe(true);
-    }
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(JSON.parse(outcome.result)).toEqual({ read: "function", run: "undefined", keys: ["read"] });
   });
 });
 

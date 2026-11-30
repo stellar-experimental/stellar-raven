@@ -27496,1968 +27496,6 @@
       }
     },
     {
-      "description": "Position a Stellar Community Fund (SCF) idea against prior submissions before applying, using LumenLoop's SCF data. Use when the user is preparing an SCF application, wants to find similar past proposals, check what's been funded in an area, or sharpen their SCF positioning.",
-      "id": "skills.lumenloop.scf-submission-radar",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "SCF Positioning Brief — <idea one-liner>",
-      "id": "skills.lumenloop.scf-submission-radar#file:reference/positioning-brief-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "f528afd9ba9771f32464ed4d2438556b1ec9ad7b",
-        "sha256": "730a0e7315260f800b1db65f7404f40b53ff1d02c325ce3767e77f859c1f5dcc",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/reference/positioning-brief-template.md"
-      }
-    },
-    {
-      "description": "Output: a positioning brief",
-      "id": "skills.lumenloop.scf-submission-radar#output-a-positioning-brief",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Output: a positioning brief",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "Pointers",
-      "id": "skills.lumenloop.scf-submission-radar#pointers",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pointers",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "Recipe",
-      "id": "skills.lumenloop.scf-submission-radar#recipe",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Recipe",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.scf-submission-radar#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "The tools you use",
-      "id": "skills.lumenloop.scf-submission-radar#the-tools-you-use",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The tools you use",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.scf-submission-radar#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example: \"on-chain invoice financing for SMEs\"",
-      "id": "skills.lumenloop.scf-submission-radar#worked-example-on-chain-invoice-financing-for-smes",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example: \"on-chain invoice financing for SMEs\"",
-        "sha": "d2d2cbfdb39bd05cff541a48f838ccde8febb704",
-        "sha256": "324eddf083cce670fd69eae75584c599d2f9571585c77715d40e4d75a63f0db8",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar/SKILL.md"
-      }
-    },
-    {
-      "description": "Go from a Stellar product idea to a build path: pick the right Stellar primitives, check ecosystem prior art via LumenLoop, and route to the relevant build skill (Soroban, SDK/dapp, assets, oracles). Use when the user wants to start building something on Stellar and needs orientation on approach and existing work.",
-      "id": "skills.lumenloop.stellar-builder-quickstart",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "Build plan template",
-      "id": "skills.lumenloop.stellar-builder-quickstart#file:reference/build-plan-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "b706d246427ef51d84a96b305415358be00224d4",
-        "sha256": "e87f082b6f2d4cf9bea57f6d21728f989cbdfc3243613de468c0a4ec976d9927",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/reference/build-plan-template.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.lumenloop.stellar-builder-quickstart#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "Read next",
-      "id": "skills.lumenloop.stellar-builder-quickstart#read-next",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Read next",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-builder-quickstart#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "The recipe",
-      "id": "skills.lumenloop.stellar-builder-quickstart#the-recipe",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The recipe",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-builder-quickstart#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example: \"an RWA tokenization marketplace on Stellar\"",
-      "id": "skills.lumenloop.stellar-builder-quickstart#worked-example-an-rwa-tokenization-marketplace-on-stellar",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example: \"an RWA tokenization marketplace on Stellar\"",
-        "sha": "5c19dfb87ca0777183cb15d17d731f8f7e50a2f9",
-        "sha256": "b5ab7b8010c03cea3ce24e22e2db708f7890b6d90b0e55d5589ffbc9712404f3",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart/SKILL.md"
-      }
-    },
-    {
-      "description": "Audit and enrich a draft (blog post, talking points, tweet, announcement) against the LumenLoop Stellar ecosystem data — resolve the projects you mention to their canonical names and X/@ handles, pull supporting facts and citations from indexed content, and flag wrong handles or unsupported claims. Use when the user shares draft copy about Stellar and wants project handles/names/facts checked, or asks to fact-check, enrich, or add citations and links to a post.",
-      "id": "skills.lumenloop.stellar-content-auditor",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "Content audit — output template",
-      "id": "skills.lumenloop.stellar-content-auditor#file:reference/audit-report-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "802a7bbff6cc32512c33219cc07776f6154f31cf",
-        "sha256": "f9c7b4bb3547401e893849759b18b423f320c5d83f2a8311b3203493186e3399",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/reference/audit-report-template.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.lumenloop.stellar-content-auditor#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "Pointers",
-      "id": "skills.lumenloop.stellar-content-auditor#pointers",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pointers",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-content-auditor#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "The audit workflow",
-      "id": "skills.lumenloop.stellar-content-auditor#the-audit-workflow",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The audit workflow",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-content-auditor#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example",
-      "id": "skills.lumenloop.stellar-content-auditor#worked-example",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example",
-        "sha": "1ed820e85fc582dc914d656f20871ecd112f9b87",
-        "sha256": "53cea348ce785cec09ebe1782c3fb2881fc9a5d475302d74808f5912f7fa4375",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor/SKILL.md"
-      }
-    },
-    {
-      "description": "Produce a dated, cited digest of recent Stellar ecosystem activity on a theme or named entity from LumenLoop's news, audio-video, event, and published research content. Use when the user asks what's new or recent or happening in an area of Stellar, or wants a roundup or newsletter-style summary.",
-      "id": "skills.lumenloop.stellar-ecosystem-digest",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "days": {
-            "default": 30,
-            "maximum": 90,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "perTypeLimit": {
-            "default": 5,
-            "maximum": 10,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "subject": {
-            "description": "Theme phrase (\"RWA tokenization\") or entity name (\"Soroswap\").",
-            "minLength": 1,
-            "type": "string"
-          },
-          "subjectType": {
-            "default": "theme",
-            "description": "theme = semantic search over content; entity = entity-mention lookup.",
-            "enum": [
-              "theme",
-              "entity"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "subject"
-        ],
-        "type": "object"
-      },
-      "kind": "skill",
-      "outputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "calls": {
-            "description": "Host-recorded constituent-call audit trail — attached by runSkill, never runner-authored.",
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "errorKind": {
-                  "enum": [
-                    "error",
-                    "soft-empty"
-                  ],
-                  "type": "string"
-                },
-                "ms": {
-                  "minimum": 0,
-                  "type": "number"
-                },
-                "ok": {
-                  "type": "boolean"
-                },
-                "op": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "op",
-                "ok",
-                "ms"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "counts": {
-            "additionalProperties": false,
-            "properties": {
-              "articles": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "av": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "events": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "research": {
-                "minimum": 0,
-                "type": "integer"
-              }
-            },
-            "required": [
-              "articles",
-              "av",
-              "events",
-              "research"
-            ],
-            "type": "object"
-          },
-          "items": {
-            "description": "Flat, url/id-deduped, date-desc; shape-stable across both modes. null ⇔ the call errored.",
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "date": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "summary": {
-                  "maxLength": 200,
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "type": {
-                  "enum": [
-                    "articles",
-                    "av",
-                    "events",
-                    "research"
-                  ],
-                  "type": "string"
-                },
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "type",
-                "title",
-                "url",
-                "date",
-                "summary"
-              ],
-              "type": "object"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "softEmpty": {
-            "description": "true ⇔ the window matched nothing — a quiet window, not a failure.",
-            "type": "boolean"
-          },
-          "subject": {
-            "type": "string"
-          },
-          "subjectType": {
-            "enum": [
-              "theme",
-              "entity"
-            ],
-            "type": "string"
-          },
-          "upcomingEvents": {
-            "description": "theme mode: null ⇔ that call errored; entity mode: always null (not attempted).",
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "startAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "title": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "title",
-                "url",
-                "startAt"
-              ],
-              "type": "object"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "window": {
-            "additionalProperties": false,
-            "description": "As-of framing, always present — answers must state the window they cover.",
-            "properties": {
-              "dateEnd": {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              },
-              "dateStart": {
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "dateStart",
-              "dateEnd"
-            ],
-            "type": "object"
-          }
-        },
-        "required": [
-          "subject",
-          "subjectType",
-          "window",
-          "items",
-          "counts",
-          "softEmpty",
-          "upcomingEvents",
-          "calls"
-        ],
-        "type": "object"
-      },
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "runnable": true,
-      "service": "skills",
-      "transport": {
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Entities to watch",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#entities-to-watch",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Entities to watch",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Events",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#events",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Events",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Digest output template",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#file:reference/digest-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "967d93bcee4b22d9f95489308c7dfcdf6f534c08",
-        "sha256": "b2bcad9a555d5aeb7803a41506089cf0100cbdc4eddd8704aedd6219cda83242",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/reference/digest-template.md"
-      }
-    },
-    {
-      "description": "News",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#news",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "News",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 1 — newest items per collection",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-1-newest-items-per-collection",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 1 — newest items per collection",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 2 — theme filter (semantic, dated)",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-2-theme-filter-semantic-dated",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 2 — theme filter (semantic, dated)",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 3 — entity focus",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-3-entity-focus",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 3 — entity focus",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 4 — quotes from talks",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-4-quotes-from-talks",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 4 — quotes from talks",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 5 — research library",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-5-research-library",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 5 — research library",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pass 6 — expand a flagged item",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pass-6-expand-a-flagged-item",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pass 6 — expand a flagged item",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Pointers",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#pointers",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pointers",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Quality rules",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#quality-rules",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Quality rules",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Research",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#research",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Research",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Talks & Video",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#talks-video",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Talks & Video",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "The pipeline",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#the-pipeline",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The pipeline",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example — \"What's new in Stellar RWA in the last 30 days?\"",
-      "id": "skills.lumenloop.stellar-ecosystem-digest#worked-example-what-s-new-in-stellar-rwa-in-the-last-30-days",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example — \"What's new in Stellar RWA in the last 30 days?\"",
-        "sha": "a70ae8defe31df6a81eebf0a37d6b5b6ede6368b",
-        "sha256": "99c0d4a751a014b710c2885e4b2b1a1aa19aaddf281519f971766cec99c3d8da",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest/SKILL.md"
-      }
-    },
-    {
-      "description": "Map a sector or topic of the Stellar ecosystem into a landscape of projects, categories, regions, and related content using the LumenLoop directory and semantic search. Use when the user asks to survey, map, or get an overview of an area of Stellar (e.g. 'what RWA projects exist', 'map Stellar DeFi', 'who is building wallets').",
-      "id": "skills.lumenloop.stellar-ecosystem-scout",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Landscape report template",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#file:reference/landscape-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "c1d0b9e6d65ed0907fb74891598558c64bbd5235",
-        "sha256": "19d6555f51efde0df98c1f6e07893c0e53be6731888b19b196a71adc73754969",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/reference/landscape-template.md"
-      }
-    },
-    {
-      "description": "Further reading",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#further-reading",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Further reading",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Output: the landscape",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#output-the-landscape",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Output: the landscape",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "The scouting recipe",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#the-scouting-recipe",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The scouting recipe",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example — mapping RWA / tokenization",
-      "id": "skills.lumenloop.stellar-ecosystem-scout#worked-example-mapping-rwa-tokenization",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example — mapping RWA / tokenization",
-        "sha": "ea71ba756e47ee6fdfac5460d61439adf9d928ca",
-        "sha256": "96830eed43e8985f6410893c46410aa9542e7fdc88d4e12cfa8df1980a8380cf",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout/SKILL.md"
-      }
-    },
-    {
-      "description": "Find the right existing Stellar project or tool to integrate — wallet, oracle, anchor, RWA issuer, DEX, indexer — via the LumenLoop directory and semantic search, then route to the matching build skill. Use when the user asks 'what should I use for X on Stellar' or needs to pick an ecosystem dependency to integrate.",
-      "id": "skills.lumenloop.stellar-integration-finder",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.lumenloop.stellar-integration-finder#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "Recipe",
-      "id": "skills.lumenloop.stellar-integration-finder#recipe",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Recipe",
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-integration-finder#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-integration-finder#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example: \"What oracle should I use to read prices on Stellar?\"",
-      "id": "skills.lumenloop.stellar-integration-finder#worked-example-what-oracle-should-i-use-to-read-prices-on-stellar",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example: \"What oracle should I use to read prices on Stellar?\"",
-        "sha": "e3222a11244670b0d775e1c7a6cad796d22c9d79",
-        "sha256": "6af265802089a6126958cb6cc7a04ad79394f6b3c4978fea5937cc49843e44b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder/SKILL.md"
-      }
-    },
-    {
-      "description": "Build a due-diligence profile of a single Stellar project from the LumenLoop directory — details, related content, talks, SCF history, and similar projects. Use when the user names a project and asks to vet, profile, research, or summarize it, or wants a dossier or background on a Stellar team.",
-      "id": "skills.lumenloop.stellar-project-dossier",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Project dossier template",
-      "id": "skills.lumenloop.stellar-project-dossier#file:reference/dossier-template.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "71fea1ee9121ae65b1805a55ab77540d79ed0ea2",
-        "sha256": "627d38959952d3e6d6fb3f79b78f857c001416efa146ca4b59c3616db1f7c81d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/reference/dossier-template.md"
-      }
-    },
-    {
-      "description": "Further reading",
-      "id": "skills.lumenloop.stellar-project-dossier#further-reading",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Further reading",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.lumenloop.stellar-project-dossier#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Output: the dossier",
-      "id": "skills.lumenloop.stellar-project-dossier#output-the-dossier",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Output: the dossier",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Related skills",
-      "id": "skills.lumenloop.stellar-project-dossier#related-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Related skills",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "The dossier pipeline (run in order)",
-      "id": "skills.lumenloop.stellar-project-dossier#the-dossier-pipeline-run-in-order",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "The dossier pipeline (run in order)",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.lumenloop.stellar-project-dossier#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Worked example: the \"lobstr\" dossier",
-      "id": "skills.lumenloop.stellar-project-dossier#worked-example-the-lobstr-dossier",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "d92c56bda17ab702d3202335cfe814d64e70e191",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Worked example: the \"lobstr\" dossier",
-        "sha": "e567240bff71d860713a6e0f3e35b53213ea2c50",
-        "sha256": "8bcbb1b3c1d551990a32c508181070fae699229b11ca2ad39777441b97e71040",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/lumenloop/lumenloop-skills/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier/SKILL.md"
-      }
-    },
-    {
-      "description": "Develop secure smart contracts using OpenZeppelin Contracts libraries. Use when users need to integrate OpenZeppelin library components — including token standards (ERC20, ERC721, ERC1155), access control (Ownable, AccessControl, AccessManager), security primitives (Pausable, ReentrancyGuard), governance (Governor, timelocks), or accounts (multisig, account abstraction) — into existing or new contracts. Covers pattern discovery from library source, CLI contract generators, and library-first integration. Supports Solidity, Cairo, Stylus, Stellar, and Sui Move.",
-      "id": "skills.openzeppelin-stellar.develop-secure-contracts",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "fcb637d6c561e06a53cd80b9edcabd3f6637b597",
-        "sha256": "f9b1b31e6da1e54d2f40159982b8d80198b9aa505b5ec3427677e8727b95ce28",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/develop-secure-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "CLI Generators",
-      "id": "skills.openzeppelin-stellar.develop-secure-contracts#cli-generators",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "CLI Generators",
-        "sha": "fcb637d6c561e06a53cd80b9edcabd3f6637b597",
-        "sha256": "f9b1b31e6da1e54d2f40159982b8d80198b9aa505b5ec3427677e8727b95ce28",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/develop-secure-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Core Workflow",
-      "id": "skills.openzeppelin-stellar.develop-secure-contracts#core-workflow",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Core Workflow",
-        "sha": "fcb637d6c561e06a53cd80b9edcabd3f6637b597",
-        "sha256": "f9b1b31e6da1e54d2f40159982b8d80198b9aa505b5ec3427677e8727b95ce28",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/develop-secure-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Pattern Discovery and Integration",
-      "id": "skills.openzeppelin-stellar.develop-secure-contracts#pattern-discovery-and-integration",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Pattern Discovery and Integration",
-        "sha": "fcb637d6c561e06a53cd80b9edcabd3f6637b597",
-        "sha256": "f9b1b31e6da1e54d2f40159982b8d80198b9aa505b5ec3427677e8727b95ce28",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/develop-secure-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Set up a Stellar/Soroban smart contract project with OpenZeppelin Contracts for Stellar. Use when users need to: (1) install Stellar CLI and Rust toolchain for Soroban, (2) create a new Soroban project, (3) add OpenZeppelin Stellar dependencies to Cargo.toml, or (4) understand Soroban import conventions and contract patterns for OpenZeppelin.",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Build & Test",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts#build-test",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Build & Test",
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Code Patterns",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts#code-patterns",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Code Patterns",
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "OpenZeppelin Dependencies",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts#openzeppelin-dependencies",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "OpenZeppelin Dependencies",
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Platform Notes",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts#platform-notes",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Platform Notes",
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Soroban/Stellar Development Setup",
-      "id": "skills.openzeppelin-stellar.setup-stellar-contracts#soroban-stellar-development-setup",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Soroban/Stellar Development Setup",
-        "sha": "a59e90780b566e44c3a92f15919530cde58ceba7",
-        "sha256": "86ab688baf8d47e06945c13a956fd2d4a4d8ca92474b1767d053fca575c0eb44",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Upgrade Stellar/Soroban smart contracts using OpenZeppelin's upgradeable module. Use when users need to: (1) make Soroban contracts upgradeable via native WASM replacement, (2) use Upgradeable or UpgradeableMigratable derive macros, (3) implement atomic upgrade-and-migrate patterns with an Upgrader contract, (4) ensure storage key compatibility across upgrades, or (5) test upgrade paths for Soroban contracts.",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Access Control",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts#access-control",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Access Control",
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Contents",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts#contents",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Contents",
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Soroban Upgrade Model",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts#soroban-upgrade-model",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Soroban Upgrade Model",
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Upgrade Safety",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts#upgrade-safety",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Upgrade Safety",
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
-      "description": "Using the OpenZeppelin Upgradeable Module",
-      "id": "skills.openzeppelin-stellar.upgrade-stellar-contracts#using-the-openzeppelin-upgradeable-module",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "f82d2d95880076cac83b8d3ee1bfe48defec0aff",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Using the OpenZeppelin Upgradeable Module",
-        "sha": "f2a1ca4974311b32ab8263d2645bb0ebe058a574",
-        "sha256": "80f565dbf623c2c0ca400c0591023f91ede9f314d487dabd255a449a83579b71",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts/SKILL.md"
-      }
-    },
-    {
       "description": "Agentic and machine-to-machine payments on Stellar. Covers x402 (HTTP 402 paid APIs through a facilitator, fee-sponsored clients; the guide configures OZ Channels) and MPP (Machine Payments Protocol) in both Charge mode (per-request SAC) and Session mode (channel-backed off-chain commits, high-frequency; formerly called Channel mode). Defaults to USDC (SEP-41 SAC) on `stellar:testnet`/`stellar:pubnet` (CAIP-2). Use when selling a paid API to AI agents, building an x402 client, or designing a payment-channel architecture for high-frequency agent traffic.",
       "id": "skills.stellar-dev.agentic-payments",
       "inputSchema": null,
@@ -29465,7 +27503,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -29484,7 +27522,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29504,7 +27542,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29524,7 +27562,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29545,7 +27583,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29566,7 +27604,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29587,7 +27625,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29608,7 +27646,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29629,7 +27667,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -29648,7 +27686,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29669,7 +27707,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29690,7 +27728,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29710,7 +27748,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29731,7 +27769,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29752,7 +27790,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29773,7 +27811,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29794,7 +27832,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29815,7 +27853,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29836,7 +27874,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29857,7 +27895,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29878,7 +27916,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29899,7 +27937,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29920,7 +27958,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -29939,7 +27977,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29959,7 +27997,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29979,7 +28017,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -29999,7 +28037,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30020,7 +28058,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30041,7 +28079,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30062,7 +28100,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30087,7 +28125,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -30106,7 +28144,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30126,7 +28164,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30146,7 +28184,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30166,7 +28204,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30186,7 +28224,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30207,7 +28245,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30228,7 +28266,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30249,7 +28287,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30270,7 +28308,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30291,7 +28329,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30312,7 +28350,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30333,7 +28371,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30354,7 +28392,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30375,7 +28413,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30399,7 +28437,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -30418,7 +28456,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30439,7 +28477,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30459,7 +28497,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30480,7 +28518,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30501,7 +28539,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30522,7 +28560,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30543,7 +28581,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30564,7 +28602,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30585,7 +28623,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30606,7 +28644,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30630,7 +28668,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -30649,7 +28687,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30670,7 +28708,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30691,7 +28729,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30712,7 +28750,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30733,7 +28771,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30753,7 +28791,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30773,7 +28811,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30793,7 +28831,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30814,7 +28852,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30835,7 +28873,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30856,7 +28894,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30877,7 +28915,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30898,7 +28936,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30919,7 +28957,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30943,7 +28981,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -30962,7 +29000,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -30982,7 +29020,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31002,7 +29040,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31023,7 +29061,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31044,7 +29082,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31065,7 +29103,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31086,7 +29124,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31107,7 +29145,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31128,7 +29166,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31149,7 +29187,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31170,7 +29208,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31191,7 +29229,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "service": "skills",
@@ -31210,7 +29248,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31231,7 +29269,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31252,7 +29290,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31273,7 +29311,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31294,7 +29332,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31315,7 +29353,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31336,7 +29374,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31357,7 +29395,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31378,7 +29416,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31399,7 +29437,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31420,7 +29458,7 @@
       "outputSchema": null,
       "provenance": {
         "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-27T22:04:23Z",
+        "fetchedAt": "2026-11-30T18:30:31Z",
         "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
       },
       "searchable": false,
@@ -31431,944 +29469,6 @@
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
         "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
-      }
-    },
-    {
-      "description": "Scouts the Stellar ecosystem before you build. Validates ideas against existing projects, matches open SCF-funded RFPs, drafts SCF pitches, finds audit firms, compares RFPs, recommends Soroban SDK skills, and cites primary sources (audits, SEPs, papers). Use whenever someone asks what to build on Stellar, vets an idea, preps an SCF grant application or hackathon entry, needs an auditor, or needs prior-art / security findings on a Soroban protocol.",
-      "id": "skills.stellar-light.stellar-scout",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Attribution",
-      "id": "skills.stellar-light.stellar-scout#attribution",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Attribution",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Companion skills",
-      "id": "skills.stellar-light.stellar-scout#companion-skills",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Companion skills",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Data freshness",
-      "id": "skills.stellar-light.stellar-scout#data-freshness",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Data freshness",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Evidence floor",
-      "id": "skills.stellar-light.stellar-scout#evidence-floor",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Evidence floor",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Stellar Scout",
-      "id": "skills.stellar-light.stellar-scout#file:README.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "040e74261a8e7afab51fc1b83c9ec238231025ec",
-        "sha256": "08d724ae0024ea81fabcd50ffc6f7159d3a255309867a8e6b705d9bf1d4e38e2",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/README.md"
-      }
-    },
-    {
-      "description": "Stellar Scout: API reference",
-      "id": "skills.stellar-light.stellar-scout#file:references/api-reference.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "f745588ad92c03b943328bf08de03dda26f31ff5",
-        "sha256": "59b1578c5cb655e9bc0a3752209e9a614721c4169ba9b9a3a89038042f43fb29",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/references/api-reference.md"
-      }
-    },
-    {
-      "description": "Stellar Scout: Worked example sessions",
-      "id": "skills.stellar-light.stellar-scout#file:references/examples.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "8de48f6db29bf53a1ebd5eed88f549e727586c0c",
-        "sha256": "98ef217702f85f7f23b82150eed9a403e12c1cc5b154cb21f1f242e7fa8d0676",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/references/examples.md"
-      }
-    },
-    {
-      "description": "Key endpoints (quick reference)",
-      "id": "skills.stellar-light.stellar-scout#key-endpoints-quick-reference",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Key endpoints (quick reference)",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Known integration partners",
-      "id": "skills.stellar-light.stellar-scout#known-integration-partners",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Known integration partners",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Limitations",
-      "id": "skills.stellar-light.stellar-scout#limitations",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Limitations",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Output contract",
-      "id": "skills.stellar-light.stellar-scout#output-contract",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Output contract",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "References (load these on demand)",
-      "id": "skills.stellar-light.stellar-scout#references-load-these-on-demand",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "References (load these on demand)",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Specialized workflows",
-      "id": "skills.stellar-light.stellar-scout#specialized-workflows",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Specialized workflows",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Stellar-native topic clusters",
-      "id": "skills.stellar-light.stellar-scout#stellar-native-topic-clusters",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Stellar-native topic clusters",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Two modes",
-      "id": "skills.stellar-light.stellar-scout#two-modes",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Two modes",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "When to use this skill",
-      "id": "skills.stellar-light.stellar-scout#when-to-use-this-skill",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "2527e7b2ff19a03857d7cf066cf68d1d9c33cc06",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "When to use this skill",
-        "sha": "87bf6c671b0684342bc2686b4227a4e7f415bc74",
-        "sha256": "9ab2f4c985d511d6037d8910d489e991d8feb36e46420e52d24a9b1f070d0c1d",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Stellar-Light/stellar-scout/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06/SKILL.md"
-      }
-    },
-    {
-      "description": "Escrow-as-a-service integration for single-release and multi-release escrows, milestone releases, dispute handling, and the provider REST API, React SDK, or Blocks UI.",
-      "id": "skills.trustless-work.trustless-work-dev",
-      "inputSchema": null,
-      "kind": "skill",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "service": "skills",
-      "transport": {
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "API Base URLs",
-      "id": "skills.trustless-work.trustless-work-dev#api-base-urls",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "API Base URLs",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "Common Transaction Flow",
-      "id": "skills.trustless-work.trustless-work-dev#common-transaction-flow",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Common Transaction Flow",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "Trustless Work Constitution",
-      "id": "skills.trustless-work.trustless-work-dev#file:constitution.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "d474a89006c2e967b3209732db96497597fb39ff",
-        "sha256": "fef3ca569af7f4b536abf801dcfeb39855cd48840b916c933710b0fd75485a83",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/constitution.md"
-      }
-    },
-    {
-      "description": "Core Concepts",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/core-concepts.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "c58ebf929feb9cee73ba18420269e314c07cb809",
-        "sha256": "76237e14c0a782eabec852efb2d086956acb23077508860b5953eb24301199d2",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/core-concepts.md"
-      }
-    },
-    {
-      "description": "Multi-Release Escrow",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/multi-release-escrow.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "367ab6c86d4ece8fa92a44e420e7b19ab4dcc635",
-        "sha256": "46fb48714f0e40b560cc79c7ec732ea94f84652eccdea5e4e8471c213ed0b723",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/multi-release-escrow.md"
-      }
-    },
-    {
-      "description": "Single-Release Escrow",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/single-release-escrow.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "7996e0efc40acd334c8f25f4c9fa9a517c9efbaa",
-        "sha256": "4802a2e23ac47f94523488ffce3d63e46acfa724ae1458fed7e5415635a3eb52",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/single-release-escrow.md"
-      }
-    },
-    {
-      "description": "Trustlines",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/trustlines.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "cc7561007f66cb30c617bb7562e278d0ef9440a5",
-        "sha256": "9a0df912a88e686ae3fc9bd71e163ee9c76ef55dab4ad6fd3289625bf9785305",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/trustlines.md"
-      }
-    },
-    {
-      "description": "TypeScript Types Reference",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/types.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "f6435c685b75223bd5da3ca8d038d3b681ce76bb",
-        "sha256": "45cb13a6e6136f38fbe90cb5dc5f785211f70fabff73dee369309389635e115b",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/types.md"
-      }
-    },
-    {
-      "description": "Core API v2 — Concepts",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/v2/core-concepts.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "6e976055ab07cd6f2c214134227e2c59a9dc7cc8",
-        "sha256": "1d248819f60320c20dbf3f96fda218e24286f433676af4dbd68f4b922ae4a507",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/v2/core-concepts.md"
-      }
-    },
-    {
-      "description": "Core API v2 — Multi-Release Escrow",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/v2/multi-release.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "cf1931267b3e7c9563e86c33b4bc6b68e02859bd",
-        "sha256": "2e9ada5d1da87683c7d44cb0676dc295fd1a24b2cd34477a46b95dbeb1440513",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/v2/multi-release.md"
-      }
-    },
-    {
-      "description": "Core API v2 — Single-Release Escrow",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/api/v2/single-release.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "e11f3454fd59b9753925c1636e4128c8226a6d49",
-        "sha256": "e59a27b2820f73f5b00446819f9290c6d9870805a4e610b9284902ff73a18806",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/api/v2/single-release.md"
-      }
-    },
-    {
-      "description": "Blocks Components",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/blocks/components.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "009192bfec5016161a249d3f6fb827ed1cd5c65b",
-        "sha256": "d8414be479bd082d3a6073eb676796596a22f8a061f164f7ec3bc9fbc6f7fe66",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/blocks/components.md"
-      }
-    },
-    {
-      "description": "Blocks TanStack Query Hooks",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/blocks/hooks.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "4dd5daa072370597eefca5dc69ace0a36c364086",
-        "sha256": "744486f801d785227ef6b7fa48e9c2bbf834ae4650204e79e3595b9dcbd7a4b0",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/blocks/hooks.md"
-      }
-    },
-    {
-      "description": "Blocks SDK Introduction",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/blocks/introduction.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "ac8a16e207829c405147468c29f66c70e2276431",
-        "sha256": "9deb222da6da4f9cb14c2c8e0fde84ea1a6258769a11daa5d0b70cc4f70a1b86",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/blocks/introduction.md"
-      }
-    },
-    {
-      "description": "Blocks Providers",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/blocks/providers.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "e35600b2e828f88195175859e3455b6a842c54de",
-        "sha256": "723b0fa62acc27b2b1de942a30ecde575bbce9d4a6be4f916475863db1459e82",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/blocks/providers.md"
-      }
-    },
-    {
-      "description": "Vibe Coding Guide",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/blocks/vibe-coding.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "b07cc71eac9ef9ec01d99cafdac32cafc365a2c0",
-        "sha256": "1ead4dc17dc2d3a1e0a164d3917a343a4244b695173ab61638e74a03c6ddf481",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/blocks/vibe-coding.md"
-      }
-    },
-    {
-      "description": "JavaScript SDK v2 — @trustless-work/escrow-js",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/js-sdk/js-sdk.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "df1a280aa080a529f963539b21cccc5572071512",
-        "sha256": "5f95c92a21f7b60ffe9309dca1d29bb7a26f2de7e5493d2c45422a9bdc417926",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/js-sdk/js-sdk.md"
-      }
-    },
-    {
-      "description": "Trustless Work V1 — Protocol Profile",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/protocol/v1.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "2d3efe8c90993c41067b90b4292b47737d78bd85",
-        "sha256": "7b84dc1b68f7d86793e342d65f5d1414f8d8ba45bfedbda517c820e529f2d10a",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/protocol/v1.md"
-      }
-    },
-    {
-      "description": "Trustless Work V2 — Protocol Profile (BETA)",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/protocol/v2.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "0c79c9fe899c94709b43f99352da41deda6e5b9d",
-        "sha256": "39d914762feb44e9887c915135d7089696ef334d0dcc08541fd3b1f3617d9308",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/protocol/v2.md"
-      }
-    },
-    {
-      "description": "React SDK Hooks Reference",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/react-sdk/hooks-reference.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "734a4b810df12b46be542c7b219a8bfe1e983acb",
-        "sha256": "8c5e1ce663e89e5cacad9d4ea04855215ac305561ad7eb5fb1c65116c7abfcf4",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/react-sdk/hooks-reference.md"
-      }
-    },
-    {
-      "description": "React SDK",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/react-sdk/react-sdk.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "f8737e1737b350a8e457106fb06d891a2b6d482a",
-        "sha256": "71f69fa0f51ba37d4ecc6db105bbc5c83759330bba2be7ee8b45c80749ad5b2b",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/react-sdk/react-sdk.md"
-      }
-    },
-    {
-      "description": "React SDK v2 — @trustless-work/escrow 5.x",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/react-sdk/v2/react-sdk.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "832ab4e8c03e1e8f92427876b9a857a55850e0e9",
-        "sha256": "e8cc4d5e0c78ecf03234f568d3176901d81950ac042962679dc0577ad2aa1d5c",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/react-sdk/v2/react-sdk.md"
-      }
-    },
-    {
-      "description": "Vibe Coding Guide",
-      "id": "skills.trustless-work.trustless-work-dev#file:skills/react-sdk/vibe-coding.md",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "sha": "c7971194f6cd28638c1c050b207b6e8e8bee7e12",
-        "sha256": "5e1699421e70e6b4be12cc39ce8a2b6af8b030bc6f49f3d1c73c3d294bf2c47b",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/skills/react-sdk/vibe-coding.md"
-      }
-    },
-    {
-      "description": "Gotchas",
-      "id": "skills.trustless-work.trustless-work-dev#gotchas",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Gotchas",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "MCP Integration",
-      "id": "skills.trustless-work.trustless-work-dev#mcp-integration",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "MCP Integration",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "Quick Start",
-      "id": "skills.trustless-work.trustless-work-dev#quick-start",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Quick Start",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "Reference Files",
-      "id": "skills.trustless-work.trustless-work-dev#reference-files",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Reference Files",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
-      }
-    },
-    {
-      "description": "Resources",
-      "id": "skills.trustless-work.trustless-work-dev#resources",
-      "inputSchema": null,
-      "kind": "skill-section",
-      "outputSchema": null,
-      "provenance": {
-        "commit": "80e2467f34041b9f70e66d6c2f567fc76ba9b1bb",
-        "fetchedAt": "2026-11-27T22:04:23Z",
-        "source": "https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb"
-      },
-      "searchable": false,
-      "service": "skills",
-      "transport": {
-        "section": "Resources",
-        "sha": "4bb65f75e2523a3659be76a20f7904c06f0b65d6",
-        "sha256": "85a168e882dac2abafee4352aa36450ad0e2ce5b48c55c88465d478556ffa045",
-        "type": "file",
-        "url": "https://raw.githubusercontent.com/Trustless-Work/trustlesswork-skill/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev/SKILL.md"
       }
     },
     {
@@ -32564,12 +29664,14 @@
         "keys",
         "archive",
         "provide",
+        "multi",
         "factor",
         "bridge",
         "key",
         "direct",
         "receiver",
         "deletes",
+        "draft",
         "download",
         "instructions",
         "export",
@@ -32786,6 +29888,7 @@
         "admin",
         "deploy",
         "within",
+        "integrate",
         "vs",
         "creating",
         "key",
@@ -34232,6 +31335,7 @@
         "modes",
         "ports",
         "commands",
+        "service",
         "options",
         "cloud",
         "deployment",
@@ -34469,6 +31573,7 @@
         "cost",
         "efficiency",
         "choose",
+        "right",
         "use",
         "migrate",
         "structures",
@@ -34757,6 +31862,7 @@
         "connect",
         "testnet",
         "enable",
+        "integrate",
         "react",
         "prompt",
         "sign",
@@ -35162,6 +32268,6 @@
       }
     }
   ],
-  "generatedAt": "2026-11-27T22:04:23Z",
+  "generatedAt": "2026-11-30T18:30:31Z",
   "version": 1
 }

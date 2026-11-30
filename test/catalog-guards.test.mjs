@@ -1,5 +1,5 @@
 /**
- * Builder drift-guard tests for runnable-skill attachment (scripts/build-catalog.mjs).
+ * Builder drift-guard tests for exposure and emitted-text guards (scripts/build-catalog.mjs).
  * Plain .test.mjs because tsconfig excludes plain JS scripts; build-catalog.mjs is main-guarded.
  */
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  attachRunnableSkills,
   assertNoNonExposedRefs,
   assertBuildAuthorityIdsResolve,
   assertScoutExclusionsResolve,
@@ -17,12 +16,11 @@ import {
 } from "../scripts/build-catalog.mjs";
 import { extractRoutingExclusions, extractRoutingPhrases } from "../src/catalog/extract-routing-phrases.ts";
 import { extractKeywords } from "../src/catalog/extract-keywords.ts";
-import { RUNNERS } from "../src/skills/runners/index.ts";
 import { rewriteScoutRefs, scoutRefRewrites } from "../scripts/description-notes.mjs";
-import { NON_EXPOSED_SCOUT_OP_NAMES } from "../scripts/exposure.mjs";
+import { NON_EXPOSED_SCOUT_OP_NAMES, scrubNonExposedRefs } from "../scripts/exposure.mjs";
+import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DIGEST = "skills.lumenloop.stellar-ecosystem-digest";
 const MANIFEST_ENTRIES = JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8")).entries;
 const SCOUT_INVENTORY = JSON.parse(readFileSync(join(ROOT, "inventory", "stellar-light.json"), "utf8"));
 const ORIGINAL_SCOUT = buildScout(SCOUT_INVENTORY);
@@ -117,51 +115,6 @@ describe("Scout exposure data matches the source contract", () => {
   });
 });
 
-/** Committed manifest entries with runnable schemas cleared, matching pre-attach builder input. */
-function preAttachEntries() {
-  return MANIFEST_ENTRIES.map((entry) => {
-    if (entry.runnable !== true) return entry;
-    const { runnable: _runnable, ...rest } = entry;
-    return { ...rest, inputSchema: null, outputSchema: null };
-  });
-}
-
-describe("attachRunnableSkills — fail-loud drift guards (design §5)", () => {
-  it("re-attaches the committed state from the pre-attach shape (round trip)", () => {
-    const attached = attachRunnableSkills(preAttachEntries(), RUNNERS);
-    for (const [id, runner] of Object.entries(RUNNERS)) {
-      const entry = attached.find((e) => e.id === id);
-      expect(entry.runnable).toBe(true);
-      expect(entry.inputSchema).toEqual(runner.inputSchema);
-      expect(entry.outputSchema).toEqual(runner.outputSchema);
-    }
-    // Non-registry entries pass through untouched (same object identity).
-    const untouched = preAttachEntries().filter((e) => !RUNNERS[e.id]);
-    expect(attached.filter((e) => !RUNNERS[e.id]).length).toBe(untouched.length);
-  });
-
-  it("throws when a registry key has no emitted skill entry (renamed/retired skill)", () => {
-    const withoutSkill = preAttachEntries().filter((e) => e.id !== DIGEST);
-    expect(() => attachRunnableSkills(withoutSkill, RUNNERS)).toThrow(
-      /matched no emitted skill entry/
-    );
-  });
-
-  it("throws when a registry key resolves to a non-skill entry", () => {
-    const registry = { "lumenloop.get_project": RUNNERS[DIGEST] };
-    expect(() => attachRunnableSkills(preAttachEntries(), registry)).toThrow(
-      /matched no emitted skill entry/
-    );
-  });
-
-  it("throws when a declared op resolves to no emitted operation entry (upstream retirement)", () => {
-    const withoutOp = preAttachEntries().filter((e) => e.id !== "lumenloop.search_content_semantic");
-    expect(() => attachRunnableSkills(withoutOp, RUNNERS)).toThrow(
-      /declares op "lumenloop\.search_content_semantic" which resolves to no emitted operation entry/
-    );
-  });
-});
-
 describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", () => {
   const textFields = {
     description: (text) => text,
@@ -173,7 +126,7 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
 
   for (const [field, value] of Object.entries(textFields)) {
     it.each(["reviewSubmission", "getRwaAssets"])(`rejects bare %s in ${field}`, (name) => {
-      const entry = preAttachEntries().find((entry) => entry.id === "scout.searchProjects");
+      const entry = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.searchProjects");
       expect(() => assertNoNonExposedRefs([{ ...entry, [field]: value(`Use ${name} here.`) }]))
         .toThrow(/ADR-0003 leak/);
     });
@@ -183,50 +136,16 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
     const text = "See GET /api/hackathons/review before you apply.";
     const description = rewriteScoutRefs(text, scoutRefRewrites(SCOUT_INVENTORY.openapi));
     expect(description).toBe(text);
-    const entry = preAttachEntries().find((entry) => entry.id === "scout.getHackathons");
+    const entry = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.getHackathons");
     expect(() => assertNoNonExposedRefs([{ ...entry, description }])).toThrow(/ADR-0003 leak/);
   });
 
-  it.each(["inputSchema", "outputSchema"])("rejects a bare excluded name in runnable %s", (field) => {
-    const entry = attachRunnableSkills(preAttachEntries(), RUNNERS).find((entry) => entry.id === DIGEST);
-    expect(() => assertNoNonExposedRefs([{ ...entry, [field]: { description: "Use reviewSubmission." } }]))
-      .toThrow(/ADR-0003 leak/);
+  it("passes on the committed entries (the build's own steady state)", () => {
+    expect(() => assertNoNonExposedRefs(MANIFEST_ENTRIES)).not.toThrow();
   });
 
-  it("passes on the real attached entries (the build's own steady state)", () => {
-    expect(() => assertNoNonExposedRefs(attachRunnableSkills(preAttachEntries(), RUNNERS))).not.toThrow();
-  });
-
-  it("a planted non-exposed op reference inside a runnable inputSchema description trips the build", () => {
-    const planted = attachRunnableSkills(preAttachEntries(), RUNNERS).map((entry) => {
-      if (entry.id !== DIGEST) return entry;
-      return {
-        ...entry,
-        inputSchema: {
-          ...entry.inputSchema,
-          description: "if ambiguous, fall back to scout.submitFeedback"
-        }
-      };
-    });
-    expect(() => assertNoNonExposedRefs(planted)).toThrow(/ADR-0003 leak/);
-  });
-
-  it("a planted excluded lumenloop tool name inside a runnable outputSchema description trips it too", () => {
-    const planted = attachRunnableSkills(preAttachEntries(), RUNNERS).map((entry) => {
-      if (entry.id !== DIGEST) return entry;
-      return {
-        ...entry,
-        outputSchema: {
-          ...entry.outputSchema,
-          description: "escalate via request_research when coverage is thin"
-        }
-      };
-    });
-    expect(() => assertNoNonExposedRefs(planted)).toThrow(/ADR-0003 leak/);
-  });
-
-  it("a planted non-exposed op inside a non-runnable operation inputSchema trips the build", () => {
-    const planted = preAttachEntries().map((entry) =>
+  it("a planted non-exposed op inside an operation inputSchema trips the build", () => {
+    const planted = MANIFEST_ENTRIES.map((entry) =>
       entry.id === "scout.searchProjects"
         ? {
             ...entry,
@@ -240,8 +159,8 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
     expect(() => assertNoNonExposedRefs(planted)).toThrow(/ADR-0003 leak/);
   });
 
-  it("a planted excluded path inside a non-runnable operation outputSchema trips the build", () => {
-    const planted = preAttachEntries().map((entry) =>
+  it("a planted excluded path inside an operation outputSchema trips the build", () => {
+    const planted = MANIFEST_ENTRIES.map((entry) =>
       entry.id === "scout.searchProjects"
         ? {
             ...entry,
@@ -256,10 +175,58 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
   });
 
   it("scrubs excluded endpoint prose from the generated operation schemas", () => {
-    const projects = preAttachEntries().find((entry) => entry.id === "scout.searchProjects");
+    const projects = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.searchProjects");
     const schema = JSON.stringify(projects.outputSchema);
     expect(schema).not.toContain("POST /api/feedback");
     expect(schema).toContain("Aggregated nightly from upstream feedback vote kinds.");
+  });
+});
+
+describe("retired qualified skill ids are non-exposed references on every guard path (ADR-0012)", () => {
+  // The twelve skills that left the catalog when Raven pinned only the SDF skills.
+  const RETIRED_QUALIFIED_SKILL_IDS = [
+    "skills.lumenloop.scf-submission-radar",
+    "skills.lumenloop.stellar-builder-quickstart",
+    "skills.lumenloop.stellar-content-auditor",
+    "skills.lumenloop.stellar-ecosystem-digest",
+    "skills.lumenloop.stellar-ecosystem-scout",
+    "skills.lumenloop.stellar-integration-finder",
+    "skills.lumenloop.stellar-project-dossier",
+    "skills.openzeppelin-stellar.develop-secure-contracts",
+    "skills.openzeppelin-stellar.setup-stellar-contracts",
+    "skills.openzeppelin-stellar.upgrade-stellar-contracts",
+    "skills.stellar-light.stellar-scout",
+    "skills.trustless-work.trustless-work-dev"
+  ];
+  const skillEntry = MANIFEST_ENTRIES.find((entry) => entry.kind === "skill");
+
+  it.each(
+    RETIRED_QUALIFIED_SKILL_IDS.flatMap((id) => [id, `${id}#when-to-use-this-skill`, `${id}#file:reference/api.md`])
+  )("rejects and scrubs %s", (reference) => {
+    expect(() =>
+      assertNoNonExposedRefs([{ ...skillEntry, description: `Read ${reference} first.` }])
+    ).toThrow(/retired-skill reference/);
+    expect(() => assertNoNonExposedRefsInText(`Read \`${reference}\` first.`, "emitted prose"))
+      .toThrow(/retired-skill reference/);
+    expect(
+      scrubNonExposedRefs(["- Keep this item.", `- Read \`${reference}\` first.`, "- Keep the last item."].join("\n"), "list fixture")
+    ).toBe(["- Keep this item.", "- Keep the last item."].join("\n"));
+    // Outside a list item the scrub cannot remove the reference, so the read or build stops.
+    expect(() => scrubNonExposedRefs(`Read ${reference} first.`, "prose fixture"))
+      .toThrow(/Non-exposed skill reference survives/);
+  });
+
+  it("leaves a publisher name and every exposed skill id alone", () => {
+    const prose =
+      "OpenZeppelin, Lumenloop, Stellar Light, and Trustless Work publish skills. " +
+      "See openzeppelin-stellar releases, lumenloop.com, and ecosystem-skills/skills/lumenloop/.";
+    const exposedIds = MANIFEST_ENTRIES.filter((entry) => entry.kind !== "operation").map((entry) => entry.id);
+    expect(exposedIds.length).toBeGreaterThan(0);
+    for (const text of [prose, ...exposedIds]) {
+      expect(() => assertNoNonExposedRefsInText(text, "emitted prose"), text).not.toThrow();
+      expect(scrubNonExposedRefs(`- ${text}`, "list fixture"), text).toBe(`- ${text}`);
+    }
+    expect(() => assertNoNonExposedRefs([{ ...skillEntry, description: prose }])).not.toThrow();
   });
 });
 
@@ -425,7 +392,7 @@ describe("Keyword raw sources follow ADR-0003 before extraction", () => {
   ])("accepts legitimate prose %s in keywords", (text) => {
     const keywords = guardedExtractKeywords(text);
     expect(keywords.length).toBeGreaterThan(0);
-    const entry = preAttachEntries().find((entry) => entry.id === "scout.searchProjects");
+    const entry = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.searchProjects");
     expect(() => assertNoNonExposedRefs([{ ...entry, keywords }])).not.toThrow();
   });
 });

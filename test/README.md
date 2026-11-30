@@ -26,7 +26,7 @@ The table names groups, not every file; unlisted tests belong to the nearest gro
 | `oauth-origins*`, `hosts*` | Per-origin OAuth providers, the native-callback allowlist, and host routing |
 | `server*`, `mcp-*`, `observability*`, `site-lazy-counts*` | MCP contracts, operator keys, request events, and page initialization |
 | `demo*` | Page contracts and extracted page functions |
-| `skill*`, `pinned-source-shape*` | Pinned content, section reads, source integrity, exposure, and runner contracts |
+| `skill*`, `pinned-source-shape*` | Pinned content, section reads, source integrity, and exposure |
 | `model-family*` | The launch-line model resolver, with hand-written catalog fixtures (no host cache is read) |
 | `model-call-billing*` | The subscriptions-first guard: no code file, skill document or workflow outside the listed exceptions names a provider endpoint, AI Gateway token, Workers AI call, Playground chat route or AI SDK import (`eval/EVALS.md`, "Model-call billing") |
 | `qa-*`, `re-judge*`, `gate-evidence*`, `diagnostic-rejudge-source*` | Evaluation evidence, grading, lifecycle, budgets, identity checks, and saved-answer grading |

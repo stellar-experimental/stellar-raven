@@ -2,7 +2,7 @@
 
 # Stellar/Soroban ecosystem skills — index
 
-Directory of **21 agent skills** across **5 sources** · pinned 2026-11-27T22:04:23Z. Bodies are NOT vendored here: each row links to the upstream file at the commit pinned in [`MANIFEST.json`](./MANIFEST.json), which is what this server fetches and hash-verifies at read time.
+Directory of **8 agent skills** across **1 sources** · pinned 2026-11-30T18:30:31Z. Bodies are NOT vendored here: each row links to the upstream file at the commit pinned in [`MANIFEST.json`](./MANIFEST.json), which is what this server fetches and hash-verifies at read time.
 
 The **What it does** column is host-owned discovery text. Exact-ID overrides in `scripts/description-notes.mjs` can narrow upstream frontmatter for routing. They do not modify pinned source bytes. `codemode.skill.read` still applies its existing exposure scrub.
 
@@ -10,44 +10,21 @@ The **What it does** column is host-owned discovery text. Exact-ID overrides in 
 
 | Source | Origin | Pinned | Skills |
 | --- | --- | --- | --- |
-| `lumenloop` | [`lumenloop/lumenloop-skills`](https://github.com/lumenloop/lumenloop-skills) `skills/` | [`d92c56bda17a`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills) | 8 |
-| `openzeppelin-stellar` | [`OpenZeppelin/openzeppelin-skills`](https://github.com/OpenZeppelin/openzeppelin-skills) `skills/` | [`f82d2d958800`](https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills) | 3 |
 | `stellar-dev` | [`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill) `skills/` | [`9098e8ba24de`](https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills) | 8 |
-| `stellar-light` | [`Stellar-Light/stellar-scout`](https://github.com/Stellar-Light/stellar-scout) (root) | [`2527e7b2ff19`](https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06) | 1 |
-| `trustless-work` | [`Trustless-Work/trustlesswork-skill`](https://github.com/Trustless-Work/trustlesswork-skill) (skill dirs at root) | [`80e2467f3404`](https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb) | 1 |
 
 _Every source is public GitHub, pinned to a full commit SHA (independently verifiable); each source's upstream LICENSE/NOTICE file NAMES are recorded in `MANIFEST.json` as provenance — those files are not fetched, copied, or served (see `THIRD-PARTY-NOTICES.md` at the repo root)._
 
-## Ecosystem research & routing
-
-_Stellar-ecosystem analyst skills — survey/map a sector, profile a project, digest recent activity, position an SCF idea, audit content, find an integration, or scout prior art. The richest playbooks in the catalog: multi-step gather routines an LLM runs via `execute` over the lumenloop and scout adapters._
-
-| Skill | Source | Size | What it does |
-| --- | --- | --- | --- |
-| [`stellar-ecosystem-scout`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-scout) | `lumenloop` | 13 KB | Map a sector or topic of the Stellar ecosystem into a landscape of projects, categories, regions, and related content using the LumenLoop directory and semantic search. Use when the user asks to survey, map, or get an overview of an area of Stellar (e.g. 'what RWA projects exist', 'map Stellar DeFi', 'who is building wallets'). |
-| [`stellar-ecosystem-digest`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-ecosystem-digest) | `lumenloop` | 13 KB | Produce a dated, cited digest of recent Stellar ecosystem activity on a theme or named entity from LumenLoop's news, audio-video, event, and published research content. Use when the user asks what's new or recent or happening in an area of Stellar, or wants a roundup or newsletter-style summary. |
-| [`stellar-project-dossier`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-project-dossier) | `lumenloop` | 13 KB | Build a due-diligence profile of a single Stellar project from the LumenLoop directory — details, related content, talks, SCF history, and similar projects. Use when the user names a project and asks to vet, profile, research, or summarize it, or wants a dossier or background on a Stellar team. |
-| [`stellar-integration-finder`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-integration-finder) | `lumenloop` | 10 KB | Find the right existing Stellar project or tool to integrate — wallet, oracle, anchor, RWA issuer, DEX, indexer — via the LumenLoop directory and semantic search, then route to the matching build skill. Use when the user asks 'what should I use for X on Stellar' or needs to pick an ecosystem dependency to integrate. |
-| [`scf-submission-radar`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/scf-submission-radar) | `lumenloop` | 10 KB | Position a Stellar Community Fund (SCF) idea against prior submissions before applying, using LumenLoop's SCF data. Use when the user is preparing an SCF application, wants to find similar past proposals, check what's been funded in an area, or sharpen their SCF positioning. |
-| [`stellar-content-auditor`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-content-auditor) | `lumenloop` | 8 KB | Audit and enrich a draft (blog post, talking points, tweet, announcement) against the LumenLoop Stellar ecosystem data — resolve the projects you mention to their canonical names and X/@ handles, pull supporting facts and citations from indexed content, and flag wrong handles or unsupported claims. Use when the user shares draft copy about Stellar and wants project handles/names/facts checked, or asks to fact-check, enrich, or add citations and links to a post. |
-| [`stellar-builder-quickstart`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/stellar-builder-quickstart) | `lumenloop` | 12 KB | Go from a Stellar product idea to a build path: pick the right Stellar primitives, check ecosystem prior art via LumenLoop, and route to the relevant build skill (Soroban, SDK/dapp, assets, oracles). Use when the user wants to start building something on Stellar and needs orientation on approach and existing work. |
-| [`lumenloop-mcp-connect`](https://github.com/lumenloop/lumenloop-skills/tree/d92c56bda17ab702d3202335cfe814d64e70e191/skills/lumenloop-mcp-connect) | `lumenloop` | 16 KB | Connect your AI assistant (Claude, ChatGPT, Gemini, Cursor, or any MCP client) to LumenLoop's free read-only Stellar ecosystem MCP at https://mcp.lumenloop.com and learn its 18 query tools. Use when the user wants to set up or troubleshoot the lumenloop connector, asks what Stellar ecosystem data is available, or needs to know which lumenloop skill fits a task. |
-| [`stellar-scout`](https://github.com/Stellar-Light/stellar-scout/tree/2527e7b2ff19a03857d7cf066cf68d1d9c33cc06) | `stellar-light` | 152 KB | Scouts the Stellar ecosystem before you build. Validates ideas against existing projects, matches open SCF-funded RFPs, drafts SCF pitches, finds audit firms, compares RFPs, recommends Soroban SDK skills, and cites primary sources (audits, SEPs, papers). Use whenever someone asks what to build on Stellar, vets an idea, preps an SCF grant application or hackathon entry, needs an auditor, or needs prior-art / security findings on a Soroban protocol. |
-
 ## Soroban & smart contracts
 
-_Writing, securing, and upgrading Stellar smart contracts (SDF smart-contracts skill — formerly branded Soroban — + OpenZeppelin's Stellar contract skills). Execution micro-skill candidates for any contract-aware gather path._
+_Writing, testing, securing, and upgrading Stellar smart contracts (the SDF smart-contracts skill, formerly branded Soroban)._
 
 | Skill | Source | Size | What it does |
 | --- | --- | --- | --- |
 | [`smart-contracts`](https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts) | `stellar-dev` | 70 KB | Stellar smart contract development (Rust, soroban-sdk). Entry point with project setup, contract anatomy, and build/deploy workflow, routing to three companion files in this directory — development.md (storage/TTL, authorization, cross-contract calls, tokens, events, errors, upgrades, fees, troubleshooting), testing.md (unit, fuzz, property, fork, mutation, integration), and security.md (vulnerability classes, checklists, tooling, audits). Use when writing, testing, reviewing, securing, debugging, or shipping Stellar smart contracts, including anything the user calls "Soroban" — Soroban contracts, soroban-sdk, Soroban auth/storage/TTL errors, SEP-41 tokens, or SAC integration from contract code. |
-| [`setup-stellar-contracts`](https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/setup-stellar-contracts) | `openzeppelin-stellar` | 4 KB | Set up a Stellar/Soroban smart contract project with OpenZeppelin Contracts for Stellar. Use when users need to: (1) install Stellar CLI and Rust toolchain for Soroban, (2) create a new Soroban project, (3) add OpenZeppelin Stellar dependencies to Cargo.toml, or (4) understand Soroban import conventions and contract patterns for OpenZeppelin. |
-| [`upgrade-stellar-contracts`](https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/upgrade-stellar-contracts) | `openzeppelin-stellar` | 8 KB | Upgrade Stellar/Soroban smart contracts using OpenZeppelin's upgradeable module. Use when users need to: (1) make Soroban contracts upgradeable via native WASM replacement, (2) use Upgradeable or UpgradeableMigratable derive macros, (3) implement atomic upgrade-and-migrate patterns with an Upgrader contract, (4) ensure storage key compatibility across upgrades, or (5) test upgrade paths for Soroban contracts. |
-| [`develop-secure-contracts`](https://github.com/OpenZeppelin/openzeppelin-skills/tree/f82d2d95880076cac83b8d3ee1bfe48defec0aff/skills/develop-secure-contracts) | `openzeppelin-stellar` | 14 KB | Develop secure smart contracts using OpenZeppelin Contracts libraries. Use when users need to integrate OpenZeppelin library components — including token standards (ERC20, ERC721, ERC1155), access control (Ownable, AccessControl, AccessManager), security primitives (Pausable, ReentrancyGuard), governance (Governor, timelocks), or accounts (multisig, account abstraction) — into existing or new contracts. Covers pattern discovery from library source, CLI contract generators, and library-first integration. Supports Solidity, Cairo, Stylus, Stellar, and Sui Move. |
 
 ## Stellar app dev & data
 
-_SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain data via RPC/Horizon, classic assets + SAC, agentic payments, cross-chain rails, SEP/standards, and ZK. Reference + selective execution micro-skill candidates._
+_SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain data via RPC/Horizon, classic assets + SAC, agentic payments, cross-chain rails, SEP/standards, and ZK._
 
 | Skill | Source | Size | What it does |
 | --- | --- | --- | --- |
@@ -59,17 +36,9 @@ _SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain 
 | [`standards`](https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards) | `stellar-dev` | 65 KB | Stellar standards, ecosystem, and reference. Covers SEPs (Stellar Ecosystem Proposals), CAPs (Core Advancement Proposals), and a quick map for picking the right standard for wallets, anchors, payments, deposits/withdrawals, federation, deep links, and KYC. Also bundles ecosystem references (DeFi protocols, dev tools, wallets, infra, community projects), curated documentation links, and MCP servers (live tools such as Raven). Use when you need to know which SEP applies, or want a starting point for ecosystem integrations, official docs, or live MCP tooling. |
 | [`zk-proofs`](https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs) | `stellar-dev` | 17 KB | Zero-knowledge proofs and privacy patterns on Stellar. Covers Groth16 verification in smart contracts via BLS12-381 host functions (CAP-59), the BN254 + Poseidon host functions (CAP-74/75), and concrete toolchain walkthroughs for Circom, Noir, and RISC Zero. Use when building privacy-preserving applications, ZK-verifier contracts, or wiring a proving toolchain to Stellar. |
 
-## Ecosystem platform integrations
-
-_Third-party Stellar platform skills — integrate hosted ecosystem services from your app. Currently: Trustless Work escrow-as-a-service (single- and multi-release USDC escrows via REST API, React SDK hooks, or pre-built Blocks UI)._
-
-| Skill | Source | Size | What it does |
-| --- | --- | --- | --- |
-| [`trustless-work-dev`](https://github.com/Trustless-Work/trustlesswork-skill/tree/80e2467f34041b9f70e66d6c2f567fc76ba9b1bb/trustless-work-dev) | `trustless-work` | 293 KB | Escrow-as-a-service integration for single-release and multi-release escrows, milestone releases, dispute handling, and the provider REST API, React SDK, or Blocks UI. |
-
 ## Ecosystem directory (stellarlight.xyz catalog snapshot)
 
-_The broader map of what exists across the Stellar agent-skill ecosystem — 84 entries from [`https://stellarlight.xyz/api/skills`](https://stellarlight.xyz/api/skills), fetched 2026-11-27T22:04:23Z. Only `skill-md` entries are downloadable SKILL.md skills; `mcp-server` / `sdk` / `cli` / `tool` entries are pointers to runtime tools, not skills. Not all are served here._
+_The broader map of what exists across the Stellar agent-skill ecosystem — 84 entries from [`https://stellarlight.xyz/api/skills`](https://stellarlight.xyz/api/skills), fetched 2026-11-30T18:30:31Z. Only `skill-md` entries are downloadable SKILL.md skills; `mcp-server` / `sdk` / `cli` / `tool` entries are pointers to runtime tools, not skills. Not all are served here._
 
 | Entry | Source | Kind |
 | --- | --- | --- |
@@ -161,7 +130,7 @@ _The broader map of what exists across the Stellar agent-skill ecosystem — 84 
 ## Community directory (stellar/stellar-dev-skill main source snapshot)
 
 The snapshot lists 52 Community skills from [stellar/stellar-dev-skill main](https://raw.githubusercontent.com/stellar/stellar-dev-skill/main/site/src/data/skills.ts).
-The snapshot date is 2026-11-27T22:04:31.128Z.
+The snapshot date is 2026-11-30T18:30:34.330Z.
 Source changes can precede deployment or never deploy.
 These links support discovery. Each skill needs a separate pin and exposure review before Raven serves it as a curated `skills.*` entry; Scout's live pass-through (`scout.listSkills`, `scout.getSkill`) already lists and returns upstream community `SKILL.md` bodies published in Stellar Light.
 

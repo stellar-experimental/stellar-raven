@@ -11,7 +11,7 @@ See [PLAN.md](PLAN.md) for scope, [README.md](README.md) for connection and [loc
 | Catalog validation, search, and recovery | [src/catalog/](src/catalog/README.md) |
 | Sandbox execution and host providers | [src/executor/run.ts](src/executor/run.ts), [providers.ts](src/executor/providers.ts) |
 | Service calls and envelopes | [src/adapters/](src/adapters/index.ts) |
-| Skill reads and first-party runners | [src/skills/](src/skills/README.md) |
+| Skill reads | [src/skills/](src/skills/README.md) |
 | Stellar Docs mappings, scoping, and credentials | [docs/stellar-docs.md](docs/stellar-docs.md) |
 | Operational usage collection | [usage/README.md](usage/README.md) |
 | Service snapshots | `inventory/`, `scripts/refresh-inventory.mjs` |
@@ -112,7 +112,7 @@ Only truncated results write artifacts via [src/artifacts/store.ts](src/artifact
 
 ## 4. The envelope contract
 
-Service operations, skill reads, and skill runners return:
+Service operations and skill reads return:
 
 ```text
 { ok: true, data }
@@ -121,7 +121,7 @@ Service operations, skill reads, and skill runners return:
 
 `kind` is `"error" | "soft-empty"` ([src/adapters/types.ts](src/adapters/types.ts)). Neither `soft-empty` nor an empty `ok: true` payload proves open-world absence.
 
-The dispatcher ([src/executor/providers.ts](src/executor/providers.ts)) enriches ok service calls to `{ ok: true, data, asOf, asOfBasis, caveat?, exactRows? }` (never added to errors, skill reads/runs, or artifact reads):
+The dispatcher ([src/executor/providers.ts](src/executor/providers.ts)) enriches ok service calls to `{ ok: true, data, asOf, asOfBasis, caveat?, exactRows? }` (never added to errors, skill reads, or artifact reads):
 
 - **`asOf` / `asOfBasis`**: first parseable date at allowlisted `dataAsOf` then `asOf` (payload root before `meta`; never `generatedAt`), else host arrival time with `asOfBasis: "observed"`.
 - **`caveat`**: `"no-rows"` when `hasServiceData` finds no rows or scalar detail (still valid data at closed-world scope); `"unverified-match"` when rows come from a `semantic`, `research`, or `av` lane or `matchMode`/`match_mode` is `"semantic"`/`"corrected"`. Shares no words with `soft-empty` and never judges relevance. Run-level `candidateEvidence` counts `"unverified-match"` calls.
@@ -152,22 +152,17 @@ Enumerable keys, spreads, JSON, and returned envelopes stay ordinary. Skill read
 | `codemode.catalog({ kind?, service?, compact? })` | Manifest entries without transport/provenance (`compact: true` omits schemas) |
 | `codemode.describe(id)` | Exact-ID full schemas, signatures, sections, and usage notes |
 | `codemode.skill.read(name, { sections? })` | Pinned playbook or sections under `data` with exact source URLs |
-| `codemode.skill.run(name, input)` | Registered first-party runner returning a service envelope |
 | `codemode.artifact.info(id)` / `codemode.artifact.read(id)` | Owner-bound metadata or data returning service envelopes |
 
-The super spec uses `/{service}/{operation}` paths, manifest-derived skill/runner indexes, and detail-helper stubs for oversized output schemas so scripts can inspect it without dumping it to the model ([ADR-0001](research/decisions/0001-search-tool-shape.md)).
+The super spec uses `/{service}/{operation}` paths, a manifest-derived skill index, and detail-helper stubs for oversized output schemas so scripts can inspect it without dumping it to the model ([ADR-0001](research/decisions/0001-search-tool-shape.md)).
 
 ## 6. Skill splitting — pins → sections → reads
 
-See [src/skills/README.md](src/skills/README.md) for read/integrity/runner contracts and [ecosystem-skills/README.md](ecosystem-skills/README.md) for pin updates. `ecosystem-skills/MANIFEST.json` pins upstream commits and digests; Raven forwards bodies rather than mirroring or bundling them, and transport caches are never the source of record. Sections stay out of default search and resolve by exact ID.
+See [src/skills/README.md](src/skills/README.md) for read and integrity contracts and [ecosystem-skills/README.md](ecosystem-skills/README.md) for pin updates. Raven pins only the official SDF `stellar-dev` skills, and skills are read-only: no skill executes on the host ([ADR-0012](research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)). `ecosystem-skills/MANIFEST.json` pins the upstream commit and digests; Raven forwards bodies rather than mirroring or bundling them, and transport caches are never the source of record. Sections stay out of default search and resolve by exact ID.
 
 ### Availability posture
 
 Skill reads depend on upstream files at their pinned commits—an accepted, observable risk monitored via `skill_read` error events, the daily cache-bypassing pin check (`check-mirrors.mjs --fetch`), and the hourly Worker canary published at `GET /health/skills`. Diagnose failures rather than mirroring content.
-
-### Runners
-
-Skill runners execute reviewed first-party code on the host outside the sandbox. `RUNNERS` defines exact runnable IDs, schemas, and declared ops; a runner receives only its declared op functions and validated input.
 
 ## 7. Operating limits and caps
 
@@ -183,9 +178,8 @@ Code constants are authoritative; update this matrix when they change. Retention
 | Budget override | `EXECUTE_MODEL_BOUNDARY_MAX_TOKENS`: 1,000–32,000 (invalid → default) | [truncate.ts](src/policy/truncate.ts) |
 | Logs | First 100 lines; redact before clipping each to 2,000 chars, then combined token cap | [shape-logs.ts](src/executor/shape-logs.ts) |
 | Error text | Same token cap as result bodies | [tools.ts](src/mcp/tools.ts) |
-| Operation call | 24s wall-clock per call (`OPERATION_BUDGET_MS`), shared across all attempts, retries, redirects, and probes (three sequential hung calls still exceed 60s `execute`; one uses 24s of a 30s runner) | [types.ts](src/adapters/types.ts) |
+| Operation call | 24s wall-clock per call (`OPERATION_BUDGET_MS`), shared across all attempts, retries, redirects, and probes (three sequential hung calls still exceed 60s `execute`) | [types.ts](src/adapters/types.ts) |
 | Skill file load | 20s per file; 8s fetch attempts, 1 retry | [source.ts](src/skills/source.ts), [store.ts](src/skills/store.ts) |
-| Skill runner | 30s host deadline (in-flight ops continue detached) | [run.ts](src/skills/run.ts) |
 
 ### Playground-only `/playground/chat`
 
@@ -227,13 +221,13 @@ Generated files come from scripts, never hand edits. The manifest defines the ex
 
 | Inputs | Builder | Output |
 | --- | --- | --- |
-| Service snapshots, authored docs/stellar.org specs, title snapshot, skill pins/files, runner registry | `scripts/build-catalog.mjs` | `catalog/manifest.json` |
+| Service snapshots, authored docs/stellar.org specs, title snapshot, skill pins/files | `scripts/build-catalog.mjs` | `catalog/manifest.json` |
 | Manifest, authored family line, corroborating families | `scripts/build-family-text.mjs` | `src/mcp/family-text.ts` (`FAMILY_LINE`, `SEARCH_OPENING`), `src/policy/corroboration.ts` |
-| Manifest, service mappings, runner registry | `scripts/build-super-spec.mjs` | `specs/super-spec.json` |
+| Manifest, service mappings | `scripts/build-super-spec.mjs` | `specs/super-spec.json` |
 
 `build-catalog.mjs` fetches pinned skill files (via a gitignored cache), verifies both digests, scopes `inventory/stellar-docs-titles.json` by each docs op's `mintlify.include`, and produces deterministic output (sorted keys, input-derived timestamps). Docs ops come from `specs/stellar-docs.json` ([docs/stellar-docs.md](docs/stellar-docs.md)); stellar.org ops come from `specs/stellar-org.json` ([stellar-org.ts](src/adapters/stellar-org.ts) pins origin, guards paths, follows same-origin redirects only, caps size; measurements in [research/services/stellar-org-site.md](research/services/stellar-org-site.md)).
 
-`src/policy/scout-exposure.ts` owns Scout exclusions; `scripts/exposure.mjs` owns all other exclusion lists. Builders fail on stale exclusions, unresolved retirements, orphaned notes, missing pinned files or build-authority IDs, non-exposed refs in model-facing text, and runnable-schema mismatches. Unit tests (`test/super-spec.test.ts`, `test/family-text.test.mjs`) and the CI artifact-sync gate reject stale generated outputs. Pin updates require body-diff review ([ecosystem-skills/README.md](ecosystem-skills/README.md)).
+`src/policy/scout-exposure.ts` owns Scout exclusions; `scripts/exposure.mjs` owns all other exclusion lists. Builders fail on stale exclusions, orphaned notes, missing pinned files or build-authority IDs, and non-exposed refs in model-facing text. Unit tests (`test/super-spec.test.ts`, `test/family-text.test.mjs`) and the CI artifact-sync gate reject stale generated outputs. Pin updates require body-diff review ([ecosystem-skills/README.md](ecosystem-skills/README.md)).
 
 [ci.yml](.github/workflows/ci.yml) runs typecheck, bundle builds, unit tests, offline smoke tests (pinned skills served locally), eval contracts, routing gates, and artifact byte-sync (rebuilding catalog, family text and corroboration guard, super spec, globes, skill index, and eval artifacts). [refresh.yml](.github/workflows/refresh.yml) checks live inventories (by op-ID set, not version string), docs titles/anchors, skill pins/availability, and the Worker canary daily ([docs/operations.md](docs/operations.md#scheduled-workflows)).
 
@@ -246,7 +240,7 @@ Generated files come from scripts, never hand edits. The manifest defines the ex
 - Execute events: outcomes, sizing, truncation, artifact use, and bounded `sourceBasis` (`calls.first` carries telemetry-only `attempts` and `finalStatus`).
 - Execute per-service `sources`: calls, attempts, outcomes, and status buckets (`2xx`, `3xx`, `4xx`, `429`, `5xx`, `timeout`, `network`, `none`; exact statuses stay on `op`).
 - Execute `errorName`: `null` on success, else `SyntaxError`, `TypeError`, `ReferenceError`, `timeout`, or `other` (also set as `sandbox.errorName` on `codemode.execute`; classified from `@cloudflare/codemode`'s `err.message` via [script-hints.ts](src/executor/script-hints.ts), so model-thrown matching text can misclassify).
-- Op, runner, and `skill_read` events: IDs, outcomes, timing (`skill_read` distinguishes `memo`, `cache`, `upstream`).
+- Op and `skill_read` events: IDs, outcomes, timing (`skill_read` distinguishes `memo`, `cache`, `upstream`).
 
 Procedures live in [cloudflare-observability-review](.agents/skills/cloudflare-observability-review/SKILL.md).
 

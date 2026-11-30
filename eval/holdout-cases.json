@@ -2,41 +2,15 @@
   "_comment": "FROZEN blind-authored routing holdout. Lane A (contracts / ZK), Lane B (assets / standards / dapp / data), and Lane C (LumenLoop / payments KEEP-LIST only) were authored deliberately by three different model families without scorer internals, current rankings, or eval results. Cross-chain, CCTP, Axelar, bridging, ITS, and NEAR Intents are excluded by design. This instrument is measured, never optimized toward: do not iterate its queries, labels, or forbidden captures while tuning a scorer.",
   "authoredAt": "2026-08-11",
   "author": "Lane A, Lane B, and Lane C blind authors (three different model families)",
+  "retired_note": "2026-11-30 membership change, applied mechanically by card resolution without reading or editing any question (research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md): the owner decided to pin only the official SDF `stellar-dev` skills, so the lumenloop and openzeppelin-stellar skill cards left the catalog. run-routing.mjs requires every expected and forbidden card to resolve to exactly one searchable entry. A case whose expected card no longer resolves moved to `retiredCases` unchanged, stamped `retiredAt`. A kept case keeps its question and expected cards byte-identical; a forbidden card that no longer resolves moved from `forbidden_cards` to `retired_forbidden_cards` on the same case, because an absent card cannot be captured. `retiredCases` and `retired_forbidden_cards` are INERT (run-routing.mjs reads only `cases`, `expected_cards`, and `forbidden_cards`). If a source is re-pinned, move its rows and cards back and re-baseline the gate.",
   "cases": [
-    {
-      "id": "q-holdout-a-01-oz-upgrade",
-      "question": "how do I make a soroban contract upgradeable with openzeppelin",
-      "expected_service": "skills",
-      "expected_cards": ["skills_upgrade_stellar_contracts"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_setup_stellar_contracts"]
-    },
-    {
-      "id": "q-holdout-a-02-oz-atomic-migration",
-      "question": "We shipped a fungible token built on the OpenZeppelin Stellar crates and v2 changes the shape of one persistent storage entry — is there a way to swap the wasm and run the migration in a single atomic call, and where exactly is the authorization check supposed to live?",
-      "expected_service": "skills",
-      "expected_cards": ["skills_upgrade_stellar_contracts"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
-    },
-    {
-      "id": "q-holdout-a-03-oz-cargo",
-      "question": "add openzeppelin stellar crates to my Cargo.toml",
-      "expected_service": "skills",
-      "expected_cards": ["skills_setup_stellar_contracts"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
-    },
-    {
-      "id": "q-holdout-a-04-oz-workspace-setup",
-      "question": "Starting a fresh Soroban workspace and I want to build on OpenZeppelin's Stellar contracts — which of their crates do I actually need, do they belong in the root workspace Cargo.toml or the per-contract one, and why do the imports use underscores when the crate names have dashes?",
-      "expected_service": "skills",
-      "expected_cards": ["skills_setup_stellar_contracts"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
-    },
     {
       "id": "q-holdout-a-05-groth16-soroban",
       "question": "verify a groth16 proof inside a soroban contract",
       "expected_service": "skills",
       "expected_cards": ["skills_zk_proofs"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
+      "forbidden_cards": ["skills_smart_contracts"],
+      "retired_forbidden_cards": ["skills_develop_secure_contracts"]
     },
     {
       "id": "q-holdout-a-06-circom-verifier",
@@ -50,42 +24,32 @@
       "question": "audit checklist before mainnet for my soroban contract",
       "expected_service": "skills",
       "expected_cards": ["skills_smart_contracts"],
-      "forbidden_cards": ["scout_listAudits", "skills_develop_secure_contracts"]
+      "forbidden_cards": ["scout_listAudits"],
+      "retired_forbidden_cards": ["skills_develop_secure_contracts"]
     },
     {
       "id": "q-holdout-a-08-contract-security-review",
       "question": "Before we go to mainnet I want to review our escrow contract for the usual Soroban footguns — a middleware path that forgets require_auth, reinitialization, loops bounded by user-controlled input — is there a checklist for this and which static analyzers are worth running in CI?",
       "expected_service": "skills",
       "expected_cards": ["skills_smart_contracts"],
-      "forbidden_cards": ["skills_develop_secure_contracts", "scout_listAudits"]
-    },
-    {
-      "id": "q-holdout-a-09-oz-pausable-ownable",
-      "question": "add pausable and ownable to my existing token contract",
-      "expected_service": "skills",
-      "expected_cards": ["skills_develop_secure_contracts"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_upgrade_stellar_contracts"]
-    },
-    {
-      "id": "q-holdout-a-10-oz-emergency-stop",
-      "question": "We already have a Soroban token contract in production and product wants an emergency stop plus a single admin who can flip it — I'd rather pull in the audited OpenZeppelin pieces than hand-roll a paused boolean, so what do I import and which of my functions need to be decorated?",
-      "expected_service": "skills",
-      "expected_cards": ["skills_develop_secure_contracts"],
-      "forbidden_cards": ["skills_setup_stellar_contracts", "skills_smart_contracts"]
+      "forbidden_cards": ["scout_listAudits"],
+      "retired_forbidden_cards": ["skills_develop_secure_contracts"]
     },
     {
       "id": "q-holdout-a-12-wasm-target",
       "question": "cargo build fails, no wasm32v1-none target",
       "expected_service": "skills",
       "expected_cards": ["skills_smart_contracts"],
-      "forbidden_cards": ["skills_setup_stellar_contracts", "skills_data"]
+      "forbidden_cards": ["skills_data"],
+      "retired_forbidden_cards": ["skills_setup_stellar_contracts"]
     },
     {
       "id": "q-holdout-a-13-zk-replay",
       "question": "stop someone resubmitting the same zk proof twice",
       "expected_service": "skills",
       "expected_cards": ["skills_zk_proofs"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
+      "forbidden_cards": ["skills_smart_contracts"],
+      "retired_forbidden_cards": ["skills_develop_secure_contracts"]
     },
     {
       "id": "q-holdout-a-14-poseidon-merkle",
@@ -113,7 +77,8 @@
       "question": "Before we design our own lending protocol I'd like to read a published audit report for an existing Stellar one — are there actual reports available anywhere, and which firms have really done Soroban audits recently rather than just claiming to?",
       "expected_service": "scout",
       "expected_cards": ["scout_listAudits"],
-      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"]
+      "forbidden_cards": ["skills_smart_contracts"],
+      "retired_forbidden_cards": ["skills_develop_secure_contracts"]
     },
     {
       "id": "q-holdout-a-18-zk-ecosystem-search",
@@ -221,123 +186,36 @@
       "forbidden_cards": ["skills_data", "skills_assets"]
     },
     {
-      "id": "q-holdout-c-01-defi-map",
-      "question": "map Stellar DeFi projects",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_ecosystem_scout"],
-      "forbidden_cards": ["skills_stellar_ecosystem_digest", "skills_stellar_integration_finder"]
-    },
-    {
-      "id": "q-holdout-c-02-defi-landscape",
-      "question": "Can you survey the Stellar DeFi space and group what is already shipping by category so I can see which lanes look crowded versus empty?",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_ecosystem_scout"],
-      "forbidden_cards": ["skills_stellar_ecosystem_digest", "skills_scf_submission_radar"]
-    },
-    {
-      "id": "q-holdout-c-03-rwa-month",
-      "question": "what's new in Stellar RWA this month",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_ecosystem_digest"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "scout_searchProjects"]
-    },
-    {
-      "id": "q-holdout-c-04-rwa-digest",
-      "question": "I need a newsletter-style catch-up of recent Stellar real-world asset activity from the last few weeks, with links I can click through and a short list of entities worth watching.",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_ecosystem_digest"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_project_dossier"]
-    },
-    {
-      "id": "q-holdout-c-05-oracle-pick",
-      "question": "what oracle should I use for prices on Stellar",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_integration_finder"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_builder_quickstart"]
-    },
-    {
-      "id": "q-holdout-c-06-oracle-tradeoffs",
-      "question": "We are wiring price feeds into a Soroban lending market and need a recommendation on which existing Stellar oracle or price-feed project to integrate, with tradeoffs and a clear pick.",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_integration_finder"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_agentic_payments"]
-    },
-    {
-      "id": "q-holdout-c-07-tipping-start",
-      "question": "how do I start building a tipping app on Stellar",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_builder_quickstart"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_dapp"]
-    },
-    {
-      "id": "q-holdout-c-08-tipping-plan",
-      "question": "I have a half-formed idea for a creator tipping product on Stellar and need a one-page plan that picks the right primitives, checks what already ships, and tells me which build skill to read next.",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_builder_quickstart"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_scf_submission_radar"]
-    },
-    {
-      "id": "q-holdout-c-09-scf-payroll",
-      "question": "has SCF already funded payroll streaming ideas",
-      "expected_service": "skills",
-      "expected_cards": ["skills_scf_submission_radar"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "scout_searchProjects"]
-    },
-    {
-      "id": "q-holdout-c-10-scf-positioning",
-      "question": "Before I write our Stellar Community Fund application for non-custodial payroll streaming for remote teams, I want a positioning brief against similar past proposals, award outcomes, and the right category bucket.",
-      "expected_service": "skills",
-      "expected_cards": ["skills_scf_submission_radar"],
-      "forbidden_cards": ["skills_stellar_builder_quickstart", "skills_stellar_ecosystem_digest"]
-    },
-    {
-      "id": "q-holdout-c-11-lobstr-diligence",
-      "question": "do diligence on LOBSTR for me",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_project_dossier"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_content_auditor"]
-    },
-    {
       "id": "q-holdout-c-12-blend-directory",
       "question": "Look up Blend in the Stellar project directory — who built it, lifecycle or funding status, and the main links",
       "expected_service": "scout",
       "expected_cards": ["scout_searchProjects"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_ecosystem_digest"]
+      "forbidden_cards": [],
+      "retired_forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_ecosystem_digest"]
     },
     {
       "id": "q-holdout-c-13-scf-similarity",
       "question": "Search the SCF submissions index for proposals similar to on-chain invoice financing",
       "expected_service": "lumenloop",
       "expected_cards": ["lumenloop_find_similar_scf_submissions"],
-      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_project_dossier"]
-    },
-    {
-      "id": "q-holdout-c-14-aquarius-tweet",
-      "question": "fact-check this tweet about Aquarius before I post",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_content_auditor"],
-      "forbidden_cards": ["skills_stellar_project_dossier", "skills_stellar_ecosystem_digest"]
-    },
-    {
-      "id": "q-holdout-c-15-launch-copy",
-      "question": "Here is draft launch copy that mentions several Stellar AMMs and partner wallets — resolve official names and X handles, flag wrong @mentions, and attach citations for any funding claims before we publish.",
-      "expected_service": "skills",
-      "expected_cards": ["skills_stellar_content_auditor"],
-      "forbidden_cards": ["skills_stellar_project_dossier", "skills_scf_submission_radar"]
+      "forbidden_cards": [],
+      "retired_forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_project_dossier"]
     },
     {
       "id": "q-holdout-c-16-x402-express",
       "question": "monetize my Express API with x402 USDC on Stellar",
       "expected_service": "skills",
       "expected_cards": ["skills_agentic_payments"],
-      "forbidden_cards": ["skills_dapp", "skills_stellar_builder_quickstart"]
+      "forbidden_cards": ["skills_dapp"],
+      "retired_forbidden_cards": ["skills_stellar_builder_quickstart"]
     },
     {
       "id": "q-holdout-c-17-freighter-nextjs",
       "question": "connect Freighter in a Next.js app",
       "expected_service": "skills",
       "expected_cards": ["skills_dapp"],
-      "forbidden_cards": ["skills_agentic_payments", "skills_stellar_integration_finder"]
+      "forbidden_cards": ["skills_agentic_payments"],
+      "retired_forbidden_cards": ["skills_stellar_integration_finder"]
     },
     {
       "id": "q-holdout-c-18-dapp-invoke",
@@ -345,6 +223,160 @@
       "expected_service": "skills",
       "expected_cards": ["skills_dapp"],
       "forbidden_cards": ["skills_agentic_payments", "skills_smart_contracts"]
+    }
+  ],
+  "retiredCases": [
+    {
+      "id": "q-holdout-a-01-oz-upgrade",
+      "question": "how do I make a soroban contract upgradeable with openzeppelin",
+      "expected_service": "skills",
+      "expected_cards": ["skills_upgrade_stellar_contracts"],
+      "forbidden_cards": ["skills_smart_contracts", "skills_setup_stellar_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-a-02-oz-atomic-migration",
+      "question": "We shipped a fungible token built on the OpenZeppelin Stellar crates and v2 changes the shape of one persistent storage entry — is there a way to swap the wasm and run the migration in a single atomic call, and where exactly is the authorization check supposed to live?",
+      "expected_service": "skills",
+      "expected_cards": ["skills_upgrade_stellar_contracts"],
+      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-a-03-oz-cargo",
+      "question": "add openzeppelin stellar crates to my Cargo.toml",
+      "expected_service": "skills",
+      "expected_cards": ["skills_setup_stellar_contracts"],
+      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-a-04-oz-workspace-setup",
+      "question": "Starting a fresh Soroban workspace and I want to build on OpenZeppelin's Stellar contracts — which of their crates do I actually need, do they belong in the root workspace Cargo.toml or the per-contract one, and why do the imports use underscores when the crate names have dashes?",
+      "expected_service": "skills",
+      "expected_cards": ["skills_setup_stellar_contracts"],
+      "forbidden_cards": ["skills_smart_contracts", "skills_develop_secure_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-a-09-oz-pausable-ownable",
+      "question": "add pausable and ownable to my existing token contract",
+      "expected_service": "skills",
+      "expected_cards": ["skills_develop_secure_contracts"],
+      "forbidden_cards": ["skills_smart_contracts", "skills_upgrade_stellar_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-a-10-oz-emergency-stop",
+      "question": "We already have a Soroban token contract in production and product wants an emergency stop plus a single admin who can flip it — I'd rather pull in the audited OpenZeppelin pieces than hand-roll a paused boolean, so what do I import and which of my functions need to be decorated?",
+      "expected_service": "skills",
+      "expected_cards": ["skills_develop_secure_contracts"],
+      "forbidden_cards": ["skills_setup_stellar_contracts", "skills_smart_contracts"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-01-defi-map",
+      "question": "map Stellar DeFi projects",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_ecosystem_scout"],
+      "forbidden_cards": ["skills_stellar_ecosystem_digest", "skills_stellar_integration_finder"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-02-defi-landscape",
+      "question": "Can you survey the Stellar DeFi space and group what is already shipping by category so I can see which lanes look crowded versus empty?",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_ecosystem_scout"],
+      "forbidden_cards": ["skills_stellar_ecosystem_digest", "skills_scf_submission_radar"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-03-rwa-month",
+      "question": "what's new in Stellar RWA this month",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_ecosystem_digest"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "scout_searchProjects"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-04-rwa-digest",
+      "question": "I need a newsletter-style catch-up of recent Stellar real-world asset activity from the last few weeks, with links I can click through and a short list of entities worth watching.",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_ecosystem_digest"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_project_dossier"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-05-oracle-pick",
+      "question": "what oracle should I use for prices on Stellar",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_integration_finder"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_builder_quickstart"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-06-oracle-tradeoffs",
+      "question": "We are wiring price feeds into a Soroban lending market and need a recommendation on which existing Stellar oracle or price-feed project to integrate, with tradeoffs and a clear pick.",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_integration_finder"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_agentic_payments"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-07-tipping-start",
+      "question": "how do I start building a tipping app on Stellar",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_builder_quickstart"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_dapp"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-08-tipping-plan",
+      "question": "I have a half-formed idea for a creator tipping product on Stellar and need a one-page plan that picks the right primitives, checks what already ships, and tells me which build skill to read next.",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_builder_quickstart"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_scf_submission_radar"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-09-scf-payroll",
+      "question": "has SCF already funded payroll streaming ideas",
+      "expected_service": "skills",
+      "expected_cards": ["skills_scf_submission_radar"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "scout_searchProjects"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-10-scf-positioning",
+      "question": "Before I write our Stellar Community Fund application for non-custodial payroll streaming for remote teams, I want a positioning brief against similar past proposals, award outcomes, and the right category bucket.",
+      "expected_service": "skills",
+      "expected_cards": ["skills_scf_submission_radar"],
+      "forbidden_cards": ["skills_stellar_builder_quickstart", "skills_stellar_ecosystem_digest"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-11-lobstr-diligence",
+      "question": "do diligence on LOBSTR for me",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_project_dossier"],
+      "forbidden_cards": ["skills_stellar_ecosystem_scout", "skills_stellar_content_auditor"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-14-aquarius-tweet",
+      "question": "fact-check this tweet about Aquarius before I post",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_content_auditor"],
+      "forbidden_cards": ["skills_stellar_project_dossier", "skills_stellar_ecosystem_digest"],
+      "retiredAt": "2026-11-30"
+    },
+    {
+      "id": "q-holdout-c-15-launch-copy",
+      "question": "Here is draft launch copy that mentions several Stellar AMMs and partner wallets — resolve official names and X handles, flag wrong @mentions, and attach citations for any funding claims before we publish.",
+      "expected_service": "skills",
+      "expected_cards": ["skills_stellar_content_auditor"],
+      "forbidden_cards": ["skills_stellar_project_dossier", "skills_scf_submission_radar"],
+      "retiredAt": "2026-11-30"
     }
   ]
 }

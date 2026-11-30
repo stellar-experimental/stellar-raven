@@ -56,7 +56,6 @@ function executeSummaries(
       skillRead: false,
       buildAuthoritySkillIds: [],
       buildAuthorityRoles: [],
-      skillRuns: 0,
       artifactReads: 0
     }
   };
@@ -456,17 +455,17 @@ describe("docs page truthfulness", () => {
     }) as unknown as Parameters<typeof buildCodemodeProvider>[1];
 
     // The flat dispatch names are the sandbox's real helper surface; the
-    // prelude re-exposes skill_read/skill_run/artifact_info/artifact_read as
+    // prelude re-exposes skill_read/artifact_info/artifact_read as
     // the nested codemode.skill.* / codemode.artifact.* namespaces.
     const exposed = Object.keys(buildCodemodeProvider(getCatalog(), skillSource).fns)
       .map((flat) => `codemode.${flat.replace("_", ".")}`)
       .sort();
 
     expect([...DOC_CODEMODE_HELPERS].sort()).toEqual(exposed);
-    expect(DOC_CODEMODE_HELPERS).toHaveLength(8);
+    expect(DOC_CODEMODE_HELPERS).toHaveLength(7);
 
     const page = docsPage();
-    expect(page).toContain("eight allowed codemode helpers");
+    expect(page).toContain("seven allowed codemode helpers");
     for (const helper of DOC_CODEMODE_HELPERS) {
       expect(page).toContain(`<code>${helper}</code>`);
     }
@@ -532,8 +531,8 @@ describe("docs page truthfulness", () => {
         /<code>codemode\.skill\.read\(id, \{ sections \}\)<\/code>\s+gives\s+<code>r\.data\.sections<\/code>/
       ],
       [
-        "skill.run + artifact.info + artifact.read → r.data envelope",
-        /<code>codemode\.skill\.run<\/code>,\s+<code>codemode\.artifact\.info<\/code>,\s+and\s+<code>codemode\.artifact\.read<\/code>\s+use\s+the\s+same\s+envelope\s+without\s+the\s+<code>asOf<\/code>\s+and\s+<code>caveat<\/code>\s+signals/
+        "artifact.info + artifact.read → r.data envelope",
+        /<code>codemode\.artifact\.info<\/code>\s+and\s+<code>codemode\.artifact\.read<\/code>\s+use\s+the\s+same\s+envelope\s+without\s+the\s+<code>asOf<\/code>\s+and\s+<code>caveat<\/code>\s+signals/
       ]
     ];
     for (const [label, pattern] of mappings) {
@@ -804,9 +803,9 @@ describe("search behavior (host-side ranked)", () => {
       expect(hit.signature!.split("\n").at(-1), hit.id).toBe(
         `${hit.id}(input: ${/^type (\w+Input)\b/.exec(hit.signature!)![1]}): Promise<{ ok: true, data } | { ok: false, error }>`
       );
-      expect(hit.outputKeys, hit.id).toEqual(
-        Object.keys((entry.outputSchema as { properties?: object }).properties ?? {}).sort()
-      );
+      // An operation without an upstream output schema carries no outputKeys at all.
+      const outputKeys = Object.keys((entry.outputSchema as { properties?: object } | null)?.properties ?? {}).sort();
+      expect(hit.outputKeys, hit.id).toEqual(outputKeys.length > 0 ? outputKeys : undefined);
     }
   });
 
@@ -1051,13 +1050,13 @@ describe("search behavior (host-side ranked)", () => {
   it("skill hits cross the tool boundary with availableSections", async () => {
     const result = await client.callTool({
       name: "search",
-      arguments: { query: "skills.lumenloop.stellar-project-dossier", kind: "skill" }
+      arguments: { query: "skills.stellar-dev.assets", kind: "skill" }
     });
     expect(result.isError).toBeFalsy();
     const structured = result.structuredContent as {
       hits: Array<{ id: string; kind: string; availableSections?: string[] }>;
     };
-    const hit = structured.hits.find((h) => h.id === "skills.lumenloop.stellar-project-dossier");
+    const hit = structured.hits.find((h) => h.id === "skills.stellar-dev.assets");
     expect(hit).toBeDefined();
     expect(hit!.kind).toBe("skill");
     expect(hit!.availableSections!.length).toBeGreaterThan(0);
@@ -1330,7 +1329,6 @@ describe("execute behavior", () => {
         evidenceSummary: {
           kind: "service-inconclusive",
           skillRead: false,
-          skillRuns: 0,
           artifactReads: 0
         },
         recoveryHint: {
@@ -1367,7 +1365,6 @@ describe("execute behavior", () => {
         evidenceSummary: {
           kind: "service-inconclusive",
           skillRead: false,
-          skillRuns: 0,
           artifactReads: 0
         }
       })
@@ -1580,7 +1577,6 @@ describe("execute behavior", () => {
           skillRead: true,
           buildAuthoritySkillIds: ["skills.stellar-dev.smart-contracts"],
           buildAuthorityRoles: ["contract"],
-          skillRuns: 0,
           artifactReads: 0
         }
       })
@@ -1617,7 +1613,6 @@ describe("execute behavior", () => {
         evidenceSummary: {
           kind: "service-data",
           skillRead: false,
-          skillRuns: 0,
           artifactReads: 0
         }
       })
@@ -1650,7 +1645,6 @@ describe("execute behavior", () => {
           skillRead: true,
           buildAuthoritySkillIds: [skillId],
           buildAuthorityRoles: [role],
-          skillRuns: 0,
           artifactReads: 0
         }
       })
@@ -1673,7 +1667,6 @@ describe("execute behavior", () => {
           skillRead: true,
           buildAuthoritySkillIds: [],
           buildAuthorityRoles: [],
-          skillRuns: 0,
           artifactReads: 0
         }
       })

@@ -46,9 +46,10 @@ export {
 } from "../src/policy/scout-exposure.ts";
 
 // Retired onboarding skills (ADR-0003): they teach raw REST/MCP auth and envelopes,
-// which mislead models inside sandbox `execute`. Only lumenloop-mcp-connect remains
-// in the public mirror; the six partner lumenloop-api-* skills are kept solely as
-// scrub targets in src/skills/scrub.ts.
+// which mislead models inside sandbox `execute`. None is pinned (ADR-0012): the public
+// connector skill and the six partner lumenloop-api-* skills are kept solely as scrub
+// and emitted-text guard targets (src/skills/scrub.ts, scripts/emitted-text-guard.mjs).
+// Qualified ids under an unpinned source are matched by RETIRED_SKILL_SOURCES there.
 export const RETIRED_ONBOARDING_SKILLS = new Set(["lumenloop-mcp-connect"]);
 
 export const RETIRED_PARTNER_ONBOARDING_SKILLS = new Set([
@@ -71,7 +72,7 @@ export const SKILL_EXPOSURE_CLASSIFICATIONS = [
   {
     id: "lumenloop-mcp-connect",
     classification: "internal-guidance",
-    source: "public lumenloop mirror",
+    source: "public lumenloop/lumenloop-skills repository (unpinned)",
     rationale:
       "Connector setup, bearer-token, and raw MCP tool-map instructions are misleading inside Raven execute; any reusable lesson must be distilled into Raven-owned sandbox/search guidance.",
     emittedSurface: "none"

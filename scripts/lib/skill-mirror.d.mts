@@ -29,6 +29,5 @@ export function readSkillFileWithDigest(
   options?: { noCache?: boolean }
 ): Promise<{ text: string; sha256: string }>;
 export function loadSkillTexts(
-  manifest: SkillsManifest,
-  opts?: { skip?: (skillName: string) => boolean }
+  manifest: SkillsManifest
 ): Promise<Map<string, { text: string; sha256: string }>>;

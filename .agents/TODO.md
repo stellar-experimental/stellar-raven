@@ -411,9 +411,9 @@ Held by this item:
   no graded loss).
 - **Mixed-intent controls:** three `it.fails.each` cases in `test/drift-141-routing.test.ts`; remove
   `.fails` when the repair passes.
-- **Zero holdout headroom (`eval/gates.json`; #223 closed):** `top1` is at floor 12, `top3` at
-  floor 26, and `forbiddenCaptures` at ceiling 11 (`top5` is 30 vs. floor 29). Any single-row loss
-  or extra capture fails the gate.
+- **Zero holdout headroom (`eval/gates.json`, `holdout`; #223 closed):** on the 30 kept cases
+  `top1`, `top3`, and `top5` sit at their floors (7 / 15 / 16) and `forbiddenCaptures` at its
+  ceiling (9). Any single-row loss or extra capture fails the gate.
 - **`ROUTING_PHRASE_TOKEN_CAP` whole-phrase eviction (`src/catalog/extract-routing-phrases.ts`):**
   when an upstream `x-routing` phrase grows past the remaining 256-token budget, `extractRoutingPhrases`
   drops it whole (in Scout 1.9.157, `scout.searchResearch` `useWhen[4]` for `sdf-org` grew 33→41
@@ -566,7 +566,9 @@ Done when: a changed contract passes the gate and independent review; otherwise 
 
 `scout.matchPartners` was excluded on 2026-11-17 (round item 5.1; `eval/gates.json` `evidence.notes`
 quotes owner authorization for raising holdout `forbiddenCaptures` ceiling 10→11 for this removal
-only). The adapter's 503 hint stays and routes to `scout.getPartners`.
+only). The adapter's 503 hint stays and routes to `scout.getPartners`. The 2026-11-30 holdout
+membership change (49→30 cases, ADR-0012) set the ceiling to the measured 9; nobody has checked
+whether the removal's extra capture is among the 9 kept.
 
 Trigger: `sls-123` ([stellarlight#1976](https://github.com/Stellar-Light/stellarlight/issues/1976))
 verified live (one POST from the finding returns 200 with `matches`; single call only — upstream
@@ -576,20 +578,88 @@ Re-exposure steps:
 1. Delete `["POST /api/partners/match", "matchPartners"],` from `EXCLUDED_SCOUT_OPERATIONS`.
 2. Reverse edits in [item 5.1 EXEC.md](rounds/2026-11-16-next-phase/items/5.1/EXEC.md).
 3. Run per-case routing comparison on both manifests.
-4. Restore holdout ceiling to 10 if comparison shows 10 captures; otherwise report the count.
+4. Lower the holdout ceiling by each capture the comparison shows cleared (at most one, to 8);
+   otherwise report the count.
 
 Done when: re-exposed via steps 1–4, or owner decides to keep it removed and deletes this item.
 
+## SDF-only skills follow-ups
+
+The owner decided on 2026-11-30 to pin only the official SDF `stellar-dev` skills and to remove
+`codemode.skill.run` ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)).
+
+### Repair the two QA cases that name unpinned skills
+
+`npm run eval:qa:lint -- --stale --enforce-floors` exits 1 with two errors, and CI runs that
+command:
+
+```text
+[lint-corpus] ERROR [surface] q-soroban-oz-token: non-exposed surface id: skills.openzeppelin-stellar.develop-secure-contracts
+[lint-corpus] ERROR [surface] q-soroban-storage-migration: non-exposed surface id: skills.openzeppelin-stellar.upgrade-stellar-contracts
+```
+
+Next step: a `golden-truth` lane decides, per case, whether another exposed surface answers it or
+the case retires. The implementation lane did not open either case.
+
+Done when: the lint exits 0 and `npm run eval:qa:register -- --check` passes.
+
+### Review the mechanical holdout membership change
+
+`eval/holdout-cases.json` is frozen and blind-authored. The routing run stops on a card that does
+not resolve, so the implementation lane retired 19 cases and moved 12 forbidden cards by card
+resolution alone, without reading a question (the file's `retired_note` states the rule; the 30
+kept cases grade identically before and after). The lane had no owner ruling on that rule.
+`ecosystem-skills/README.md` ("Frozen holdout rows") scopes the procedure to a confirmed,
+owner-approved exposure removal, keeps the gate failing for an ambiguous or unexplained binding,
+and asks for the owner's go-ahead on any further retirement until this review closes.
+
+Done when: the owner accepts the rule, or names another and the gate is re-baselined under it, and
+the guide's third bullet is replaced by the ruling.
+
+### Decide the nine upstream findings on unpinned skill sources
+
+`sk-004`, `sk-005`, `sk-007`, and `sk-030` (lumenloop/lumenloop-skills); `sk-014`, `sk-015`, and
+`sk-022` (OpenZeppelin/openzeppelin-skills); `sk-025` and `sk-029`
+(Trustless-Work/trustlesswork-skill) stay `reported-upstream`, and `improvements:lint` passes.
+Raven no longer serves those skills, so a recurrence probe that reads one through Raven cannot run.
+
+Done when: the owner keeps them as upstream courtesy reports or retires them through
+`improvements-pipeline`.
+
+### Check the digest QA supplement against the surface without the runner
+
+`eval/qa/corpus/live/live-digest-supplement-cases.json` (`live-digest-supplement-v2`, two cases) was
+written while the digest runner existed. The implementation lane did not open it.
+
+Done when: a golden-maintenance lane confirms the two cases still fit, or changes the contract
+version.
+
+### Re-run the partner-doc diagnostic on the SDF-only baseline
+
+Five OpenZeppelin cases in `eval/partner-docs/cases.json` lost their OpenZeppelin skill baseline.
+Three (suite, smart-account, RWA) now compose `stellarDocs.search_docs` with allowlisted pinned SDF
+skill reads. The fee-abstraction and conflict cases read Docs only: the pinned SDF skills do not
+cover that package or the Relayer (the harness matcher finds 1 of 8 and 2 of 8 fact groups across
+all 24 pinned files, on generic terms). No paired `--raven-url` run has scored these source sets,
+so no earlier per-case number or gap applies.
+
+One limit to settle with that run: the baseline arm composes its sources in one `execute` call,
+and `execute` clips its result at 24,000 characters (`EXECUTE_MODEL_BOUNDARY_MAX_TOKENS` 6000,
+`src/policy/truncate.ts`). Text past the clip is not scored, so a source's contribution depends on
+its position, and the candidate arm has no such clip. The cases list the small companion read
+first and the whole skill or 40 KB companion last.
+
+Done when: one paired run records per-case baseline scores and whether each baseline result was
+clipped, and the owner decides whether the baseline arm should score sources without the clip.
+
 ## Executor and tool surface
 
-### Handle `scout.getTokenIntegrations` candidate disambiguation and `hackathonBuilds[]` scrub wording
+### Handle `scout.getTokenIntegrations` candidate disambiguation
 
-Surfaced during 2026-11-27 Scout 1.9.173 drift review ([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S4, L2, L6):
+Surfaced during 2026-11-27 Scout 1.9.173 drift review ([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S4, L2):
 
 - **Bare-code candidate envelope (`src/executor/providers.ts`):** Live `GET /api/tokens/integrations?token=USDC` returns HTTP 200 with `edges: null`, `summary: null`, and five `meta.token.candidates`. Because `hasServiceData` skips `meta`, `resultCaveat` emits `caveat: "no-rows"` (identical to an unknown code) and `asOf` falls back to `observed`. Verify through a local Worker `execute` pass (`{token:"USDC"}`, `CODE:ISSUER`, `{project:"blend"}`, `scout.getAwardRoundCoverage({round:44})`), handle `meta.token.candidates` as non-empty actionable data (and check `meta.scfReadAt` on `getAwardRoundCoverage`), and run `npm run test:smoke`.
-- **Scrubbed `hackathonBuilds[]` orphan sentence (`src/skills/scrub.ts`):** Removing the excluded `/api/hackathons/builds/{id}` sentence in `stellar-light` `references/api-reference.md` leaves the following sentences (`"Newest event first; the order is not a rank..."`) orphaned right after `onStellar`. Tighten the scrub boundary in a separate reviewed change so the served prose keeps its subject.
-
-Done when: bare-code `getTokenIntegrations` candidate responses return no spurious `no-rows` caveat (`test:smoke` green) and the scrubbed `hackathonBuilds[]` prose no longer attaches to `onStellar`.
+Done when: bare-code `getTokenIntegrations` candidate responses return no spurious `no-rows` caveat (`test:smoke` green).
 
 ### Recheck `sd-059` after upstream action on Mintlify Discovery search
 
@@ -687,11 +757,11 @@ resolves or blocks it).
 
 Held: no measured demand in round item 3.1 (few first-place `scout.getChangelog` searches overall;
 upper bound only since query text is not logged), the held general routing repair, and zero holdout
-headroom in `eval/gates.json` (`top1` 12, `top3` 26, `forbiddenCaptures` 11). Trigger: owner
-authorization for the general scoring repair ("Preserve structured routing intent across extraction
-caps and gate tiers"), an Owner decision 2 choice that adds a release source and revisits
-release-query routing, or production/query-log evidence of release callers hitting
-`scout.getChangelog`.
+headroom in `eval/gates.json` (`holdout`: `top1` 7, `top3` 15, `top5` 16, `forbiddenCaptures` 9,
+all at the measured boundary). Trigger: owner authorization for the general scoring repair
+("Preserve structured routing intent across extraction caps and gate tiers"), an Owner decision 2
+choice that adds a release source and revisits release-query routing, or production/query-log
+evidence of release callers hitting `scout.getChangelog`.
 
 Fix must be a general mechanism or description change (no operation-specific exception) passing
 `npm run eval:routing -- --gate` with no holdout loss (tested on HackMeridian probes Q5, R23, R33,

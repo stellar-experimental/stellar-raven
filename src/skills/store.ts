@@ -105,11 +105,8 @@ function editDistance(a: string, b: string): number {
   return prev[b.length] ?? 0;
 }
 
-/**
- * Suggest the nearest readable skill id on an exact-match miss (never resolves).
- * Reused by `src/skills/run.ts` over a runnable-only catalog slice.
- */
-export function nearestSkillId(catalog: Catalog, name: string): string | undefined {
+/** Suggest the nearest readable skill id on an exact-match miss (never resolves). */
+function nearestSkillId(catalog: Catalog, name: string): string | undefined {
   const candidates = catalog.entries.filter(
     (e) => e.kind === "skill" && e.transport?.type === "file"
   );

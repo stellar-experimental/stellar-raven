@@ -414,7 +414,6 @@ describe("sandbox surface shape", () => {
       "describe",
       "search",
       "skill_read",
-      "skill_run",
       "spec"
     ]);
     expect(codemode.prelude).toContain("codemode.skill =");
@@ -424,7 +423,7 @@ describe("sandbox surface shape", () => {
   it("can disable codemode discovery helpers for the public demo while leaving skills wired", () => {
     const demoProviders = buildSandbox(catalog, skillSource, env, { codemodeDiscovery: false });
     const codemode = demoProviders.find((p) => p.name === "codemode")!;
-    expect(Object.keys(codemode.fns).sort()).toEqual(["artifact_info", "artifact_read", "skill_read", "skill_run"]);
+    expect(Object.keys(codemode.fns).sort()).toEqual(["artifact_info", "artifact_read", "skill_read"]);
     expect(codemode.prelude).toContain("codemode.skill =");
     expect(codemode.prelude).toContain("codemode.artifact =");
   });
@@ -438,11 +437,12 @@ describe("sandbox surface shape", () => {
     expect(codemode.fns.describe).toBeTypeOf("function");
   });
 
-  it("the skill prelude carries the run wrapper: flat skill_run dispatch + the shared envelope guard", () => {
+  it("the skill prelude exposes only the read wrapper behind the shared envelope guard (ADR-0012)", () => {
     const codemode = providers.find((p) => p.name === "codemode")!;
-    expect(codemode.prelude).toContain("run: async (name, input)");
-    expect(codemode.prelude).toContain("codemode.skill_run(name, input)");
-    expect(codemode.prelude).toContain('__guardEnvelope(raw, "codemode.skill.run")');
+    expect(codemode.prelude).toContain("codemode.skill_read(name, opts)");
+    expect(codemode.prelude).toContain('__guardEnvelope(raw, "codemode.skill.read")');
+    expect(codemode.prelude).not.toContain("skill_run");
+    expect(codemode.prelude).not.toContain("run:");
   });
 });
 
@@ -1024,7 +1024,7 @@ describe("skill.read service-call envelope guard", () => {
       skill: { read: (name: string, opts?: unknown) => Promise<SkillReadResult> };
     };
   }
-  const SKILL_ID = "skills.lumenloop.stellar-project-dossier";
+  const SKILL_ID = "skills.stellar-dev.assets";
 
   it("guards whole-read payload keys and preserves source URLs", async () => {
     const r = await guardedCodemode().skill.read(SKILL_ID);
@@ -1351,7 +1351,6 @@ describe("codemode fns", () => {
         service: string;
         kind: string;
         description: string;
-        runnable?: boolean;
         inputSchema?: unknown;
         outputSchema?: unknown;
       }>;
@@ -1361,7 +1360,7 @@ describe("codemode fns", () => {
     expect(compact.entries.every((entry) => !("inputSchema" in entry) && !("outputSchema" in entry))).toBe(
       true
     );
-    expect(compact.entries.some((entry) => entry.runnable === true)).toBe(true);
+    expect(compact.entries.every((entry) => !("runnable" in entry))).toBe(true);
   });
 
   it("catalog() rejects invalid option shapes and exact filter near-misses", async () => {
@@ -1470,9 +1469,8 @@ describe("codemode fns", () => {
     expect(d.signature).toContain("codeReferences?:");
   });
 
-  it("describe on a prose skill: availableSections (same derivation as search hits) + skill.read usage", async () => {
-    const skillId = "skills.lumenloop.stellar-project-dossier";
-    expect(catalog.entries.find((e) => e.id === skillId)?.runnable).toBeUndefined();
+  it("describe on a skill: availableSections (same derivation as search hits) + skill.read usage", async () => {
+    const skillId = "skills.stellar-dev.assets";
     const r = (await codemode.describe!(skillId)) as {
       ok: boolean;
       kind: string;
@@ -1491,61 +1489,17 @@ describe("codemode fns", () => {
     expect([...r.availableSections].sort()).toEqual([...sectionIds].sort());
     expect(r.usage).toContain(`codemode.skill.read("${skillId}", { sections: [...] })`);
     expect(r.usage).toContain("r.data.sections is an array of { section, content, url } in request order");
-    // Prose skills stay read-only: no callable signature, no run usage.
+    // Skills are read-only: no callable signature, no schemas, no run usage.
     expect(r.signature).toBeUndefined();
+    expect(r).not.toHaveProperty("inputSchema");
+    expect(r).not.toHaveProperty("outputSchema");
     expect(r.usage).not.toContain("codemode.skill.run");
   });
 
-  it("describe on a RUNNABLE skill: full skill.run signature + both schemas + dual usage naming both calls (design §5)", async () => {
-    const skillId = "skills.lumenloop.stellar-ecosystem-digest";
-    const entry = catalog.entries.find((e) => e.id === skillId)!;
-    expect(entry.runnable).toBe(true); // manifest precondition
-    const r = (await codemode.describe!(skillId)) as {
-      ok: boolean;
-      kind: string;
-      signature: string;
-      inputSchema: unknown;
-      outputSchema: unknown;
-      availableSections: string[];
-      usage: string;
-    };
-    expect(r.ok).toBe(true);
-    expect(r.kind).toBe("skill");
-    // FULL rendered signature — the exact callable line + the envelope union.
-    expect(r.signature).toContain(
-      `codemode.skill.run("${skillId}", input: StellarEcosystemDigestInput)`
-    );
-    expect(r.signature).toContain("{ ok: true, data: StellarEcosystemDigestOutput }");
-    // Both raw schemas as data — same projection codemode.catalog() serves.
-    expect(r.inputSchema).toEqual(entry.inputSchema);
-    expect(r.outputSchema).toEqual(entry.outputSchema);
-    // One skill, one id, two affordances: sections survive alongside run.
-    expect(r.availableSections.length).toBeGreaterThan(0);
-    expect(r.usage).toContain(`codemode.skill.run("${skillId}"`);
-    expect(r.usage).toContain(`codemode.skill.read("${skillId}"`);
-  });
-
-  it("catalog() view carries runnable on exactly the manifest's runnable entries", async () => {
-    const view = (await codemode.catalog!()) as {
-      entries: { id: string; runnable?: boolean }[];
-    };
-    const runnableIds = catalog.entries
-      .filter((e) => e.runnable === true)
-      .map((e) => e.id)
-      .sort();
-    expect(runnableIds.length).toBeGreaterThan(0);
-    expect(
-      view.entries
-        .filter((e) => e.runnable === true)
-        .map((e) => e.id)
-        .sort()
-    ).toEqual(runnableIds);
-    // Non-runnable entries carry NO key at all — the view mirrors the
-    // manifest's present-and-true-only shape (no third truth value to grep).
-    const runnableSet = new Set(runnableIds);
-    expect(view.entries.filter((e) => !runnableSet.has(e.id)).every((e) => !("runnable" in e))).toBe(
-      true
-    );
+  it("catalog() view carries no runnable flag on any entry", async () => {
+    const view = (await codemode.catalog!()) as { entries: Record<string, unknown>[] };
+    expect(view.entries.length).toBe(catalog.entries.length);
+    expect(view.entries.every((e) => !("runnable" in e))).toBe(true);
   });
 
   it("describe on a skill section: parent skill id + section key + exact skill.read call", async () => {
@@ -1596,7 +1550,7 @@ describe("codemode fns", () => {
   });
 
   it("skill_read serves pinned source content", async () => {
-    const r = (await codemode.skill_read!("skills.lumenloop.stellar-project-dossier", {})) as {
+    const r = (await codemode.skill_read!("skills.stellar-dev.assets", {})) as {
       ok: boolean;
       data: { content: string };
     };
@@ -1617,124 +1571,11 @@ describe("codemode fns", () => {
     await fns.search!("skill content");
     expect(reads).toEqual([]); // discovery is not a skill read
     await fns.skill_read!("skills.stellar-dev.smart-contracts", {});
-    await fns.skill_read!("skills.lumenloop.stellar-project-dossier", {});
+    await fns.skill_read!("skills.stellar-dev.assets", {});
     expect(reads).toEqual([
       { id: "skills.stellar-dev.smart-contracts", roles: ["contract"] },
-      { id: "skills.lumenloop.stellar-project-dossier", roles: [] }
+      { id: "skills.stellar-dev.assets", roles: [] }
     ]);
-  });
-
-  it("skill_run fires the onSkillRun hook on every dispatch (usage count, not success count)", async () => {
-    let fired = 0;
-    const providers = buildSandbox(catalog, skillSource, env, {
-      onSkillRun: () => {
-        fired += 1;
-      }
-    });
-    const fns = fnsOf(providers, "codemode");
-    await fns.skill_run!("skills.definitely.not-a-skill", {});
-    expect(fired).toBe(1); // attempted run counts — the span attr measures usage
-    await fns.skill_read!("skills.lumenloop.stellar-project-dossier", {});
-    expect(fired).toBe(1); // reads are not runs
-  });
-});
-
-/**
- * End-to-end codemode.skill.run through the real manifest, RUNNERS registry,
- * and prelude wrapper, with only HTTP stubbed via fetchImpl.
- */
-describe("codemode.skill.run through the provider path (end-to-end, stub adapters)", () => {
-  const DIGEST_ID = "skills.lumenloop.stellar-ecosystem-digest";
-
-  // Per-op payloads in the lumenloop wire shape ({ success, data, error,
-  // meta }) — the adapter unwraps `data`, the runner projects it.
-  const payloadByPath: Record<string, unknown> = {
-    "/v1/tools/search_content_semantic": {
-      articles: [
-        { title: "Soroswap ships v2", url: "https://x.example/a", publishing_date: "2026-06-01", summary: "release" }
-      ],
-      research: [{ id: 7, title: "AMM depth study", summary: "liquidity", created_at: "2026-06-10" }]
-    },
-    "/v1/tools/list_documents": {
-      items: [{ title: "Meridian 2026", url: "https://x.example/meridian", start_at: "2026-09-01" }]
-    }
-  };
-  const digestFetch: FetchLike = async (url) => {
-    const path = new URL(url).pathname;
-    if (!(path in payloadByPath)) throw new Error(`unexpected adapter fetch: ${url}`);
-    return new Response(
-      JSON.stringify({ success: true, data: payloadByPath[path], error: null, meta: { format: "json" } }),
-      { status: 200, headers: { "content-type": "application/json" } }
-    );
-  };
-
-  function skillNs(fetchImpl?: FetchLike) {
-    return guardedNamespaces(fetchImpl).codemode as unknown as {
-      skill: {
-        run: (name?: unknown, input?: unknown) => Promise<Record<string, unknown>>;
-      };
-    };
-  }
-
-  it("runs the digest: envelope shape, host-recorded calls, guard traps on the result", async () => {
-    const codemode = skillNs(digestFetch);
-    const r = (await codemode.skill.run(DIGEST_ID, { subject: "AMM liquidity" })) as {
-      ok: boolean;
-      data: {
-        subject: string;
-        subjectType: string;
-        softEmpty: boolean;
-        items: { type: string; title: string }[] | null;
-        upcomingEvents: { title: string }[] | null;
-        calls: { op: string; ok: boolean; ms: number }[];
-      };
-    };
-    expect(r.ok).toBe(true);
-    expect(r.data.subject).toBe("AMM liquidity");
-    expect(r.data.subjectType).toBe("theme"); // runner-applied default
-    expect(r.data.softEmpty).toBe(false);
-    expect(r.data.items?.map((i) => i.type).sort()).toEqual(["articles", "research"]);
-    expect(r.data.upcomingEvents?.[0]?.title).toBe("Meridian 2026");
-    // Host-owned ledger: theme mode = primary semantic search + the parallel
-    // upcoming-events list, nothing else.
-    expect(r.data.calls.map((c) => c.op).sort()).toEqual([
-      "lumenloop.list_documents",
-      "lumenloop.search_content_semantic"
-    ]);
-    expect(r.data.calls.every((c) => c.ok)).toBe(true);
-    // The run result rides __guardEnvelope like every operation call:
-    // wrong-level payload reads throw the corrective pointer.
-    expect(() => (r as unknown as Record<string, unknown>).items).toThrow(/use r\.data\.items/);
-    expect(() => (r as unknown as Record<string, unknown>).calls).toThrow(/use r\.data\.calls/);
-  });
-
-  it("unknown name fails as data naming the runnable ids + a nearest suggestion (exact-match discipline)", async () => {
-    const codemode = skillNs();
-    const r = (await codemode.skill.run("skills.lumenloop.stellar-ecosystem-diges", {})) as {
-      ok: boolean;
-      error: { kind: string; message: string };
-    };
-    expect(r.ok).toBe(false);
-    expect(r.error.kind).toBe("error");
-    expect(r.error.message).toContain("skills.lumenloop.stellar-ecosystem-digest");
-    expect(r.error.message).toContain("Did you mean");
-    expect(r.error.message).not.toContain("stellar-project-dossier");
-  });
-
-  it("invalid input is refused by the manifest schema before any adapter call (unknown keys rejected)", async () => {
-    let fetched = 0;
-    const countingFetch: FetchLike = async (url) => {
-      fetched += 1;
-      return digestFetch(url);
-    };
-    const codemode = skillNs(countingFetch);
-    const r = (await codemode.skill.run(DIGEST_ID, { subject: "AMM liquidity", bogus: true })) as {
-      ok: boolean;
-      error: { kind: string };
-    };
-    expect(r.ok).toBe(false);
-    expect(r.error.kind).toBe("error");
-    expect(fetched).toBe(0); // guard/validateArgs — model code never owns the contract
   });
 });
 
@@ -1760,11 +1601,11 @@ describe("skill_read telemetry (ideas/skill-discovery-without-bundling.md)", () 
 
   it("records a WHOLE read: shape, one retrieval, and a duration", async () => {
     const events = await captureSkillReadEvents((fns) =>
-      fns.skill_read!("skills.lumenloop.stellar-project-dossier", {})
+      fns.skill_read!("skills.stellar-dev.assets", {})
     );
     expect(events).toHaveLength(1);
     const e = events[0]!;
-    expect(e.id).toBe("skills.lumenloop.stellar-project-dossier");
+    expect(e.id).toBe("skills.stellar-dev.assets");
     expect(e.shape).toBe("whole");
     expect(e.requested).toBe(0);
     expect(e.retrievals).toBe(1);
@@ -1825,7 +1666,7 @@ describe("skill_read telemetry (ideas/skill-discovery-without-bundling.md)", () 
         throw new Error(`could not fetch ${pin.url}: fetch failed`);
       };
       const fns = fnsOf(buildSandbox(catalog, dead, env), "codemode") as Record<string, Function>;
-      const r = (await fns.skill_read!("skills.lumenloop.stellar-project-dossier", {})) as {
+      const r = (await fns.skill_read!("skills.stellar-dev.assets", {})) as {
         ok: boolean;
       };
       expect(r.ok).toBe(false); // an ordinary envelope, never a throw
@@ -1835,7 +1676,7 @@ describe("skill_read telemetry (ideas/skill-discovery-without-bundling.md)", () 
     expect(events).toHaveLength(1);
     const e = events[0]!;
     expect(e.outcome).toBe("error");
-    expect(e.id).toBe("skills.lumenloop.stellar-project-dossier");
+    expect(e.id).toBe("skills.stellar-dev.assets");
     expect(e).not.toHaveProperty("error");
     expect(JSON.stringify(e)).not.toContain("could not fetch");
     expect(typeof e.ms).toBe("number");
