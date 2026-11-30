@@ -47,7 +47,8 @@
 
 | lane | agent (model, effort) | terminal | write set | status |
 |---|---|---|---|---|
-| open the review | Claude Fable 5.2 (`claude-fable-5-2`, high); implementation lane picked by the orchestrator | `t2qc` | `eval/qa/corpus/lifecycle-policy.json`, this ledger, `test/qa-corpus-lint.test.mjs` | complete |
+| open the review | Claude Fable 5.2 (`claude-fable-5-2`, high) — selected for policy-record and ledger prose (`AGENTS.md` routing table), distinct from Gemini Neon orchestrator and Codex reviewer | `t2qc` | `eval/qa/corpus/lifecycle-policy.json`, this ledger, `test/qa-corpus-lint.test.mjs` | complete |
+| independent review | Codex frontier (`gpt-6.2-astra`, high) — selected for policy-digest and test-isolation verification, distinct from Claude Fable author and Gemini Neon orchestrator | `t2qd` | read-only review; 2 wording findings reconciled | complete |
 
 ## Ledger
 
@@ -93,6 +94,8 @@
 
 Open. The review started on 2026-11-30 and no case has been reviewed.
 
-To close: write the corpus-health report, record each disposition here by case ID with its
-evidence, and return `massReview.state` to `none` with a new `cadenceAnchorOn` (the old anchor
-would fire the quarter trigger again on the next lint run). The owner sets that anchor date.
+To close: write the corpus-health report, record aggregate dispositions for cases outside an
+applicable exception in [`eval/qa/README.md`](../../eval/qa/README.md#held-out-split) (recording
+individual case IDs and evidence only where the split policy permits), and return
+`massReview.state` to `none` with a new `cadenceAnchorOn` (the old anchor would fire the
+quarter trigger again on the next lint run). The owner sets that anchor date.
