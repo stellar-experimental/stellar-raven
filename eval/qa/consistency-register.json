@@ -151,7 +151,7 @@
           "q-soroban-oz-token",
           "q-sep31-flow-sep38-quotes"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -170,7 +170,11 @@
           "q-sep31-flow-sep38-quotes": "c1b25760f3d9bc68fc03b6bf35685c696b70f1b14e4cfa153db57c1e4fd9c494",
           "q-sep6-sep24-sep31-choice": "7a69f81311b0672dfd418e58d50d583ca78158ca4b2b34fb18deb755d19001d2",
           "q-soroban-contract-build-verification": "3e5358c2f419279f17b8e6b5a65e7f69352a601b22db13eee444d664dfc1ee44",
-          "q-soroban-oz-token": "826af343a1c6a7d358ef8d8339daa604411af6a461e938547f9b4c73a920ac1b"
+          "q-soroban-oz-token": "dfd64d67555084f235cda19bbae45827eec029d829fc7c20d3fff195ebfe4218"
+        },
+        "reopened": {
+          "date": "2026-11-30",
+          "reason": "member-content-changed"
         }
       },
       {
