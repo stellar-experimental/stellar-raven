@@ -227,7 +227,7 @@ function buildCanaryItem(state, canaryOutput, runUrl) {
         "content is fine and OUR ACCESS to it is not."
       ].join("\n"),
       `\`\`\`json\n${snippet}\n\`\`\``,
-      "Remediation: check Worker logs for `evt: \"skill_canary\"` and `skill_read` with ok=false, then Cloudflare status and GitHub status. Do not mirror the content to \"fix\" it — see `ARCHITECTURE.md` §6."
+      "Remediation: check Worker logs for `evt: \"skill_canary\"` (`ok: false`) and `evt: \"skill_read\"` (`outcome: \"error\"`), then Cloudflare status and GitHub status. Do not mirror the content to \"fix\" it — see `ARCHITECTURE.md` §6."
     ]
   });
   return {

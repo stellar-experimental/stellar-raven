@@ -106,6 +106,11 @@ describe("drift key routing (buildDriftReport)", () => {
       expect(item.title).toContain(item.driftClass);
       expect(item.title).toContain(item.source);
     }
+
+    const canaryItem = report.items.find((i) => i.key === "canary:failing");
+    expect(canaryItem.body).toContain('`evt: "skill_canary"` (`ok: false`)');
+    expect(canaryItem.body).toContain('`evt: "skill_read"` (`outcome: "error"`)');
+    expect(canaryItem.body).not.toContain("ok=false");
   });
 
   it("keeps fingerprints stable across volatile run fields while detecting real changes", () => {
