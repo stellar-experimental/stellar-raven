@@ -45,6 +45,8 @@
 | Unclipped `eval:partner-docs` & SDF owner rulings (A2, A3) | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file implementation/records tier | `partner-fix` (`eval/partner-docs-unclipped-and-sdf-rulings`) | `scripts/eval-partner-docs.mjs`, `test/partner-docs-eval.test.mjs`, `eval/partner-docs/README.md`, `eval/partner-docs/cases.schema.json`, `ecosystem-skills/README.md`, `research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md`, `.agents/TODO.md`, this ledger | complete |
 | Priority 2 full Workers Logs pass (`workers-observability.write`) | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file research/records tier, branch `docs/workers-logs-pass-2026-11-30` off `d855d374` | `agentpc/t2rq` (`workers-logs-pass`) | `.agents/rounds/2026-11-30-observability-and-sdf-followups.md`, `.agents/TODO.md`, `ideas/skill-discovery-without-bundling.md`, `ideas/README.md`, `ARCHITECTURE.md`, `.agents/skills/cloudflare-observability-review/SKILL.md` (plus private external evidence file) | complete |
 | Priority 2 Workers Logs pass independent review | Claude Fable (`claude-fable-5-2`, high) — docs/records review tier; Gemini Neon was author and Antigravity was orchestrator | `agentpc/t2s0` | read-only independent review (`B1`, `S1`–`S10`, `N1`–`N6`, `N8`–`N9` fact-checked against primary files and reconciled; `S5` intra-invocation `$metadata.requestId` joins verified valid and preserved) | complete |
+| Close Owner decisions #6 and #7 | Gemini 4 Neon (`gemini-4-neon`, high) — default multi-file docs and records tier, branch `docs/close-owner-decisions-6-7` off `e1f8ce67` | `agentpc/t2sv` | `ideas/skill-discovery-without-bundling.md` (deleted), `ideas/README.md`, `test/executor-providers.test.ts`, `ARCHITECTURE.md`, `.agents/model-roster.md`, `.agents/TODO.md`, this ledger | complete |
+| Close Owner decisions #6 and #7 independent review | Claude Fable (`claude-fable-5-2`, high) — docs/records review tier; Gemini Neon was author and Antigravity was orchestrator | `agentpc/t2sy` | read-only independent review (0 blocking; `S1`, `S2`, `M1`–`M3` fact-checked and adopted; `M4` pre-existing `scripts/sync-drift-issues.mjs:230` noted out of scope) | complete |
 
 ## Ledger
 
@@ -340,6 +342,31 @@ The owner resolved all three remaining items under `## SDF-only skills follow-up
     `.agents/TODO.md` (a second cold-isolate memory-limit termination starts a module-scope heap
     audit in `src/server.ts` and static catalog imports).
 
+### 2026-11-30 — Owner rulings on Decisions #6 and #7
+
+The owner resolved both decisions queued by the Priority 2 Workers Logs pass on 2026-11-30:
+
+- **Owner decision #6 (OpenCode client diagnostic) — Closed / deleted:** OpenCode clients complete
+  the full OAuth flow in production (`201` on `/register`, `200` on `/token`, `200`/`202` on
+  `/mcp`); the `401`/`405` responses recorded above are consistent with unauthenticated first
+  contact / stateless Streamable HTTP probes and, as with `grok-cli`, cannot be separated from an
+  uncompleted sign-in. Zero reported OpenCode client failures, and the item 4.1 local no-auth
+  diagnostic would not exercise OAuth anyway. OpenCode stays out of client diagnostics (still
+  available for the subscription second-judge use when a decision needs one, subject to the
+  [`eval/EVALS.md#model-call-billing`](../../eval/EVALS.md#model-call-billing) OAuth probe).
+  Deleted "Keep OpenCode out of client diagnostics" and Decision 6 from `.agents/TODO.md`, and
+  updated `.agents/model-roster.md` to reference this ruling.
+- **Owner decision #7 (`skill_read` Question 1 & `ideas/skill-discovery-without-bundling.md`) —
+  Closed / note deleted:** Closed Question 1 ("keep the `skills.*` read surface; no deletion A/B"):
+  multi-file/sectioned pinned delivery cannot be replaced by unpinned single-file `scout.getSkill`
+  inside the networkless Dynamic Worker, and every pinned SDF skill (`skills.stellar-dev.*`) was
+  read in the 7-day window with zero `outcome = "error"` events. Deleted
+  `ideas/skill-discovery-without-bundling.md`, removed its row from `ideas/README.md`, updated
+  `ARCHITECTURE.md` §6 to record that the 2026-11-30 measurement confirmed section entries earn
+  their place and the owner kept the `skills.*` read surface without a deletion A/B, updated
+  `test/executor-providers.test.ts` (`describe("skill_read telemetry", ...)`), and deleted the
+  closeout item and Decision 7 from `.agents/TODO.md`.
+
 ## Outcome
 
 - **`np-2.2a` / `agentpc/t2px`:** Archived (`agentpc:~/backups/raven-2026-11-30-np-2.2a.bundle`,
@@ -351,18 +378,21 @@ The owner resolved all three remaining items under `## SDF-only skills follow-up
   Workers Logs pass (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`) completed:
   `EXECUTE_TIMEOUT_MS = 60s` kept on rate grounds and closed; `oauth-provider` 1.x watch list PASS
   (zero `redirect_refused:<scheme>` and zero audience/resource `oauth_error`s) and closed;
-  `skill_read` Question 2 closed and recorded in `ARCHITECTURE.md` §6 ("sections earn their place"
-  — non-`whole` reads decisively above `>= 25%` on `>= 100` organic events, robust to pinned
-  `/mcp`-only traffic; every pinned SDF skill read at least once with zero errors, Question 1
-  closeout queued as Owner decision 7); Nov 28 `17:02:11Z` producer `exception` surfaced as a
-  cold-isolate `Error: Worker exceeded memory limit.` while awaiting an `OAUTH_KV` lookup before
-  application code ran (no hotfix needed; passive monitor added to `.agents/TODO.md`);
-  `artifact_write` `ok = false` resolved as by-design ownerless `skipped: "unavailable"`; `opencode`
-  presence in live user-agent traffic fired the OpenCode diagnostic trigger (Owner decision 6);
-  `.agents/skills/cloudflare-observability-review/SKILL.md` and `ideas/README.md` synced. Raw
-  private figures stay outside the repo at
-  `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the Mac (synced
-  from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`, Section 6).
+  `skill_read` Questions 1 and 2 both closed and recorded in `ARCHITECTURE.md` §6 (both the
+  `skills.*` read surface and section entries earn their place and stay — non-`whole` reads
+  decisively above `>= 25%` on `>= 100` organic events, robust to pinned `/mcp`-only traffic; every
+  pinned SDF skill read at least once with zero errors; no deletion A/B;
+  `ideas/skill-discovery-without-bundling.md` deleted, `ideas/README.md` and
+  `test/executor-providers.test.ts` updated, and Owner decision 7 closed); Nov 28 `17:02:11Z`
+  producer `exception` surfaced as a cold-isolate `Error: Worker exceeded memory limit.` while
+  awaiting an `OAUTH_KV` lookup before application code ran (no hotfix needed; passive monitor
+  added to `.agents/TODO.md`); `artifact_write` `ok = false` resolved as by-design ownerless
+  `skipped: "unavailable"`; Owner decision 6 closed (OpenCode stays out of client diagnostics on
+  completed production OAuth flows with no reported client failure, item deleted from
+  `.agents/TODO.md`, `.agents/model-roster.md` updated);
+  `.agents/skills/cloudflare-observability-review/SKILL.md` synced. Raw private figures stay outside
+  the repo at `~/Desktop/stellar-raven-aux-priv-evidence/2026-11-30-workers-logs-private.md` on the
+  Mac (synced from `agentpc:/home/tyler/backups/2026-11-30-workers-logs-private.md`, Section 6).
 - **SDF-only skills follow-ups (all closed; `## SDF-only skills follow-ups` removed from `.agents/TODO.md`):**
   - PR `#584` (`0f009b8c`) two-case repair closed.
   - `live-digest-supplement-v3` (PR `#586`, `c29ea5b6`; pre-merge `a8e0efe1`, Claude Fable reviewed)

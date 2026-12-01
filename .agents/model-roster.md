@@ -35,7 +35,7 @@ Use this set for answering clients or cross-client comparisons. Codex and Grok f
 | Add where it helps | Codex Sol | Codex | `-m "$M"` (`sol`) |
 | Only when a decision names it | GPT Terra/Sol or Grok via OpenCode | OpenCode | `--standalone -m openai/$M` or `--standalone -m xai/$M` (`terra`/`sol`/`grok`); add `--agent <name>` where tools must be denied |
 
-- OpenCode requires the probe in [`eval/EVALS.md`](../eval/EVALS.md#model-call-billing), and `opencode models --standalone` must list `<provider>/$M` (OpenCode keeps its own catalog). OpenCode stays out of client diagnostics (TODO, "Keep OpenCode out of client diagnostics").
+- OpenCode requires the probe in [`eval/EVALS.md`](../eval/EVALS.md#model-call-billing), and `opencode models --standalone` must list `<provider>/$M` (OpenCode keeps its own catalog). OpenCode stays out of client diagnostics (owner ruling, 2026-11-30, [`rounds/2026-11-30-observability-and-sdf-followups.md`](rounds/2026-11-30-observability-and-sdf-followups.md)).
 - Haiku and Codex Luna stay out of all tests and evals except as the Playground fallback (`src/demo/model-config.ts`).
 - A change of resolved answering or judge model starts a new baseline (`eval/EVALS.md#evaluation-rules`).
 
