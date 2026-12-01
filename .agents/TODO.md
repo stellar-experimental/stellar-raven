@@ -779,25 +779,6 @@ Done when: either `heldout-read.mjs` and `compare-architecture-ab.mjs` enforce t
 `tieringTuple` and these rules move to `eval/EVALS.md`, or a same-surface full-panel repeat (50+
 rows) at one fixed tiering tuple measures the null directly. Delete this note then.
 
-### Keep OpenCode out of client diagnostics
-
-OpenCode stays out of client diagnostics (owner, 2026-11-17; item 4.1 measured Codex CLI and Grok
-CLI, [RECORD.md](rounds/2026-11-16-next-phase/items/4.1/RECORD.md)). ChatGPT and SuperGrok OAuth
-logins work on Mac and agentpc (checked 2026-11-17); Anthropic is API-key-only in OpenCode and
-excluded by rule.
-
-Trigger (**fired 2026-11-30**; awaits Owner decision 6): `opencode` appeared in the production
-user-agent read (`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`,
-[2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md)) across `/mcp`, `/token`,
-`/register`, and `/.well-known/*` (both successful calls and `401`/`405` responses). Next (if
-Owner decision 6 runs the diagnostic): run the
-[`eval/EVALS.md#model-call-billing`](../eval/EVALS.md#model-call-billing) OpenCode OAuth probe
-first, rewrite [opencode-mac.md](rounds/2026-11-16-next-phase/items/4.1/briefs/opencode-mac.md) for
-ChatGPT, and run smoke-first under a cap. (The one allowed OpenCode use today is "Build a
-subscription second judge on OpenCode when a decision needs one".)
-
-Done when: triggered diagnostic completes or owner retires OpenCode support.
-
 ### Build a subscription second judge on OpenCode when a decision needs one
 
 One judge exists today: Claude Sonnet via Claude Code (`eval/qa/judge.mjs`; item 8.6 removed AI
@@ -1037,31 +1018,6 @@ OpenAI domain challenge. Owner asked (2026-10-25) whether fewer would do. Answer
 
 Done when: owner accepts and ships a reviewed design note, or keeps the split and deletes this item.
 
-### Close out `skill_read` measurement (`ideas/skill-discovery-without-bundling.md`)
-
-[`ideas/skill-discovery-without-bundling.md`](../ideas/skill-discovery-without-bundling.md) sets
-pre-registered decision rules for `skill_read.shape` and `id`. The
-[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
-(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`, distinct from `skill_canary`)
-cleared the `>= 100` organic events threshold (both overall and on the 8 currently pinned
-`skills.stellar-dev.*` skills alone):
-
-- **Question 2 (`shape`) — closed (recorded in `ARCHITECTURE.md` §6):** combined `files`, `mixed`,
-  and `sections` reads decisively exceeded the `>= 25%` threshold (including under the worst-case
-  pinned `/mcp`-only bound); sections earn their place.
-- **Question 1 (`id`):** the most-read ID in the window was a partner skill subsequently retired by
-  ADR-0012; every currently pinned `skills.stellar-dev.*` skill was read at least once (zero
-  never-read pinned skills; tail volume is light), which does not motivate spending a full A/B to
-  delete the read surface. (Separately, zero `outcome = "error"` events occurred on pinned skills.)
-
-Next (awaits Owner decision 7): once the owner confirms Question 1 closure, delete
-`ideas/skill-discovery-without-bundling.md`, remove its row from `ideas/README.md`, and update the
-`describe(...)` label in `test/executor-providers.test.ts:1760`.
-
-Done when: Question 1 is formally closed, `ideas/skill-discovery-without-bundling.md` is deleted,
-`ideas/README.md` is updated, and `test/executor-providers.test.ts:1760` no longer points to the
-deleted note.
-
 ### Measure long-horizon codegen with Raven installed
 
 No instrument exists; the only evidence is n=1
@@ -1127,18 +1083,6 @@ delete it here.
    and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
    deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
    and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
-6. **Run the OpenCode diagnostic after its fired trigger (`2026-11-30`).** `opencode` appeared in
-   live `/mcp`, `/token`, `/register`, and `/.well-known/*` traffic ("Keep OpenCode out of client
-   diagnostics"). Options: run the ChatGPT-backed smoke-first diagnostic under a cap (after the
-   `eval/EVALS.md#model-call-billing` OAuth probe), or keep OpenCode out of diagnostics and delete
-   the item. Safe default: not started until the owner chooses.
-7. **Close Question 1 of `ideas/skill-discovery-without-bundling.md` and delete the note.** Question
-   2 is closed (`ARCHITECTURE.md` §6 records that sections stay). Every currently pinned SDF skill
-   was read at least once in the 7-day window (the top-read ID in the window was a partner skill
-   since retired by ADR-0012). Options: close Question 1 ("keep the `skills.*` read surface; no
-   deletion A/B") and delete the idea note (`ideas/README.md`, `test/executor-providers.test.ts:1760`),
-   or keep the note open for a post-ADR-0012 follow-up read. Safe default: close Question 1 and
-   delete the note.
 
 Owner-blocked actions that already have an item (no decision needed here):
 

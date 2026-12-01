@@ -10,7 +10,6 @@ Research notes and possible future work (not committed product plans).
 | [Live ecosystem-partner documentation](./partner-doc-live-sources.md) | Held (reviewed 2026-11-19) | Two unrelated partner-only failures, measured demand, or the note's MCP trigger | None |
 | [ChatGPT subscription login for `/playground`](./playground-chatgpt-subscription-login.md) | Held research note | One of the note's four reopen triggers | None |
 | [Shareable durable `/playground` sessions](./shareable-durable-playground-sessions.md) | Deferred | Owner decision, then the note's four deferred choices | None |
-| [Skill discovery measurements](./skill-discovery-without-bundling.md) | Question 2 closed (`ARCHITECTURE.md` §6); Question 1 owner closeout pending | Owner decision to close Question 1 and delete the note | "Close out `skill_read` measurement (`ideas/skill-discovery-without-bundling.md`)" |
 | [Source delivery: ranked references](./source-delivery-ranked-references.md) | Deferred (owner, 2026-08-28) | Measured reopen rule in §8 | "Keep `sources.locate` deferred" |
 
 Each idea file carries a status line and a trigger. Dated reviews live in

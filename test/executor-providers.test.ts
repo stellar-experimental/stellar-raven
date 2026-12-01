@@ -1918,7 +1918,7 @@ describe("codemode fns", () => {
   });
 });
 
-describe("skill_read telemetry (ideas/skill-discovery-without-bundling.md)", () => {
+describe("skill_read telemetry", () => {
   /** Capture the JSON lines logEvent writes to console.log. */
   async function captureSkillReadEvents(run: (fns: Record<string, Function>) => Promise<unknown>) {
     const events: Record<string, unknown>[] = [];
