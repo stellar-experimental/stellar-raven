@@ -22,7 +22,7 @@
  */
 
 export type ScorableEntry = {
-  /** Full catalog id, e.g. "lumenloop.search_directory" (upstream: path). */
+  /** Full catalog id, e.g. "lumenloop.projects_search" (upstream: path). */
   id: string;
   /** Last id segment / operation name (upstream: method). */
   name: string;

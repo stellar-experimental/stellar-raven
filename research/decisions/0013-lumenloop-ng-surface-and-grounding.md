@@ -19,7 +19,9 @@ LumenLoop NG replaces LumenLoop V1's 18 exposed operations and `/v1/me` surface 
 - Public tool metadata, descriptions, schemas, OpenAPI, changelog, and public skill metadata in `inventory/lumenloop.json` are captured **keylessly** (`GET /v1/tools`, `GET /v1/tools/{name}`, `GET /v1/openapi.json`, `GET /v1/changelog`, `GET /v1/skills`). Authenticated discovery runs only to project non-public tools and partner skills as **name-only stubs** (`partner_stub: true`), never persisting authenticated descriptions, schemas, exclusions, workflows, or account limits.
 - Lumenloop exposure switches from a regex/`metered` denylist to an **explicit build-time allowlist** (`ADMITTED_LUMENLOOP_OPS` in `scripts/exposure.mjs`): 1:1 native NG names (`projects_search`, `projects_get`, `documents_search`, `documents_get`, `funding_search`, `knowledge_search`, `knowledge_get`, `terms_list`), deferring `projects_readings_list`.
 - Every admitted tool must be in keyless discovery (`listed_in_public_catalog: true`), carry `annotations.readOnlyHint === true`, have no `async_flow`, and match an explicit reviewed metering set (`LUMENLOOP_METERED_READ_OPS`). Any unknown keyless public tool or policy flip fails the build loudly.
-- All non-admitted NG wire names feed `scripts/emitted-text-guard.mjs` so neither Raven prose nor upstream `returns` text can emit references to unexposed write/account tools.
+- The emitted-text guard covers every non-admitted wire name in the inventory, including private name-only stubs, and retired V1 aliases. It checks Raven prose and upstream text that reaches the catalog.
+
+The four reads in `LUMENLOOP_METERED_READ_OPS` draw from a shared daily embedding allowance. With USD rerank overage disabled, each read costs $0. When the allowance runs out, NG returns lexical results with a `words_only` notice that Raven records in the source-basis footer and operation telemetry. These reads therefore fall outside the paid-operation rule in `AGENTS.md` and require neither per-call dollar approval nor a runtime dollar budget gate. The catalog build stops on a change to an admitted tool’s metering flag or the appearance of an unclassified public tool. A dollar price change that preserves the upstream `metered` flag requires a separate pricing review before continued exposure.
 
 ### 2. General lexical-catalog hardening and operation-level `searchable: false` (ADR-0005, ADR-0009, ADR-0011)
 
@@ -30,13 +32,14 @@ LumenLoop NG replaces LumenLoop V1's 18 exposed operations and `/v1/me` surface 
 
 ### 3. Row-level grounding, structured empty detection, and untrusted-source provenance (ADR-0007)
 
-- **Structured empty detection:** `hasServiceData()` in `src/executor/providers.ts` treats list pagination/status envelopes (`total`, `nextCursor`, `prevCursor`, `empty`, `notice`, `counts`) as metadata so empty NG search responses accurately emit `caveat: "no-rows"`.
-- **Row-level candidate caveat:** `resultCaveat()` checks upstream-declared row-level `match.via` (`"meaning"` or `"like"` → `caveat: "unverified-match"`), replacing V1's blunt operation-lane heuristic so words-only/filtered browses stay uncaveated while hybrid/meaning rows always carry candidate-evidence guidance.
-- **Host-owned `meta.untrusted` and `words_only` propagation:** `src/adapters/lumenloop.ts` validates upstream `meta.untrusted` paths and `data.notice` (`words_only`), passing them as typed host-only sibling metadata (never mutating `data` or interpolating upstream strings as instructions) into `providers.ts`, `source-basis.ts`, `evidence-checkpoint.ts`, and payload-free telemetry. Unexpected `202` or `3xx` redirect responses fail as errors.
+- Empty document searches carry `caveat: "no-rows"` even when NG returns podcast context, pagination, counts, a notice, or recovery suggestions.
+- Rows marked `meaning` or `like` carry `caveat: "unverified-match"`. Document and knowledge searches also carry that caveat if any row lacks its match mode. A project detail lookup with only similar projects or ambiguous handles carries the same caveat.
+- The adapter removes account-scoped `mine` fields and moderation candidates from project search. Project detail keeps public disambiguation candidates. The executor filters `empty.next` to operations in the exposed Lumenloop manifest.
+- The adapter validates `meta.untrusted` paths. An omitted or empty list means NG declared no untrusted paths. A malformed list marks the whole payload. `evidence-checkpoint.ts` holds the fixed warning text and `source-basis.ts` renders it when a call has non-empty or malformed labels. Only the boolean warning signal reaches the footer. Unexpected HTTP 202 and redirect responses return errors.
 
 ## Consequences
 
 - Raven drops all V1 Lumenloop shape workarounds (`search_content_semantic` flattener, hardcoded `list_documents` sort enum, unverified output-schema null list, `meta.format: "text"` soft-empty branch, and `/v1/me` count union).
 - 1:1 NG names allow scripts to execute NG's structured `empty.next` recovery suggestions directly.
 - Routing gates require one explicit re-baseline via a closed V1→NG card alias table in `eval/lib/grade.mjs`, with zero new forbidden captures on non-Lumenloop rows.
-- Answer quality and cost per answer are validated via free live parity checks against `api.lumenloop.dev` (Rung 1) and a capped paired V1-vs-NG evaluation (Rung 2) before cutover.
+- Rung 1 uses free live parity checks against `api.lumenloop.dev`. PR 2 stays on hold until the upstream NG cutover at `api.lumenloop.com` and the Rung 2 paired V1-vs-NG evaluation of answer quality and cost per answer.

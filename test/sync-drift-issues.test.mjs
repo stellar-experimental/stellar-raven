@@ -75,6 +75,17 @@ describe("drift key routing (buildDriftReport)", () => {
     expect(item.body).toContain("non-public tool stubs removed: 1\n  - account_webhook_get");
   });
 
+  it("reports changes to Lumenloop access tier and lane, including a keyless snapshot", () => {
+    const inventory = { tools: [], skills: [], publicToolCount: 0, stubToolCount: 0 };
+    const previous = { ...inventory, access: { tier: "guest", lane: "public" } };
+    const next = { ...inventory, access: { tier: "partner", lane: "external" } };
+    const summary = summarizeLumenloop("inventory/lumenloop.json", previous, next);
+    expect(summary).toContain("  - access tier: guest → partner");
+    expect(summary).toContain("  - access lane: public → external");
+    expect(summarizeLumenloop("inventory/lumenloop.json", next, { ...inventory, access: null }))
+      .toContain("  - access tier: partner → none");
+  });
+
   it("reports Lumenloop policy, schema, and text changes together and shows a breaking cursor", () => {
     const oldInv = {
       publicToolCount: 1,

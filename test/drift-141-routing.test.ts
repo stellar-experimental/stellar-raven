@@ -7,6 +7,7 @@ import {
   searchCatalog,
   type Catalog
 } from "../src/catalog/search.ts";
+import { SEARCH_CARD_DESCRIPTION_CHARS, compactCard } from "../src/mcp/tools.ts";
 
 import { rwaEntry } from "./fixtures/rwa-routing.ts";
 
@@ -152,6 +153,30 @@ describe("issue #141 routing acceptance", () => {
     expect(ranked).not.toContain("lumenloop.terms_list");
   });
 
+  // A searchable:false operation never ranks, so the card of the search that leads to it is the
+  // one place a public search page can name it. The card states each follow-up call with its
+  // argument, which is not the row field's name.
+  it.each([
+    ["lumenloop.projects_search", ["terms_list({vocabulary})", "projects_get({project: row.slug})"], ["terms_list"]],
+    ["lumenloop.documents_search", ["terms_list({vocabulary})", "documents_get({document: row.id})"], ["terms_list", "documents_get"]],
+    ["lumenloop.knowledge_search", ["knowledge_get({note: row.id})"], ["knowledge_get"]]
+  ])("names the follow-up calls on the %s card", (id, calls, unranked) => {
+    const hit = searchCatalog(catalog, { query: id, limit: 5 }).find((candidate) => candidate.id === id);
+    expect(hit).toBeDefined();
+    const card = compactCard(catalog, { id, description: hit!.description });
+    expect(card.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+    for (const call of calls) {
+      expect(card.description).toContain(call);
+      // The card never names an operation the catalog does not expose.
+      const target = `lumenloop.${call.slice(0, call.indexOf("("))}`;
+      expect(catalog.entries.some((entry) => entry.id === target)).toBe(true);
+    }
+    for (const name of unranked) {
+      expect(catalog.entries.find((entry) => entry.id === `lumenloop.${name}`)?.searchable).toBe(false);
+      expect(ids(`lumenloop.${name}`)).not.toContain(`lumenloop.${name}`);
+    }
+  });
+
   it("keeps RWA excluded from the accepted-policy manifest", () => {
     expect(catalog.entries.some((entry) => entry.id === "scout.getRwaAssets")).toBe(false);
   });
@@ -237,6 +262,11 @@ describe("issue #141 routing acceptance", () => {
     expect(ids(query)[0]).toBe("lumenloop.documents_search");
   });
 
+  // This wording ranks scout.analyzeEcosystem first and the dated semantic lane second, so the
+  // assertion allows either of the top two places. analyzeEcosystem's upstream routing text
+  // carries "current", "tvl" and "trend" (its tvl and developers dimensions); the documents
+  // search text carries only "current". Drop "current" from the query and analyzeEcosystem
+  // leaves the page. An ecosystem TVL rollup is a fair answer here, so neither order is forced.
   it("keeps dated semantic lane ahead of exact title-only search on quantitative TVL trend freshness", () => {
     const ranked = ids("Show Blend current TVL trend for this quarter.");
     const semanticIdx = ranked.indexOf("lumenloop.documents_search");

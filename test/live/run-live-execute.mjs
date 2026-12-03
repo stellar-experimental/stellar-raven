@@ -45,11 +45,20 @@ export const CASES = [
       return {
         broadTotal: dir.data.total,
         slug,
-        detailOk: detail.ok,
+        detailOk: detail.ok && detail.data.item?.slug === slug,
         detailCategory: detail.ok ? detail.data.item?.category : detail.error,
         detailTitle: detail.ok ? detail.data.item?.title : null
       };
-    }`
+    }`,
+    check: (text) => {
+      try {
+        const { detailOk, slug } = JSON.parse(text.split("\n", 1)[0]);
+        if (typeof slug !== "string" || !slug.trim()) return "project search returned no slug";
+        return detailOk === true ? null : "project detail did not resolve the search slug";
+      } catch (e) {
+        return `unparseable project detail result: ${e.message}`;
+      }
+    }
   },
   {
     label: "3. catalog() as data: arbitrary filtering (service/kind counts; all callable)",
@@ -210,7 +219,7 @@ async function main() {
   const instructions = init.result?.instructions ?? "";
   const hasEnvelopeContract =
     instructions.includes("{ ok: true, data, asOf, asOfBasis, caveat? }") &&
-    instructions.includes("{ ok: false, error: { kind, message, hint? } }");
+    instructions.includes("{ ok: false, error: { kind, message, code?, field?, hint? } }");
   console.log(`=== initialize carries instructions (envelope contract present: ${hasEnvelopeContract})`);
   console.log(trim(instructions, 300));
   console.log();

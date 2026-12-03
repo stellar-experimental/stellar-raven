@@ -441,7 +441,11 @@ describe("host structural service evidence", () => {
       [{ parts: [{ text: "section" }] }, undefined],
       [{ candidates: [{ id: "1" }] }, undefined],
       [{ item: { id: "1" } }, undefined],
-      [{ documents: [{ id: "1" }], total: 1 }, undefined],
+      [{ documents: [], podcast: { title: "Episodes" }, total: 0 }, "no-rows"],
+      [{ documents: [{ id: "1" }], total: 1 }, "unverified-match"],
+      [{ documents: [{ match: { via: "words" } }, { match: { via: 4 } }] }, "unverified-match"],
+      [{ items: [null, { match: { via: " " } }] }, "unverified-match"],
+      [{ items: [{ match: { via: "slug" } }, { match: { via: "exact" } }] }, undefined],
       [{ documents: [{ match: { via: "words" } }] }, undefined],
       [{ documents: [{ match: { via: "words" } }, { match: { via: "meaning" } }] }, "unverified-match"],
       [{ items: [{ match: { via: "like" } }] }, "unverified-match"]
@@ -449,19 +453,43 @@ describe("host structural service evidence", () => {
       expect(resultCaveat(search, data, undefined)).toBe(expected);
     });
 
-    it("marks unlabeled data as untrusted, preserving a root data date and a mixed row caveat", async () => {
+    it.each([
+      [{ item: null, similar: { items: [{ slug: "approximate" }] } }, "unverified-match"],
+      [{ item: null, candidates: [{ slug: "ambiguous" }] }, "unverified-match"],
+      [{ candidates: [{ slug: "ambiguous" }] }, "unverified-match"],
+      [{ item: { slug: "exact" }, similar: { items: [{ slug: "other" }] } }, undefined]
+    ] as const)("classifies project detail and disambiguation in %j", (data, expected) => {
+      const entry = catalog.entries.find((candidate) => candidate.id === "lumenloop.projects_get")!;
+      expect(resultCaveat(entry, data, undefined)).toBe(expected);
+    });
+
+    it("only returns recovery suggestions for operations in this Lumenloop manifest", async () => {
+      const allowed = { tool: "documents_search", args: {} };
+      const next = [allowed, { tool: "terms_list" }, { tool: "research_request" }, { tool: "toString" }, null];
+      const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+        fetchImpl: async () => Response.json({ success: true, data: { documents: [], empty: { why: "none", next } } })
+      });
+      const result = await fnsOf(providers, "lumenloop").documents_search!({});
+      expect(result).toMatchObject({ caveat: "no-rows", data: { empty: { why: "none", next: [allowed] } } });
+    });
+
+    it.each([
+      [undefined, false],
+      [{ untrusted: [".documents[].title"] }, true],
+      [{ untrusted: [".documents[].title", false] }, true]
+    ] as const)("propagates path labels from %j with the data date and row caveat", async (meta, untrustedData) => {
       const calls: OpLedgerCall[] = [];
       const data = {
         dataAsOf: "2026-03-01", documents: [{ match: { via: "words" } }, { match: { via: "like" } }]
       };
       const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
-        fetchImpl: async () => Response.json({ success: true, data }),
+        fetchImpl: async () => Response.json({ success: true, data, meta }),
         onOpCall: (call) => calls.push(call)
       });
       const result = await fnsOf(providers, "lumenloop").documents_search!({});
       expect(result).toEqual({ ok: true, data, asOf: data.dataAsOf, asOfBasis: "data.dataAsOf",
         caveat: "unverified-match" });
-      expect(calls[0]).toMatchObject({ hasServiceData: true, untrustedData: true, wordsOnlyFallback: false });
+      expect(calls[0]).toMatchObject({ hasServiceData: true, untrustedData, wordsOnlyFallback: false });
     });
 
     it("retains provenance and lexical fallback across redaction and emits only a boolean in op telemetry", async () => {
@@ -1069,7 +1097,8 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
     expect(maxInFlight).toBeGreaterThanOrEqual(2); // truly overlapping, no shared-state serialization
   });
 
-  it("redacts accidental secret echoes in adapter results", async () => {
+  it("redacts accidental secret echoes and records an unlabeled terms list", async () => {
+    const calls: OpLedgerCall[] = [];
     const fetchImpl: FetchLike = async () =>
       new Response(
         JSON.stringify({
@@ -1078,10 +1107,11 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
         }),
         { status: 200, headers: { "content-type": "application/json" } }
       );
-    const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
+    const providers = buildSandbox(catalog, skillSource, env, { fetchImpl, onOpCall: (call) => calls.push(call) });
     const r = await fnsOf(providers, "lumenloop").terms_list!({ vocabulary: "categories" });
     expect(JSON.stringify(r)).not.toContain("test-key-not-real-1234");
     expect(JSON.stringify(r)).toContain("[REDACTED]");
+    expect(calls[0]).toMatchObject({ op: "lumenloop.terms_list", untrustedData: false });
   });
 });
 
@@ -1194,6 +1224,22 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
     const ns = guardedNamespaces(scoutFetch);
     const r = (await ns.scout!.searchProjects!({ q: "soroswap" })) as Record<string, unknown>;
     expect(() => r.meta).toThrow(/use r\.data\.meta/);
+  });
+
+  it("includes NG correction fields in the failed data-read warning", async () => {
+    const fetchImpl = async () => Response.json({ success: false, code: "invalid_arguments",
+      reason: "invalid_value", field: "limit", hint: "upstream prose" }, { status: 400 });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const ns = guardedNamespaces(fetchImpl);
+      const result = await ns.lumenloop!.projects_search!({ query: "soroban" }) as { data?: unknown };
+      expect(result.data).toBeUndefined();
+      const warning = log.mock.calls.map(([line]) => String(line)).find((line) => line.startsWith("[envelope]"));
+      expect(warning).toContain("code=invalid_arguments reason=invalid_value field=limit");
+      expect(warning).not.toContain("upstream prose");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("error envelope: r.data is undefined (no throw) with ONE deduped [envelope] warning; .error stays readable", async () => {
@@ -1802,6 +1848,8 @@ describe("codemode fns", () => {
     };
     expect(miss.ok).toBe(false);
     expect(miss.error.message).toContain("exact-match");
+    expect(miss.error.message).toContain("codemode.search");
+    expect(miss.error.message).toContain("codemode.catalog({ compact: true })");
   });
 
   it("describe preserves the full output after the super spec compacts it", async () => {

@@ -8,7 +8,16 @@ import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadManifest, type Catalog } from "../src/catalog/search.ts";
+import {
+  describeOutputSchema,
+  loadManifest,
+  renderSignature,
+  searchCatalogPage,
+  type Catalog,
+  type CatalogEntry
+} from "../src/catalog/search.ts";
+import { fitOutputSchema, renderOutputBlock } from "../src/catalog/output-compaction.ts";
+import { validateArgs } from "../src/policy/validate.ts";
 // Import-safe: build-catalog.mjs is main-guarded (see its footer).
 import {
   assertNoNonExposedRefs,
@@ -758,6 +767,101 @@ describe("skills are read-only catalog entries (ADR-0012)", () => {
     // Asserted on raw bytes because loadManifest strips unknown keys.
     const rawEntries = JSON.parse(raw).entries as Array<Record<string, unknown>>;
     expect(rawEntries.filter((entry) => "runnable" in entry)).toEqual([]);
+  });
+});
+
+describe("output schema fitting keeps what a valid response can be", () => {
+  const entryOf = (id: string): CatalogEntry => {
+    const entry = catalog.entries.find((candidate) => candidate.id === id);
+    if (!entry) throw new Error(`missing ${id}`);
+    return entry;
+  };
+  type Node = Record<string, any>;
+
+  it("does not contradict an empty projects_search answer", () => {
+    const entry = entryOf("lumenloop.projects_search");
+    // Upstream writes the answer as a root union, and one branch is the empty page.
+    const branches = (entry.outputSchema as Node).anyOf as Node[];
+    expect(branches.some((branch) => branch.properties.items.maxItems === 0)).toBe(true);
+    expect(branches.some((branch) => branch.properties.items.minItems >= 1)).toBe(true);
+
+    const fitted = describeOutputSchema(entry) as Node;
+    expect(fitted.properties.items.minItems ?? 0).toBe(0);
+    expect(fitted.properties.items.maxItems).toBeUndefined();
+    expect(validateArgs(fitted, { items: [], nextCursor: null, parts: [], total: 0 })).toEqual([]);
+    // The rows keep their type: the merge widened the bounds, it did not drop the row shape.
+    expect(Object.keys(fitted.properties.items.items.properties)).toContain("slug");
+  });
+
+  it("keeps the fields of every root-union branch whose shapes differ", () => {
+    const withRows = (items: Node) => ({
+      type: "object",
+      properties: { items: { type: "array", items }, state: { type: "string" } },
+      required: ["items", "state"]
+    });
+    const entry = {
+      ...entryOf("lumenloop.projects_search"),
+      id: "lumenloop.fixture_row_union",
+      description: "Quokka ledger fixture rows.",
+      outputSchema: {
+        oneOf: [
+          withRows({ type: "object", properties: { slug: { type: "string" }, name: { type: "string" } } }),
+          withRows({ type: "object", properties: { slug: { type: "string" }, quokkaScore: { type: "number" } } }),
+          { type: "object", properties: { state: { type: "number" } }, required: ["state"] }
+        ]
+      }
+    } as CatalogEntry;
+    const fixture = loadManifest({ ...JSON.parse(raw), entries: [...JSON.parse(raw).entries, entry] });
+
+    const hit = searchCatalogPage(fixture, { query: "quokka ledger fixture rows", limit: 3 }).hits
+      .find((candidate) => candidate.id === entry.id);
+    expect(hit?.outputItemKeys).toEqual({ items: ["name", "quokkaScore", "slug"] });
+
+    // A type over the size bound renders its root union as one object (a bound of 0 forces it).
+    const fitted = fitOutputSchema(entry.outputSchema as never, "FixtureOutput", 0);
+    const merged = fitted.schema as Node;
+    expect(fitted.mergedUnion).toBe(true);
+    // Two row shapes stay two arms, and a field typed two ways stays a union of both.
+    expect(merged.properties.items.anyOf.map((arm: Node) => Object.keys(arm.items.properties))).toEqual([
+      ["slug", "name"],
+      ["slug", "quokkaScore"]
+    ]);
+    expect(merged.properties.state.anyOf).toEqual([{ type: "string" }, { type: "number" }]);
+    // Only a field every branch requires stays required.
+    expect(merged.required).toEqual(["state"]);
+  });
+
+  it("keeps the null arm of a collapsed object in the schema and in the rendered type", () => {
+    const entry = entryOf("scout.searchProjects");
+    const upstream = (entry.outputSchema as Node).properties.projects.items.properties;
+    const fitted = (describeOutputSchema(entry) as Node).properties.projects.items.properties;
+    const typeBlock = renderOutputBlock(describeOutputSchema(entry) as never, "Output");
+    for (const field of ["onchain", "audits"]) {
+      // The upstream field is an object or null, and fitting collapses the object to its field names.
+      expect(upstream[field].type, field).toEqual(["object", "null"]);
+      expect(fitted[field].properties, field).toBeUndefined();
+      expect(fitted[field].type, field).toEqual(["object", "null"]);
+      expect(typeBlock, field).toMatch(new RegExp(`${field}\\??: Record<string, unknown> \\| null;`));
+    }
+  });
+
+  it("renders a tuple as a tuple unless every position has the row type", () => {
+    const tuple = (prefixItems: Node[], items: Node) => ({
+      type: "object",
+      properties: { value: { type: "array", prefixItems, items } }
+    });
+    const typeOf = (schema: Node) => renderOutputBlock(schema as never, "T").replace(/\s+/g, " ");
+
+    expect(typeOf(tuple([{ type: "string" }], { type: "number" }))).toContain("value?: [string, ...number[]];");
+    // NG writes "one or more rows" as a prefix and a rest of the same type: that is a list.
+    expect(typeOf(tuple([{ type: "number" }], { type: "number" }))).toContain("value?: number[];");
+
+    // The signature a model reads is rendered the same way.
+    const entry = {
+      ...entryOf("lumenloop.projects_search"),
+      outputSchema: tuple([{ type: "string" }], { type: "number" })
+    } as CatalogEntry;
+    expect(renderSignature(entry)?.replace(/\s+/g, " ")).toContain("value?: [string, ...number[]];");
   });
 });
 

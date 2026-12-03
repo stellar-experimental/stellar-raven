@@ -27,7 +27,7 @@ import { lastIdSegment, VALID_IDENT } from "../catalog/id.ts";
 import { detailJoinKeys, rowsCarryJoinKeys } from "../catalog/detail-relation.ts";
 import { identifierTokens, stripLeadingZeros } from "../policy/identifier-token.ts";
 import { callService } from "../adapters/index.ts";
-import { extractLumenloopMatchVias } from "../adapters/lumenloop-shape.ts";
+import { filterLumenloopNextTools, hasUnverifiedLumenloopMatch } from "../adapters/lumenloop-shape.ts";
 import {
   lumenloopObservation,
   type AdapterEnv,
@@ -112,7 +112,6 @@ const SOURCE_METADATA_RULES: readonly SourceMetadataRule[] = [
   { path: "data.dataAsOf", segments: ["dataAsOf"], kind: "string" },
   { path: "data.asOf", segments: ["asOf"], kind: "string" },
   { path: "data.matchMode", segments: ["matchMode"], kind: "string" },
-  { path: "data.match_mode", segments: ["match_mode"], kind: "string" },
   { path: "data.count", segments: ["count"], kind: "number" },
   { path: "data.total", segments: ["total"], kind: "number" },
   { path: "data.meta.generatedAt", segments: ["meta", "generatedAt"], kind: "string" },
@@ -120,7 +119,6 @@ const SOURCE_METADATA_RULES: readonly SourceMetadataRule[] = [
   { path: "data.meta.asOf", segments: ["meta", "asOf"], kind: "string" },
   { path: "data.meta.scfReadAt", segments: ["meta", "scfReadAt"], kind: "string" },
   { path: "data.meta.matchMode", segments: ["meta", "matchMode"], kind: "string" },
-  { path: "data.meta.match_mode", segments: ["meta", "match_mode"], kind: "string" },
   { path: "data.meta.count", segments: ["meta", "count"], kind: "number" },
   { path: "data.meta.total", segments: ["meta", "total"], kind: "number" },
   { path: "data.meta.counts.count", segments: ["meta", "counts", "count"], kind: "number" },
@@ -220,7 +218,7 @@ function hasDisambiguationCandidates(value: unknown): boolean {
  * field or actionable disambiguation candidates. Other metadata branches do
  * not count as detail evidence.
  */
-export function hasServiceData(value: unknown): boolean {
+export function hasServiceData(value: unknown, operationId?: string): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value !== "object") return true;
   if (hasDisambiguationCandidates(value)) return true;
@@ -236,6 +234,7 @@ export function hasServiceData(value: unknown): boolean {
     seen.add(current);
     if (Array.isArray(current)) return current.length > 0;
     return Object.entries(current).some(([key, nested]) => {
+      if (current === value && operationId === "lumenloop.documents_search" && key === "podcast") return false;
       if (METADATA_KEYS.has(key)) return false;
       if (current === value && (ENVELOPE_KEYS.has(key) || (hasVocabularySelector && key === "vocabulary"))) {
         return false;
@@ -257,9 +256,7 @@ const CANDIDATE_LANES = new Set(["semantic", "research"]);
 const CANDIDATE_MATCH_MODES = new Set(["semantic", "corrected"]);
 const MATCH_MODE_PATHS = new Set<SourceMetadataPath>([
   "data.matchMode",
-  "data.match_mode",
-  "data.meta.matchMode",
-  "data.meta.match_mode"
+  "data.meta.matchMode"
 ]);
 /**
  * Upstream data-date paths, most specific first. `generatedAt` is excluded:
@@ -283,13 +280,12 @@ export function resultCaveat(
   data: unknown,
   sourceMetadata: readonly SourceMetadataField[] | undefined
 ): ResultCaveat | undefined {
-  if (!hasServiceData(data)) return "no-rows";
+  if (!hasServiceData(data, entry.id)) return "no-rows";
+  const candidateLane = CANDIDATE_LANES.has(entry.retrievalProfile?.lane ?? "");
   if (entry.service === "lumenloop") {
-    const vias = extractLumenloopMatchVias(data);
-    return vias.has("meaning") || vias.has("like") ? "unverified-match" : undefined;
+    return hasUnverifiedLumenloopMatch(entry.id, data, candidateLane) ? "unverified-match" : undefined;
   }
-  const lane = entry.retrievalProfile?.lane;
-  if (lane !== undefined && CANDIDATE_LANES.has(lane)) return "unverified-match";
+  if (candidateLane) return "unverified-match";
   const candidateMode = sourceMetadata?.some(
     (field) =>
       MATCH_MODE_PATHS.has(field.path) &&
@@ -461,7 +457,8 @@ function envelopeGuardPrelude(opsByService: Map<string, string[]>): string {
     "          const k = call + '|' + e.kind;",
     "          if (__warned.has(k)) return;",
     "          __warned.add(k);",
-    "          console.log('[envelope] ' + call + ' returned { ok: false } — r.data is undefined. error.kind=\"' + e.kind + '\": ' + e.message + (e.hint ? ' (hint: ' + e.hint + ')' : '') + (e.kind === 'soft-empty' ? ' — soft-empty is routine, not evidence of absence.' : '') + ' Branch on r.ok and read r.error.');",
+    "          const fields = ['code', 'reason', 'field'].filter(key => e[key]).map(key => ' ' + key + '=' + e[key]).join('');",
+    "          console.log('[envelope] ' + call + ' returned { ok: false } — r.data is undefined. error.kind=\"' + e.kind + '\": ' + e.message + fields + (e.hint ? ' (hint: ' + e.hint + ')' : '') + (e.kind === 'soft-empty' ? ' — soft-empty is routine, not evidence of absence.' : '') + ' Branch on r.ok and read r.error.');",
     "        };",
     '        __trap("data", {',
     "          get() { __warnOnce(); return undefined; },",
@@ -540,6 +537,7 @@ export function buildOpsFns(
   const secrets = secretsFromEnv(env as Record<string, unknown>);
   const fetchImpl = deps?.fetchImpl;
 
+  const allowedLumenloopTools = new Set<string>();
   const byService: OpsFacade = {};
   for (const entry of catalog.entries) {
     if (entry.kind !== "operation") continue;
@@ -548,6 +546,7 @@ export function buildOpsFns(
     // real manifest can't reach here with a bad one; this stays as a belt for
     // hand-built test catalogs that skip loadManifest.
     if (!VALID_IDENT.test(entry.service) || !VALID_IDENT.test(name)) continue;
+    if (entry.service === "lumenloop") allowedLumenloopTools.add(name);
     (byService[entry.service] ??= {})[name] = async (rawArgs?: unknown) => {
       const t0 = Date.now();
       // Host argument normalization first (policy/argument-aliases.ts), then
@@ -601,11 +600,14 @@ export function buildOpsFns(
         });
         return redactedResult;
       }
-      const sourceMetadata = captureSourceMetadata(redactedResult.data);
+      const data = entry.service === "lumenloop"
+        ? filterLumenloopNextTools(redactedResult.data, allowedLumenloopTools)
+        : redactedResult.data;
+      const sourceMetadata = captureSourceMetadata(data);
       const observedAt = new Date().toISOString();
-      const caveat = resultCaveat(entry, redactedResult.data, sourceMetadata);
+      const caveat = resultCaveat(entry, data, sourceMetadata);
       const exactRows = caveat === "unverified-match"
-        ? exactRowsOf(entry, (args ?? {}) as Record<string, unknown>, redactedResult.data)
+        ? exactRowsOf(entry, (args ?? {}) as Record<string, unknown>, data)
         : [];
       logEvent("op", {
         id: entry.id,
@@ -622,8 +624,8 @@ export function buildOpsFns(
         attempts,
         finalStatus,
         hasServiceData: caveat !== "no-rows",
-        ...(observation ? { untrustedData: true, wordsOnlyFallback: observation.wordsOnlyFallback } : {}),
-        ...detailReadyOf(catalog, entry, redactedResult.data),
+        ...(observation ? { untrustedData: observation.untrustedPaths.length > 0, wordsOnlyFallback: observation.wordsOnlyFallback } : {}),
+        ...detailReadyOf(catalog, entry, data),
         sourceMetadata,
         ...(caveat ? { caveat } : {}),
         ...(exactRows.length > 0 ? { exactRows } : {}),
@@ -632,7 +634,7 @@ export function buildOpsFns(
       });
       return {
         ok: true,
-        data: redactedResult.data,
+        data,
         ...asOfSignal(
           entry.service === "lumenloop" ? sourceMetadata?.filter((f) => f.path === "data.dataAsOf") : sourceMetadata,
           observedAt
@@ -716,7 +718,7 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
       error: {
         service: "codemode",
         kind: "error",
-        message: `unknown id "${id}" — ids are exact-match; discover them with codemode.search first`
+        message: `unknown id "${id}" — ids are exact-match; discover them with codemode.search or list all ids with codemode.catalog({ compact: true })`
       }
     };
   }

@@ -60,6 +60,36 @@ export function clipProse(text: string, max: number): string {
 }
 
 const UNION_KEYS = ["anyOf", "oneOf", "allOf"] as const;
+/** Keys whose value maps field names to schemas, so a key named `description` there is a field. */
+const FIELD_MAP_KEYS = new Set(["properties", "patternProperties", "$defs", "definitions"]);
+
+/**
+ * A schema's shape as text: keys in a fixed order, field prose left out. Two schemas with the
+ * same text accept the same values.
+ */
+function shapeKey(value: unknown, fieldMap = false): string {
+  if (Array.isArray(value)) return `[${value.map((item) => shapeKey(item)).join(",")}]`;
+  if (!isRecord(value)) return JSON.stringify(value) ?? "undefined";
+  const keys = Object.keys(value).filter((key) => fieldMap || key !== "description").sort();
+  return `{${keys
+    .map((key) => `${JSON.stringify(key)}:${shapeKey(value[key], !fieldMap && FIELD_MAP_KEYS.has(key))}`)
+    .join(",")}}`;
+}
+
+/** The schemas with distinct shapes, in first-seen order. */
+function distinctShapes(schemas: readonly unknown[]): unknown[] {
+  const seen = new Set<string>();
+  return schemas.filter((schema) => {
+    const key = shapeKey(schema);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function allowsNull(schema: Schema): boolean {
+  return Array.isArray(schema.type) && schema.type.includes("null");
+}
 
 function hasRowItems(schema: unknown): boolean {
   return isRecord(schema) && schema.type === "array" && isRecord(schema.items) && isRecord(schema.items.properties);
@@ -89,6 +119,34 @@ export function outputSchemaProperties(schema: unknown): Record<string, unknown>
   return out;
 }
 
+/**
+ * The row field names under each top-level array field, from every branch of a root union. A
+ * script can receive any branch, so a field that only one branch's rows carry is still listed.
+ */
+export function outputRowKeys(schema: unknown): Record<string, string[]> {
+  const rows = new Map<string, Set<string>>();
+  const visit = (node: unknown, depth: number) => {
+    if (!isRecord(node)) return;
+    if (isRecord(node.properties)) {
+      for (const [key, value] of Object.entries(node.properties)) {
+        if (!isRecord(value) || value.type !== "array" || !isRecord(value.items)) continue;
+        const names = Object.keys(outputSchemaProperties(value.items));
+        if (names.length === 0) continue;
+        const known = rows.get(key) ?? new Set<string>();
+        for (const name of names) known.add(name);
+        rows.set(key, known);
+      }
+    }
+    if (depth >= 3) return;
+    for (const union of UNION_KEYS) {
+      const branches = node[union];
+      if (Array.isArray(branches)) for (const branch of branches) visit(branch, depth + 1);
+    }
+  };
+  visit(schema, 0);
+  return Object.fromEntries([...rows].map(([key, names]) => [key, [...names].sort()]));
+}
+
 type RenderOptions = {
   /** Objects nested deeper than this collapse to their field names. The root object is level 1. */
   maxDepth?: number;
@@ -111,6 +169,13 @@ function withNotes(schema: unknown, notes: readonly string[]): unknown {
   if (notes.length === 0 || !isRecord(schema)) return schema;
   const description = typeof schema.description === "string" ? schema.description : "";
   return { ...schema, description: [description, ...notes].filter(Boolean).join(" ") };
+}
+
+/** A tuple that types every listed position exactly as it types the items after them. */
+function isUniformTuple(node: Schema): boolean {
+  if (!Array.isArray(node.prefixItems) || !isRecord(node.items)) return false;
+  const rest = shapeKey(node.items);
+  return node.prefixItems.every((item) => shapeKey(item) === rest);
 }
 
 /**
@@ -143,6 +208,8 @@ function renderNode(node: unknown, level: number, notes: string[], options: Rend
 
   if (isRecord(node.properties) && options.maxDepth !== undefined && level > options.maxDepth) {
     notes.push(fieldsNote(Object.keys(node.properties)));
+    // The collapsed object keeps its null arm in whichever dialect upstream wrote it.
+    if (allowsNull(node)) return { type: ["object", "null"] };
     return { type: "object", ...(node.nullable === true ? { nullable: true } : {}) };
   }
 
@@ -174,8 +241,9 @@ function renderNode(node: unknown, level: number, notes: string[], options: Rend
     if (changed) set("properties", properties);
   }
 
-  // A tuple that also types every further item is a non-empty list of that item.
-  if (Array.isArray(node.prefixItems) && isRecord(node.items)) {
+  // A tuple whose every position has the type of its further items is a non-empty list of that
+  // item. Any other tuple keeps its positions: `renderTypeBlock` writes the rest element.
+  if (isUniformTuple(node)) {
     out ??= { ...node };
     delete out.prefixItems;
   }
@@ -190,36 +258,191 @@ function renderNode(node: unknown, level: number, notes: string[], options: Rend
 
 /**
  * The schema a type renderer should receive: large closed enums become their value type with a
- * count, and a tuple that also types its remaining items becomes a plain list.
+ * count, and a tuple that types its remaining items as it types its positions becomes a plain list.
  */
 export function renderableSchema(schema: JsonSchema, options: RenderOptions = {}): JsonSchema {
   if (typeof schema === "boolean") return schema;
   return renderNode(schema, 1, [], options) as JsonSchema;
 }
 
+const TUPLE_REST_MARK = "codemode-tuple-rest";
+
+/** `T[]` for a type that is one term (a name or one object), `Array<T>` for a union or a literal. */
+function listOf(type: string): string {
+  const oneTerm =
+    /^[\w$.]+(?:<[\w$., ]+>)?(?:\[\])*$/.test(type) ||
+    type === "{}" ||
+    // One rendered object: its only line that starts with a closing brace is its last.
+    (type.startsWith("{\n") && type.endsWith("\n}") && !type.slice(0, -2).includes("\n}"));
+  return oneTerm ? `${type}[]` : `Array<${type}>`;
+}
+
+/**
+ * A copy of `node` for the type renderer alone, covering two things the vendored renderer does
+ * not read. It prints a tuple's listed positions and drops the type of the items after them, so
+ * that type is rendered here into `rests` and a marker takes its place in the tuple. It reads an
+ * object's or a list's null arm only from `nullable`, so a `type: [T, "null"]` node gets that flag.
+ * The returned schema is never shown to a caller; an unaffected node is returned as it is.
+ */
+function forTypeRenderer(node: unknown, rests: string[]): unknown {
+  if (Array.isArray(node)) {
+    let changed = false;
+    const mapped = node.map((item) => {
+      const next = forTypeRenderer(item, rests);
+      if (next !== item) changed = true;
+      return next;
+    });
+    return changed ? mapped : node;
+  }
+  if (!isRecord(node)) return node;
+
+  let out: Schema | undefined;
+  const set = (key: string, value: unknown) => {
+    out ??= { ...node };
+    out[key] = value;
+  };
+
+  if (isRecord(node.properties)) {
+    let changed = false;
+    const properties: Schema = {};
+    for (const [key, value] of Object.entries(node.properties)) {
+      properties[key] = forTypeRenderer(value, rests);
+      if (properties[key] !== value) changed = true;
+    }
+    if (changed) set("properties", properties);
+  }
+  // The renderer never reads a tuple's `items`; that type is rendered below, on its own.
+  const restItems = Array.isArray(node.prefixItems) && node.prefixItems.length > 0 && isRecord(node.items) ? node.items : undefined;
+  for (const key of ["items", "prefixItems", "additionalProperties", ...UNION_KEYS]) {
+    const value = node[key];
+    if (value === undefined || typeof value === "boolean" || (key === "items" && restItems !== undefined)) continue;
+    const next = forTypeRenderer(value, rests);
+    if (next !== value) set(key, next);
+  }
+  if (restItems !== undefined) {
+    rests.push(listOf(typeText(restItems as JsonSchema)));
+    set("prefixItems", [...((out ?? node).prefixItems as unknown[]), { const: `${TUPLE_REST_MARK}:${rests.length - 1}` }]);
+  }
+
+  const types = Array.isArray(node.type) ? (node.type as unknown[]) : [];
+  const typed = types.filter((type) => type !== "null");
+  if (
+    types.length === 2 &&
+    typed.length === 1 &&
+    node.enum === undefined &&
+    node.const === undefined &&
+    ((typed[0] === "object" && isRecord(node.properties)) ||
+      (typed[0] === "array" && (isRecord(node.items) || Array.isArray(node.prefixItems))))
+  ) {
+    set("type", typed[0]);
+    set("nullable", true);
+  }
+  return out ?? node;
+}
+
+/** The type of one schema, with no declaration around it. */
+function typeText(schema: JsonSchema): string {
+  return renderTypeBlock(schema, "T").slice("type T = ".length);
+}
+
+/**
+ * Render a type declaration. A tuple that types the items after its listed positions keeps them
+ * as a rest element (`[string, ...number[]]`), and a nullable object or list keeps `| null`.
+ */
+export function renderTypeBlock(schema: JsonSchema, typeName: string): string {
+  if (typeof schema === "boolean") return jsonSchemaToType(schema, typeName);
+  const rests: string[] = [];
+  const block = jsonSchemaToType(forTypeRenderer(schema, rests) as JsonSchema, typeName);
+  if (rests.length === 0) return block;
+  return block
+    .split("\n")
+    .map((line) => {
+      const indent = line.slice(0, line.length - line.trimStart().length);
+      return line.replace(new RegExp(`"${TUPLE_REST_MARK}:(\\d+)"`, "g"), (_mark, index: string) =>
+        `...${rests[Number(index)]!.split("\n").join(`\n${indent}`)}`
+      );
+    })
+    .join("\n");
+}
+
 /** The output type block as search hits, the super spec, and `codemode.describe` measure it. */
 export function renderOutputBlock(schema: JsonSchema, typeName: string): string {
-  return jsonSchemaToType(renderableSchema(schema), typeName);
+  return renderTypeBlock(renderableSchema(schema), typeName);
+}
+
+/** A list schema that admits only `[]`. */
+function isEmptyList(schema: Schema): boolean {
+  return schema.maxItems === 0 || (schema.items === false && Array.isArray(schema.prefixItems) && schema.prefixItems.length === 0);
+}
+
+/**
+ * One list schema for branches that agree on their rows and differ only in how many they allow
+ * (a rows branch with `minItems: 1` beside an empty branch with `maxItems: 0`). The bounds widen
+ * to cover every branch. Branches with different rows have no single list schema.
+ */
+function mergedListSchema(schemas: readonly unknown[]): unknown {
+  if (!schemas.every((schema) => isRecord(schema) && schema.type === "array")) return undefined;
+  const lists = schemas as Schema[];
+  const filled = lists.filter((list) => !isEmptyList(list));
+  if (filled.length === 0) return lists[0];
+  const unbounded = filled.map(({ minItems: _min, maxItems: _max, ...rest }) => rest);
+  if (distinctShapes(unbounded).length !== 1) return undefined;
+  const minItems = Math.min(
+    ...lists.map((list) => (!isEmptyList(list) && typeof list.minItems === "number" ? list.minItems : 0))
+  );
+  const maxima = lists.map((list) => (isEmptyList(list) ? 0 : list.maxItems));
+  const maxItems = maxima.every((max): max is number => typeof max === "number") ? Math.max(...maxima) : undefined;
+  return {
+    ...unbounded[0],
+    ...(minItems > 0 ? { minItems } : {}),
+    ...(maxItems !== undefined ? { maxItems } : {})
+  };
+}
+
+function isPlainAnyOf(schema: unknown): schema is Schema & { anyOf: unknown[] } {
+  return isRecord(schema) && Array.isArray(schema.anyOf) && Object.keys(schema).every((key) => key === "anyOf" || key === "description");
+}
+
+/**
+ * One schema for a field that several branches of a root union declare. It accepts whatever any
+ * branch accepts: equal shapes are one schema, lists that share their rows widen their bounds,
+ * and anything else stays an `anyOf` of the distinct shapes.
+ */
+function mergedFieldSchema(schemas: readonly unknown[]): unknown {
+  const distinct = distinctShapes(schemas);
+  if (distinct.length === 1) return distinct[0];
+  const list = mergedListSchema(distinct);
+  if (list !== undefined) return list;
+  const arms = distinctShapes(distinct.flatMap((schema) => (isPlainAnyOf(schema) ? schema.anyOf : [schema])));
+  if (arms.length === 1) return arms[0];
+  // A branch whose own `anyOf` already lists every arm is the merged schema, prose included.
+  const covering = distinct.find((schema) => isPlainAnyOf(schema) && distinctShapes(schema.anyOf).length === arms.length);
+  return covering ?? { anyOf: arms };
 }
 
 /**
  * A root union of object branches ("rows, or an empty answer") as one object: every branch's
  * fields, required only where every branch requires them. A fitted type uses it because a union
- * renders each shared field once per branch.
+ * renders each shared field once per branch. A field's schema accepts what any branch accepts
+ * for it (`mergedFieldSchema`), so the one object never rejects an answer upstream can send.
  */
 function mergedRootUnion(schema: JsonSchema): JsonSchema {
   if (!isRecord(schema) || isRecord(schema.properties)) return schema;
   const branches = UNION_KEYS.flatMap((key) => (Array.isArray(schema[key]) ? (schema[key] as unknown[]) : []));
-  if (branches.length === 0 || !branches.every((branch) => isRecord(branch) && isRecord(branch.properties))) {
-    return schema;
+  const flat = (branch: unknown): branch is Schema & { properties: Schema } =>
+    isRecord(branch) && isRecord(branch.properties) && !UNION_KEYS.some((key) => Array.isArray(branch[key]));
+  if (branches.length === 0 || !branches.every(flat)) return schema;
+  const declared = new Map<string, unknown[]>();
+  for (const branch of branches) {
+    for (const [key, value] of Object.entries(branch.properties)) {
+      declared.set(key, [...(declared.get(key) ?? []), value]);
+    }
   }
-  const requiredLists = branches.map((branch) =>
-    Array.isArray((branch as Schema).required) ? ((branch as Schema).required as unknown[]) : []
-  );
+  const requiredLists = branches.map((branch) => (Array.isArray(branch.required) ? (branch.required as unknown[]) : []));
   const required = requiredLists[0]!.filter((key) => requiredLists.every((list) => list.includes(key)));
   return {
     type: "object",
-    properties: outputSchemaProperties(schema),
+    properties: Object.fromEntries([...declared].map(([key, schemas]) => [key, mergedFieldSchema(schemas)])),
     ...(required.length > 0 ? { required } : {})
   } as JsonSchema;
 }
@@ -247,7 +470,7 @@ export function fitOutputSchema(
   maxChars: number = DESCRIBE_OUTPUT_MAX_CHARS
 ): FittedOutput {
   const whole = renderableSchema(schema);
-  const wholeBlock = jsonSchemaToType(whole, typeName);
+  const wholeBlock = renderTypeBlock(whole, typeName);
   if (wholeBlock.length <= maxChars) return { schema: whole, block: wholeBlock };
   const source = mergedRootUnion(schema);
   const mergedUnion = source !== schema;
@@ -255,7 +478,7 @@ export function fitOutputSchema(
     const candidate = renderableSchema(source, { maxDepth, docChars });
     return {
       schema: candidate,
-      block: jsonSchemaToType(candidate, typeName),
+      block: renderTypeBlock(candidate, typeName),
       maxDepth,
       ...(mergedUnion ? { mergedUnion } : {})
     };

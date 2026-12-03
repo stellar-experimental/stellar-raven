@@ -1,9 +1,11 @@
 const EVIDENCE_PACK_MAX_CHARS = 12000;
-// p10 treats Lumenloop NG media records (`kind: "media"`, `match.passage.startOffset`) as A/V and
-// dates a NG document by its own `occurredAt`, never by Lumen Loop's `publishedAt` on A/V. It keeps
-// V1 A/V detection, so stored V1 transcripts build the same evidence, plus the p9 entity lists, the
-// p8 claim-word fallback, the p7 claim-support spans, the audit-only omissions, the p6 A/V
-// created_at exclusions, and the p5 evidence boundaries.
+// p10 treats Lumenloop NG media records as A/V: a row's own `kind: "media"`, a kindless row with a
+// `media` object or `match.passage.startOffset`, or a kindless row of a media-only documents_search
+// script. It dates a NG recording only by its own `occurredAt`, never by Lumen Loop's `publishedAt`
+// or a `date` that falls back to it, in clipped objects too. It keeps V1 A/V detection, so stored V1
+// transcripts build the same evidence, plus the p9 entity lists, the p8 claim-word fallback, the p7
+// claim-support spans, the audit-only omissions, the p6 A/V created_at exclusions, and the p5
+// evidence boundaries.
 export const PACK_VERSION = "p10";
 const MAX_CANONICAL_URLS = 8;
 const MAX_CITED_SOURCE_TITLES = 24;
@@ -383,14 +385,56 @@ function activeSupportedAvContainer(text, index) {
   return [...containers].reverse().find((key) => isSupportedAvCollection(key)) ?? "";
 }
 
-// NG documents_search/documents_get input that asks for recordings only: `kinds: ["media"]`.
+// NG documents_search input that asks for recordings only: `kinds: ["media"]`. documents_get takes
+// no `kinds`, so it never scopes an entry to media.
 const NG_MEDIA_ONLY_INPUT = /["']?\bkinds["']?\s*:\s*\[\s*["']media["']\s*\]/;
+// A Lumenloop NG recording, by its own row or by a media-only search entry. Truthy like the V1 A/V
+// class, so every A/V rule applies, plus the NG publication-date rules in omitsAvDateField.
+const NG_MEDIA = "ng-media";
+const V1_AV = "av";
+const SERVICE_CALL_RE = /\b(lumenloop|scout|stellarDocs|stellarOrg|skills)\.([A-Za-z_]\w*)\s*\(/g;
 
+/** The argument text of a call whose `(` is at `open`, or null when the call is not closed. */
+function callArgumentsAt(code, open) {
+  let depth = 0;
+  let quote = "";
+  for (let at = open; at < code.length; at += 1) {
+    const ch = code[at];
+    if (quote) {
+      if (ch === "\\") at += 1;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+    else if (ch === ")" || ch === "]" || ch === "}") {
+      depth -= 1;
+      if (depth === 0) return code.slice(open + 1, at);
+    }
+  }
+  return null;
+}
+
+/**
+ * An execute script whose every service call is `lumenloop.documents_search` with literal media-only
+ * `kinds`. Each invocation counts, so a second search for other kinds, or any other service call,
+ * leaves the entry unscoped and its rows are classified by their own fields.
+ */
+function isNgMediaOnlyScript(code) {
+  const calls = [...code.matchAll(SERVICE_CALL_RE)];
+  return calls.length > 0 && calls.every((call) =>
+    call[1] === "lumenloop" &&
+    call[2] === "documents_search" &&
+    NG_MEDIA_ONLY_INPUT.test(callArgumentsAt(code, call.index + call[0].length - 1) ?? "")
+  );
+}
+
+/** The entry's A/V scope: false, V1_AV for a V1 A/V call, or NG_MEDIA for a NG media-only search. */
 function entryIsAv(entry) {
   const tool = String(entry.tool ?? "");
-  if (/__lumenloop_find_av_passages$/.test(tool)) return true;
+  if (/__lumenloop_find_av_passages$/.test(tool)) return V1_AV;
   const rawInput = String(entry.input ?? "");
-  if (/__lumenloop_documents_(?:search|get)$/.test(tool) && NG_MEDIA_ONLY_INPUT.test(rawInput)) return true;
+  if (/__lumenloop_documents_search$/.test(tool) && NG_MEDIA_ONLY_INPUT.test(rawInput)) return NG_MEDIA;
   let input = rawInput;
   try {
     const parsed = JSON.parse(rawInput);
@@ -400,32 +444,62 @@ function entryIsAv(entry) {
   }
   const operations = [...new Set([...input.matchAll(/\blumenloop\.([a-z_]+)/g)].map((match) => match[1]))];
   if (operations.length !== 1) return false;
-  if (operations[0] === "find_av_passages") return true;
-  if (["documents_search", "documents_get"].includes(operations[0])) return NG_MEDIA_ONLY_INPUT.test(input);
+  if (operations[0] === "find_av_passages") return V1_AV;
+  if (operations[0] === "documents_search") return isNgMediaOnlyScript(input) ? NG_MEDIA : false;
   return ["list_documents", "search_documents", "get_document"].includes(operations[0]) &&
-    /collection\s*:\s*["'](?:av|videos)["']/i.test(input);
+    /collection\s*:\s*["'](?:av|videos)["']/i.test(input)
+    ? V1_AV
+    : false;
 }
 
-/** A Lumenloop NG recording: `kind: "media"`, or a transcript passage match (`match.passage.startOffset`). */
+function explicitKind(value) {
+  return typeof value?.kind === "string" ? cleanText(value.kind).toLowerCase() : "";
+}
+
+/**
+ * A Lumenloop NG recording: its own `kind: "media"`, or, with no `kind`, a `media` object or a
+ * transcript passage match (`match.passage.startOffset`). An explicit other `kind` wins.
+ */
 function isNgMediaRecord(value) {
-  return cleanText(value?.kind).toLowerCase() === "media" ||
+  const kind = explicitKind(value);
+  if (kind) return kind === "media";
+  return (value?.media !== null && typeof value?.media === "object" && !Array.isArray(value.media)) ||
     Number.isInteger(value?.match?.passage?.startOffset);
 }
 
-function isAvSource(value, path, entryAv = false) {
-  return entryAv ||
+/** False, V1_AV, or NG_MEDIA. A row's own explicit `kind` outranks a media-only entry scope. */
+function avSourceKind(value, path, entryAv = false) {
+  if (isNgMediaRecord(value)) return NG_MEDIA;
+  const entryScope = entryAv === NG_MEDIA && explicitKind(value) ? false : entryAv;
+  if (entryScope === NG_MEDIA) return NG_MEDIA;
+  return entryScope ||
     isSupportedAvCollection(value?.collection) ||
     isSupportedAvCollection(value?.type) ||
     isSupportedAvCollection(value?.kind) ||
     isSupportedAvPath(path) ||
-    "start_offset" in value ||
-    isNgMediaRecord(value);
+    "start_offset" in value
+    ? V1_AV
+    : false;
 }
 
-function omitsAvDateField(value, key, avSource) {
-  if (!avSource) return false;
+function sameDate(date, occurredAt) {
+  const left = typeof date === "string" ? cleanText(date) : "";
+  const right = typeof occurredAt === "string" ? cleanText(occurredAt) : "";
+  if (!left || !right) return false;
+  if (left === right || (/^\d{4}-\d{2}-\d{2}$/.test(left) && right.startsWith(left))) return true;
+  const leftTime = Date.parse(left);
+  return Number.isFinite(leftTime) && leftTime === Date.parse(right);
+}
+
+function omitsAvDateField(value, key, avKind) {
+  if (!avKind) return false;
   if (key === "created_at" || key === "dateField" || (key === "date" && value?.dateField === "created_at")) {
     return true;
+  }
+  // Lumen Loop's `publishedAt` on a recording is when it listed the record, never the recording's
+  // date, and `date` falls back to it (ll-019). Keep `date` only when it is the row's own occurredAt.
+  if (avKind === NG_MEDIA) {
+    return key === "publishedAt" || (key === "date" && !sameDate(value?.date, value?.occurredAt));
   }
   // A NG document carries `occurredAt` (its own date). Its `publishedAt` is when Lumen Loop published
   // the record, and its `date` falls back to that publication when `occurredAt` is null (ll-019).
@@ -436,7 +510,7 @@ function omitsAvDateField(value, key, avSource) {
 }
 
 function sourceDate(value, path, entryAv) {
-  const avSource = isAvSource(value, path, entryAv);
+  const avSource = avSourceKind(value, path, entryAv);
   const kept = (key) => (omitsAvDateField(value, key, avSource) ? undefined : value?.[key]);
   return cleanText(
     value?.occurredAt ??
@@ -474,7 +548,7 @@ function maybeSourceItem(value, path, entryIndex, entryAv) {
       .filter((candidate) => candidate && candidate !== url)
   );
   const summary = sourceSummary(value);
-  const avSource = isAvSource(value, path, entryAv);
+  const avSource = avSourceKind(value, path, entryAv);
   const date = sourceDate(value, path, entryAv);
   if (!title && !url && !summary) return null;
   if (!title && summary.length < 24) return null;
@@ -657,11 +731,68 @@ function objectAt(text, index) {
   }
 }
 
+/** The text of the complete JSON value at `start`, or "" when it is cut off or not a value. */
+function jsonValueTextAt(text, start) {
+  const ch = text[start];
+  if (ch === "{" || ch === "[") {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let at = start; at < text.length; at += 1) {
+      const next = text[at];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (next === "\\") escaped = true;
+        else if (next === '"') inString = false;
+        continue;
+      }
+      if (next === '"') inString = true;
+      else if (next === "{" || next === "[") depth += 1;
+      else if (next === "}" || next === "]") {
+        depth -= 1;
+        if (depth === 0) return text.slice(start, at + 1);
+      }
+    }
+    return "";
+  }
+  const scalarRe = /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?=\s*[,}\]])|(?:true|false|null)(?=\s*[,}\]])/y;
+  scalarRe.lastIndex = start;
+  return scalarRe.exec(text)?.[0] ?? "";
+}
+
+/**
+ * The members of the clipped object enclosing `index` that are complete before the cut. A clipped
+ * body loses the closing brace that objectAt needs, and a recording's date rules still apply.
+ */
+function clippedObjectAt(text, index) {
+  const start = enclosingObjectStartAt(text, index);
+  if (start < 0 || scanBalancedObjectAt(text, start)) return null;
+  const value = {};
+  const memberRe = /\s*("(?:\\.|[^"\\])*")\s*:\s*/y;
+  const separatorRe = /\s*,/y;
+  let at = start + 1;
+  while (at < text.length) {
+    memberRe.lastIndex = at;
+    const member = memberRe.exec(text);
+    if (!member) break;
+    const raw = jsonValueTextAt(text, memberRe.lastIndex);
+    if (!raw) break;
+    value[parseJsonText(member[1])] = parseJsonText(raw);
+    separatorRe.lastIndex = memberRe.lastIndex + raw.length;
+    if (!separatorRe.exec(text)) break;
+    at = separatorRe.lastIndex;
+  }
+  return { start, end: text.length, value, clipped: true };
+}
+
 function avObjectAt(text, index, entryAv) {
-  const object = objectAt(text, index);
+  const object = objectAt(text, index) ?? clippedObjectAt(text, index);
   if (!object) return null;
   const path = activeSupportedAvContainer(text, object.start);
-  return isAvSource(object.value, path, entryAv || Boolean(path)) ? object : null;
+  const avKind = avSourceKind(object.value, path, entryAv || Boolean(path));
+  // A clipped object is classified only as a NG recording, so stored V1 transcripts read as before.
+  if (!avKind || (object.clipped && avKind !== NG_MEDIA)) return null;
+  return { ...object, avKind };
 }
 
 function dateKeyAt(text, index, object) {
@@ -675,18 +806,20 @@ function classifiedAvDateFieldAt(text, index, entryAv) {
   const object = avObjectAt(text, index, entryAv);
   if (!object) return false;
   const key = dateKeyAt(text, index, object);
-  return omitsAvDateField(object.value, key, true);
+  return omitsAvDateField(object.value, key, object.avKind);
 }
 
 function classifiedAvDateFieldsInRange(text, start, end, entryAv) {
   const fields = [];
-  const dateFieldRe = /"(?:created_at|date|publishedAt)"\s*:\s*"(?:\\.|[^"\\])*"/g;
+  // A value cut off by the end of a clipped body still counts as that date field.
+  const dateFieldRe = /"(?:created_at|date|publishedAt)"\s*:\s*"(?:\\.|[^"\\])*(?:"|$)/g;
   let match;
   while ((match = dateFieldRe.exec(text)) && match.index < end) {
     const fieldEnd = match.index + match[0].length;
     if (fieldEnd <= start || !classifiedAvDateFieldAt(text, match.index, entryAv)) continue;
     const valueStart = match.index + match[0].indexOf('"', match[0].indexOf(":")) + 1;
-    fields.push({ start: match.index, end: fieldEnd, valueStart, valueEnd: fieldEnd - 1 });
+    const closed = fieldEnd - 1 >= valueStart && text[fieldEnd - 1] === '"';
+    fields.push({ start: match.index, end: fieldEnd, valueStart, valueEnd: closed ? fieldEnd - 1 : fieldEnd });
   }
   return fields;
 }
@@ -880,7 +1013,7 @@ function collectRelevantFactsFromParsed(value, terms, path = "", out = [], entry
     value.forEach((item, index) => collectRelevantFactsFromParsed(item, terms, `${path}[${index}]`, out, entryAv));
     return out;
   }
-  const avSource = isAvSource(value, path, entryAv);
+  const avSource = avSourceKind(value, path, entryAv);
   for (const [key, raw] of Object.entries(value)) {
     const nextPath = path ? `${path}.${key}` : key;
     if (raw && typeof raw === "object") {
@@ -928,7 +1061,7 @@ function collectRelevantFactsFromText(result, terms, entryAv) {
       continue;
     }
     const avObject = avObjectAt(body, match.index ?? 0, entryAv);
-    if (omitsAvDateField(avObject?.value, match[1], Boolean(avObject))) continue;
+    if (omitsAvDateField(avObject?.value, match[1], avObject?.avKind)) continue;
     for (const fact of factValuesFromText(match[1], raw, terms)) {
       if (!fact.value || fact.value.length > 200) continue;
       const hits = termHits(`${fact.path} ${fact.value}`, terms).length;
@@ -1518,7 +1651,7 @@ function walkSupportSegments(value, path, key, source, base, out, entryAv) {
     return;
   }
   const label = identityLabel(value) || source;
-  const avSource = isAvSource(value, path, entryAv);
+  const avSource = avSourceKind(value, path, entryAv);
   const kept = Object.entries(value).filter(([childKey]) => !omitsAvDateField(value, childKey, avSource));
   const compact = key ? compactObjectText(key, kept) : "";
   if (compact) {
@@ -1549,7 +1682,9 @@ function scanSupportSegmentsFromText(body, base, out, entryAv) {
     literalRe.lastIndex = at;
     const match = literalRe.exec(body);
     if (!match) {
-      // A clipped body ends inside this string. Keep its visible text as a cut segment.
+      // A clipped body ends inside this string. Keep its visible text as a cut segment, unless it is
+      // the start of a date the object's class omits.
+      if (/:\s*$/.test(body.slice(Math.max(0, at - 40), at)) && classifiedAvDateFieldAt(body, at + 1, entryAv)) break;
       const raw = body.slice(at + 1).replace(/\\$/, "");
       const decoded = parseJsonText(`"${raw}"`) ?? raw;
       addSupportSegment(out, base, `visible-json.${lastKey || "value"}(cut)`, visibleObjectLabel(body, at), decoded);
@@ -1568,7 +1703,7 @@ function scanSupportSegmentsFromText(body, base, out, entryAv) {
       const object = objectStart >= 0 ? parseJsonText(scanBalancedObjectAt(body, objectStart) || "null") : null;
       const avPath = isSupportedAvCollection(lastKey) ? lastKey : activeSupportedAvContainer(body, objectStart);
       const objectEntries = object && typeof object === "object" && !Array.isArray(object)
-        ? Object.entries(object).filter(([childKey]) => !omitsAvDateField(object, childKey, isAvSource(object, avPath, entryAv)))
+        ? Object.entries(object).filter(([childKey]) => !omitsAvDateField(object, childKey, avSourceKind(object, avPath, entryAv)))
         : [];
       const compact = compactObjectText(lastKey, objectEntries);
       if (number) {
@@ -2193,7 +2328,7 @@ function listRecord(value, entryIndex, group, path, entryAv) {
   const label = cleanText(value[identityKey]);
   // A plain lowercase word, such as a "medium" confidence label, reads as prose, not as a name.
   if (label.length < 3 || label.length > LIST_VALUE_MAX_CHARS || !/\p{L}/u.test(label) || /^\p{Ll}+$/u.test(label)) return null;
-  const avSource = isAvSource(value, path, entryAv);
+  const avSource = avSourceKind(value, path, entryAv);
   const fields = new Map(
     Object.entries(value).filter(([key, raw]) =>
       !LIST_SKIP_KEYS.has(key) &&

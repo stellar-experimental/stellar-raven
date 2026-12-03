@@ -35,6 +35,8 @@ describe("Lumenloop NG inventory", () => {
     const publicTool = {
       name,
       annotations: { readOnlyHint: true },
+      detail: "http://docs.lumenloop.dev/reference",
+      anonymous_mcp: { url: "https://mcp.lumenloop.dev" },
       invoke: { path: `${preview}/v1/tools/${name}` },
       anonymous_invoke: { example: `${preview}/v1/tools/${name}?args=%7B%7D` },
     };
@@ -58,7 +60,7 @@ describe("Lumenloop NG inventory", () => {
           } : { tools: [{ name }] });
         case "/v1/skills":
           return wrap({ skills: keyed ? [
-            { ...publicSkill, description: "private fixture" },
+            { ...publicSkill, set: "partner", description: "private fixture" },
             { ...privateSkill, description: "private fixture", files: ["private fixture"] },
           ] : [publicSkill] });
         case `/v1/tools/${name}`:
@@ -96,7 +98,8 @@ describe("Lumenloop NG inventory", () => {
     expect(keyless).toMatchObject({ access: null, publicToolCount: 1, stubToolCount: 0, toolCount: 1, skillCount: 1 });
     expect(keyed).toMatchObject({
       access: { tier: "partner", lane: "external" }, publicToolCount: 1, stubToolCount: 1, toolCount: 2, skillCount: 2,
-      source: { access: `${production}/v1`, tools: `${production}/v1/tools` },
+      source: { access: `${production}/v1`, tools: `${production}/v1/tools`,
+        research: "research/decisions/0013-lumenloop-ng-surface-and-grounding.md" },
       changelogCursor: { date: "2026-12-03", title: "A breaking change", breaking: true },
       changelogEntryCount: 3, openapiOperationCount: 1,
       openapi: { info: { description: `See ${production}/v1.` }, servers: [{ url: `${production}/v1` }] },
@@ -104,9 +107,8 @@ describe("Lumenloop NG inventory", () => {
     expect(keyed.tools).toEqual([
       { name: "account_get", listed_in_public_catalog: false, partner_stub: true },
       {
-        ...publicTool, listed_in_public_catalog: true,
-        invoke: { path: `${production}/v1/tools/${name}` },
-        anonymous_invoke: { example: `${production}/v1/tools/${name}?args=%7B%7D` },
+        name, annotations: { readOnlyHint: true }, listed_in_public_catalog: true,
+        detail: "https://docs.lumenloop.com/reference",
       },
     ]);
     expect(keyed.skills).toEqual([
@@ -114,6 +116,16 @@ describe("Lumenloop NG inventory", () => {
       { ...publicSkill, files: ["SKILL.md", "z.md"] },
     ]);
     expect(JSON.stringify(keyed)).not.toMatch(/private fixture|volatile fixture|body fixture|api\.lumenloop\.dev/);
+  });
+
+  it("rejects a staging hostname that survives URL normalization", async () => {
+    vi.stubGlobal("fetch", async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname === "/v1/openapi.json") return Response.json({ info: { description: "Host: LumenLoop.Dev" } });
+      const key = pathname.split("/").pop();
+      return Response.json({ success: true, data: { [key === "changelog" ? "entries" : key]: [] } });
+    });
+    await expect(captureLumenloopInventory({ origin: preview })).rejects.toThrow("staging lumenloop.dev URL survived canonicalization");
   });
 
   it("rejects an unapproved origin before making any request and refuses redirects", async () => {

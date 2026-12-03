@@ -188,7 +188,8 @@ describe("tool descriptions — one contract inside the character cap", () => {
       "Ids are exact-match",
       "capped near 6k tokens",
       "{ ok: true, data, asOf, asOfBasis, caveat? }",
-      "{ ok: false, error: { kind, message, hint? } }",
+      // NG failures carry upstream's machine fields: `field` names the argument to fix.
+      "{ ok: false, error: { kind, message, code?, field?, hint? } }",
       "Check `r.ok` first",
       '"unverified-match" marks semantic candidates, not confirmed identity',
       "call the detail operation before answering specifics",
@@ -208,7 +209,16 @@ describe("tool descriptions — one contract inside the character cap", () => {
     ].map((page) => searchNextSteps(page as unknown as Parameters<typeof searchNextSteps>[0]));
     const surface = [SERVER_INSTRUCTIONS, SEARCH_DESCRIPTION, EXECUTE_DESCRIPTION, ...pages].join("\n");
     expect(surface.match(/never `r\.items`/g)).toEqual(["never `r.items`"]);
-    expect(EXECUTE_DESCRIPTION).toContain("`r.data.items`, never `r.items`");
+    // The row array's name differs by operation (`items`, `documents`): the rule points at the
+    // hit field that names it and never states one key for every operation.
+    expect(EXECUTE_DESCRIPTION).toMatch(/`r\.data\.<outputKey>`[^.]*`outputKeys`[^.]*never `r\.items`/);
+    expect(EXECUTE_DESCRIPTION).not.toContain("`r.data.items`");
+  });
+
+  it("never promises a full output schema: codemode.describe fits it to a size bound", () => {
+    for (const text of [EXECUTE_DESCRIPTION, SEARCH_DESCRIPTION, SERVER_INSTRUCTIONS]) {
+      expect(text).not.toMatch(/full (?:types|output schema|schema|shape)/);
+    }
   });
 
   it("teaches mechanics through host errors, not prefix text", () => {

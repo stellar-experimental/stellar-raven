@@ -64,8 +64,8 @@ describe("source-basis manifest", () => {
     const input: BuildSourceBasisManifestInput = {
       shape: validArrayShape,
       calls: [
-        { op: "lumenloop.search_directory", outcome: "ok", ms: 12, caveat: "no-rows" },
-        { op: "lumenloop.search_content_semantic", outcome: "ok", ms: 30, caveat: "unverified-match" },
+        { op: "lumenloop.projects_search", outcome: "ok", ms: 12, caveat: "no-rows" },
+        { op: "lumenloop.documents_search", outcome: "ok", ms: 30, caveat: "unverified-match" },
         { op: "stellarDocs.search_docs", outcome: "ok", ms: 8 },
         { op: "scout.getHackathon", outcome: "soft-empty", ms: 5, caveat: "no-rows" }
       ],
@@ -77,8 +77,8 @@ describe("source-basis manifest", () => {
     const text = buildSourceBasisManifest(input);
     expect(text.split("\n")).toEqual([
       SOURCE_METADATA_MARKER,
-      "calls: lumenloop.search_directory=ok/12ms [caveat: no-rows]; " +
-        "lumenloop.search_content_semantic=ok/30ms [caveat: unverified-match]; " +
+      "calls: lumenloop.projects_search=ok/12ms [caveat: no-rows]; " +
+        "lumenloop.documents_search=ok/30ms [caveat: unverified-match]; " +
         "stellarDocs.search_docs=ok/8ms; scout.getHackathon=soft-empty/5ms " +
         "(totals ok=3 (2 with caveat) error=0 soft-empty=1)",
       "observedAt: 2026-10-10T12:00:00.000Z",
@@ -95,8 +95,8 @@ describe("source-basis manifest", () => {
     const base: BuildSourceBasisManifestInput = {
       shape: validArrayShape,
       calls: [
-        { op: "lumenloop.search_directory", outcome: "ok", ms: 12, caveat: "no-rows" },
-        { op: "lumenloop.search_content_semantic", outcome: "ok", ms: 30, caveat: "unverified-match" }
+        { op: "lumenloop.projects_search", outcome: "ok", ms: 12, caveat: "no-rows" },
+        { op: "lumenloop.documents_search", outcome: "ok", ms: 30, caveat: "unverified-match" }
       ],
       observedAt: "2026-10-10T12:00:00.000Z",
       artifact: { state: "absent", reason: "not-truncated" },
@@ -104,7 +104,7 @@ describe("source-basis manifest", () => {
     };
     const withMetadata = buildSourceBasisManifest({
       ...base,
-      sourceMetadata: [{ op: "lumenloop.search_directory", path: "data.count", value: 0 }]
+      sourceMetadata: [{ op: "lumenloop.projects_search", path: "data.count", value: 0 }]
     });
     expect(withMetadata).toContain("\nshape: ");
     expect(withMetadata).toContain("[caveat: unverified-match] (totals ok=2 (2 with caveat) error=0 soft-empty=0)");

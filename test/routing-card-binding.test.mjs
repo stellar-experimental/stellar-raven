@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   RETIRED_CARD_ALIASES,
+  RETIRED_UNRANKABLE_CARDS,
   cardMatches,
   cardMatchesExact,
   classifyCardBinding,
@@ -87,6 +88,26 @@ describe("routing card binding helpers", () => {
       "lumenloop_get_project",
     ]);
   });
+
+  it("gives a retired alias card credit only for its exact target", () => {
+    const lookalike = { id: "lumenloop.projects_search_summary", service: "lumenloop", kind: "operation", searchable: true };
+    const target = { id: "lumenloop.projects_search", service: "lumenloop", kind: "operation", searchable: true };
+    expect(cardMatches("lumenloop_search_directory", lookalike)).toBe(false);
+    expect(cardMatches("lumenloop_search_directory", target)).toBe(true);
+    expect(classifyCardBinding("lumenloop_search_directory", [...SAMPLE_ENTRIES, lookalike])).toBeNull();
+    // Non-aliased historical cards keep the tolerant containment rule.
+    expect(cardMatches("lumenloop_projects_search", lookalike)).toBe(true);
+  });
+
+  it("fails binding when a rankable alias target turns searchable:false instead of shrinking card@5", () => {
+    const hidden = [...SAMPLE_ENTRIES, { id: "lumenloop.projects_search", service: "lumenloop", kind: "operation", searchable: false }];
+    expect(classifyCardBinding("lumenloop_search_directory", hidden)).toBeNull();
+    expect(rankableCards(["lumenloop_search_directory"], hidden)).toEqual(["lumenloop_search_directory"]);
+    expect(findUnboundRoutingCards([{ expected_cards: ["lumenloop_search_directory"] }], hidden)).toEqual([
+      { lane: "routing", caseIndex: 0, cardIndex: 0, reason: "unbound" },
+      { lane: "routing", caseIndex: 0, cardIndex: null, reason: "no-catalog-card" },
+    ]);
+  });
 });
 
 describe("committed routing corpus card bindings", () => {
@@ -109,10 +130,12 @@ describe("committed routing corpus card bindings", () => {
     for (const card of Object.keys(RETIRED_CARD_ALIASES)) {
       const exact = operations.filter((e) => cardMatchesExact(card, e));
       expect(exact.map((e) => e.service), card).toEqual(["lumenloop"]);
-      // A searchable target is rankable; a searchable:false target is graded by top-k only.
-      const binding = classifyCardBinding(card, manifest.entries);
-      expect(binding, card).toBe(exact[0].searchable === false ? "unsearchable" : "operation");
+      // Visibility must match the reviewed pin: a pinned card's target is hidden, any other is searchable.
+      const pinned = RETIRED_UNRANKABLE_CARDS.includes(card);
+      expect(exact[0].searchable === false, card).toBe(pinned);
+      expect(classifyCardBinding(card, manifest.entries), card).toBe(pinned ? "unsearchable" : "operation");
     }
+    for (const card of RETIRED_UNRANKABLE_CARDS) expect(Object.hasOwn(RETIRED_CARD_ALIASES, card), card).toBe(true);
   });
 
   // Holdout exact-card binding is already enforced on every `eval:routing -- --gate` run in eval/run-routing.mjs.

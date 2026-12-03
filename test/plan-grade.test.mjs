@@ -250,6 +250,86 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
   });
 });
 
+describe("funding_search — a record-addressed call is the detail read", () => {
+  const scfRow = (transcript) => ({
+    id: "q-scf-record",
+    question: "What did the Blend SCF application propose?",
+    tags: { category: "scf-grants-builders", service: "lumenloop" },
+    verdict: { score: "correct" },
+    transcript
+  });
+  const execute = (code) => ({ tool: "mcp__raven__execute", input: JSON.stringify({ code }) });
+  const plain = (args) => ({ tool: "mcp__raven__lumenloop_funding_search", input: JSON.stringify(args) });
+
+  it("keeps the generated default broad", () => {
+    expect(opClasses["lumenloop.funding_search"]).toBe("broad");
+  });
+
+  it("grades list → record as broad-to-detail progression in both transcript formats", () => {
+    const viaExecute = gradeRow(
+      scfRow([
+        execute('const list = await lumenloop.funding_search({ query: "blend" });\nconst full = await lumenloop.funding_search({ record: "scf-123" });\nreturn full;')
+      ]),
+      rulesDoc,
+      opClasses
+    );
+    expect(viaExecute.ops).toEqual([
+      { service: "lumenloop", op: "funding_search", addressed: false },
+      { service: "lumenloop", op: "funding_search", addressed: true }
+    ]);
+    expect(viaExecute.progression.lumenloop).toEqual({ broadCalls: 1, detailCalls: 1, broadBeforeDetail: true });
+    expect(viaExecute.progressionUsed).toBe(true);
+
+    const viaPlain = gradeRow(scfRow([plain({ query: "blend" }), plain({ record: "scf-123" })]), rulesDoc, opClasses);
+    expect(viaPlain.progressionUsed).toBe(true);
+
+    // A record taken from the listed row is the usual detail call.
+    const fromRow = gradeRow(
+      scfRow([execute('const l = await lumenloop.funding_search({ query: "blend" });\nreturn lumenloop.funding_search({ record: l.data.items[0].id });')]),
+      rulesDoc,
+      opClasses
+    );
+    expect(fromRow.progressionUsed).toBe(true);
+  });
+
+  it("keeps list → list broad, with no false progression", () => {
+    const viaExecute = gradeRow(
+      scfRow([execute('await lumenloop.funding_search({ query: "blend" });\nreturn lumenloop.funding_search({ query: "soroswap" });')]),
+      rulesDoc,
+      opClasses
+    );
+    expect(viaExecute.progression.lumenloop).toEqual({ broadCalls: 2, detailCalls: 0, broadBeforeDetail: false });
+    expect(viaExecute.progressionUsed).toBe(false);
+    const viaPlain = gradeRow(scfRow([plain({ query: "blend" }), plain({ query: "soroswap", record: "" })]), rulesDoc, opClasses);
+    expect(viaPlain.progressionUsed).toBe(false);
+  });
+
+  it("marks unreadable arguments indeterminate, never on a progression", () => {
+    const dynamic = extractExecuteOps(
+      JSON.stringify({ code: 'await lumenloop.funding_search({ query: "blend" }); const args = pick(); return lumenloop.funding_search(args);' })
+    );
+    expect(dynamic.ops.map((op) => op.addressed)).toEqual([false, null]);
+    expect(detectProgression(dynamic.ops, opClasses).perService.lumenloop).toEqual({
+      broadCalls: 1,
+      detailCalls: 0,
+      broadBeforeDetail: false
+    });
+    // A spread may or may not carry the record.
+    expect(extractExecuteOps(JSON.stringify({ code: "lumenloop.funding_search({ ...filters })" })).ops[0].addressed).toBeNull();
+    // A legacy slice cut mid-JSON keeps the escaped code text, so its arguments are unread.
+    const cut = JSON.stringify({ code: 'lumenloop.funding_search({ record: "scf-123" }); return 1;' }).slice(0, 60);
+    expect(extractExecuteOps(cut).ops[0]).toEqual({ service: "lumenloop", op: "funding_search", addressed: null });
+    // An unparseable plain-operation input.
+    const plainCut = gradeRow(
+      scfRow([plain({ query: "blend" }), { tool: "mcp__raven__lumenloop_funding_search", input: '{"record":"scf-1' }]),
+      rulesDoc,
+      opClasses
+    );
+    expect(plainCut.ops[1].addressed).toBeNull();
+    expect(plainCut.progressionUsed).toBe(false);
+  });
+});
+
 describe("build-op-classes — generated classes stay in sync with the catalog", () => {
   it("classifies known ops per the documented prefix/override data", () => {
     expect(classifyOp("stellarDocs.search_docs").cls).toBe("broad");

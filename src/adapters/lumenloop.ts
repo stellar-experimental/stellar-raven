@@ -86,12 +86,22 @@ function machineLabel(value: unknown): value is string {
 }
 
 function untrustedPaths(paths: unknown): readonly string[] {
+  if (paths === undefined) return [];
   // Never keep a partial list. A lost or unrecognizable label covers the whole payload.
-  if (!Array.isArray(paths) || paths.length > 64) return ["."];
+  if (!Array.isArray(paths)) return ["."];
   const pathPattern = /^(?:\.(?:[A-Za-z0-9_*-]+)(?:\[(?:\d+|\*)?\])*)+$/u;
   return paths.every((path) =>
     typeof path === "string" && path.length <= 128 && (path === "." || pathPattern.test(path))
   ) ? paths : ["."];
+}
+
+function retryDelay(res: Response, bodyDelay?: unknown): { retryAfter?: number } {
+  let delay = bodyDelay;
+  if (delay === undefined && res.status === 429) {
+    const header = res.headers.get("Retry-After");
+    if (header !== null && /^\d+$/u.test(header)) delay = Number(header);
+  }
+  return typeof delay === "number" && Number.isSafeInteger(delay) && delay >= 0 ? { retryAfter: delay } : {};
 }
 
 export async function callLumenloop(
@@ -174,7 +184,8 @@ export async function callLumenloop(
         service: SERVICE,
         kind: "error",
         message: `lumenloop returned non-JSON (HTTP ${res.status})`,
-        status: res.status
+        status: res.status,
+        ...retryDelay(res)
       });
     }
 
@@ -188,7 +199,7 @@ export async function callLumenloop(
         ...(machineLabel(code) ? { code } : {}),
         ...(machineLabel(reason) ? { reason } : {}),
         ...(retry === "never" || retry === "after_fix" || retry === "later" ? { retry } : {}),
-        ...(typeof retryAfter === "number" && Number.isSafeInteger(retryAfter) && retryAfter >= 0 ? { retryAfter } : {}),
+        ...retryDelay(res, retryAfter),
         ...(typeof field === "string" && field.length <= 128 && /^[A-Za-z_][A-Za-z0-9_.[\]-]*$/u.test(field) ? { field } : {})
       });
     }

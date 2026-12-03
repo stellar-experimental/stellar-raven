@@ -416,8 +416,15 @@ export function assertSideEffectingOpsExcluded(openapi, excluded = EXCLUDED_SCOU
 /**
  * Fail closed on Lumenloop exposure drift (ADR-0013). The allowlist is exact names, so every way
  * the upstream surface can move under it stops the build: an admitted tool that left the keyless
- * catalog or is no longer a plain read, a new keyless tool nobody classified, and a tool whose
- * metered state changed (a metered read is budget-gated at runtime by this same list).
+ * catalog or is no longer a plain read, a new keyless tool nobody classified, an inventoried name
+ * (a partner name-only stub included) that is neither admitted nor in the excluded names the text
+ * guard scans for, and a tool whose metered state changed.
+ *
+ * LUMENLOOP_METERED_READ_OPS is kept in step with upstream's `metered: true` flags, so an upstream
+ * re-pricing or a new metered tool stops the build until someone reviews it. Nothing gates a
+ * metered read at runtime and it costs no dollars: it spends a shared daily allowance, and past
+ * the allowance upstream answers by words alone (`words_only`), which the result footer and
+ * telemetry report.
  */
 export function assertLumenloopExposureResolves(inv) {
   const fix = "reconcile the Lumenloop lists in scripts/exposure.mjs";
@@ -470,13 +477,27 @@ export function assertLumenloopExposureResolves(inv) {
         `Decide each one (admit it, or defer it by name); ${fix}`
     );
   }
+  // The emitted-text guard finds a non-exposed tool by name, and its names are
+  // EXCLUDED_LUMENLOOP_OPS. A name that is in inventory and in neither list could be written into
+  // emitted prose unseen, so it stops the build here: a private name-only stub counts.
+  const unguarded = inv.tools
+    .map((tool) => tool.name)
+    .filter((name) => !ADMITTED_LUMENLOOP_OPS.has(name) && !EXCLUDED_LUMENLOOP_OPS.has(name));
+  if (unguarded.length > 0) {
+    throw new Error(
+      `inventoried lumenloop tools are neither admitted nor excluded: ${unguarded.join(", ")}. ` +
+        `Add each one to EXCLUDED_LUMENLOOP_OPS so the emitted-text guard scans for its name, or admit it; ${fix}`
+    );
+  }
 }
 
 // Description notes shared with build-super-spec.mjs — see that module for
 // rationale (single source so manifest and in-sandbox spec cannot drift).
 import {
   LUMENLOOP_DESCRIPTION_NOTES,
+  LUMENLOOP_REFERENCE_NOTES,
   lumenloopContract,
+  operationDescriptions,
   SCOUT_DESCRIPTION_NOTES,
   SCOUT_DESCRIPTION_SCRUBS,
   assertSkillDescriptionOverrideIdsResolve,
@@ -489,6 +510,7 @@ import {
 import {
   ADMITTED_LUMENLOOP_OPS,
   DEFERRED_LUMENLOOP_OPS,
+  EXCLUDED_LUMENLOOP_OPS,
   EXCLUDED_SCOUT_OPERATIONS,
   EXCLUDED_SCOUT_OPS,
   LUMENLOOP_METERED_READ_OPS,
@@ -560,6 +582,7 @@ function buildLumenloop(inv) {
   const entries = [];
   const origin = inv.source.base.replace(/\/v1$/, ""); // https://api.lumenloop.com
   const consumedNotes = new Set();
+  const consumedReferenceNotes = new Set();
 
   for (const tool of inv.tools) {
     // Fail closed: only an admitted plain read passes. A partner name-only stub never does, and
@@ -567,6 +590,7 @@ function buildLumenloop(inv) {
     if (lumenloopOpExcluded(tool)) continue;
     const contract = lumenloopContract(tool);
     if (contract.hasNote) consumedNotes.add(tool.name);
+    if (contract.hasReferenceNote) consumedReferenceNotes.add(tool.name);
     entries.push({
       id: contract.id,
       service: "lumenloop",
@@ -593,6 +617,14 @@ function buildLumenloop(inv) {
     if (!consumedNotes.has(key)) {
       throw new Error(
         `LUMENLOOP_DESCRIPTION_NOTES key "${key}" matched no exposed lumenloop tool name — orphaned note ` +
+          `(upstream renamed/removed the tool, or it is now excluded?); update scripts/description-notes.mjs`
+      );
+    }
+  }
+  for (const key of Object.keys(LUMENLOOP_REFERENCE_NOTES)) {
+    if (!consumedReferenceNotes.has(key)) {
+      throw new Error(
+        `LUMENLOOP_REFERENCE_NOTES key "${key}" matched no exposed lumenloop tool name — orphaned note ` +
           `(upstream renamed/removed the tool, or it is now excluded?); update scripts/description-notes.mjs`
       );
     }
@@ -721,9 +753,9 @@ export function buildScout(inv) {
         id,
         service: "scout",
         kind: "operation",
-        description: [description || opId, note ? plainText(note) : undefined]
-          .filter(Boolean)
-          .join("\n\n"),
+        // The same two texts as a Lumenloop operation: a long upstream description is scored by
+        // its opening sentence and note, and kept whole for `codemode.describe(id)`.
+        ...operationDescriptions({ description: description || opId, note: note ? plainText(note) : undefined }),
         inputSchema: contract.inputSchema,
         outputSchema: contract.outputSchema,
         transport: { type: "http", method: httpMethod, path, base },

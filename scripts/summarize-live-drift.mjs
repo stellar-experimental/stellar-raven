@@ -232,6 +232,9 @@ export function summarizeLumenloop(path, oldInv, nextInv) {
 
   return [
     `- ${path}:`,
+    ...["tier", "lane"]
+      .filter((field) => oldInv.access?.[field] !== nextInv.access?.[field])
+      .map((field) => `  - access ${field}: ${oldInv.access?.[field] ?? "none"} → ${nextInv.access?.[field] ?? "none"}`),
     `  - public tools: ${oldTools.size} → ${nextInv.publicToolCount}`,
     ...summarizeNames("public tools added", added),
     ...summarizeNames("public tools removed", removed),

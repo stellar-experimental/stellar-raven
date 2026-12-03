@@ -81,14 +81,30 @@ describe("lumenloop adapter", () => {
   });
 
   it.each([
-    undefined, null, ".items", [".items[].name", 3], [".items["], [".items..."],
-    [".items[] | expression"], ["." + "a".repeat(128)], Array(65).fill(".items")
+    null, ".items", [".items[].name", 3], [".items["], [".items..."],
+    [".items[] | expression"], ["." + "a".repeat(128)]
   ].map((paths) => ({ paths })))("marks the whole payload when a label is incomplete or malformed", async ({ paths }) => {
     const data = { document: null };
     const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
     const r = await callLumenloop(documentsSearch, {}, env, fetchImpl);
     expect(r.ok && r.data).toEqual(data);
     expect(r.ok && r[lumenloopObservation]?.untrustedPaths).toEqual(["."]);
+  });
+
+  it("accepts absent, empty, and complete untrusted path lists", async () => {
+    for (const paths of [undefined, [], Array.from({ length: 65 }, (_, i) => `.items[${i}].title`)]) {
+      const data = { items: [] };
+      const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
+      const r = await callLumenloop(documentsSearch, {}, env, fetchImpl);
+      expect(r.ok && r[lumenloopObservation]?.untrustedPaths).toEqual(paths ?? []);
+    }
+  });
+
+  it("returns only public project search rows", async () => {
+    const data = { items: [{ slug: "example", mine: { vote: 1 } }], candidates: [{ id: "proposal" }] };
+    const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data }), 200);
+    const result = await callLumenloop(entry("lumenloop.projects_search"), {}, env, fetchImpl);
+    expect(result.ok && result.data).toEqual({ items: [{ slug: "example" }] });
   });
 
   it("returns only bounded machine fields for an upstream error", async () => {
@@ -110,6 +126,17 @@ describe("lumenloop adapter", () => {
         ...(retryAfter === 12 ? { retryAfter } : {})
       } });
     }
+  });
+
+  it.each([
+    [429, undefined, "0", 0], [429, undefined, "45", 45], [429, 3, "45", 3],
+    [429, undefined, "-2", undefined], [429, undefined, "2.5", undefined],
+    [429, undefined, "9007199254740992", undefined], [503, undefined, "45", undefined]
+  ] as const)("reads a Retry-After header on a rate-limit error (%i, %s, %s)", async (status, retryAfter, header, expected) => {
+    const fetchImpl = async () => Response.json({ success: false, retryAfter }, { status, headers: { "Retry-After": header } });
+    const r = await callLumenloop(documentsSearch, {}, env, fetchImpl);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.retryAfter).toBe(expected);
   });
 
   it("fails as data (not throw) when the key is missing", async () => {

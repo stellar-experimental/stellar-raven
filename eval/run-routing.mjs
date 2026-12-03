@@ -143,7 +143,7 @@ async function main() {
     const expectedAny = unionExpectedAny(c.expected_service, c.expected_any, overlayAny);
     const hits = searchCatalog(catalog, { query: c.question, limit: 5 });
     // A card bound only to an exposed `searchable: false` operation cannot rank, so card@5 skips it.
-    const grade = gradeCase(hits, c.expected_service, rankableCards(c.expected_cards, catalog.entries), expectedAny);
+    const grade = gradeCase(hits, c.expected_service, rankableCards(c.expected_cards), expectedAny);
     return {
       id: c.id,
       expected_service: c.expected_service,

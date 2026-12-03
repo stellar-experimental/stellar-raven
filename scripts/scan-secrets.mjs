@@ -25,7 +25,6 @@ const KNOWN_PUBLIC = new Set([
   "VNSJF5AWIZ",                          // retired Stellar Docs Algolia Application ID (public; dated research records)
   "c932e7670879e29070e269d202fb6740",    // retired Stellar Docs DocSearch search-only key (public; dated research records)
   "yXtzs-p7TOyu9BQddSwV9g",              // Algolia-hosted MCP URL path token (documented non-secret)
-  "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one", // NG anonymous_invoke.auth prose in inventory/lumenloop.json
 ]);
 
 // Excluded from format/keyword heuristics (layers C/D); layer A applies to all tracked paths, layer B to text files.

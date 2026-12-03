@@ -1,6 +1,7 @@
 /** CLI-failure evidence and credential redaction for eval/qa/evidence-sanitizer.mjs and judgeCase. */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { buildTranscriptEvidencePack, explainTranscriptEvidencePack } from "../eval/qa/evidence-pack.mjs";
 import { decodeCliEvidenceText, sanitizeCliEvidenceText } from "../eval/qa/evidence-sanitizer.mjs";
 import { isRetryableJudgeError } from "../eval/qa/judge.mjs";
 import {
@@ -1953,5 +1954,145 @@ describe("QA judge CLI evidence", () => {
       const verdict = await judgeWithFakeClaude(modelVerdict, { costUsd });
       expect(verdict).not.toHaveProperty("costUsd");
     }
+  });
+});
+
+// p10 dates a Lumenloop NG recording only by its own occurredAt. Lumen Loop's publishedAt is when it
+// listed the record, so it must never reach the judge as a recording date, in any pack section.
+describe("QA judge evidence pack: NG media dates", () => {
+  const golden = {
+    answer: "Name the recordings and articles with their own dates.",
+    keyFacts: ["Soroban workshop recording", "Passkey article"],
+    avoid: []
+  };
+  const executeEntry = (code, result) => ({
+    tool: "mcp__raven__execute",
+    input: JSON.stringify({ code }),
+    result,
+    resultChars: result.length,
+    isError: false
+  });
+  const packFor = (candidateAnswer, transcript) =>
+    explainTranscriptEvidencePack({ question: "Which sessions covered Soroban?", golden, tags: { freshness: "live" }, candidateAnswer, transcript });
+  const sourceLine = (text, title) =>
+    text.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes(`title="${title}"`)) ?? "";
+  const section = (text, heading) => {
+    const lines = text.split("\n");
+    const start = lines.findIndex((line) => line.startsWith(heading));
+    if (start < 0) return "";
+    const end = lines.findIndex((line, index) => index > start && /^[A-Za-z]+:/.test(line));
+    return lines.slice(start, end < 0 ? undefined : end).join("\n");
+  };
+
+  it("omits publishedAt on a projected media row without occurredAt from every section", () => {
+    const published = "2026-06-01T00:00:00Z";
+    const result = JSON.stringify([
+      { kind: "media", title: "Soroban workshop recording", summary: "A recorded Soroban workshop for builders.", publishedAt: published },
+      { kind: "media", title: "Soroban fees panel", summary: "A panel on Soroban fees.", publishedAt: published, date: published }
+    ]);
+    const { text } = packFor(
+      `The Soroban workshop recording happened on ${published}, per "A recorded Soroban workshop for builders."`,
+      [executeEntry(
+        'async () => (await lumenloop.documents_search({ kinds: ["media"], query: "soroban" })).data.documents.map((d) => ({ kind: d.kind, title: d.title, summary: d.summary, publishedAt: d.publishedAt }))',
+        result
+      )]
+    );
+
+    expect(sourceLine(text, "Soroban workshop recording")).not.toBe("");
+    expect(sourceLine(text, "Soroban workshop recording")).not.toContain(" date=");
+    expect(section(text, "claimSupport:")).toContain("Soroban workshop recording");
+    for (const heading of ["facts:", "caseSnippets:", "claimSupport:", "sourceItems:"]) {
+      expect(section(text, heading)).not.toContain("2026-06-01");
+    }
+    expect(text).not.toContain("2026-06-01");
+  });
+
+  it("omits publishedAt from a clipped media row whose closing brace was cut", () => {
+    const published = "2026-06-02T00:00:00Z";
+    const clipped = (title) =>
+      `{"documents":[{"id":"doc-clip","kind":"media","title":"${title}","publishedAt":"${published}","summary":"A recorded Soroban workshop for builders, with a long transcript that runs past the`;
+    const truncation = "\n\n--- TRUNCATED ---\nkept 1 of 1 rows";
+    const { text } = packFor(
+      `The Soroban workshop recording was published ${published}.`,
+      [
+        // Media-only entry scope with the object cut before its closing brace.
+        executeEntry('async () => lumenloop.documents_search({ kinds: ["media"], query: "soroban" })', `${clipped("Soroban workshop recording")}${truncation}`),
+        // No entry scope: the row's own `kind: "media"` classifies the clipped object.
+        executeEntry('async () => lumenloop.documents_search({ query: "soroban" })', clipped("Soroban workshop clip")),
+        // A clipped body that ends inside the publishedAt value itself.
+        executeEntry(
+          'async () => lumenloop.documents_search({ query: "soroban" })',
+          `{"documents":[{"kind":"media","title":"Soroban workshop cut","publishedAt":"2026-06-02T0`
+        )
+      ]
+    );
+
+    for (const title of ["Soroban workshop recording", "Soroban workshop clip", "Soroban workshop cut"]) {
+      expect(section(text, "fields:")).toContain(`title="${title}"`);
+    }
+    expect(text).not.toContain("2026-06-02");
+  });
+
+  it("keeps an explicit article's publishedAt when the same script also searched media", () => {
+    const articlePublished = "2025-11-06T00:00:00Z";
+    const mediaPublished = "2026-06-03T00:00:00Z";
+    const result = JSON.stringify({
+      media: [{ kind: "media", title: "Soroban workshop recording", summary: "A recorded Soroban workshop.", publishedAt: mediaPublished }],
+      articles: [{ kind: "article", title: "Passkey article", summary: "An article on passkeys.", publishedAt: articlePublished }]
+    });
+    const { text } = packFor(
+      `The Passkey article was published ${articlePublished}; the Soroban workshop recording is listed too.`,
+      [executeEntry(
+        'async () => { const [m, a] = await Promise.all([lumenloop.documents_search({ kinds: ["media"], query: "soroban" }), lumenloop.documents_search({ kinds: ["article"], query: "passkey" })]); return { media: m.data.documents, articles: a.data.documents }; }',
+        result
+      )]
+    );
+
+    expect(sourceLine(text, "Passkey article")).toContain(`date="${articlePublished}"`);
+    expect(sourceLine(text, "Soroban workshop recording")).not.toBe("");
+    expect(text).not.toContain(mediaPublished);
+  });
+
+  it("never scopes documents_get as a media query from kinds elsewhere in the input", () => {
+    const published = "2026-06-04T00:00:00Z";
+    const result = JSON.stringify({ id: "doc-get", title: "Passkey article", summary: "An article on passkeys.", occurredAt: null, publishedAt: published });
+    const transcript = [
+      executeEntry('async () => { const filter = { kinds: ["media"] }; return lumenloop.documents_get({ document: "doc-get" }); }', result),
+      {
+        tool: "mcp__raven__lumenloop_documents_get",
+        input: JSON.stringify({ document: "doc-get", kinds: ["media"] }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }
+    ];
+    // A NG row with no kind keeps the publication date outside a media scope (V1 A/V would omit it).
+    for (const entry of transcript) {
+      const { text } = packFor(`The Passkey article was published ${published}.`, [entry]);
+      expect(sourceLine(text, "Passkey article")).toContain(`date="${published}"`);
+    }
+  });
+
+  it("keeps the V1 A/V date rules for a stored V1 transcript", () => {
+    const result = JSON.stringify({
+      results: [
+        { collection: "av", title: "Soroban workshop recording", summary: "A recorded Soroban workshop for builders.", created_at: "2026-05-05T00:00:00Z", publishedAt: "2024-11-12T00:00:00Z", start_offset: 120 },
+        { collection: "av", title: "Soroban fees panel", summary: "A panel on Soroban fees.", created_at: "2026-05-06T00:00:00Z", date: "2026-05-06T00:00:00Z", dateField: "created_at" }
+      ]
+    });
+    const input = {
+      question: "Which sessions covered Soroban?",
+      golden,
+      tags: { freshness: "live" },
+      candidateAnswer: "The Soroban workshop recording is from 2024-11-12T00:00:00Z; the Passkey article followed.",
+      transcript: [executeEntry('async () => lumenloop.search_documents({ collection: "av", query: "soroban" })', result)]
+    };
+    const text = buildTranscriptEvidencePack(input);
+
+    // V1 A/V omits its created_at ingestion date, and a date derived from it, but keeps publishedAt.
+    expect(sourceLine(text, "Soroban workshop recording")).toContain('date="2024-11-12T00:00:00Z"');
+    expect(sourceLine(text, "Soroban fees panel")).not.toBe("");
+    expect(text).not.toContain("2026-05-05T00:00:00Z");
+    expect(text).not.toContain("2026-05-06T00:00:00Z");
   });
 });

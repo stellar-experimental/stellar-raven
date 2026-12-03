@@ -30,7 +30,6 @@ import { tokenize } from "./vendor/search-scoring.ts";
 import { prepareAliasQuery, queryContainsAliasTrigger } from "./known-aliases.ts";
 import { admitsWholeSkill } from "./skill-search-admission.ts";
 import {
-  jsonSchemaToType,
   sanitizeToolName,
   toPascalCase,
   type JsonSchema
@@ -39,8 +38,10 @@ import {
   clipProse,
   fitOutputSchema,
   isOversizedOutputBlock,
+  outputRowKeys,
   outputSchemaProperties,
   renderOutputBlock,
+  renderTypeBlock,
   renderableSchema
 } from "./output-compaction.ts";
 
@@ -521,17 +522,7 @@ function outputKeysOf(entry: CatalogEntry): string[] {
 
 function outputItemKeysOf(entry: CatalogEntry): Record<string, string[]> {
   if (entry.kind !== "operation") return {};
-  const properties = outputSchemaProperties(entry.outputSchema) as Record<
-    string,
-    { type?: unknown; items?: { properties?: Record<string, unknown> } } | boolean
-  >;
-  const out: Record<string, string[]> = {};
-  for (const [key, property] of Object.entries(properties)) {
-    if (typeof property !== "object" || property.type !== "array" || !property.items?.properties) continue;
-    const itemKeys = Object.keys(property.items.properties).sort();
-    if (itemKeys.length > 0) out[key] = itemKeys;
-  }
-  return out;
+  return outputRowKeys(entry.outputSchema);
 }
 
 /** Escape comment terminators before interpolating schema text into a compact output stub. */
@@ -540,7 +531,7 @@ function inBlockComment(text: string): string {
 }
 
 function compactOutputStub(entry: CatalogEntry, typeName: string): string {
-  const pointer = `full shape via codemode.describe(${JSON.stringify(entry.id)})`;
+  const pointer = `output shape via codemode.describe(${JSON.stringify(entry.id)})`;
   const props = Object.keys(outputSchemaProperties(entry.outputSchema));
   if (props.length === 0) {
     return `type ${typeName} = unknown /* ${inBlockComment(`output type elided in search hits — ${pointer}`)} */`;
@@ -592,7 +583,7 @@ export function renderSignature(
   const parts: string[] = [];
   const inputSchema = entry.inputSchema as JsonSchema;
   parts.push(
-    jsonSchemaToType(
+    renderTypeBlock(
       renderableSchema(opts?.inputOnly ? withShortFieldDocs(inputSchema) : inputSchema),
       `${typeBase}Input`
     )

@@ -18,6 +18,7 @@ import {
   cardMatchesExact,
   canonToken,
   classifyCardBinding,
+  findUnboundRoutingCards,
   gradeCase,
   isServiceLevelCard,
   rankableCards,
@@ -138,6 +139,30 @@ check("a card aliased to an exposed searchable:false operation binds but is not 
   assert.equal(rankableCards(undefined, entries), undefined);
   const g = gradeCase(rank(E.llDirectory), "lumenloop", rankableCards(["lumenloop_get_categories"], entries));
   assert.deepEqual(g, { top1: true, top3: true, top5: true, cardHit5: null });
+});
+check("a retired alias earns card credit only from its exact target", () => {
+  const lookalike = { id: "lumenloop.projects_search_summary", service: "lumenloop", kind: "operation", searchable: true };
+  assert.equal(cardMatches("lumenloop_search_directory", lookalike), false);
+  assert.equal(cardMatches("lumenloop_search_directory", E.llDirectory), true);
+  assert.equal(classifyCardBinding("lumenloop_search_directory", [lookalike]), null);
+  assert.equal(gradeCase(rank(lookalike), "lumenloop", ["lumenloop_search_directory"]).cardHit5, false);
+  // a non-aliased historical card keeps the tolerant containment rule
+  assert.equal(cardMatches("lumenloop_projects_search", lookalike), true);
+});
+check("a rankable alias target turned searchable:false fails binding instead of leaving card@5", () => {
+  const hidden = [{ ...E.llDirectory, searchable: false }];
+  assert.equal(classifyCardBinding("lumenloop_search_directory", hidden), null);
+  assert.deepEqual(rankableCards(["lumenloop_search_directory"], hidden), ["lumenloop_search_directory"]);
+  assert.deepEqual(
+    findUnboundRoutingCards([{ expected_cards: ["lumenloop_search_directory"] }], hidden, { lane: "synthetic" }),
+    [
+      { lane: "synthetic", caseIndex: 0, cardIndex: 0, reason: "unbound" },
+      { lane: "synthetic", caseIndex: 0, cardIndex: null, reason: "no-catalog-card" },
+    ],
+  );
+  // and a pinned unrankable card whose target turns searchable also fails binding
+  const shown = [{ id: "lumenloop.terms_list", service: "lumenloop", kind: "operation", searchable: true }];
+  assert.equal(classifyCardBinding("lumenloop_get_regions", shown), null);
 });
 check("cardMatchesExact: uses mapped service + exact operation only", () => {
   assert.equal(cardMatchesExact("stellar_docs_search_docs", E.docsSearch), true);

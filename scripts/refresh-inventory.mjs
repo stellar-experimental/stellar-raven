@@ -172,13 +172,16 @@ function countOperations(openapi) {
 const PUBLIC_TOOL_FIELDS = [
   "name", "tier", "category", "description", "when_to_use", "returns", "annotations",
   "metered", "cost", "async_flow", "input_schema", "output_schema", "example_args", "detail",
-  "invoke", "anonymous_invoke", "anonymous_mcp",
 ];
 
 function canonicalizeLumenloopUrls(value) {
-  return JSON.parse(JSON.stringify(value).replace(
-    /https:\/\/((?:api|mcp)\.)?lumenloop\.dev(?![\w.-])/g, "https://$1lumenloop.com",
+  const result = JSON.parse(JSON.stringify(value).replace(
+    /https?:\/\/([a-z0-9-]+\.)?lumenloop\.dev(?![\w.-])/gi, "https://$1lumenloop.com",
   ));
+  if (/lumenloop\.dev\b/i.test(JSON.stringify(result))) {
+    throw new Error("staging lumenloop.dev URL survived canonicalization");
+  }
+  return result;
 }
 
 function lumenloopNames(entries, kind, namePattern) {
@@ -243,7 +246,7 @@ export async function captureLumenloopInventory({ origin = LUMENLOOP_PRODUCTION_
     }
     lumenloopNames(callerSkills.skills, "caller skill", skillNamePattern);
     for (const { name, set, tier } of callerSkills.skills) {
-      if (set === "partner" || !publicSkillNames.has(name)) {
+      if (!publicSkillNames.has(name)) {
         if (typeof set !== "string" || typeof tier !== "string") {
           throw new Error("lumenloop /skills: caller skill is missing set or tier");
         }
@@ -267,7 +270,7 @@ export async function captureLumenloopInventory({ origin = LUMENLOOP_PRODUCTION_
       changelog: `${LUMENLOOP_BASE}/changelog`,
       openapi: `${LUMENLOOP_BASE}/openapi.json`,
       authEnv: "LUMENLOOP_API_KEY",
-      research: "research/services/lumenloop.md",
+      research: "research/decisions/0013-lumenloop-ng-surface-and-grounding.md",
     },
     access,
     publicToolCount: publicToolNames.size,

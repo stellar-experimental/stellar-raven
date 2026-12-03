@@ -313,7 +313,7 @@ function evidenceAlternativesHint(
   // Candidate-evidence classification controls attribution guidance, not
   // retrieval breadth. Directory candidates remain operation-scoped and may
   // still need an exact wider recovery edge; the profile lane decides whether
-  // a genuinely broad semantic/research/A/V/corpus pass already ran.
+  // a genuinely broad semantic/research/corpus pass already ran.
   // An unprofiled successful operation may itself be a wider/candidate lane.
   // Stay silent instead of making the stronger (and potentially false) claim
   // that the host observed narrow lookups only.

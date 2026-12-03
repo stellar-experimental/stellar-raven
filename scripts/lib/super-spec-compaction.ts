@@ -24,7 +24,7 @@ export function compactResponseSchema(entry: OutputEntry) {
     ...(hasOwn(entry.outputSchema, "type") ? { type: entry.outputSchema.type } : {}),
     description:
       `Compact output schema with exact top-level fields. ` +
-      `Call ${describeCall} for the full output schema.`,
+      `Call ${describeCall} for the bounded output schema.`,
     ...(propertyNames.length > 0
       ? { properties: Object.fromEntries(propertyNames.map((name) => [name, {}])) }
       : {}),

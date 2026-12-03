@@ -8,14 +8,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
 import { compactResponseSchema } from "../scripts/lib/super-spec-compaction.ts";
-import { isOversizedOutputBlock, outputSchemaProperties } from "../src/catalog/output-compaction.ts";
+import { isOversizedOutputBlock, outputSchemaProperties, renderOutputBlock } from "../src/catalog/output-compaction.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
-import {
-  jsonSchemaToType,
-  sanitizeToolName,
-  toPascalCase,
-  type JsonSchema
-} from "../src/catalog/vendor/json-schema-types.ts";
+import { sanitizeToolName, toPascalCase, type JsonSchema } from "../src/catalog/vendor/json-schema-types.ts";
 import { resolveSpecRefs } from "../src/executor/spec-sandbox.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -81,7 +76,8 @@ function operationById(
 function outputBlock(entry: (typeof manifest.entries)[number]): string | undefined {
   if (!entry.outputSchema) return undefined;
   const typeBase = toPascalCase(sanitizeToolName(lastIdSegment(entry.id)));
-  return jsonSchemaToType(entry.outputSchema as JsonSchema, `${typeBase}Output`);
+  // The same block the builder measures against the threshold.
+  return renderOutputBlock(entry.outputSchema as JsonSchema, `${typeBase}Output`);
 }
 
 const execFileAsync = promisify(execFile);
@@ -354,6 +350,8 @@ describe("oversized response-schema compaction", () => {
     expect(compact["x-codemode-describe"]).toBe(
       'codemode.describe("fixture.requiredWithoutProperty")'
     );
+    // describe fits the output schema to a size bound, so the stub does not promise all of it.
+    expect(compact.description).not.toMatch(/full (?:output )?(?:schema|shape)/);
   });
 
   it("compacts exactly the operation outputs selected by the shared threshold", () => {

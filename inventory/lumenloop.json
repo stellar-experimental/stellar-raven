@@ -9,7 +9,7 @@
     "title": "A project's staff read is three reads"
   },
   "changelogEntryCount": 309,
-  "fetchedAt": "2026-12-03T22:06:09.362Z",
+  "fetchedAt": "2026-12-03T23:13:51.944Z",
   "openapi": {
     "components": {
       "headers": {
@@ -46400,23 +46400,18 @@
     "base": "https://api.lumenloop.com/v1",
     "changelog": "https://api.lumenloop.com/v1/changelog",
     "openapi": "https://api.lumenloop.com/v1/openapi.json",
-    "research": "research/services/lumenloop.md",
+    "research": "research/decisions/0013-lumenloop-ng-surface-and-grounding.md",
     "skillDetail": "https://api.lumenloop.com/v1/skills/{name}",
     "skills": "https://api.lumenloop.com/v1/skills",
     "toolDetail": "https://api.lumenloop.com/v1/tools/{name}",
     "tools": "https://api.lumenloop.com/v1/tools"
   },
-  "stubToolCount": 56,
-  "toolCount": 65,
+  "stubToolCount": 13,
+  "toolCount": 22,
   "tools": [
     {
       "listed_in_public_catalog": false,
       "name": "account_budget_request",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_get",
       "partner_stub": true
     },
     {
@@ -46427,11 +46422,6 @@
     {
       "listed_in_public_catalog": false,
       "name": "account_keys_revoke",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_projects_list",
       "partner_stub": true
     },
     {
@@ -46460,65 +46450,12 @@
       "partner_stub": true
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "asks_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "asks_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "asks_update",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "asks_withdraw",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "assistant_ask",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "assistant_cancel",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "assistant_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "assistant_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "documents_confirm",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/documents_get?args=%7B%22document%22%3A%22018f47a2-4f92-7db1-a11f-610b02db2448%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/documents_get?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "description": "One published document. `document` is its id, or its page on Lumen Loop as a URL or a path (`/news/<slug>`, `/media/<slug>`, `/governance/<slug>`, `/events/<slug>`, `/jobs/<slug>`): an old slug answers the document it names now, and a retired research address (`/research/<slug>`) answers the article made from it. An address that names no public document answers `document: null`. Lumen Loop shows the full text only of what was written here, by its owner or by Lumen Loop, and of a DAO proposal, and no transcript. It carries the card facts a list row does. The earlier site's `{collection, id}` form still names the document it became.",
       "detail": "/api/v1/tools/documents_get",
@@ -46563,12 +46500,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/documents_get"
       },
       "listed_in_public_catalog": true,
       "metered": false,
@@ -47936,35 +47867,12 @@
       "when_to_use": "The full metadata of ONE published document, an open job listing included, by a documents_search row’s id or its page on Lumen Loop. To browse, or to find documents by words or by meaning, use documents_search."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "documents_hide",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "documents_propose",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "documents_report",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/documents_search?args=%7B%22kinds%22%3A%5B%22article%22%5D%2C%22limit%22%3A20%2C%22terms%22%3A%5B%22defi%22%5D%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/documents_search?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "cost": "Free by words, filters or like. A search by meaning spends one meaning search from your daily allowance; once it is spent, the answer is by words, with a words_only notice.",
       "description": "The one search over public documents (articles, media, events, proposals and open job listings). `query` finds words in the full-text index (title, the title its source gave a translated piece, summaries, text and an event's organizer and place), never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. `sort: 'relevance'` ranks a words query's matches by how well each matches it, the newer first among equals. A search with no `query` browses. `kinds` narrows to those kinds, `terms` to the documents carrying every content topic (from terms_list content_tags; a value of another vocabulary matches nothing), and `sources` to the sourceKey values a search returns. `period` keeps what is upcoming or past at the time of the first page: an event is upcoming until it is over (its end, or the whole of its last day when it is all day or has no end), a proposal until its vote is over (an active vote with no end is still voting), a stream such as an X Space until its window is over, and any other document until its date: it is past once dated at or before that time, and one with no date, or none finite, is in neither. What is upcoming also lists a stream before Lumen Loop publishes it when one of its hosts is a trusted account, as the site's events board shows it; its `media.stream` gives its window and hosts, and documents_get reads it once it is published. A proposal's date (occurredAt and `date`) is when its vote opens, else its creation at its source, else the end of its vote. One its source dates none of these ways is undated (occurredAt null) and lists last, and its `date` is then its publication. With `kinds: ['proposal']`, `proposalDao`, `proposalStatus` and `proposalType` keep the proposals whose fact takes one of the values given, and `proposalVotingOpen` true the proposals people can vote on now (`proposal.phase` open), false every other one, so the two split the list. `eventFormat` (from terms_list event_formats), `eventCountry` (ISO codes from terms_list countries: the event's own country), `eventCity` (the city a row's `event.city` names, whatever its case and accents) and `eventCalendar` (the values an event's calendars name) each take an array and match any of it, and each needs `kinds: ['event']`. `region` (from terms_list regions) keeps the documents in any of the regions given, of every kind: an event is in its own region, and an event with none, like every other document, is in the regions of the public projects it is attributed to, each project's as projects_search's `region` reads them; a document in several regions matches, and is counted in, each. `mediaFormat` narrows recordings to any of the formats a row's `media.format` names (terms_list's `media_formats`) and needs `kinds: ['media']`. `pinned: true` keeps every piece that can be on Lumen Loop's home page: the articles and recordings its staff pinned, the most recently pinned first; every count is taken under it like any other filter. `fullTextAvailable` true keeps the documents Lumen Loop shows in full (`readMinutes` set), false the summaries of pieces read at their source. `projectFunded` true keeps the documents that name a listed project holding an award from any funding program (the fact projects_search calls `funded`), through a link that project's owner has not hidden; false the rest. `project` narrows to one public project's pieces by its slug, leaving out a piece the project's owner hid from the project's page (it still lists without `project` and for its other projects), and `projectRelation` to those it published (by) or those about or naming it (not_by). Every row carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `longSummary`, and `include: ['counts']` adds `counts`. Pages come by `cursor`, each bound to the filters and order that returned it; the event-period cutoff stays fixed across pages. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort` or counts, narrowed by `kinds`, `terms`, `sources`, `from` and `to` alone. A search by meaning or `like` answers one page, narrowed by `kinds`, `terms`, `sources`, `from` and `to` alone (`like` by `kinds` alone); one by meaning that cannot run answers by words, ranked by relevance, with a `words_only` notice. Each row's `match` says how it was found. Job listings are never found by meaning. An empty first page says why in empty.",
@@ -48577,12 +48485,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/documents_search"
       },
       "listed_in_public_catalog": true,
       "metered": true,
@@ -50641,35 +50543,12 @@
       "when_to_use": "The one documents search: browse or find published documents by words, kind, topic, project, source, date range, the entity they mention, whether Lumen Loop shows the full text, or what is pinned to its home page. For a conceptual or question-phrased query, search by what they are about (match: meaning); to find more like one you know, pass it as like. Job listings are found by words and filters only."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "documents_suggest",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "documents_unhide",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "documents_vote",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/funding_search?args=%7B%22project%22%3A%22soroswap%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/funding_search?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "cost": "Free by words, project, record or like. A search by meaning spends one meaning search from your daily allowance; once it is spent, the answer is by words, with a words_only notice.",
       "description": "Public funding submissions: what a project applied for, with its round, status, award, approved amount and links. Every submission today is from the Stellar Community Fund. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone. `record` reads one submission by its record id, with its application text, which no other call returns. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.",
@@ -50764,12 +50643,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/funding_search"
       },
       "listed_in_public_catalog": true,
       "metered": true,
@@ -51827,30 +51700,12 @@
       "when_to_use": "The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one submission with its application text. Use projects_get for the project itself."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "funding_suggest",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_confirm",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/knowledge_get?args=%7B%22note%22%3A%22018f47a2-4f92-7db1-a11f-610b02db2449%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/knowledge_get?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "description": "Reads one public knowledge note or summary whole: `note` is its id (the id knowledge_search answers, or the id of any earlier revision of it) or its page on Lumen Loop, as a URL or a path (an address under an earlier title reads it too). The answer is the note at its current revision, with its `url`: when that differs from the address you sent, the note has moved there. `item` is null when the handle names no public note.",
       "detail": "/api/v1/tools/knowledge_get",
@@ -51871,12 +51726,6 @@
           "note"
         ],
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/knowledge_get"
       },
       "listed_in_public_catalog": true,
       "metered": false,
@@ -52230,35 +52079,12 @@
       "when_to_use": "Read one public knowledge note or summary whole, by its id (the id knowledge_search answers, or any earlier revision's) or by its page on Lumen Loop, as a URL or a path. A project's summaries beside its profile are projects_get's item.knowledge."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_hide",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_propose",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_report",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/knowledge_search?args=%7B%22match%22%3A%22words%22%2C%22query%22%3A%22fee+bump%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/knowledge_search?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "cost": "Free by words. A search by meaning, asked for or chosen on a short words answer, spends one meaning search from your daily allowance.",
       "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (content-tag values from terms_list, vocabulary content_tags; all must match). A words or browse search also narrows by `topic` (knowledge_aspect values, the topics notes are filed under) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.topic` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.",
@@ -52369,12 +52195,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/knowledge_search"
       },
       "listed_in_public_catalog": true,
       "metered": true,
@@ -53468,50 +53288,12 @@
       "when_to_use": "The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_suggest",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_unhide",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "knowledge_vote",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_activity_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_confirm",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_coverage_propose",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/projects_get?args=%7B%22project%22%3A%22soroswap%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/projects_get?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "description": "One public project, and with `include` sections of its page. Its `date` is the date of its latest public coverage as stored, refreshed every five minutes. `project` takes the project's id, or any handle the one directory resolver answers: a current or old slug, a merged project's (its survivor answers), an `<entity>/<part>` handle, a part slug or an exact name, and the item answers the project's id, for a tool that needs it. A part answers as `part` with its entity's public profile; a part slug two entities share answers `candidates`, never a guess, as does a name two projects or parts answer to. A hidden or test project, or a merge into one, answers a null `item` like an unknown one. projects_vote and projects_confirm act on `votes` and `confirmedBy`. `include` names the sections: `coverage` (`documents_search{project, kinds: ['article', 'media'], period: 'past'}`'s first 15 rows), `fundingRecords`, `tokens`, `contracts`, `repos`, `audits`, `similar` (projects_search's `like` hits), `events`, `jobs` and `relations`; each section's `next` is the call that reads the rest.",
       "detail": "/api/v1/tools/projects_get",
@@ -53550,12 +53332,6 @@
           "project"
         ],
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/projects_get"
       },
       "listed_in_public_catalog": true,
       "metered": false,
@@ -57693,41 +57469,6 @@
     },
     {
       "listed_in_public_catalog": false,
-      "name": "projects_images_refresh",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_images_resolve",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_images_upload",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_items_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_items_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_items_propose",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_notes_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
       "name": "projects_ownership_request",
       "partner_stub": true
     },
@@ -57743,7 +57484,6 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "anonymous_mcp": true,
       "category": "query",
       "description": "A page of the public projects’ reading previews, one per project in slug order and never ordered by a reading; `funded: true` keeps only projects holding an award from any funding program (`false` those holding none), and `nextCursor` continues under the same filter. With `project` (a slug, a part handle or the project’s id) it answers that one project’s reading: an old or merged slug answers with the project it names now, a part with its project’s, and a handle naming several with `candidates`, never a guess; a hidden, test or unknown project answers an empty list. Each reading names its project’s id. No input, count, score or ranking is returned. A project that shut down or became another has no activity reading (state ended) and keeps its Standing. The readings are read once a day, so a change of a project’s operating status or category shows from the next daily pass. Every answer carries the preview notice. It needs no key: an anonymous caller gets the same answer as a signed-in one.",
       "detail": "/api/v1/tools/projects_readings_list",
@@ -57775,12 +57515,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/projects_readings_list"
       },
       "listed_in_public_catalog": true,
       "metered": false,
@@ -59113,30 +58847,12 @@
       "when_to_use": "A page of reading previews for public projects, ordered by slug and never by a reading, or with project (a slug, a part handle or the project’s id) that one project’s reading. funded keeps only projects holding an award from any funding program. A band (low, middle, high) is a position within the project’s cohort, not a grade, and leans to middle on thin data. Use projects_get for the profile itself. Read once a day: a change of a project’s operating status shows from the next daily pass. No key needed: an anonymous caller gets the same answer as a signed-in one."
     },
     {
-      "listed_in_public_catalog": false,
-      "name": "projects_records_propose",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_report",
-      "partner_stub": true
-    },
-    {
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/projects_search?args=%7B%22match%22%3A%22words%22%2C%22query%22%3A%22stellar+wallet%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/projects_search?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "cost": "Free by words or like. A search by meaning, asked for or chosen on a short words answer, spends one meaning search from your daily allowance.",
       "description": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects nearest in meaning to one you name, at no cost. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values: the region of the country a project is based in, or one its operating regions name; a project may be in several), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` are ordered by `relevance` alone. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.",
@@ -59552,12 +59268,6 @@
           }
         },
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/projects_search"
       },
       "listed_in_public_catalog": true,
       "metered": true,
@@ -62177,31 +61887,6 @@
     },
     {
       "listed_in_public_catalog": false,
-      "name": "projects_structure_suggest",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_suggest",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_update",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_vote",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_workspace_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
       "name": "research_get",
       "partner_stub": true
     },
@@ -62222,14 +61907,6 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "anonymous_invoke": {
-        "args": "the arguments as JSON with keys sorted, no whitespace and defaults left out, URL-encoded; any other spelling is redirected (308) to that one. A call that may spend is POSTed instead (400 get_not_offered): a search by meaning, and a words search that may also search by meaning unless it says match: \"words\". So are arguments over 2,048 bytes (414).",
-        "auth": "none: the answer is shared, so a credential is refused (400 credential_on_get); POST with one",
-        "example": "/api/v1/tools/terms_list?args=%7B%22vocabulary%22%3A%22categories%22%7D",
-        "method": "GET",
-        "path": "/api/v1/tools/terms_list?args=<arguments>"
-      },
-      "anonymous_mcp": true,
       "category": "query",
       "description": "One vocabulary, each value with the text a filter takes (`value`) and the text to show (`name`). `categories`, `project_tags` and `content_tags` are the curated taxonomies, and `value` is the slug (`{\"value\": \"defi\", \"name\": \"DeFi\"}`); content tags are for articles and media, not projects. `countries` is the ISO list, and `value` is the code (`{\"value\": \"MX\", \"name\": \"Mexico\"}`). `regions` are the regions a project search and a documents search narrow by (`region`), and `value` is the slug (`{\"value\": \"latam\", \"name\": \"LATAM\"}`). `flairs` are the Reddit flairs public documents carry, and `value` is the flair itself. `funding_programs` are the funding programs a project search filters by (`{\"value\": \"scf\", \"name\": \"Stellar Community Fund\"}`), `event_formats` the formats a documents search narrows events by (`{\"value\": \"virtual\", \"name\": \"Online\"}`), `media_formats` the formats a documents search of recordings filters by (`{\"value\": \"podcast\", \"name\": \"Podcast\"}`), and `proposal_statuses`, `proposal_types` and `proposal_daos` the values documents_search's proposalStatus, proposalType and proposalDao take (`{\"value\": \"ended\", \"name\": \"Voting ended\"}`); the types and DAOs are those public proposals carry. A vocabulary outside these is refused as `invalid_input` on `vocabulary`. A page holds up to 500 values (`limit`, 500 by default), which every vocabulary fits today; `nextCursor` reads on when one grows past it, and `prevCursor` back.",
       "detail": "/api/v1/tools/terms_list",
@@ -62275,12 +61952,6 @@
           "vocabulary"
         ],
         "type": "object"
-      },
-      "invoke": {
-        "auth": "Authorization: Bearer <llk_ key, or legacy llmcp_ guest/partner key>",
-        "content_type": "application/json",
-        "method": "POST",
-        "path": "/api/v1/tools/terms_list"
       },
       "listed_in_public_catalog": true,
       "metered": false,
@@ -62607,11 +62278,6 @@
       "returns": "Values in display order. A vocabulary outside the list is invalid_input on vocabulary.",
       "tier": "guest",
       "when_to_use": "Load the values a filter takes, one vocabulary at a time: project categories, project tags, content tags (articles and media, not projects), countries, regions (the regions projects_search's and documents_search's region take), Reddit flairs (those on public documents), funding programs, event formats, media formats, or a proposal's statuses, types and DAOs (proposal_statuses, proposal_types, proposal_daos: the values documents_search's proposal filters take). Pass each value back exactly as returned."
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "uploads_create",
-      "partner_stub": true
     }
   ]
 }
