@@ -25,6 +25,7 @@ import {
   fetchBytesWithRetry,
   fetchJsonWithRetry,
   normalizeLumenloopInventory,
+  parseProbeArgs,
   parseRetryAfterMs,
   probeRemoteIdentities,
   resolveLumenloopProbeBase,
@@ -143,10 +144,34 @@ describe("production remote identity canonicalization", () => {
     ).toThrow("Lumenloop tools scope must be a non-empty string");
   });
 
+  it.each([undefined, "--sha256", "--stable-sha256"])("parses the probe base with mode %s", (mode) => {
+    const flags = mode ? [mode] : [];
+    const lumenloopBase = "https://api.lumenloop.dev";
+    const baseArgs = ["--lumenloop-base", lumenloopBase];
+    expect(parseProbeArgs(flags)).toEqual({ mode, lumenloopBase: undefined });
+    expect(parseProbeArgs([...baseArgs, ...flags])).toEqual({ mode, lumenloopBase });
+    expect(parseProbeArgs([...flags, ...baseArgs])).toEqual({ mode, lumenloopBase });
+  });
+
+  it.each([
+    [["--lumenloop-base"], /requires a value/],
+    [["--lumenloop-base", "--sha256"], /requires a value/],
+    [["--lumenloop-base", "https://elsewhere.example"], /^unapproved Lumenloop probe base$/],
+    [["--lumenloop-base=https://api.lumenloop.dev"], /usage/],
+    [["--lumenloop-base", "https://api.lumenloop.dev", "--lumenloop-base", "https://api.lumenloop.com"], /usage/],
+    [["--sha256", "--sha256"], /usage/],
+    [["--stable-sha256", "--stable-sha256"], /usage/],
+    [["--sha256", "--stable-sha256"], /usage/],
+    [["--unknown"], /usage/]
+  ])("rejects malformed probe arguments %j", (args, message) => {
+    expect(() => parseProbeArgs(args)).toThrow(message);
+  });
+
   it("validates optional Lumenloop probe base against approved origins without echoing rejected input", () => {
     expect(resolveLumenloopProbeBase(undefined)).toBe("https://api.lumenloop.com");
     expect(resolveLumenloopProbeBase("https://api.lumenloop.dev/")).toBe("https://api.lumenloop.dev");
     for (const bad of [
+      "",
       "   ",
       "https://evil.example.com",
       "http://api.lumenloop.dev",

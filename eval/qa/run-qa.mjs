@@ -146,6 +146,7 @@ import {
 import {
   createRemoteIdentityGuard,
   remoteIdentityProbeIdentity,
+  resolveLumenloopProbeBase,
   runRemoteIdentityGuardedCall
 } from "./remote-identity-guard.mjs";
 import { createPairedCollectionChildControl } from "./paired-collection-control.mjs";
@@ -178,6 +179,7 @@ const RUN_QA_VALUE_FLAGS = [
   "--judge-model",
   "--judge-panel",
   "--judge-stored",
+  "--lumenloop-probe-base",
   "--max-budget-usd",
   "--max-panel-cases",
   "--model",
@@ -1709,6 +1711,11 @@ async function main() {
     const i = args.indexOf(flag);
     return i !== -1 ? args[i + 1] : undefined;
   };
+  let lumenloopBase;
+  if (args.includes("--lumenloop-probe-base")) {
+    lumenloopBase = resolveLumenloopProbeBase(parseRequiredFlagValue(args, "--lumenloop-probe-base"));
+    if (args.includes("--judge-stored")) throw new Error("--lumenloop-probe-base is only valid for collection");
+  }
   const noJudge = args.includes("--no-judge");
   const pairedControlArm = argVal("--paired-control-arm");
   if (args.includes("--paired-control-arm") &&
@@ -1815,6 +1822,7 @@ async function main() {
   );
   const remoteIdentityGuard = createRemoteIdentityGuard({
     probeIdentity: remoteIdentityProbe,
+    lumenloopBase,
     expectedVectorSha256: parseRequiredFlagValue(args, "--expect-remote-identity-sha256"),
     onCaptureRetry: ({ phase, id, captureAttempt, maximumAttempts, kind, delayMs }) => {
       console.error(

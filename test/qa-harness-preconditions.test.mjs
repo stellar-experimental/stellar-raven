@@ -864,6 +864,34 @@ describe("fail-closed CLI syntax helper", () => {
   });
 });
 
+describe("run-qa Lumenloop probe origin", () => {
+  const flag = "--lumenloop-probe-base";
+  const origin = "https://api.lumenloop.dev";
+
+  it.each(["https://api.lumenloop.com", origin])("accepts the spaced flag for %s", (value) => {
+    expect(() => assertRunQaCliSyntax([flag, value])).not.toThrow();
+  });
+
+  it.concurrent.each([
+    [[flag, "https://user:secret@api.lumenloop.dev"], /unapproved Lumenloop probe base/],
+    [[flag, origin, flag, origin], /accepts --lumenloop-probe-base exactly once/],
+    [[`${flag}=${origin}`], /--lumenloop-probe-base=<value> is not supported/],
+    [[flag], /--lumenloop-probe-base requires a value/],
+    [["--judge-stored", "fixture.json", flag, origin], /--lumenloop-probe-base is only valid for collection/]
+  ])("rejects invalid collection arguments %j before any paid call", async (args, message) => {
+    const fixture = createEnvironmentPinCliFixture();
+    try {
+      const result = await fixture.runCollection(args);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toMatch(message);
+      expect(result.stderr).not.toContain("user:secret");
+      expect(fixture.paidCalls()).toEqual([]);
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("run-qa residual optional flag guards", () => {
   it.each([
     ["--sample=1", /--sample=<value> is not supported/],

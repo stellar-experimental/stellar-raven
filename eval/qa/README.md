@@ -137,6 +137,16 @@ REMOTE_IDENTITY_PROBE_SHA256=$(shasum -a 256 "$REMOTE_IDENTITY_PROBE" | cut -d '
 REMOTE_IDENTITY_SHA256=$(env -i PATH="$PATH" "$REMOTE_IDENTITY_PROBE" --stable-sha256)
 ```
 
+For each arm, use the same Lumenloop origin for the server, pre-arm pin, and collection checks.
+Point the server at the same origin with `LUMENLOOP_API_BASE` (for example
+`npm run dev:eval -- --port <p> --var LUMENLOOP_API_BASE:https://api.lumenloop.dev`). The guard
+cannot see the Worker's upstream: before arming, confirm it with a $0 `execute` call to an
+operation that exists on only one origin. Pass `--lumenloop-base <origin>` to the probe with
+`--stable-sha256`, then pass `--lumenloop-probe-base <origin>` to `run-qa.mjs` during collection.
+Both default to `https://api.lumenloop.com` (V1) and also accept `https://api.lumenloop.dev` (NG).
+Scout and Stellar Docs use the same sources on both arms. The paired collection supervisor and
+paired verdict require matching remote vectors across arms.
+
 This live read-only command makes no model calls: it captures three vectors five minutes apart (Scout OpenAPI, Lumenloop public inventory, and keyless Stellar Docs `llms.txt` / `llms-full.txt`, avoiding the org's 10,000 req/hr Mintlify API quota) and requires matching hashes. It receives only `PATH` and records no credentials; it does not detect Mintlify ranking changes without content changes. See [probe-remote-identities.mjs](probe-remote-identities.mjs) for canonicalization, retries, and timeouts.
 
 The runner checks remote identity around every answering call and at final postflight. A before-call check may reuse an after-call capture ≤ 60 s old on a monotonic clock when no call intervened (first check and postflight always capture fresh). On probe unavailability, it retries after 30 s, 60 s, and 120 s (never retrying mismatches or missing baselines); four failed attempts or a changed vector stop spend, suppress aggregates (`meta.comparable: false`, `meta.aggregatesSuppressed: true`), and prevent resuming under the same budget ledger. See [run-qa.mjs](run-qa.mjs) for check-entry timestamps and `elapsedMs` fields.

@@ -46,7 +46,8 @@ export function assertFailClosedCliSyntax(
           throw new Error(`${flag}=<value> is not supported; use ${flag}`);
         }
       }
-      throw new Error(`${label}: unknown flag ${arg}`);
+      const safeFlag = equalsIndex !== -1 ? arg.slice(0, equalsIndex) : arg;
+      throw new Error(`${label}: unknown flag ${safeFlag}`);
     }
 
     throw new Error(`${label}: unexpected positional argument ${JSON.stringify(arg)}`);

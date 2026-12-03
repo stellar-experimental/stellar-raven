@@ -3,6 +3,18 @@ import { createHash } from "node:crypto";
 import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
+export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
+  "https://api.lumenloop.com",
+  "https://api.lumenloop.dev"
+]);
+
+export function resolveLumenloopProbeBase(base) {
+  if (base === undefined) return ALLOWED_LUMENLOOP_PROBE_BASES[0];
+  const origin = typeof base === "string" ? base.trim().replace(/\/$/, "") : null;
+  if (!ALLOWED_LUMENLOOP_PROBE_BASES.includes(origin)) throw new Error("unapproved Lumenloop probe base");
+  return origin;
+}
+
 export const REMOTE_IDENTITY_VECTOR_SCHEMA = "qa-remote-identity-vector-v2";
 export const REMOTE_IDENTITY_GUARD_SCHEMA = "qa-remote-identity-guard-v3";
 export const REMOTE_IDENTITY_SERVICES = ["scout", "lumenloop", "stellarDocs"];
@@ -284,16 +296,18 @@ function publicProbeRecord(probeIdentity) {
 
 /** Run the pinned probe with a minimal environment and retain no raw output beyond diagnostics. */
 export function captureRemoteIdentity(probeIdentity, {
+  lumenloopBase,
   spawnSyncImpl = spawnSync,
   timeoutMs = REMOTE_IDENTITY_PROBE_PROCESS_TIMEOUT_MS,
   maxBufferBytes = 1024 * 1024,
   environment = { PATH: process.env.PATH ?? "" }
 } = {}) {
+  const args = lumenloopBase === undefined ? [] : ["--lumenloop-base", resolveLumenloopProbeBase(lumenloopBase)];
   const current = remoteIdentityProbeIdentity(
     probeIdentity?.resolvedPath,
     probeIdentity?.expectedSha256
   );
-  const result = spawnSyncImpl(current.resolvedPath, [], {
+  const result = spawnSyncImpl(current.resolvedPath, args, {
     encoding: "utf8",
     timeout: timeoutMs,
     maxBuffer: maxBufferBytes,
@@ -366,6 +380,7 @@ function sleepSync(delayMs) {
 export function createRemoteIdentityGuard({
   probeIdentity,
   expectedVectorSha256,
+  lumenloopBase,
   capture = captureRemoteIdentity,
   sleep = sleepSync,
   onCaptureRetry = () => {},
@@ -378,6 +393,7 @@ export function createRemoteIdentityGuard({
       "--expect-remote-identity-sha256 must be a 64-character lowercase SHA-256"
     );
   }
+  const probeOptions = lumenloopBase === undefined ? {} : { lumenloopBase: resolveLumenloopProbeBase(lumenloopBase) };
   let baselineVector = null;
   let finalVector = null;
   let pendingCall = null;
@@ -481,7 +497,7 @@ export function createRemoteIdentityGuard({
     for (let captureAttempt = 1; ; captureAttempt += 1) {
       assertNotCancelled(phase, context);
       try {
-        vector = parseRemoteIdentityVector(capture(probeIdentity));
+        vector = parseRemoteIdentityVector(capture(probeIdentity, probeOptions));
         break;
       } catch (error) {
         const retryable = error instanceof RemoteIdentityProbeError;
@@ -656,6 +672,7 @@ export function createRemoteIdentityGuard({
       return {
         schema: REMOTE_IDENTITY_GUARD_SCHEMA,
         probe: publicProbeRecord(probeIdentity),
+        ...probeOptions,
         expectedBaselineVectorSha256: expectedVectorSha256,
         baselineVectorSha256: baselineVector ? remoteIdentityVectorSha256(baselineVector) : null,
         matches: failure === null,
