@@ -17,8 +17,54 @@ import {
 import { normalizeLumenloopOutput } from "./lumenloop-shape.ts";
 
 const SERVICE = "lumenloop";
+const DEFAULT_LUMENLOOP_BASE = "https://api.lumenloop.com";
+export const ALLOWED_LUMENLOOP_BASES = new Set([
+  "https://api.lumenloop.com",
+  "https://api.lumenloop.dev"
+]);
 const TIMEOUT_HINT =
   "The call timed out. Do not retry it in this script. Report this source as unavailable, not as missing data.";
+
+export function resolveLumenloopBase(envBase: string | undefined): string | null {
+  if (envBase === undefined || envBase === "") {
+    return DEFAULT_LUMENLOOP_BASE;
+  }
+  if (typeof envBase !== "string") return null;
+  const trimmed = envBase.trim();
+  if (trimmed === "") return null;
+  const normalized = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
+  let parsed: URL;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== normalized || !ALLOWED_LUMENLOOP_BASES.has(parsed.origin)) {
+    return null;
+  }
+  return parsed.origin;
+}
+
+export function resolveLumenloopUrl(base: string, path: string): string | null {
+  if (!path.startsWith("/v1/") || path.startsWith("//")) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(path, base);
+  } catch {
+    return null;
+  }
+  if (
+    parsed.origin !== base ||
+    parsed.pathname !== path ||
+    parsed.search !== "" ||
+    parsed.hash !== "" ||
+    parsed.username !== "" ||
+    parsed.password !== ""
+  ) {
+    return null;
+  }
+  return parsed.href;
+}
 
 function timeoutResult(): AdapterResult {
   return errResult({
@@ -53,6 +99,22 @@ export async function callLumenloop(
       message: `catalog entry ${entry.id} has no http transport — cannot call it`
     });
   }
+  const base = resolveLumenloopBase(env.LUMENLOOP_API_BASE);
+  if (!base) {
+    return errResult({
+      service: SERVICE,
+      kind: "error",
+      message: "LUMENLOOP_API_BASE is not an approved Lumenloop origin"
+    });
+  }
+  const url = resolveLumenloopUrl(base, transport.path);
+  if (!url) {
+    return errResult({
+      service: SERVICE,
+      kind: "error",
+      message: `catalog entry ${entry.id} has an invalid lumenloop transport path`
+    });
+  }
   const key = env.LUMENLOOP_API_KEY;
   if (!key) {
     return errResult({
@@ -64,15 +126,25 @@ export async function callLumenloop(
 
   const signal = AbortSignal.timeout(OPERATION_BUDGET_MS);
   try {
-    const res = await fetchImpl(`${transport.base ?? "https://api.lumenloop.com"}${transport.path}`, {
+    const res = await fetchImpl(url, {
       method: transport.method ?? "POST",
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify(args),
+      redirect: "manual",
       signal
     });
+
+    if ((res.type as string) === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+      return errResult({
+        service: SERVICE,
+        kind: "error",
+        message: `lumenloop returned unexpected redirect (HTTP ${res.status})`,
+        status: res.status
+      });
+    }
 
     let body: LumenloopEnvelope;
     try {

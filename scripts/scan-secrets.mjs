@@ -13,13 +13,9 @@
  * Exit: 0 = clean, 1 = findings, 2 = error.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-
-const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-
-// Private aggregate data needs a separate boundary from credential patterns.
-execFileSync(process.execPath, [join(ROOT, "scripts/check-private-usage.mjs"), process.argv.includes("--tree") ? "--tree" : "--staged"], { stdio: "inherit" });
+import { readFileSync, existsSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Public identifier env names excluded from layer B.
 const PUBLIC_KEYS = /(APPLICATION_ID|CLIENT_ID|DEV_ALLOW|_PUBLIC$|PUBLIC_)/i;
@@ -41,12 +37,14 @@ const IGNORE_GLOBS = [
 
 const CODE_EXT = /\.(ts|tsx|js|mjs|cjs|json|jsonc|yml|yaml|toml|sh|bash|env|ini|cfg|conf)$/i;
 
-const PATTERNS = [
+export const PATTERNS = [
   ["private key block", /-----BEGIN (?:RSA |EC |OPENSSH |PGP |DSA )?PRIVATE KEY-----/],
   ["GitHub token", /\bgh[pousr]_[A-Za-z0-9]{36,}\b/],
   ["Slack token", /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
   ["Google API key", /\bAIza[0-9A-Za-z_\-]{35}\b/],
   ["Mintlify API key", /\bmint_(?:dsc_)?[A-Za-z0-9]{20,}\b/],
+  ["Lumenloop NG API key", /(?<![A-Za-z0-9_])llk_(?:breakglass_)?[A-Za-z0-9_-]{32}(?![A-Za-z0-9_-])/],
+  ["Lumenloop V1 API key", /(?<![A-Za-z0-9_])llmcp_[A-Za-z0-9_-]{16,}(?![A-Za-z0-9_-])/],
   ["OpenAI/Anthropic-style key", /\b(?:sk|rk)-[A-Za-z0-9]{20,}\b/],
   ["AWS access key id", /\bAKIA[0-9A-Z]{16}\b/],
   ["JWT", /\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\b/],
@@ -72,10 +70,10 @@ const looksSecret = (v) =>
 
 // ── Load live secret values from local env files (layer B) ────────────────────
 
-function loadLiveSecrets() {
+function loadLiveSecrets(root) {
   const values = [];
   for (const f of [".env", ".dev.vars"]) {
-    const p = `${ROOT}/${f}`;
+    const p = `${root}/${f}`;
     if (!existsSync(p)) continue;
     for (const line of readFileSync(p, "utf8").split("\n")) {
       const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
@@ -119,7 +117,7 @@ function stagedAdditions() {
 }
 
 // Tree mode: every line of every tracked, non-binary, non-ignored file.
-function treeLines() {
+function treeLines(root) {
   const files = execFileSync("git", ["ls-files"], {
     encoding: "utf8",
     maxBuffer: 128 * 1024 * 1024,
@@ -128,7 +126,7 @@ function treeLines() {
     .filter(Boolean);
   const rows = [];
   for (const file of files) {
-    const p = `${ROOT}/${file}`;
+    const p = `${root}/${file}`;
     let buf;
     try {
       buf = readFileSync(p);
@@ -153,23 +151,9 @@ function stagedFiles() {
 
 // ── Scan ──────────────────────────────────────────────────────────────────────
 
-function scan({ mode }) {
+export function scanRows(rows, { live = [] } = {}) {
   const findings = [];
   const push = (f) => findings.push(f);
-
-  // Layer A — env files must never enter git.
-  const ENV_FILE = /(^|\/)(\.env|\.dev\.vars)(\..*)?$/;
-  if (mode === "staged") {
-    for (const f of stagedFiles())
-      if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file staged", detail: "secret env files must never be committed" });
-  } else {
-    for (const f of execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean))
-      if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file tracked", detail: "secret env file is committed to the repo" });
-  }
-
-  const live = loadLiveSecrets();
-  const rows = mode === "staged" ? stagedAdditions() : treeLines();
-
   for (const { file, line, text } of rows) {
     if (/secret-scan:allow/.test(text)) continue;
     // Extension from the BASENAME's last dot — "" for dotless files (e.g.
@@ -200,24 +184,44 @@ function scan({ mode }) {
   return findings;
 }
 
+function scan({ mode, root }) {
+  const findings = [];
+  const push = (f) => findings.push(f);
+
+  // Layer A — env files must never enter git.
+  const ENV_FILE = /(^|\/)(\.env|\.dev\.vars)(\..*)?$/;
+  if (mode === "staged") {
+    for (const f of stagedFiles())
+      if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file staged", detail: "secret env files must never be committed" });
+  } else {
+    for (const f of execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean))
+      if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file tracked", detail: "secret env file is committed to the repo" });
+  }
+
+  const live = loadLiveSecrets(root);
+  const rows = mode === "staged" ? stagedAdditions() : treeLines(root);
+  findings.push(...scanRows(rows, { live }));
+  return findings;
+}
+
 const redact = (s) => (s.length <= 8 ? "****" : `${s.slice(0, 4)}…${s.slice(-2)} (${s.length} chars)`);
 
 // Optional broader backstop when gitleaks is installed; non-fatal if absent.
-function tryGitleaks(mode) {
+function tryGitleaks(mode, root) {
   try {
     execFileSync("gitleaks", ["version"], { stdio: "ignore" });
   } catch {
     return null;
   }
   // Share .gitleaks.toml allowlists with IGNORE_GLOBS so public hashes do not false-positive.
-  const configPath = join(ROOT, ".gitleaks.toml");
+  const configPath = join(root, ".gitleaks.toml");
   const configArgs = existsSync(configPath) ? ["--config", configPath] : [];
   // Keep tree mode in git-mode (`-1 HEAD`): `gitleaks dir` would scan untracked .env files.
   const args = mode === "staged"
     ? ["git", "--staged", "--redact", ...configArgs]
     : ["git", "--redact", "--log-opts=-1 HEAD", ...configArgs];
   try {
-    execFileSync("gitleaks", args, { cwd: ROOT, stdio: "inherit" });
+    execFileSync("gitleaks", args, { cwd: root, stdio: "inherit" });
     return true;
   } catch {
     return false;
@@ -226,37 +230,60 @@ function tryGitleaks(mode) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-const argv = process.argv.slice(2);
-if (argv.includes("--help") || argv.includes("-h")) {
-  console.log("Usage: node scripts/scan-secrets.mjs [--staged|--tree]\n  --staged  scan staged additions (default; used by pre-commit hook)\n  --tree    scan all tracked files (used by CI)");
-  process.exit(0);
+function main() {
+  const argv = process.argv.slice(2);
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log("Usage: node scripts/scan-secrets.mjs [--staged|--tree]\n  --staged  scan staged additions (default; used by pre-commit hook)\n  --tree    scan all tracked files (used by CI)");
+    process.exit(0);
+  }
+  const mode = argv.includes("--tree") ? "tree" : "staged";
+  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+
+  // Private aggregate data needs a separate boundary from credential patterns.
+  execFileSync(
+    process.execPath,
+    [join(root, "scripts/check-private-usage.mjs"), mode === "tree" ? "--tree" : "--staged"],
+    { stdio: "inherit" }
+  );
+
+  let findings;
+  try {
+    findings = scan({ mode, root });
+  } catch (err) {
+    console.error(`secret-scan: internal error — ${err.message}`);
+    process.exit(2);
+  }
+
+  // Dedupe: same file+line+kind reported once (e.g. a value present in both .env
+  // and .dev.vars, or a pattern matching twice on a line).
+  findings = [...new Map(findings.map((f) => [`${f.file}:${f.line}:${f.kind}`, f])).values()];
+
+  const gl = tryGitleaks(mode, root);
+
+  if (findings.length === 0 && gl !== false) {
+    const glNote = gl === true ? " (+ gitleaks)" : "";
+    console.log(`secret-scan: clean${glNote} — scanned ${mode === "staged" ? "staged changes" : "all tracked files"}.`);
+    process.exit(0);
+  }
+
+  if (findings.length) {
+    console.error(`\n✖ secret-scan: ${findings.length} potential secret${findings.length > 1 ? "s" : ""} in ${mode === "staged" ? "staged changes" : "the tree"}:\n`);
+    for (const f of findings) console.error(`  ${f.file}${f.line ? `:${f.line}` : ""}  [${f.kind}]  ${f.detail}`);
+    console.error(`\n  If a hit is a false positive, append \`secret-scan:allow\` to that line, or add the literal to KNOWN_PUBLIC in scripts/scan-secrets.mjs.`);
+    console.error(`  To bypass entirely (discouraged): git commit --no-verify\n`);
+  }
+  process.exit(1);
 }
-const mode = argv.includes("--tree") ? "tree" : "staged";
 
-let findings;
-try {
-  findings = scan({ mode });
-} catch (err) {
-  console.error(`secret-scan: internal error — ${err.message}`);
-  process.exit(2);
+function isDirectExecution() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
 }
 
-// Dedupe: same file+line+kind reported once (e.g. a value present in both .env
-// and .dev.vars, or a pattern matching twice on a line).
-findings = [...new Map(findings.map((f) => [`${f.file}:${f.line}:${f.kind}`, f])).values()];
-
-const gl = tryGitleaks(mode);
-
-if (findings.length === 0 && gl !== false) {
-  const glNote = gl === true ? " (+ gitleaks)" : "";
-  console.log(`secret-scan: clean${glNote} — scanned ${mode === "staged" ? "staged changes" : "all tracked files"}.`);
-  process.exit(0);
+if (isDirectExecution()) {
+  main();
 }
-
-if (findings.length) {
-  console.error(`\n✖ secret-scan: ${findings.length} potential secret${findings.length > 1 ? "s" : ""} in ${mode === "staged" ? "staged changes" : "the tree"}:\n`);
-  for (const f of findings) console.error(`  ${f.file}${f.line ? `:${f.line}` : ""}  [${f.kind}]  ${f.detail}`);
-  console.error(`\n  If a hit is a false positive, append \`secret-scan:allow\` to that line, or add the literal to KNOWN_PUBLIC in scripts/scan-secrets.mjs.`);
-  console.error(`  To bypass entirely (discouraged): git commit --no-verify\n`);
-}
-process.exit(1);
