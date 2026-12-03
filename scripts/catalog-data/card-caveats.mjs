@@ -15,10 +15,12 @@
 export const CARD_CAVEAT_MAX_CHARS = 135;
 
 export const CARD_CAVEATS = Object.freeze({
-  "lumenloop.find_content_by_entity":
-    "Person: ok with empty groups shows only that this lookup linked nothing, not absence or a soft-empty; verify identity, source, date.",
-  "lumenloop.find_av_passages":
-    "start_offset orders passages, not playback time. Do not use created_at as the recording date or recency evidence.",
+  "lumenloop.documents_search":
+    'A words query sorts newest first: pass sort "relevance" or match "meaning" for a topic. match.via says how each row was found.',
+  "lumenloop.knowledge_search":
+    "Cite a note's sourceUrl and check provenance: machine notes are agent-written. A small corpus: an empty answer proves nothing.",
+  "lumenloop.projects_search":
+    "candidates are proposals still in review, not directory entries. A match.via meaning or like row is a lead, not identity.",
   "scout.analyzeEcosystem":
     "gaps, developers and toolchain are supply-side and as-of dated: never demand or a headcount.",
   "scout.getHackathon":

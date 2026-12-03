@@ -80,7 +80,7 @@ it.each([
   });
   const outcome = await run(`async () => {
     const docs = [];
-    const d = await lumenloop.get_document({ collection: "articles", id: 123 });
+    const d = await lumenloop.documents_get({ document: "doc-123" });
     if (d.ok) docs.push(d.data);
     return { docs${pad ? ', pad: "x".repeat(6000)' : ""} };
   }`);
@@ -88,7 +88,7 @@ it.each([
   expect(outcome.truncated).toBe(pad);
   expect(outcome.result).toContain('"docs":[]');
   expect(outcome.result.split("\n").find((line) => line.startsWith("calls:"))).toBe(
-    `calls: lumenloop.get_document=error/0ms [${reason}] (totals ok=0 error=1 soft-empty=0)`
+    `calls: lumenloop.documents_get=error/0ms [${reason}] (totals ok=0 error=1 soft-empty=0)`
   );
   const marker = pad ? "--- SOURCE BASIS ---" : "--- SOURCE METADATA ---";
   expect(outcome.result).toContain(marker);
@@ -119,13 +119,13 @@ it("normalizes canonical numeric strings and exact-origin or slash-less docs pat
     if (new URL(url).hostname === "api.mintlify.com") {
       return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
     }
-    return Response.json({ success: true, data: { id: 12345, title: "Doc" } });
+    return Response.json({ success: true, data: { items: [], total: 0 } });
   });
   vi.stubGlobal("fetch", fetchMock);
 
   const outcome = await run(`async () => {
-    const okNum = await lumenloop.get_document({ collection: "articles", id: "12345" });
-    const badNum = await lumenloop.get_document({ collection: "articles", id: "05" });
+    const okNum = await lumenloop.projects_search({ query: "soroban", limit: "5" });
+    const badNum = await lumenloop.projects_search({ query: "soroban", limit: "05" });
     const okSlashless = await stellarDocs.get_doc_page({ path: "docs/build/smart-contracts" });
     const okOrigin = await stellarDocs.get_doc_page({ path: "https://developers.stellar.org/docs/build/smart-contracts" });
     const badOrigin = await stellarDocs.get_doc_page({ path: "https://evil.example/docs/build/smart-contracts" });
@@ -141,14 +141,14 @@ it("normalizes canonical numeric strings and exact-origin or slash-less docs pat
   expect(outcome.result).toContain('{"okNum":true,"badNum":false,"okSlashless":true,"okOrigin":true,"badOrigin":false}');
   expect(fetchMock).toHaveBeenCalledTimes(3);
   expect(seenBodies).toEqual([
-    { collection: "articles", id: 12345 },
+    { query: "soroban", limit: 5 },
     { path: "docs/build/smart-contracts" },
     { path: "docs/build/smart-contracts" }
   ]);
   expect(opEvents).toHaveLength(5);
-  expect(opEvents[0]).toMatchObject({ id: "lumenloop.get_document", outcome: "ok" });
+  expect(opEvents[0]).toMatchObject({ id: "lumenloop.projects_search", outcome: "ok" });
   expect(opEvents[0]).not.toHaveProperty("reason");
-  expect(opEvents[1]).toMatchObject({ id: "lumenloop.get_document", outcome: "error", reason: "invalid-args: id" });
+  expect(opEvents[1]).toMatchObject({ id: "lumenloop.projects_search", outcome: "error", reason: "invalid-args: limit" });
   expect(opEvents[2]).toMatchObject({ id: "stellarDocs.get_doc_page", outcome: "ok" });
   expect(opEvents[2]).not.toHaveProperty("reason");
   expect(opEvents[3]).toMatchObject({ id: "stellarDocs.get_doc_page", outcome: "ok" });

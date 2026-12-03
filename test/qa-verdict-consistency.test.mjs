@@ -785,7 +785,7 @@ describe("QA verdict consistency", () => {
       score: "correct",
       costUsd: 0.25,
       rubric: "v2.11",
-      packVersion: "p9"
+      packVersion: "p10"
     });
   });
 

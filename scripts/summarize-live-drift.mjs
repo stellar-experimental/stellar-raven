@@ -146,6 +146,8 @@ function summarizeOpenapiInventory(path, service, { label = path, skipUnchangedN
     return skipUnchangedNote ? [] : [`- ${label}: unchanged ignoring fetchedAt.`];
   }
 
+  if (skipUnchangedNote && sameJson(oldInv.openapi, nextInv.openapi)) return [];
+
   const { added, removed, renamed, textChanged, schemaChanged } =
     classifyOpenapiOperations(oldInv.openapi, nextInv.openapi, service);
 
@@ -164,22 +166,35 @@ function summarizeOpenapiInventory(path, service, { label = path, skipUnchangedN
   ];
 }
 
-function summarizeLumenloop(path) {
+function summarizeLumenloopInventory(path) {
   if (!existsSync(join(ROOT, path))) return [];
-  const oldInv = readHeadJson(path);
-  const nextInv = readJson(path);
+  return summarizeLumenloop(path, readHeadJson(path), readJson(path));
+}
+
+function namedEntries(entries, include) {
+  return new Map(entries.filter(include).map((entry) => [entry.name, entry]));
+}
+
+function summarizeNames(label, names) {
+  return [`  - ${label}: ${names.length}`, bulletList(names.sort())];
+}
+
+export function summarizeLumenloop(path, oldInv, nextInv) {
   if (!oldInv) return [`- ${path}: new inventory file; classify manually.`];
   if (sameJson({ ...oldInv, fetchedAt: nextInv.fetchedAt }, nextInv)) {
     return [`- ${path}: unchanged ignoring fetchedAt.`];
   }
 
-  const oldTools = new Map((oldInv.tools ?? []).map((tool) => [tool.name, tool]));
-  const nextTools = new Map((nextInv.tools ?? []).map((tool) => [tool.name, tool]));
+  const isPublicTool = (tool) => tool.listed_in_public_catalog === true && tool.partner_stub !== true;
+  const isStub = (entry) => entry.partner_stub === true;
+  const oldTools = namedEntries(oldInv.tools, isPublicTool);
+  const nextTools = namedEntries(nextInv.tools, isPublicTool);
   const added = [];
   const removed = [];
   const textChanged = [];
   const schemaChanged = [];
-  const metadataChanged = [];
+  const policyChanged = [];
+  const otherChanged = [];
 
   for (const [name, next] of nextTools) {
     const catalogId = `lumenloop.${name}`;
@@ -188,45 +203,54 @@ function summarizeLumenloop(path) {
       added.push(catalogId);
       continue;
     }
-    const oldText = {
-      description: old.description ?? "",
-      when_to_use: old.when_to_use ?? "",
-      returns: old.returns ?? ""
-    };
-    const nextText = {
-      description: next.description ?? "",
-      when_to_use: next.when_to_use ?? "",
-      returns: next.returns ?? ""
-    };
-    const oldSchemas = { input_schema: old.input_schema, output_schema: old.output_schema };
-    const nextSchemas = { input_schema: next.input_schema, output_schema: next.output_schema };
-    if (!sameJson(oldText, nextText)) {
-      textChanged.push(catalogId);
-    } else if (!sameJson(oldSchemas, nextSchemas)) {
-      schemaChanged.push(catalogId);
-    } else if (!sameJson(old, next)) {
-      metadataChanged.push(catalogId);
+    const changedFields = Object.keys({ ...old, ...next }).filter((field) => !sameJson(old[field], next[field]));
+    const text = changedFields.some((field) => ["description", "when_to_use", "returns"].includes(field));
+    const schema = changedFields.some((field) => ["input_schema", "output_schema"].includes(field));
+    const policy = changedFields.some((field) => ["annotations", "metered", "async_flow"].includes(field));
+    if (text) textChanged.push(catalogId);
+    if (schema) schemaChanged.push(catalogId);
+    if (policy) policyChanged.push(catalogId);
+    if (changedFields.length > 0 && !text && !schema && !policy) {
+      otherChanged.push(catalogId);
     }
   }
-  for (const [name] of oldTools) {
-    if (!nextTools.has(name)) {
-      const catalogId = `lumenloop.${name}`;
-      removed.push(catalogId);
-    }
+  for (const name of oldTools.keys()) {
+    if (!nextTools.has(name)) removed.push(`lumenloop.${name}`);
   }
+
+  const oldToolStubs = namedEntries(oldInv.tools, isStub);
+  const nextToolStubs = namedEntries(nextInv.tools, isStub);
+  const oldSkillStubs = namedEntries(oldInv.skills, isStub);
+  const nextSkillStubs = namedEntries(nextInv.skills, isStub);
+  const oldPublicSkills = namedEntries(oldInv.skills, (skill) => !isStub(skill));
+  const nextPublicSkills = namedEntries(nextInv.skills, (skill) => !isStub(skill));
+  const addedNames = (before, after) => [...after.keys()].filter((name) => !before.has(name));
+  const changedNames = (before, after) => [...after.keys()].filter((name) => before.has(name) && !sameJson(before.get(name), after.get(name)));
+  const changelog = ({ changelogCursor }) => changelogCursor
+    ? `${changelogCursor.date} — ${changelogCursor.title} (breaking: ${changelogCursor.breaking})`
+    : "none";
 
   return [
     `- ${path}:`,
-    `  - tool surface added: ${added.length}`,
-    bulletList(added),
-    `  - tool surface removed: ${removed.length}`,
-    bulletList(removed),
-    `  - routing text changes (description/when_to_use/returns): ${textChanged.length}`,
-    bulletList(textChanged),
-    `  - schema changes: ${schemaChanged.length}`,
-    bulletList(schemaChanged),
-    `  - other tool metadata changes: ${metadataChanged.length}`,
-    bulletList(metadataChanged)
+    `  - public tools: ${oldTools.size} → ${nextInv.publicToolCount}`,
+    ...summarizeNames("public tools added", added),
+    ...summarizeNames("public tools removed", removed),
+    ...summarizeNames("public routing text changes (description/when_to_use/returns)", textChanged),
+    ...summarizeNames("public schema changes", schemaChanged),
+    ...summarizeNames("public policy changes (annotations/metered/async_flow)", policyChanged),
+    ...summarizeNames("other public tool metadata changes", otherChanged),
+    ...summarizeNames("public skills added", addedNames(oldPublicSkills, nextPublicSkills)),
+    ...summarizeNames("public skills removed", addedNames(nextPublicSkills, oldPublicSkills)),
+    ...summarizeNames("public skill metadata changes", changedNames(oldPublicSkills, nextPublicSkills)),
+    `  - non-public tool stubs: ${oldToolStubs.size} → ${nextInv.stubToolCount}`,
+    ...summarizeNames("non-public tool stubs added", addedNames(oldToolStubs, nextToolStubs)),
+    ...summarizeNames("non-public tool stubs removed", addedNames(nextToolStubs, oldToolStubs)),
+    ...summarizeNames("non-public skill stubs added", addedNames(oldSkillStubs, nextSkillStubs)),
+    ...summarizeNames("non-public skill stubs removed", addedNames(nextSkillStubs, oldSkillStubs)),
+    ...summarizeNames("non-public skill stub metadata changes", changedNames(oldSkillStubs, nextSkillStubs)),
+    ...(sameJson(oldInv.changelogCursor, nextInv.changelogCursor) ? [] : [
+      `  - changelog cursor: ${changelog(oldInv)} → ${changelog(nextInv)}`
+    ])
   ];
 }
 
@@ -391,7 +415,7 @@ export function collectInventoryDrift() {
 
   if (generatedChanged.includes("inventory/lumenloop.json")) {
     handled.add("inventory/lumenloop.json");
-    const lumenloop = summarizeLumenloop("inventory/lumenloop.json");
+    const lumenloop = summarizeLumenloopInventory("inventory/lumenloop.json");
     const lumenloopOpenapi = summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
       label: "inventory/lumenloop.json (OpenAPI surface)",
       skipUnchangedNote: true
@@ -507,7 +531,7 @@ function main() {
   const stat = diffStat(generatedPaths);
   const classificationLines = [];
 
-  classificationLines.push(...summarizeLumenloop("inventory/lumenloop.json"));
+  classificationLines.push(...summarizeLumenloopInventory("inventory/lumenloop.json"));
   // Summarize Lumenloop's embedded OpenAPI too so OpenAPI-only or account-surface diffs are explained.
   classificationLines.push(...summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
     label: "inventory/lumenloop.json (OpenAPI surface)",

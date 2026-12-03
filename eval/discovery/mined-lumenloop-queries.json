@@ -54,8 +54,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -71,8 +70,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -88,8 +86,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -105,8 +102,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -122,8 +118,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -139,9 +134,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -157,9 +152,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -175,8 +170,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -192,8 +186,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -209,8 +202,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -226,8 +218,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -243,8 +234,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -260,8 +250,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -277,8 +266,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -294,8 +282,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -311,8 +298,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -328,8 +315,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -345,8 +332,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -362,9 +349,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -380,9 +367,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -398,9 +385,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -416,9 +403,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -434,8 +421,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -451,8 +438,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -468,8 +455,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -485,8 +472,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -502,8 +489,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -520,8 +507,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -540,8 +526,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -560,8 +545,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -580,8 +564,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -600,8 +583,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -620,8 +602,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -639,8 +620,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -656,8 +636,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -673,8 +652,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -690,8 +668,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -707,8 +684,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -724,8 +700,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -741,9 +716,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -759,9 +734,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -777,8 +752,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -794,8 +768,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -811,8 +784,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -828,8 +800,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -845,8 +816,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -862,8 +832,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -879,8 +848,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -896,8 +864,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -913,8 +880,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -930,8 +896,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -947,8 +913,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -964,8 +930,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -981,9 +947,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -999,9 +965,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1017,9 +983,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1035,9 +1001,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1053,8 +1019,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1070,8 +1036,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1087,8 +1053,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1104,8 +1070,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1122,8 +1088,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1142,8 +1107,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1162,8 +1126,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1182,8 +1145,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1202,8 +1164,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1222,8 +1183,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1241,8 +1201,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1258,8 +1217,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1275,8 +1233,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1292,8 +1249,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_research"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1309,9 +1265,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1327,9 +1283,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1345,8 +1301,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1362,8 +1317,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1379,8 +1333,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1396,8 +1349,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -1413,8 +1365,7 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_scf_submissions",
-        "lumenloop.find_similar_scf_submissions"
+        "lumenloop.funding_search"
       ]
     },
     {
@@ -1430,8 +1381,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1447,8 +1398,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1464,9 +1415,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1482,9 +1433,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1500,9 +1451,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1518,9 +1469,9 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search"
       ]
     },
     {
@@ -1536,8 +1487,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1553,8 +1504,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1570,8 +1521,8 @@
         "lumenloop"
       ],
       "acceptableOps": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ]
     },
     {
@@ -1588,8 +1539,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1608,8 +1558,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1628,8 +1577,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]
@@ -1648,8 +1596,7 @@
         "scout"
       ],
       "acceptableOps": [
-        "lumenloop.find_content_about_project",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.analyzeEcosystem",
         "scout.searchResearch"
       ]

@@ -217,46 +217,57 @@
     }
   },
   "info": {
-    "description": "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout (Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation with operationId 'lumenloop.search_directory' is invoked inside the execute tool's sandbox as `await lumenloop.search_directory(args)` — args is ONE object matching the operation's requestBody schema (POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. `asOf` is the upstream data date (dataAsOf or asOf) when the payload states one, else the host observation time, and `asOfBasis` names which; `caveat` is \"no-rows\" or \"unverified-match\" when the host can show it. Every path in this spec is callable — exposure is filtered at build time, so nothing uncallable is described. Auth is handled host-side — code never sees keys.",
+    "description": "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout (Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation with operationId 'lumenloop.projects_search' is invoked inside the execute tool's sandbox as `await lumenloop.projects_search(args)` — args is ONE object matching the operation's requestBody schema (POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. `asOf` is the upstream data date (dataAsOf or asOf) when the payload states one, else the host observation time, and `asOfBasis` names which; `caveat` is \"no-rows\" or \"unverified-match\" when the host can show it. Every path in this spec is callable — exposure is filtered at build time, so nothing uncallable is described. Auth is handled host-side — code never sees keys.",
     "title": "stellar-raven-codemode — unified super spec",
     "version": "1.0.0",
-    "x-generatedAt": "2026-11-30T18:30:31Z"
+    "x-generatedAt": "2026-12-03T22:06:09.362Z"
   },
   "openapi": "3.1.0",
   "paths": {
-    "/lumenloop/find_av_passages": {
+    "/lumenloop/documents_get": {
       "post": {
-        "description": "Find specific passages in long videos, podcasts, and recorded talks by semantic similarity. Returns parent recording metadata, AI summaries, and an opaque ordering offset.\n\nWhen to use: Find WHERE in videos/podcasts/spaces a topic is discussed — returns AI summaries of the matching passages plus an opaque ordering offset (NOT a playback timestamp). Use when you need \"the part of the talk where they discuss X\".\n\nReturns: Array of AV items with AI summaries, created_at (upstream metadata; do not treat it as the recording date or recency evidence), start_offset (an opaque transcript chunk offset for ordering passages within a recording — NOT playback seconds; do not render it as a timestamp or build a deep-link from it), and link. Transcript text itself is never returned — cite the link + the passage summary.",
-        "operationId": "lumenloop.find_av_passages",
+        "description": "One published document. `document` is its id, or its page on Lumen Loop as a URL or a path (`/news/<slug>`, `/media/<slug>`, `/governance/<slug>`, `/events/<slug>`, `/jobs/<slug>`): an old slug answers the document it names now, and a retired research address (`/research/<slug>`) answers the article made from it. An address that names no public document answers `document: null`. Lumen Loop shows the full text only of what was written here, by its owner or by Lumen Loop, and of a DAO proposal, and no transcript. It carries the card facts a list row does. The earlier site's `{collection, id}` form still names the document it became.\n\nWhen to use: The full metadata of ONE published document, an open job listing included, by a documents_search row’s id or its page on Lumen Loop. To browse, or to find documents by words or by meaning, use documents_search.\n\nReturns: document: null for a job listing no longer open or a retired research id.",
+        "operationId": "lumenloop.documents_get",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "additionalProperties": false,
                 "properties": {
-                  "date_end": {
+                  "collection": {
+                    "enum": [
+                      "articles",
+                      "events",
+                      "videos",
+                      "av",
+                      "jobs",
+                      "research",
+                      "proposals"
+                    ],
                     "type": "string"
                   },
-                  "date_start": {
-                    "type": "string"
-                  },
-                  "limit": {
-                    "default": 15,
-                    "description": "Max passages to return",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "query": {
-                    "description": "Topic or phrase to match against transcript passages",
+                  "document": {
+                    "description": "The document: its id, or its page on Lumen Loop as a URL or a path.",
+                    "maxLength": 2048,
                     "minLength": 1,
                     "type": "string"
+                  },
+                  "id": {
+                    "anyOf": [
+                      {
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991,
+                        "type": "integer"
+                      },
+                      {
+                        "maxLength": 16,
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      }
+                    ],
+                    "description": "The earlier site's id for the document, as a number or as the string it answered."
                   }
                 },
-                "required": [
-                  "query"
-                ],
                 "type": "object"
               }
             }
@@ -265,909 +276,502 @@
         },
         "responses": {
           "200": {
-            "description": "Array of AV items with AI summaries, created_at (upstream metadata; do not treat it as the recording date or recency evidence), start_offset (an opaque transcript chunk offset for ordering passages within a recording — NOT playback seconds; do not render it as a timestamp or build a deep-link from it), and link. Transcript text itself is never returned — cite the link + the passage summary."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_get\") for the full output schema.",
+                  "properties": {
+                    "document": {}
+                  },
+                  "required": [
+                    "document"
+                  ],
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_get\")"
+                }
+              }
+            },
+            "description": "document: null for a job listing no longer open or a retired research id."
           }
         },
-        "summary": "Find specific passages in long videos, podcasts, and recorded talks by semantic similarity.",
+        "summary": "One published document.",
         "tags": [
           "lumenloop",
-          "discovery"
+          "query"
         ],
-        "x-execute": "await lumenloop.find_av_passages(args)",
+        "x-execute": "await lumenloop.documents_get(args)",
         "x-service": "lumenloop",
         "x-upstream": {
           "method": "POST",
-          "path": "/v1/tools/find_av_passages"
+          "path": "/v1/tools/documents_get"
         }
       }
     },
-    "/lumenloop/find_content_about_project": {
+    "/lumenloop/documents_search": {
       "post": {
-        "description": "Find articles, AV content, events, and tweets that are semantically related to a project. Uses embedding similarity to find cross-domain content that DISCUSSES the project. Supports optional date/source/type filters for scoped research.\n\nWhen to use: All published content related to ONE project, keyed BY SLUG (resolve a name to a slug with search_directory first). For an open-ended topic use search_content_semantic; for entity-name mentions (incl. tokens/orgs) where you only have a name use find_content_by_entity.\n\nReturns: Content grouped by type with AI summaries + source links + date, filtered to the project, recency-aware so recent coverage (incidents, launches) surfaces alongside canonical content. response_format 'concise' (external default) omits long_summary; pass 'detailed' to include it.",
-        "operationId": "lumenloop.find_content_about_project",
+        "description": "The one search over public documents (articles, media, events, proposals and open job listings). `query` finds words in the full-text index (title, the title its source gave a translated piece, summaries, text and an event's organizer and place), never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. `sort: 'relevance'` ranks a words query's matches by how well each matches it, the newer first among equals. A search with no `query` browses. `kinds` narrows to those kinds, `terms` to the documents carrying every content topic (from terms_list content_tags; a value of another vocabulary matches nothing), and `sources` to the sourceKey values a search returns. `period` keeps what is upcoming or past at the time of the first page: an event is upcoming until it is over (its end, or the whole of its last day when it is all day or has no end), a proposal until its vote is over (an active vote with no end is still voting), a stream such as an X Space until its window is over, and any other document until its date: it is past once dated at or before that time, and one with no date, or none finite, is in neither. What is upcoming also lists a stream before Lumen Loop publishes it when one of its hosts is a trusted account, as the site's events board shows it; its `media.stream` gives its window and hosts, and documents_get reads it once it is published. A proposal's date (occurredAt and `date`) is when its vote opens, else its creation at its source, else the end of its vote. One its source dates none of these ways is undated (occurredAt null) and lists last, and its `date` is then its publication. With `kinds: ['proposal']`, `proposalDao`, `proposalStatus` and `proposalType` keep the proposals whose fact takes one of the values given, and `proposalVotingOpen` true the proposals people can vote on now (`proposal.phase` open), false every other one, so the two split the list. `eventFormat` (from terms_list event_formats), `eventCountry` (ISO codes from terms_list countries: the event's own country), `eventCity` (the city a row's `event.city` names, whatever its case and accents) and `eventCalendar` (the values an event's calendars name) each take an array and match any of it, and each needs `kinds: ['event']`. `region` (from terms_list regions) keeps the documents in any of the regions given, of every kind: an event is in its own region, and an event with none, like every other document, is in the regions of the public projects it is attributed to, each project's as projects_search's `region` reads them; a document in several regions matches, and is counted in, each. `mediaFormat` narrows recordings to any of the formats a row's `media.format` names (terms_list's `media_formats`) and needs `kinds: ['media']`. `pinned: true` keeps every piece that can be on Lumen Loop's home page: the articles and recordings its staff pinned, the most recently pinned first; every count is taken under it like any other filter. `fullTextAvailable` true keeps the documents Lumen Loop shows in full (`readMinutes` set), false the summaries of pieces read at their source. `projectFunded` true keeps the documents that name a listed project holding an award from any funding program (the fact projects_search calls `funded`), through a link that project's owner has not hidden; false the rest. `project` narrows to one public project's pieces by its slug, leaving out a piece the project's owner hid from the project's page (it still lists without `project` and for its other projects), and `projectRelation` to those it published (by) or those about or naming it (not_by). Every row carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `longSummary`, and `include: ['counts']` adds `counts`. Pages come by `cursor`, each bound to the filters and order that returned it; the event-period cutoff stays fixed across pages. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort` or counts, narrowed by `kinds`, `terms`, `sources`, `from` and `to` alone. A search by meaning or `like` answers one page, narrowed by `kinds`, `terms`, `sources`, `from` and `to` alone (`like` by `kinds` alone); one by meaning that cannot run answers by words, ranked by relevance, with a `words_only` notice. Each row's `match` says how it was found. Job listings are never found by meaning. An empty first page says why in empty.\n\nWhen to use: The one documents search: browse or find published documents by words, kind, topic, project, source, date range, the entity they mention, whether Lumen Loop shows the full text, or what is pinned to its home page. For a conceptual or question-phrased query, search by what they are about (match: meaning); to find more like one you know, pass it as like. Job listings are found by words and filters only.\n\nReturns: Cite url and date, or sourceUrl when the item has no Lumen Loop page. Each row’s match says how it was found. An empty first page can suggest a project lookup when the words name a project and the caller can use that tool.\n\nCatalog note: semantic and keyword search over recent Stellar ecosystem content — the latest news, current coverage, articles and research write-ups (kinds article), podcasts, videos, recorded talks and X Spaces (kinds media), upcoming and past events, meetups and conferences (kinds event), DAO governance proposals, and job listings. A words query sorts newest first: pass sort \"relevance\" or match \"meaning\" for a topic. Cite a row's url and date (occurredAt), or sourceUrl when it has no Lumen Loop page. mentions never matches a person. match.via says how each row was found: a meaning or like row is a candidate, not identity proof. On an empty answer, run the calls in empty.next.",
+        "operationId": "lumenloop.documents_search",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "additionalProperties": false,
                 "properties": {
-                  "date_end": {
-                    "description": "ISO date/timestamp upper bound (inclusive).",
+                  "cursor": {
+                    "maxLength": 512,
+                    "minLength": 1,
                     "type": "string"
                   },
-                  "date_field": {
-                    "description": "For articles only: force a specific date field. Default is COALESCE(publishing_date, created_at).",
-                    "enum": [
-                      "publishing_date",
-                      "created_at"
-                    ],
-                    "type": "string"
-                  },
-                  "date_start": {
-                    "description": "ISO date/timestamp lower bound (inclusive). For articles, applies to COALESCE(publishing_date, created_at) by default to avoid stale re-scrape pollution.",
-                    "type": "string"
-                  },
-                  "limit": {
-                    "default": 20,
-                    "description": "Max results per content type (default 20). Effective rows = limit × number of types — keep it small and narrow `types` instead of raising it.",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "response_format": {
-                    "default": "detailed",
-                    "description": "'concise' omits long_summary from each row (smaller payloads); 'detailed' keeps it. Default: detailed.",
+                  "detail": {
+                    "default": "concise",
                     "enum": [
                       "concise",
                       "detailed"
                     ],
                     "type": "string"
                   },
-                  "slug": {
-                    "description": "Project slug",
-                    "type": "string"
-                  },
-                  "sources": {
-                    "description": "Filter by source. For articles: domain. For AV: channel. For events: platform. For tweets: user_screen_name.",
+                  "eventCalendar": {
+                    "description": "Events on any of these calendars, by the values an event's calendars name; a calendar merged into another names the one it became.",
                     "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
                       "type": "string"
                     },
+                    "maxItems": 20,
+                    "minItems": 1,
                     "type": "array"
                   },
-                  "types": {
-                    "description": "Restrict to specific content types. Default: all 9 (knowledge = internal dated notes). Narrow this for smaller, faster results — fanning out across all types multiplies the row count.",
+                  "eventCity": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "eventCountry": {
                     "items": {
                       "enum": [
-                        "articles",
-                        "av",
-                        "events",
-                        "research",
-                        "proposals",
-                        "tweets",
-                        "twitter_accounts",
-                        "scf_submissions",
-                        "knowledge"
+                        "AD",
+                        "AE",
+                        "AF",
+                        "AG",
+                        "AI",
+                        "AL",
+                        "AM",
+                        "AO",
+                        "AQ",
+                        "AR",
+                        "AS",
+                        "AT",
+                        "AU",
+                        "AW",
+                        "AX",
+                        "AZ",
+                        "BA",
+                        "BB",
+                        "BD",
+                        "BE",
+                        "BF",
+                        "BG",
+                        "BH",
+                        "BI",
+                        "BJ",
+                        "BL",
+                        "BM",
+                        "BN",
+                        "BO",
+                        "BQ",
+                        "BR",
+                        "BS",
+                        "BT",
+                        "BV",
+                        "BW",
+                        "BY",
+                        "BZ",
+                        "CA",
+                        "CC",
+                        "CD",
+                        "CF",
+                        "CG",
+                        "CH",
+                        "CI",
+                        "CK",
+                        "CL",
+                        "CM",
+                        "CN",
+                        "CO",
+                        "CR",
+                        "CU",
+                        "CV",
+                        "CW",
+                        "CX",
+                        "CY",
+                        "CZ",
+                        "DE",
+                        "DJ",
+                        "DK",
+                        "DM",
+                        "DO",
+                        "DZ",
+                        "EC",
+                        "EE",
+                        "EG",
+                        "EH",
+                        "ER",
+                        "ES",
+                        "ET",
+                        "FI",
+                        "FJ",
+                        "FK",
+                        "FM",
+                        "FO",
+                        "FR",
+                        "GA",
+                        "GB",
+                        "GD",
+                        "GE",
+                        "GF",
+                        "GG",
+                        "GH",
+                        "GI",
+                        "GL",
+                        "GM",
+                        "GN",
+                        "GP",
+                        "GQ",
+                        "GR",
+                        "GS",
+                        "GT",
+                        "GU",
+                        "GW",
+                        "GY",
+                        "HK",
+                        "HM",
+                        "HN",
+                        "HR",
+                        "HT",
+                        "HU",
+                        "ID",
+                        "IE",
+                        "IL",
+                        "IM",
+                        "IN",
+                        "IO",
+                        "IQ",
+                        "IR",
+                        "IS",
+                        "IT",
+                        "JE",
+                        "JM",
+                        "JO",
+                        "JP",
+                        "KE",
+                        "KG",
+                        "KH",
+                        "KI",
+                        "KM",
+                        "KN",
+                        "KP",
+                        "KR",
+                        "KW",
+                        "KY",
+                        "KZ",
+                        "LA",
+                        "LB",
+                        "LC",
+                        "LI",
+                        "LK",
+                        "LR",
+                        "LS",
+                        "LT",
+                        "LU",
+                        "LV",
+                        "LY",
+                        "MA",
+                        "MC",
+                        "MD",
+                        "ME",
+                        "MF",
+                        "MG",
+                        "MH",
+                        "MK",
+                        "ML",
+                        "MM",
+                        "MN",
+                        "MO",
+                        "MP",
+                        "MQ",
+                        "MR",
+                        "MS",
+                        "MT",
+                        "MU",
+                        "MV",
+                        "MW",
+                        "MX",
+                        "MY",
+                        "MZ",
+                        "NA",
+                        "NC",
+                        "NE",
+                        "NF",
+                        "NG",
+                        "NI",
+                        "NL",
+                        "NO",
+                        "NP",
+                        "NR",
+                        "NU",
+                        "NZ",
+                        "OM",
+                        "PA",
+                        "PE",
+                        "PF",
+                        "PG",
+                        "PH",
+                        "PK",
+                        "PL",
+                        "PM",
+                        "PN",
+                        "PR",
+                        "PS",
+                        "PT",
+                        "PW",
+                        "PY",
+                        "QA",
+                        "RE",
+                        "RO",
+                        "RS",
+                        "RU",
+                        "RW",
+                        "SA",
+                        "SB",
+                        "SC",
+                        "SD",
+                        "SE",
+                        "SG",
+                        "SH",
+                        "SI",
+                        "SJ",
+                        "SK",
+                        "SL",
+                        "SM",
+                        "SN",
+                        "SO",
+                        "SR",
+                        "SS",
+                        "ST",
+                        "SV",
+                        "SX",
+                        "SY",
+                        "SZ",
+                        "TC",
+                        "TD",
+                        "TF",
+                        "TG",
+                        "TH",
+                        "TJ",
+                        "TK",
+                        "TL",
+                        "TM",
+                        "TN",
+                        "TO",
+                        "TR",
+                        "TT",
+                        "TV",
+                        "TW",
+                        "TZ",
+                        "UA",
+                        "UG",
+                        "UM",
+                        "US",
+                        "UY",
+                        "UZ",
+                        "VA",
+                        "VC",
+                        "VE",
+                        "VG",
+                        "VI",
+                        "VN",
+                        "VU",
+                        "WF",
+                        "WS",
+                        "YE",
+                        "YT",
+                        "ZA",
+                        "ZM",
+                        "ZW"
                       ],
                       "type": "string"
                     },
+                    "maxItems": 50,
+                    "minItems": 1,
                     "type": "array"
-                  }
-                },
-                "required": [
-                  "slug"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "articles": {
-                      "description": "Related articles with AI summaries + source links.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "av": {
-                      "description": "Related video/audio.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "events": {
-                      "description": "Related events.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "research": {
-                      "description": "Related research.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
                   },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Content grouped by type with AI summaries + source links + date, filtered to the project, recency-aware so recent coverage (incidents, launches) surfaces alongside canonical content. response_format 'concise' (external default) omits long_summary; pass 'detailed' to include it."
-          }
-        },
-        "summary": "Find articles, AV content, events, and tweets that are semantically related to a project.",
-        "tags": [
-          "lumenloop",
-          "discovery"
-        ],
-        "x-execute": "await lumenloop.find_content_about_project(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/find_content_about_project"
-        }
-      }
-    },
-    "/lumenloop/find_content_by_entity": {
-      "post": {
-        "description": "Find articles, AV, events, governance proposals, and SCF submissions that mention a specific named entity. Uses LLM-extracted entities (project/person/organization/token) from content_entities. Case-insensitive match on entity_name or exact match on normalized_slug. Use this when you want exact entity grounding, not semantic similarity.\n\nWhen to use: Find content mentioning a NAMED entity (project, organization, token) by case-insensitive name match with LLM-confidence filtering — works even when the entity has no directory slug. If you have a slug, prefer find_content_about_project.\n\nReturns: Content grouped by type in articles, av, events, proposals, and scf_submissions, with matched-entity confidence and content metadata.\n\nCatalog note: entity_type \"person\" can return ok data with all-empty groups even for heavily covered people (live-verified 2026-07-03). This is a data-shaped empty, not a transport or soft-empty failure. It supports only the scoped statement that this exact lookup linked no content. For open-world person coverage, use search_content_semantic, then require exact identity plus source and date before attribution.",
-        "operationId": "lumenloop.find_content_by_entity",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "content_type": {
-                    "description": "Restrict to a specific content type",
-                    "enum": [
-                      "articles",
-                      "av",
-                      "events",
-                      "proposals",
-                      "scf_submissions"
+                  "eventFormat": {
+                    "items": {
+                      "enum": [
+                        "in_person",
+                        "virtual",
+                        "hybrid"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 3,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "from": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "type": "string"
+                      },
+                      {
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                        "type": "string"
+                      }
                     ],
-                    "type": "string"
+                    "description": "Inclusive lower bound on the document's date (publishedAt under published, else occurredAt): a date-time with its offset, or a plain day (YYYY-MM-DD) from the start of that day in UTC."
                   },
-                  "date_end": {
-                    "type": "string"
+                  "fullTextAvailable": {
+                    "type": "boolean"
                   },
-                  "date_start": {
-                    "type": "string"
+                  "include": {
+                    "items": {
+                      "enum": [
+                        "counts"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "entity": {
-                    "description": "Entity name (case-insensitive) or normalized slug. Examples: \"Aquarius\", \"aquarius\", \"StellarOrg\".",
-                    "type": "string"
+                  "jobCompany": {
+                    "description": "With kinds ['job_listing']: jobs whose company is any of these, as each job states it.",
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "entity_type": {
-                    "description": "Restrict to a specific entity type",
-                    "enum": [
-                      "project",
-                      "person",
-                      "organization",
-                      "token"
-                    ],
-                    "type": "string"
+                  "jobDepartment": {
+                    "description": "With kinds ['job_listing']: jobs whose department is any of these, as each job states it.",
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "limit": {
-                    "default": 30,
-                    "description": "Max results per content type",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
+                  "jobEmploymentType": {
+                    "description": "With kinds ['job_listing']: jobs of any of these employment types (terms_list job_employment_types).",
+                    "items": {
+                      "enum": [
+                        "full_time",
+                        "part_time",
+                        "contract",
+                        "internship",
+                        "temporary",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "min_confidence": {
-                    "default": 0.5,
-                    "description": "Minimum LLM confidence to include (0.0-1.0). Default 0.5 filters out weak matches.",
-                    "type": "number"
-                  }
-                },
-                "required": [
-                  "entity"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Content grouped by type in articles, av, events, proposals, and scf_submissions, with matched-entity confidence and content metadata."
-          }
-        },
-        "summary": "Find articles, AV, events, governance proposals, and SCF submissions that mention a specific named entity.",
-        "tags": [
-          "lumenloop",
-          "discovery"
-        ],
-        "x-execute": "await lumenloop.find_content_by_entity(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/find_content_by_entity"
-        }
-      }
-    },
-    "/lumenloop/find_similar_projects_semantic": {
-      "post": {
-        "description": "Find projects semantically similar to a given project using embedding cosine similarity. More accurate than tag/category matching.\n\nWhen to use: Find projects similar to a known project (by slug) via embedding similarity — better than tag/category matching. For keyword search use search_directory.\n\nReturns: Array of projects ranked by cosine similarity: slug, title, description, similarity score.",
-        "operationId": "lumenloop.find_similar_projects_semantic",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "limit": {
-                    "default": 10,
-                    "description": "Max results",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
+                  "jobLocation": {
+                    "description": "With kinds ['job_listing']: jobs whose location is any of these, as each job states it.",
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "slug": {
-                    "description": "Project slug",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "slug"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Array of projects ranked by cosine similarity: slug, title, description, similarity score."
-          }
-        },
-        "summary": "Find projects semantically similar to a given project using embedding cosine similarity.",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.find_similar_projects_semantic(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/find_similar_projects_semantic"
-        }
-      }
-    },
-    "/lumenloop/find_similar_scf_submissions": {
-      "post": {
-        "description": "Search SCF (Stellar Community Fund) submissions by embedding similarity. Pass a natural-language query for topic/category discovery or an existing submission slug to find similar prior proposals. Returns title, description, category, round, award_type, the linked_project_slug (the primary directory project, if any), and linked_project_slugs (the full set of directory projects this submission credits).\n\nWhen to use: Explore SCF submissions by topic (natural-language query) or find proposals similar to an existing one (slug). Query and slug are mutually exclusive.\n\nReturns: Array of submissions ranked by similarity, with round/category/funding metadata, linked_project_slug (the primary credited directory project) and linked_project_slugs (the full set of credited directory projects).",
-        "operationId": "lumenloop.find_similar_scf_submissions",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "category": {
-                    "description": "Restrict to a specific category (e.g. \"Developer Tooling\")",
-                    "type": "string"
+                  "jobRemote": {
+                    "description": "With kinds ['job_listing']: remote jobs (true), jobs that are not remote (false), or jobs that state neither (null).",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
-                  "limit": {
-                    "default": 15,
-                    "description": "Max results",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
+                  "kinds": {
+                    "items": {
+                      "enum": [
+                        "article",
+                        "event",
+                        "media",
+                        "proposal",
+                        "job_listing"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "query": {
-                    "description": "Natural-language query (e.g. \"ZK proofs for compliance\"). Mutually exclusive with `slug`.",
+                  "like": {
+                    "description": "A public document (its id, or its page on Lumen Loop): the documents nearest it in meaning, at no cost.",
+                    "maxLength": 2048,
                     "minLength": 1,
                     "type": "string"
                   },
-                  "round": {
-                    "description": "Restrict to a specific SCF round (e.g. \"SCF #29\")",
-                    "type": "string"
-                  },
-                  "slug": {
-                    "description": "Existing SCF submission slug (e.g. \"recsAQHCghw9HIUvF\") — returns semantically similar submissions. Mutually exclusive with `query`.",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Array of submissions ranked by similarity, with round/category/funding metadata, linked_project_slug (the primary credited directory project) and linked_project_slugs (the full set of credited directory projects)."
-          }
-        },
-        "summary": "Search SCF (Stellar Community Fund) submissions by embedding similarity.",
-        "tags": [
-          "lumenloop",
-          "scf"
-        ],
-        "x-execute": "await lumenloop.find_similar_scf_submissions(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/find_similar_scf_submissions"
-        }
-      }
-    },
-    "/lumenloop/get_categories": {
-      "post": {
-        "description": "Get the controlled vocabulary of categories. Use these exact values when setting project categories.\n\nWhen to use: Get the exact controlled vocabulary of project categories before filtering or labeling by category. Do not invent category strings.\n\nReturns: { count, categories: [...] } — each category: { id, name, slug }.",
-        "operationId": "lumenloop.get_categories",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {},
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "categories": {
-                      "description": "category objects ({ id, name, slug })",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "count": {
-                      "description": "Number of categories."
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "{ count, categories: [...] } — each category: { id, name, slug }."
-          }
-        },
-        "summary": "Get the controlled vocabulary of categories.",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_categories(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_categories"
-        }
-      }
-    },
-    "/lumenloop/get_document": {
-      "post": {
-        "description": "Get full details of a single document by ID from any collection. The av collection accepts either \"videos\" or \"av\" — they map to the same table.\n\nWhen to use: Fetch one document by collection + numeric id, after a list/search tool gave you the id.\n\nReturns: One document. External callers get the summary projection (title, url, summary, long_summary, tags, dates) — full body text and transcripts are not exposed; cite the returned url instead.",
-        "operationId": "lumenloop.get_document",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "collection": {
-                    "description": "Content collection (videos and av both target the av table)",
-                    "enum": [
-                      "articles",
-                      "events",
-                      "videos",
-                      "av",
-                      "jobs",
-                      "research",
-                      "proposals"
-                    ],
-                    "type": "string"
-                  },
-                  "id": {
-                    "description": "Document ID",
-                    "type": "number"
-                  }
-                },
-                "required": [
-                  "collection",
-                  "id"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": {
-                      "description": "Document id."
-                    },
-                    "long_summary": {
-                      "description": "Longer AI summary."
-                    },
-                    "slug": {
-                      "description": "LumenLoop slug."
-                    },
-                    "status": {
-                      "description": "Pipeline status."
-                    },
-                    "summary": {
-                      "description": "AI summary."
-                    },
-                    "tags": {
-                      "description": "Content tags (array)."
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    },
-                    "title": {
-                      "description": "Title."
-                    },
-                    "url": {
-                      "description": "Source url — cite this."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "One document. External callers get the summary projection (title, url, summary, long_summary, tags, dates) — full body text and transcripts are not exposed; cite the returned url instead."
-          }
-        },
-        "summary": "Get full details of a single document by ID from any collection.",
-        "tags": [
-          "lumenloop",
-          "content"
-        ],
-        "x-execute": "await lumenloop.get_document(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_document"
-        }
-      }
-    },
-    "/lumenloop/get_project": {
-      "post": {
-        "description": "Get details of a project from the ecosystem directory by slug. Pass compact=true to get a slim writer-friendly shape (~500 chars: slug, title, short description, category, tags, twitter_handles, website, other_names) — recommended for writer agents that just need to verify a slug and read @ handles. Default returns the full row (~8k chars including conflict tracking, source values, field policy).\n\nWhen to use: Fetch one project BY SLUG. If you only have a name, resolve it to a slug with search_directory first — a guessed slug will 404. Pass compact=true when you only need identity fields for writing/citation (cuts ~95% of the payload).\n\nReturns: One project object: slug, title, description, category, tags, links (website, x, github, …), based_in, operating_region, SCF awards. Internal-only fields (source values, conflicts, hidden links) are never included for external callers.",
-        "operationId": "lumenloop.get_project",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "compact": {
-                    "default": false,
-                    "description": "Return slim writer shape instead of full row. Cuts ~95% of payload size.",
-                    "type": "boolean"
-                  },
-                  "slug": {
-                    "description": "Project slug (e.g. \"stellar\", \"soroban\")",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "slug"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "based_in": {
-                      "description": "Home region."
-                    },
-                    "category": {
-                      "description": "Directory category."
-                    },
-                    "description": {
-                      "description": "Project description."
-                    },
-                    "links": {
-                      "description": "Known links object (website, x, github, …)."
-                    },
-                    "operating_region": {
-                      "description": "Operating region(s)."
-                    },
-                    "slug": {
-                      "description": "Project slug."
-                    },
-                    "tags": {
-                      "description": "Project tags (array)."
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    },
-                    "title": {
-                      "description": "Project name."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "One project object: slug, title, description, category, tags, links (website, x, github, …), based_in, operating_region, SCF awards. Internal-only fields (source values, conflicts, hidden links) are never included for external callers."
-          }
-        },
-        "summary": "Get details of a project from the ecosystem directory by slug.",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_project(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_project"
-        }
-      }
-    },
-    "/lumenloop/get_project_tags_vocabulary": {
-      "post": {
-        "description": "Get the controlled vocabulary of project tags. Use these exact tag values when setting directory project tags.\n\nWhen to use: Get the controlled tag vocabulary for DIRECTORY PROJECTS. For article/AV content tags use get_tags_vocabulary instead.\n\nReturns: { count, tags: [...] } — each tag: { id, name, slug }.",
-        "operationId": "lumenloop.get_project_tags_vocabulary",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {},
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "count": {
-                      "description": "Number of project tags."
-                    },
-                    "tags": {
-                      "description": "project tag objects ({ id, name, slug })",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "{ count, tags: [...] } — each tag: { id, name, slug }."
-          }
-        },
-        "summary": "Get the controlled vocabulary of project tags.",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_project_tags_vocabulary(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_project_tags_vocabulary"
-        }
-      }
-    },
-    "/lumenloop/get_regions": {
-      "post": {
-        "description": "Get all distinct region values (based_in + operating_region) currently used in the directory\n\nWhen to use: Get the distinct region values (based_in + operating_region) in use, before filtering projects geographically.\n\nReturns: { count, regions: [...] } — region name strings.",
-        "operationId": "lumenloop.get_regions",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {},
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "count": {
-                      "description": "Number of regions."
-                    },
-                    "regions": {
-                      "description": "region name strings",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "{ count, regions: [...] } — region name strings."
-          }
-        },
-        "summary": "Get all distinct region values (based_in + operating_region) currently used in the directory",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_regions(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_regions"
-        }
-      }
-    },
-    "/lumenloop/get_related_projects": {
-      "post": {
-        "description": "Given a content item (article/av/event/research) return the directory projects it mentions, via the content_projects junction.\n\nWhen to use: You have a CONTENT item (article/av/event/research id) and want the ecosystem projects it mentions — the \"Mentioned projects\" on lumenloop.com. The reverse direction (project → content) is find_content_about_project.\n\nReturns: An object with content, which contains mentioned projects with public info (slug, title, description, category).",
-        "operationId": "lumenloop.get_related_projects",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "content_id": {
-                    "description": "Numeric id of the content row (from get_document / search results).",
-                    "type": "number"
-                  },
-                  "content_type": {
-                    "description": "Content type. Canonical singular: article | av | event | research | proposal (plural/alias accepted).",
-                    "enum": [
-                      "article",
-                      "articles",
-                      "av",
-                      "video",
-                      "videos",
-                      "event",
-                      "events",
-                      "research",
-                      "proposal",
-                      "proposals"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "content_id",
-                  "content_type"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "An object with content, which contains mentioned projects with public info (slug, title, description, category)."
-          }
-        },
-        "summary": "Given a content item (article/av/event/research) return the directory projects it mentions, via the content_projects jun",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_related_projects(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_related_projects"
-        }
-      }
-    },
-    "/lumenloop/get_scf_submissions": {
-      "post": {
-        "description": "Get Stellar Community Fund submissions linked to a project, including the full application/proposal text (markdown: sections, milestones, deliverables, budget detail), funding amount, award status, round, and category. Searches by slug or project name — pass at least one.\n\nWhen to use: Get Stellar Community Fund submissions linked to a specific project. Pass slug (resolve a name via search_directory) or a fuzzy name. For topic-based exploration across all submissions use find_similar_scf_submissions.\n\nReturns: { count, submissions: [...] } — each: title, round, category, award_type, funding amounts, description, the full application/proposal text (markdown), links, linked_project_slug (the primary credited directory project) and linked_project_slugs (the full set of directory projects this submission credits).",
-        "operationId": "lumenloop.get_scf_submissions",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "description": "Project name for fuzzy matching (ILIKE)",
-                    "type": "string"
-                  },
-                  "slug": {
-                    "description": "Project slug (preferred — resolve names via search_directory first)",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
-                  "properties": {
-                    "count": {
-                      "description": "Number of submissions."
-                    },
-                    "submissions": {
-                      "description": "SCF submissions: title, round, category, award_type, funding, full application/proposal text, links, linked_project_slug (primary credited project), linked_project_slugs (full credited set)",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "{ count, submissions: [...] } — each: title, round, category, award_type, funding amounts, description, the full application/proposal text (markdown), links, linked_project_slug (the primary credited directory project) and linked_project_slugs (the full set of directory projects this submission credits)."
-          }
-        },
-        "summary": "Get Stellar Community Fund submissions linked to a project, including the full application/proposal text (markdown: sect",
-        "tags": [
-          "lumenloop",
-          "scf"
-        ],
-        "x-execute": "await lumenloop.get_scf_submissions(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_scf_submissions"
-        }
-      }
-    },
-    "/lumenloop/get_tags_vocabulary": {
-      "post": {
-        "description": "Get the controlled vocabulary of content tags from the orchestrator. These tags are used for articles and AV content, NOT for directory projects.\n\nWhen to use: Get the controlled tag vocabulary for CONTENT (articles/AV). For directory project tags use get_project_tags_vocabulary instead.\n\nReturns: Array of content tag objects (id, name).",
-        "operationId": "lumenloop.get_tags_vocabulary",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {},
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Array of content tag objects (id, name)."
-          }
-        },
-        "summary": "Get the controlled vocabulary of content tags from the orchestrator.",
-        "tags": [
-          "lumenloop",
-          "directory"
-        ],
-        "x-execute": "await lumenloop.get_tags_vocabulary(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/get_tags_vocabulary"
-        }
-      }
-    },
-    "/lumenloop/list_documents": {
-      "post": {
-        "description": "Browse/enumerate ONE collection by structured criteria — status, source, date, time period (upcoming/past events) — with sorting and pagination. Its optional \"search\" is the SAME exact case-insensitive SUBSTRING match on title and URL as search_documents (not body text, not meaning). For conceptual or question-phrased discovery, or when you do not know which collection holds the answer, use search_content_semantic instead. The av collection accepts either \"videos\" or \"av\".\n\nWhen to use: Browse/page through a content collection (articles, events, videos/av, research) with filters and sorting. For text matching use search_documents; for meaning-based discovery use search_content_semantic.\n\nReturns: Page of document summaries plus pagination info. External callers get summary projection: title, url, slug, summary, long_summary, tags, dates — never full article bodies or AV transcripts.",
-        "operationId": "lumenloop.list_documents",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
-                  "collection": {
-                    "description": "Content collection to query (videos and av both target the av table)",
-                    "enum": [
-                      "articles",
-                      "events",
-                      "videos",
-                      "av",
-                      "jobs",
-                      "research",
-                      "proposals"
-                    ],
-                    "type": "string"
-                  },
                   "limit": {
-                    "default": 20,
-                    "description": "Items per page (max 100)",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "order": {
-                    "default": "DESC",
-                    "description": "Sort direction",
+                  "match": {
+                    "description": "words never spends; meaning ranks the documents closest in meaning to query and spends one meaning search from your daily allowance. With neither, words answer and meaning may fill a short first page, as the tool describes.",
                     "enum": [
-                      "ASC",
-                      "DESC"
+                      "words",
+                      "meaning"
                     ],
                     "type": "string"
                   },
-                  "page": {
-                    "default": 1,
-                    "description": "Page number (1-indexed)",
-                    "minimum": 1,
-                    "type": "integer"
+                  "mediaFormat": {
+                    "items": {
+                      "enum": [
+                        "video",
+                        "podcast",
+                        "space",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "mentions": {
+                    "description": "Documents that mention a named ecosystem entity (a project, organisation, product or token), by its name or a name Lumen Loop knows it by. A person is never matched.",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mentionsType": {
+                    "description": "With mentions: only an entity of this type (org is an organisation).",
+                    "enum": [
+                      "project",
+                      "organization",
+                      "token",
+                      "protocol",
+                      "event",
+                      "place"
+                    ],
+                    "type": "string"
                   },
                   "period": {
-                    "description": "Events only: filter by time period",
+                    "default": "all",
                     "enum": [
                       "all",
                       "upcoming",
@@ -1175,45 +779,342 @@
                     ],
                     "type": "string"
                   },
-                  "search": {
-                    "description": "Search across title and URL (case-insensitive)",
+                  "pinned": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "podcast": {
+                    "const": true,
+                    "description": "With kinds ['media']: the episodes in Lumen Loop's podcast feed, each row's media.audio set, and the feed's channel as podcast.",
+                    "type": "boolean"
+                  },
+                  "project": {
+                    "maxLength": 200,
+                    "minLength": 1,
                     "type": "string"
                   },
-                  "sort": {
-                    "description": "Sort field. Articles: processed_at, publishing_date, created_at, domain, source. Events: start_at, processed_at, created_at. Videos: processed_at, publishing_date, created_at, source. Jobs: updated_at, last_seen_at, published_at, created_at.",
+                  "projectFunded": {
+                    "type": "boolean"
+                  },
+                  "projectRelation": {
                     "enum": [
-                      "processed_at",
-                      "publishing_date",
-                      "created_at",
-                      "domain",
-                      "source",
-                      "start_at",
-                      "updated_at",
-                      "last_seen_at",
-                      "published_at"
+                      "by",
+                      "not_by"
                     ],
                     "type": "string"
                   },
-                  "source": {
-                    "description": "Filter by source domain/service",
+                  "proposalDao": {
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "proposalStatus": {
+                    "items": {
+                      "enum": [
+                        "active",
+                        "ended",
+                        "pending",
+                        "queued",
+                        "passed",
+                        "executed",
+                        "failed",
+                        "expired",
+                        "cancelled",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "proposalType": {
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "proposalVotingOpen": {
+                    "type": "boolean"
+                  },
+                  "query": {
+                    "default": "",
+                    "maxLength": 2000,
                     "type": "string"
+                  },
+                  "region": {
+                    "description": "Documents in any of these regions (terms_list regions). An event is in its own region; an event with none, and every other document, is in the regions of the public projects it is attributed to, each project's as projects_search's region reads them. A document in several regions matches any of them.",
+                    "items": {
+                      "enum": [
+                        "latam",
+                        "africa",
+                        "asia",
+                        "europe",
+                        "mena",
+                        "north-america",
+                        "oceania",
+                        "global"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "sort": {
+                    "description": "newest (the default for a words or browse search) and oldest order by the document's date (occurredAt), published by when Lumen Loop published it (publishedAt), newest first; undated last. relevance orders a words query by how well each document matches it (its words in the title count most, then the summary, then the text; a title starting with the query ranks first; an older article or recording ranks a little lower), the newer first among equals. It is also the order a match: 'meaning' or like search answers in, and the only one those take. With pinned, the list is the most recently pinned first, and only newest is taken.",
+                    "enum": [
+                      "newest",
+                      "oldest",
+                      "published",
+                      "relevance"
+                    ],
+                    "type": "string"
+                  },
+                  "sources": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "terms": {
+                    "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "type": "string"
+                      },
+                      {
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                        "type": "string"
+                      }
+                    ],
+                    "description": "Upper bound on that date, never earlier than from: a date-time with its offset, included, or a plain day (YYYY-MM-DD), that whole day in UTC included (up to the next day's start)."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_search\") for the full output schema.",
+                  "properties": {
+                    "counts": {},
+                    "documents": {},
+                    "empty": {},
+                    "nextCursor": {},
+                    "notice": {},
+                    "podcast": {},
+                    "prevCursor": {},
+                    "total": {}
+                  },
+                  "required": [
+                    "documents",
+                    "total",
+                    "nextCursor",
+                    "prevCursor"
+                  ],
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_search\")"
+                }
+              }
+            },
+            "description": "Cite url and date, or sourceUrl when the item has no Lumen Loop page. Each row’s match says how it was found. An empty first page can suggest a project lookup when the words name a project and the caller can use that tool."
+          }
+        },
+        "summary": "The one search over public documents (articles, media, events, proposals and open job listings).",
+        "tags": [
+          "lumenloop",
+          "query"
+        ],
+        "x-execute": "await lumenloop.documents_search(args)",
+        "x-service": "lumenloop",
+        "x-upstream": {
+          "method": "POST",
+          "path": "/v1/tools/documents_search"
+        }
+      }
+    },
+    "/lumenloop/funding_search": {
+      "post": {
+        "description": "Public funding submissions: what a project applied for, with its round, status, award, approved amount and links. Every submission today is from the Stellar Community Fund. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone. `record` reads one submission by its record id, with its application text, which no other call returns. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one submission with its application text. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
+        "operationId": "lumenloop.funding_search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "awardType": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "awarded": {
+                    "type": "boolean"
+                  },
+                  "category": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "cursor": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "include": {
+                    "items": {
+                      "enum": [
+                        "counts"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "like": {
+                    "pattern": "^rec[A-Za-z0-9]{14}$",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "default": 20,
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "linked": {
+                    "type": "boolean"
+                  },
+                  "match": {
+                    "enum": [
+                      "words",
+                      "meaning"
+                    ],
+                    "type": "string"
+                  },
+                  "project": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "query": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "record": {
+                    "pattern": "^rec[A-Za-z0-9]{14}$",
+                    "type": "string"
+                  },
+                  "round": {
+                    "maximum": 2147483647,
+                    "minimum": 0,
+                    "type": "integer"
                   },
                   "status": {
-                    "description": "Filter by status (jobs only: \"active\" or \"removed\")",
-                    "type": "string"
-                  },
-                  "wp": {
-                    "description": "Filter by WordPress publish status",
                     "enum": [
-                      "all",
-                      "published",
-                      "unpublished"
+                      "awarded",
+                      "not awarded",
+                      "pending",
+                      "in review",
+                      "approved",
+                      "rejected",
+                      "ineligible",
+                      "withdrawn",
+                      "closed",
+                      "unknown"
                     ],
                     "type": "string"
                   }
                 },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.funding_search\") for the full output schema.",
+                  "properties": {
+                    "counts": {},
+                    "empty": {},
+                    "items": {},
+                    "nextCursor": {},
+                    "notice": {},
+                    "prevCursor": {},
+                    "total": {}
+                  },
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.funding_search\")"
+                }
+              }
+            },
+            "description": "Tool result"
+          }
+        },
+        "summary": "Public funding submissions: what a project applied for, with its round, status, award, approved amount and links.",
+        "tags": [
+          "lumenloop",
+          "query"
+        ],
+        "x-execute": "await lumenloop.funding_search(args)",
+        "x-service": "lumenloop",
+        "x-upstream": {
+          "method": "POST",
+          "path": "/v1/tools/funding_search"
+        }
+      }
+    },
+    "/lumenloop/knowledge_get": {
+      "post": {
+        "description": "Reads one public knowledge note or summary whole: `note` is its id (the id knowledge_search answers, or the id of any earlier revision of it) or its page on Lumen Loop, as a URL or a path (an address under an earlier title reads it too). The answer is the note at its current revision, with its `url`: when that differs from the address you sent, the note has moved there. `item` is null when the handle names no public note.\n\nWhen to use: Read one public knowledge note or summary whole, by its id (the id knowledge_search answers, or any earlier revision's) or by its page on Lumen Loop, as a URL or a path. A project's summaries beside its profile are projects_get's item.knowledge.\n\nReturns: The note as knowledge_search answers it. An earlier address or revision’s id answers the note it names, and its url is where it lives now.",
+        "operationId": "lumenloop.knowledge_get",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "description": "The note: its id, or its page on Lumen Loop as a URL or a path.",
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
                 "required": [
-                  "collection"
+                  "note"
                 ],
                 "type": "object"
               }
@@ -1226,90 +1127,139 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_get\") for the full output schema.",
                   "properties": {
-                    "items": {
-                      "description": "Document summaries: title, url, slug, summary, long_summary, tags, dates.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "pagination": {
-                      "description": "Page info: page, limit, total."
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
+                    "item": {}
                   },
-                  "type": "object"
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_get\")"
                 }
               }
             },
-            "description": "Page of document summaries plus pagination info. External callers get summary projection: title, url, slug, summary, long_summary, tags, dates — never full article bodies or AV transcripts."
+            "description": "The note as knowledge_search answers it. An earlier address or revision’s id answers the note it names, and its url is where it lives now."
           }
         },
-        "summary": "Browse/enumerate ONE collection by structured criteria — status, source, date, time period (upcoming/past events) — with",
+        "summary": "Reads one public knowledge note or summary whole: note is its id (the id knowledge_search answers, or the id of any earl",
         "tags": [
           "lumenloop",
-          "content"
+          "query"
         ],
-        "x-execute": "await lumenloop.list_documents(args)",
+        "x-execute": "await lumenloop.knowledge_get(args)",
         "x-service": "lumenloop",
         "x-upstream": {
           "method": "POST",
-          "path": "/v1/tools/list_documents"
+          "path": "/v1/tools/knowledge_get"
         }
       }
     },
-    "/lumenloop/list_research": {
+    "/lumenloop/knowledge_search": {
       "post": {
-        "description": "List research drafts with optional filters. Used by drafter agents for dedup (\"has anything similar been drafted lately?\") and by agents needing to reference prior work. Returns preview fields only — call get_document(collection=\"research\", id) for full body.\n\nWhen to use: Browse LumenLoop's own published research/editorial pieces (previews) — id, title, summary, links.\n\nReturns: Array of research previews: id, title, format, status, summary, created_at — not full bodies.",
-        "operationId": "lumenloop.list_research",
+        "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (content-tag values from terms_list, vocabulary content_tags; all must match). A words or browse search also narrows by `topic` (knowledge_aspect values, the topics notes are filed under) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.topic` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\nWhen to use: The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\nCatalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic.",
+        "operationId": "lumenloop.knowledge_search",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "additionalProperties": false,
                 "properties": {
-                  "editorial_style_slug": {
-                    "description": "Filter by editorial style.",
+                  "cursor": {
+                    "maxLength": 512,
+                    "minLength": 1,
                     "type": "string"
                   },
-                  "format": {
-                    "description": "Filter by format ('sources' = partner source packs, 'structured' = partner schema-fills).",
-                    "enum": [
-                      "tweet",
-                      "thread",
-                      "long-form",
-                      "sources",
-                      "structured"
-                    ],
+                  "document": {
+                    "maxLength": 2048,
+                    "minLength": 1,
                     "type": "string"
+                  },
+                  "include": {
+                    "items": {
+                      "enum": [
+                        "counts"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "kinds": {
+                    "items": {
+                      "enum": [
+                        "note",
+                        "summary"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                   },
                   "limit": {
-                    "default": 20,
-                    "description": "Max rows. Default 20.",
-                    "type": "number"
+                    "default": 10,
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer"
                   },
-                  "since": {
-                    "description": "ISO date/timestamp; only rows with created_at >= this.",
-                    "type": "string"
-                  },
-                  "source": {
-                    "description": "Filter by source prefix match (e.g. \"agent:\" for all agent-authored).",
-                    "type": "string"
-                  },
-                  "status": {
-                    "description": "Filter by status.",
+                  "match": {
                     "enum": [
-                      "draft",
-                      "ai ready",
-                      "processed",
-                      "published",
-                      "failed"
+                      "words",
+                      "meaning"
                     ],
                     "type": "string"
+                  },
+                  "project": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "provenance": {
+                    "items": {
+                      "description": "Who wrote what it says: the project’s owner (owner), Lumen Loop’s editors (curated), someone signed in whose note was reviewed before it showed (community) or an agent (machine).",
+                      "enum": [
+                        "owner",
+                        "curated",
+                        "community",
+                        "machine"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "query": {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "sort": {
+                    "enum": [
+                      "relevance",
+                      "newest",
+                      "oldest",
+                      "published",
+                      "name"
+                    ],
+                    "type": "string"
+                  },
+                  "terms": {
+                    "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  "topic": {
+                    "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array"
                   }
                 },
                 "type": "object"
@@ -1323,241 +1273,541 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_search\") for the full output schema.",
                   "properties": {
-                    "count": {
-                      "description": "Number of rows returned."
-                    },
-                    "research": {
-                      "description": "Research previews: id, title, format, status, summary, created_at.",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
+                    "counts": {},
+                    "empty": {},
+                    "items": {},
+                    "nextCursor": {},
+                    "notice": {},
+                    "prevCursor": {},
+                    "total": {}
                   },
-                  "type": "object"
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_search\")"
                 }
               }
             },
-            "description": "Array of research previews: id, title, format, status, summary, created_at — not full bodies."
+            "description": "Tool result"
           }
         },
-        "summary": "List research drafts with optional filters.",
+        "summary": "The one search over public knowledge notes and summaries.",
         "tags": [
           "lumenloop",
-          "content"
+          "query"
         ],
-        "x-execute": "await lumenloop.list_research(args)",
+        "x-execute": "await lumenloop.knowledge_search(args)",
         "x-service": "lumenloop",
         "x-upstream": {
           "method": "POST",
-          "path": "/v1/tools/list_research"
+          "path": "/v1/tools/knowledge_search"
         }
       }
     },
-    "/lumenloop/search_content_semantic": {
+    "/lumenloop/projects_get": {
       "post": {
-        "description": "Search all content semantically. Embeds the query text and finds similar articles, AV, events, and tweets via pgvector cosine distance. Use this (not search_documents/list_documents) whenever the query is conceptual or phrased as a question, or when you do not know which collection holds the answer; reserve search_documents for exact title/URL keyword lookup. Supports date/source/type filters — use these for scoped research queries like \"find Stellar DeFi content from March\" or \"what did SDF post about privacy\".\n\nWhen to use: Meaning-based search across ALL published content types at once (articles, AV, events, research) — the default discovery tool for \"what has been said about X\". For exact-term lookup in one collection use search_documents; for content about one specific project use find_content_about_project. For \"latest/current\" ecosystem facts (protocol version, program/fund status, recent incidents or launches) prefer this over live web — results are dated and the corpus updates continuously; cite the date. Use web only for facts the corpus cannot hold, e.g. upstream package/registry pins (crates.io, npm, GitHub release tags).\n\nReturns: Results grouped by content type, each with AI summary, source url, date, and similarity score — never full text. Cite the returned url. response_format 'concise' (external default) omits long_summary; pass 'detailed' to include it.\n\nCatalog note: this is the wide-net recovery lane for open-world identity, history, event, and obscure-topic questions after directory, entity, or docs lookups are empty or off-target. Raven normalizes every returned collection into one items array, globally sorted by the upstream similarity score; each row carries collection, while counts and meta preserve shape context. Filter items before projecting compact fields. Semantic rows are candidates, not attribution: require exact identity plus source and date, and discard merely adjacent results.",
-        "operationId": "lumenloop.search_content_semantic",
+        "description": "One public project, and with `include` sections of its page. Its `date` is the date of its latest public coverage as stored, refreshed every five minutes. `project` takes the project's id, or any handle the one directory resolver answers: a current or old slug, a merged project's (its survivor answers), an `<entity>/<part>` handle, a part slug or an exact name, and the item answers the project's id, for a tool that needs it. A part answers as `part` with its entity's public profile; a part slug two entities share answers `candidates`, never a guess, as does a name two projects or parts answer to. A hidden or test project, or a merge into one, answers a null `item` like an unknown one. `include` names the sections: `coverage` (`documents_search{project, kinds: ['article', 'media'], period: 'past'}`'s first 15 rows), `fundingRecords`, `tokens`, `contracts`, `repos`, `audits`, `similar` (projects_search's `like` hits), `events`, `jobs` and `relations`; each section's `next` is the call that reads the rest.\n\nWhen to use: One project's full public profile, or one of its parts: call it AFTER projects_search gives you a slug.\n\nReturns: Each section named in include is answered beside item. Use documents_search { project } next for its coverage, funding_search { project } for its funding history.",
+        "operationId": "lumenloop.projects_get",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "additionalProperties": false,
                 "properties": {
-                  "date_end": {
-                    "description": "ISO date/timestamp upper bound (inclusive).",
+                  "include": {
+                    "items": {
+                      "enum": [
+                        "coverage",
+                        "fundingRecords",
+                        "tokens",
+                        "contracts",
+                        "repos",
+                        "audits",
+                        "similar",
+                        "events",
+                        "jobs",
+                        "relations"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "project": {
+                    "maxLength": 200,
+                    "minLength": 1,
                     "type": "string"
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_get\") for the full output schema.",
+                  "properties": {
+                    "audits": {},
+                    "candidates": {},
+                    "contracts": {},
+                    "coverage": {},
+                    "events": {},
+                    "fundingRecords": {},
+                    "item": {},
+                    "jobs": {},
+                    "part": {},
+                    "relations": {},
+                    "repos": {},
+                    "similar": {},
+                    "tokens": {}
                   },
-                  "date_field": {
-                    "description": "For articles only: force a specific date field. Default is COALESCE(publishing_date, created_at).",
-                    "enum": [
-                      "publishing_date",
-                      "created_at"
-                    ],
-                    "type": "string"
+                  "required": [
+                    "item",
+                    "part",
+                    "candidates"
+                  ],
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_get\")"
+                }
+              }
+            },
+            "description": "Each section named in include is answered beside item. Use documents_search { project } next for its coverage, funding_search { project } for its funding history."
+          }
+        },
+        "summary": "One public project, and with include sections of its page.",
+        "tags": [
+          "lumenloop",
+          "query"
+        ],
+        "x-execute": "await lumenloop.projects_get(args)",
+        "x-service": "lumenloop",
+        "x-upstream": {
+          "method": "POST",
+          "path": "/v1/tools/projects_get"
+        }
+      }
+    },
+    "/lumenloop/projects_search": {
+      "post": {
+        "description": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects nearest in meaning to one you name, at no cost. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values: the region of the country a project is based in, or one its operating regions name; a project may be in several), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` are ordered by `relevance` alone. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug, match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nReturns: Hidden and test projects are never returned.\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. candidates are proposed projects still in review, not directory entries, and a match.via meaning or like row is a candidate, not identity proof.",
+        "operationId": "lumenloop.projects_search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "audited": {
+                    "type": "boolean"
                   },
-                  "date_start": {
-                    "description": "ISO date/timestamp lower bound (inclusive). For articles, applies to COALESCE(publishing_date, created_at) by default to avoid stale re-scrape pollution.",
-                    "type": "string"
+                  "basedIn": {
+                    "items": {
+                      "enum": [
+                        "AD",
+                        "AE",
+                        "AF",
+                        "AG",
+                        "AI",
+                        "AL",
+                        "AM",
+                        "AO",
+                        "AQ",
+                        "AR",
+                        "AS",
+                        "AT",
+                        "AU",
+                        "AW",
+                        "AX",
+                        "AZ",
+                        "BA",
+                        "BB",
+                        "BD",
+                        "BE",
+                        "BF",
+                        "BG",
+                        "BH",
+                        "BI",
+                        "BJ",
+                        "BL",
+                        "BM",
+                        "BN",
+                        "BO",
+                        "BQ",
+                        "BR",
+                        "BS",
+                        "BT",
+                        "BV",
+                        "BW",
+                        "BY",
+                        "BZ",
+                        "CA",
+                        "CC",
+                        "CD",
+                        "CF",
+                        "CG",
+                        "CH",
+                        "CI",
+                        "CK",
+                        "CL",
+                        "CM",
+                        "CN",
+                        "CO",
+                        "CR",
+                        "CU",
+                        "CV",
+                        "CW",
+                        "CX",
+                        "CY",
+                        "CZ",
+                        "DE",
+                        "DJ",
+                        "DK",
+                        "DM",
+                        "DO",
+                        "DZ",
+                        "EC",
+                        "EE",
+                        "EG",
+                        "EH",
+                        "ER",
+                        "ES",
+                        "ET",
+                        "FI",
+                        "FJ",
+                        "FK",
+                        "FM",
+                        "FO",
+                        "FR",
+                        "GA",
+                        "GB",
+                        "GD",
+                        "GE",
+                        "GF",
+                        "GG",
+                        "GH",
+                        "GI",
+                        "GL",
+                        "GM",
+                        "GN",
+                        "GP",
+                        "GQ",
+                        "GR",
+                        "GS",
+                        "GT",
+                        "GU",
+                        "GW",
+                        "GY",
+                        "HK",
+                        "HM",
+                        "HN",
+                        "HR",
+                        "HT",
+                        "HU",
+                        "ID",
+                        "IE",
+                        "IL",
+                        "IM",
+                        "IN",
+                        "IO",
+                        "IQ",
+                        "IR",
+                        "IS",
+                        "IT",
+                        "JE",
+                        "JM",
+                        "JO",
+                        "JP",
+                        "KE",
+                        "KG",
+                        "KH",
+                        "KI",
+                        "KM",
+                        "KN",
+                        "KP",
+                        "KR",
+                        "KW",
+                        "KY",
+                        "KZ",
+                        "LA",
+                        "LB",
+                        "LC",
+                        "LI",
+                        "LK",
+                        "LR",
+                        "LS",
+                        "LT",
+                        "LU",
+                        "LV",
+                        "LY",
+                        "MA",
+                        "MC",
+                        "MD",
+                        "ME",
+                        "MF",
+                        "MG",
+                        "MH",
+                        "MK",
+                        "ML",
+                        "MM",
+                        "MN",
+                        "MO",
+                        "MP",
+                        "MQ",
+                        "MR",
+                        "MS",
+                        "MT",
+                        "MU",
+                        "MV",
+                        "MW",
+                        "MX",
+                        "MY",
+                        "MZ",
+                        "NA",
+                        "NC",
+                        "NE",
+                        "NF",
+                        "NG",
+                        "NI",
+                        "NL",
+                        "NO",
+                        "NP",
+                        "NR",
+                        "NU",
+                        "NZ",
+                        "OM",
+                        "PA",
+                        "PE",
+                        "PF",
+                        "PG",
+                        "PH",
+                        "PK",
+                        "PL",
+                        "PM",
+                        "PN",
+                        "PR",
+                        "PS",
+                        "PT",
+                        "PW",
+                        "PY",
+                        "QA",
+                        "RE",
+                        "RO",
+                        "RS",
+                        "RU",
+                        "RW",
+                        "SA",
+                        "SB",
+                        "SC",
+                        "SD",
+                        "SE",
+                        "SG",
+                        "SH",
+                        "SI",
+                        "SJ",
+                        "SK",
+                        "SL",
+                        "SM",
+                        "SN",
+                        "SO",
+                        "SR",
+                        "SS",
+                        "ST",
+                        "SV",
+                        "SX",
+                        "SY",
+                        "SZ",
+                        "TC",
+                        "TD",
+                        "TF",
+                        "TG",
+                        "TH",
+                        "TJ",
+                        "TK",
+                        "TL",
+                        "TM",
+                        "TN",
+                        "TO",
+                        "TR",
+                        "TT",
+                        "TV",
+                        "TW",
+                        "TZ",
+                        "UA",
+                        "UG",
+                        "UM",
+                        "US",
+                        "UY",
+                        "UZ",
+                        "VA",
+                        "VC",
+                        "VE",
+                        "VG",
+                        "VI",
+                        "VN",
+                        "VU",
+                        "WF",
+                        "WS",
+                        "YE",
+                        "YT",
+                        "ZA",
+                        "ZM",
+                        "ZW"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "limit": {
-                    "default": 20,
-                    "description": "Max results per content type (default 20). Effective rows = limit × number of types — keep it small and narrow `types` instead of raising it.",
-                    "maximum": 100,
-                    "minimum": 1,
-                    "type": "integer"
+                  "category": {
+                    "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 50,
+                    "minItems": 1,
+                    "type": "array"
                   },
-                  "query": {
-                    "description": "Search query text",
+                  "cursor": {
+                    "maxLength": 512,
                     "minLength": 1,
                     "type": "string"
                   },
-                  "response_format": {
-                    "default": "detailed",
-                    "description": "'concise' omits long_summary from each row (smaller payloads); 'detailed' keeps it. Default: detailed.",
+                  "detail": {
                     "enum": [
                       "concise",
                       "detailed"
                     ],
                     "type": "string"
                   },
-                  "sources": {
-                    "description": "Filter by source. For articles: domain. For AV: channel. For events: platform. For tweets: user_screen_name.",
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
+                  "from": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "type": "string"
+                      },
+                      {
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                        "type": "string"
+                      }
+                    ]
                   },
-                  "types": {
-                    "description": "Restrict to specific content types. Default: all 9 (knowledge = internal dated notes). Narrow this for smaller, faster results — fanning out across all types multiplies the row count.",
+                  "funded": {
+                    "type": "boolean"
+                  },
+                  "fundingProgram": {
                     "items": {
                       "enum": [
-                        "articles",
-                        "av",
-                        "events",
-                        "research",
-                        "proposals",
-                        "tweets",
-                        "twitter_accounts",
-                        "scf_submissions",
-                        "knowledge"
+                        "scf"
                       ],
                       "type": "string"
                     },
+                    "maxItems": 1,
+                    "minItems": 1,
                     "type": "array"
-                  }
-                },
-                "required": [
-                  "query"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "counts": {
-                      "additionalProperties": {
-                        "minimum": 0,
-                        "type": "integer"
-                      },
-                      "description": "Upstream row count for every returned collection.",
-                      "type": "object"
-                    },
-                    "items": {
-                      "description": "All upstream candidate rows in one globally similarity-sorted list. Each row carries its original collection.",
-                      "items": {
-                        "additionalProperties": true,
-                        "properties": {
-                          "collection": {
-                            "description": "The upstream result collection, for example articles, events, av, or research.",
-                            "type": "string"
-                          },
-                          "date": {
-                            "description": "Best available upstream item timestamp. Interpret it using dateField; it is not automatically a publication or observation date.",
-                            "type": "string"
-                          },
-                          "dateField": {
-                            "description": "Exact upstream field copied into date, such as publishing_date, start_at, or created_at.",
-                            "type": "string"
-                          },
-                          "snippet": {
-                            "description": "Canonical concise text selected from upstream snippet/summary/description fields when present.",
-                            "type": "string"
-                          },
-                          "source": {
-                            "description": "Canonical source label selected from upstream source/domain/channel/platform fields when present.",
-                            "type": "string"
-                          },
-                          "sourceField": {
-                            "description": "Exact upstream field copied into source.",
-                            "type": "string"
-                          },
-                          "title": {
-                            "description": "Canonical display title selected from upstream title/name fields when present.",
-                            "type": "string"
-                          },
-                          "url": {
-                            "description": "Canonical item URL selected from upstream url/link fields when present.",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "collection"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "additionalProperties": true,
-                      "description": "Non-collection upstream metadata preserved without reshaping.",
-                      "type": "object"
-                    }
                   },
-                  "required": [
-                    "items",
-                    "counts",
-                    "meta"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Results grouped by content type, each with AI summary, source url, date, and similarity score — never full text. Cite the returned url. response_format 'concise' (external default) omits long_summary; pass 'detailed' to include it."
-          }
-        },
-        "summary": "Search all content semantically.",
-        "tags": [
-          "lumenloop",
-          "discovery"
-        ],
-        "x-execute": "await lumenloop.search_content_semantic(args)",
-        "x-service": "lumenloop",
-        "x-upstream": {
-          "method": "POST",
-          "path": "/v1/tools/search_content_semantic"
-        }
-      }
-    },
-    "/lumenloop/search_directory": {
-      "post": {
-        "description": "Search the Stellar ecosystem directory for projects by name, description, or category (substring match). If a multi-word or conceptual query matches no substring, it automatically falls back to semantic project discovery (response carries match_mode: \"semantic\") so you still get the closest projects.\n\nWhen to use: Start here to find a Stellar ecosystem project by name, keyword, or category when you do not know its slug. Substring match, but a multi-word/conceptual query that hits no substring auto-falls back to semantic project discovery, so you can also use it for \"what RWA/wallet/oracle projects exist\" style asks. For \"projects like X\" use find_similar_projects_semantic; for content ABOUT a project use find_content_about_project.\n\nReturns: { count, projects: [...] } — each project: slug, title, description, category, tags. When the substring match is empty and the semantic fallback fires, the response also carries match_mode: \"semantic\" + a note, and rows include a similarity score. Take the slug into get_project for full details.\n\nCatalog note: use this lane plus find_content_about_project for narrative editorial context about a named ecosystem project; the scout project search returns structured fields only. A match_mode semantic row is a candidate, not exact identity proof.",
-        "operationId": "lumenloop.search_directory",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
-                "additionalProperties": false,
-                "properties": {
+                  "fundingRound": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "type": "integer"
+                  },
+                  "hasPublicRepo": {
+                    "type": "boolean"
+                  },
+                  "hasToken": {
+                    "type": "boolean"
+                  },
+                  "include": {
+                    "items": {
+                      "enum": [
+                        "counts"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "kinds": {
+                    "items": {
+                      "enum": [
+                        "project",
+                        "organisation",
+                        "network"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "like": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "limit": {
-                    "default": 20,
-                    "description": "Max results",
-                    "maximum": 100,
+                    "default": 10,
+                    "maximum": 50,
                     "minimum": 1,
                     "type": "integer"
                   },
-                  "query": {
-                    "description": "Search query (substring match on title, description, other_names, and category)",
+                  "match": {
+                    "enum": [
+                      "words",
+                      "meaning"
+                    ],
                     "type": "string"
+                  },
+                  "query": {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "region": {
+                    "items": {
+                      "enum": [
+                        "latam",
+                        "africa",
+                        "asia",
+                        "europe",
+                        "mena",
+                        "north-america",
+                        "oceania",
+                        "global"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "sort": {
+                    "enum": [
+                      "relevance",
+                      "newest",
+                      "name"
+                    ],
+                    "type": "string"
+                  },
+                  "terms": {
+                    "items": {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
                   }
                 },
-                "required": [
-                  "query"
-                ],
                 "type": "object"
               }
             }
@@ -1569,78 +1819,83 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_search\") for the full output schema.",
                   "properties": {
-                    "count": {
-                      "description": "Number of matching projects."
-                    },
-                    "projects": {
-                      "description": "project matches: slug, title, description, category, tags, website",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
+                    "candidates": {},
+                    "counts": {},
+                    "empty": {},
+                    "items": {},
+                    "nextCursor": {},
+                    "notice": {},
+                    "parts": {},
+                    "prevCursor": {},
+                    "total": {}
                   },
-                  "type": "object"
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_search\")"
                 }
               }
             },
-            "description": "{ count, projects: [...] } — each project: slug, title, description, category, tags. When the substring match is empty and the semantic fallback fires, the response also carries match_mode: \"semantic\" + a note, and rows include a similarity score. Take the slug into get_project for full details."
+            "description": "Hidden and test projects are never returned."
           }
         },
-        "summary": "Search the Stellar ecosystem directory for projects by name, description, or category (substring match).",
+        "summary": "The one search over the public directory: listed projects, or the public entries of the kinds you name (the one way it f",
         "tags": [
           "lumenloop",
-          "directory"
+          "query"
         ],
-        "x-execute": "await lumenloop.search_directory(args)",
+        "x-execute": "await lumenloop.projects_search(args)",
         "x-service": "lumenloop",
         "x-upstream": {
           "method": "POST",
-          "path": "/v1/tools/search_directory"
+          "path": "/v1/tools/projects_search"
         }
       }
     },
-    "/lumenloop/search_documents": {
+    "/lumenloop/terms_list": {
       "post": {
-        "description": "Exact keyword lookup: case-insensitive SUBSTRING match on title and URL only (NOT body text, NOT meaning) within ONE collection. Use when you already know wording that appears in a title or URL (e.g. find the article about a known announcement). For conceptual or question-phrased queries use search_content_semantic; to browse a collection by status/date/source use list_documents. The av collection accepts either \"videos\" or \"av\".\n\nWhen to use: Exact/keyword match on title or URL within one collection (e.g. find the article about a known announcement). For conceptual queries (\"content about cross-border payments\") use search_content_semantic.\n\nReturns: Array of matching document summaries (same external projection as list_documents).",
-        "operationId": "lumenloop.search_documents",
+        "description": "One vocabulary, each value with the text a filter takes (`value`) and the text to show (`name`). `categories`, `project_tags` and `content_tags` are the curated taxonomies, and `value` is the slug (`{\"value\": \"defi\", \"name\": \"DeFi\"}`); content tags are for articles and media, not projects. `countries` is the ISO list, and `value` is the code (`{\"value\": \"MX\", \"name\": \"Mexico\"}`). `regions` are the regions a project search and a documents search narrow by (`region`), and `value` is the slug (`{\"value\": \"latam\", \"name\": \"LATAM\"}`). `flairs` are the Reddit flairs public documents carry, and `value` is the flair itself. `funding_programs` are the funding programs a project search filters by (`{\"value\": \"scf\", \"name\": \"Stellar Community Fund\"}`), `event_formats` the formats a documents search narrows events by (`{\"value\": \"virtual\", \"name\": \"Online\"}`), `media_formats` the formats a documents search of recordings filters by (`{\"value\": \"podcast\", \"name\": \"Podcast\"}`), and `proposal_statuses`, `proposal_types` and `proposal_daos` the values documents_search's proposalStatus, proposalType and proposalDao take (`{\"value\": \"ended\", \"name\": \"Voting ended\"}`); the types and DAOs are those public proposals carry. A vocabulary outside these is refused as `invalid_input` on `vocabulary`. A page holds up to 500 values (`limit`, 500 by default), which every vocabulary fits today; `nextCursor` reads on when one grows past it, and `prevCursor` back.\n\nWhen to use: Load the values a filter takes, one vocabulary at a time: project categories, project tags, content tags (articles and media, not projects), countries, regions (the regions projects_search's and documents_search's region take), Reddit flairs (those on public documents), funding programs, event formats, media formats, or a proposal's statuses, types and DAOs (proposal_statuses, proposal_types, proposal_daos: the values documents_search's proposal filters take). Pass each value back exactly as returned.\n\nReturns: Values in display order. A vocabulary outside the list is invalid_input on vocabulary.",
+        "operationId": "lumenloop.terms_list",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$schema": "http://json-schema.org/draft-07/schema#",
                 "additionalProperties": false,
                 "properties": {
-                  "collection": {
-                    "description": "Content collection to search (videos and av both target the av table)",
-                    "enum": [
-                      "articles",
-                      "events",
-                      "videos",
-                      "av",
-                      "jobs",
-                      "research",
-                      "proposals"
-                    ],
+                  "cursor": {
+                    "description": "A nextCursor or prevCursor a page of the same vocabulary returned, to read the page after or before it.",
+                    "maxLength": 512,
+                    "minLength": 1,
                     "type": "string"
                   },
                   "limit": {
-                    "default": 20,
-                    "description": "Max results",
-                    "type": "number"
+                    "default": 500,
+                    "description": "How many values one page holds: 1 to 500, 500 by default.",
+                    "maximum": 500,
+                    "minimum": 1,
+                    "type": "integer"
                   },
-                  "query": {
-                    "description": "Search query (matches title and URL)",
+                  "vocabulary": {
+                    "enum": [
+                      "categories",
+                      "project_tags",
+                      "content_tags",
+                      "countries",
+                      "regions",
+                      "flairs",
+                      "funding_programs",
+                      "proposal_statuses",
+                      "proposal_types",
+                      "proposal_daos",
+                      "event_formats",
+                      "media_formats",
+                      "job_employment_types"
+                    ],
                     "type": "string"
                   }
                 },
                 "required": [
-                  "collection",
-                  "query"
+                  "vocabulary"
                 ],
                 "type": "object"
               }
@@ -1653,38 +1908,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$schema": "http://json-schema.org/draft-07/schema#",
-                  "additionalProperties": false,
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.terms_list\") for the full output schema.",
                   "properties": {
-                    "items": {
-                      "description": "Matching document summaries (same projection as list_documents).",
-                      "items": {},
-                      "type": "array"
-                    },
-                    "pagination": {
-                      "description": "Page info: page, limit, total."
-                    },
-                    "text": {
-                      "description": "Present instead of the data fields when the tool reports a plain-text message."
-                    }
+                    "empty": {},
+                    "items": {},
+                    "nextCursor": {},
+                    "notice": {},
+                    "prevCursor": {},
+                    "total": {},
+                    "vocabulary": {}
                   },
-                  "type": "object"
+                  "type": "object",
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.terms_list\")"
                 }
               }
             },
-            "description": "Array of matching document summaries (same external projection as list_documents)."
+            "description": "Values in display order. A vocabulary outside the list is invalid_input on vocabulary."
           }
         },
-        "summary": "Exact keyword lookup: case-insensitive SUBSTRING match on title and URL only (NOT body text, NOT meaning) within ONE col",
+        "summary": "One vocabulary, each value with the text a filter takes (value) and the text to show (name).",
         "tags": [
           "lumenloop",
-          "content"
+          "query"
         ],
-        "x-execute": "await lumenloop.search_documents(args)",
+        "x-execute": "await lumenloop.terms_list(args)",
         "x-service": "lumenloop",
         "x-upstream": {
           "method": "POST",
-          "path": "/v1/tools/search_documents"
+          "path": "/v1/tools/terms_list"
         }
       }
     },
@@ -4529,7 +4780,7 @@
     },
     "/scout/searchProjects": {
       "get": {
-        "description": "Search the curated directory of Stellar projects/products: what has been BUILT, by whom, with SCF funding, lifecycle status, builtBy, links, indexed repos, and verified on-chain metrics (onchain) inline. THE way to LOOK UP a specific project by its name (a named protocol/app/wallet/tool) AND to discover 'who/what already exists for X'; the type filter gives exact product-type rosters (Wallet, DEX, Oracle, Lending, Payments, Stablecoin, RWA…). Not for docs, standards, or how-to/reference knowledge → use searchResearch.\n\nCatalog note: results are structured directory facts, not editorial pieces — for articles, AV, interviews, or research summaries about a project, use the lumenloop semantic and directory ops.",
+        "description": "Search the curated directory of Stellar projects/products: what has been BUILT, by whom, with SCF funding, lifecycle status, builtBy, links, indexed repos, and verified on-chain metrics (onchain) inline. THE way to LOOK UP a specific project by its name (a named protocol/app/wallet/tool) AND to discover 'who/what already exists for X'; the type filter gives exact product-type rosters (Wallet, DEX, Oracle, Lending, Payments, Stablecoin, RWA…). Not for docs, standards, or how-to/reference knowledge → use searchResearch.\n\nCatalog note: results are structured directory facts, not editorial pieces — for articles, recordings, interviews, or knowledge notes about a project, use the lumenloop documents and projects searches.",
         "operationId": "scout.searchProjects",
         "parameters": [
           {
@@ -7132,7 +7383,7 @@
   },
   "tags": [
     {
-      "description": "Lumenloop Stellar ecosystem intelligence API: curated project directory, documents/content corpus, SCF submissions, semantic search, partner research (partner key held host-side).",
+      "description": "Lumen Loop Stellar ecosystem intelligence API: curated project directory, documents (articles, media, events, proposals, job listings), SCF funding records, dated knowledge notes; search by words or by meaning (keys held host-side).",
       "name": "lumenloop"
     },
     {
@@ -7202,15 +7453,15 @@
   ],
   "x-generated": {
     "builder": "scripts/build-super-spec.mjs",
-    "catalogEntries": 158,
-    "generatedAt": "2026-11-30T18:30:31Z"
+    "catalogEntries": 148,
+    "generatedAt": "2026-12-03T22:06:09.362Z"
   },
   "x-services": {
     "lumenloop": {
       "authEnv": "LUMENLOOP_API_KEY",
       "base": "https://api.lumenloop.com/v1",
-      "fetchedAt": "2026-07-06T21:16:56.676Z",
-      "note": "Exactly the cataloged tools — the account/billing/discovery API surface is host-side only and not described here (ADR-0003: the spec contains only what code can call).",
+      "fetchedAt": "2026-12-03T22:06:09.362Z",
+      "note": "Exactly the cataloged tools — every other tool and the account/billing/discovery API surface are not described here (ADR-0003: the spec contains only what code can call).",
       "source": "https://api.lumenloop.com/v1/tools"
     },
     "scout": {

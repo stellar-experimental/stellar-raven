@@ -2,10 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  RETIRED_CARD_ALIASES,
   cardMatches,
+  cardMatchesExact,
   classifyCardBinding,
   findUnboundRoutingCards,
   isExternalServiceCard,
+  rankableCards,
 } from "../eval/lib/grade.mjs";
 
 const REPO = join(import.meta.dirname, "..");
@@ -18,7 +21,8 @@ const SAMPLE_ENTRIES = [
   { id: "scout.getHackathon", service: "scout", kind: "operation", searchable: true },
   { id: "scout.getHackathons", service: "scout", kind: "operation", searchable: true },
   { id: "scout.getSkill", service: "scout", kind: "operation", searchable: true },
-  { id: "lumenloop.get_project", service: "lumenloop", kind: "operation", searchable: true },
+  { id: "lumenloop.projects_get", service: "lumenloop", kind: "operation", searchable: true },
+  { id: "lumenloop.terms_list", service: "lumenloop", kind: "operation", searchable: false },
   { id: "stellarDocs.search_docs", service: "stellarDocs", kind: "operation", searchable: true },
   { id: "skills.stellar-dev.smart-contracts", service: "skills", kind: "skill", searchable: true },
   { id: "skills.stellar-dev.smart-contracts#storage", service: "skills", kind: "skill-section", searchable: false },
@@ -29,7 +33,10 @@ describe("routing card binding helpers", () => {
   it("classifies operation, service, external, and unbound cards", () => {
     expect(classifyCardBinding("scout_hackathon_detail", SAMPLE_ENTRIES)).toBe("operation");
     expect(classifyCardBinding("scout_skill_detail", SAMPLE_ENTRIES)).toBe("operation");
-    expect(classifyCardBinding("lumenloop_project_detail", SAMPLE_ENTRIES)).toBe("operation");
+    expect(classifyCardBinding("lumenloop_projects_get", SAMPLE_ENTRIES)).toBe("operation");
+    expect(classifyCardBinding("lumenloop_get_project", SAMPLE_ENTRIES)).toBe("operation"); // retired V1 alias
+    expect(classifyCardBinding("lumenloop_get_categories", SAMPLE_ENTRIES)).toBe("unsearchable");
+    expect(classifyCardBinding("lumenloop_list_research", SAMPLE_ENTRIES)).toBeNull(); // dropped, no alias
     expect(classifyCardBinding("stellar_docs_mcp", SAMPLE_ENTRIES)).toBe("service");
     expect(classifyCardBinding("perplexity_search", SAMPLE_ENTRIES)).toBe("external");
     expect(classifyCardBinding("parallel_web_search", SAMPLE_ENTRIES)).toBe("external");
@@ -54,7 +61,8 @@ describe("routing card binding helpers", () => {
     const failures = findUnboundRoutingCards(
       [
         { id: `${MARKER}-ok`, question: MARKER, expected_cards: ["scout_hackathon_detail"] },
-        { id: `${MARKER}-ext-with-cat`, question: MARKER, expected_cards: ["lumenloop_project_detail", "perplexity_search"] },
+        { id: `${MARKER}-ext-with-cat`, question: MARKER, expected_cards: ["lumenloop_get_project", "perplexity_search"] },
+        { id: `${MARKER}-unsearchable`, question: MARKER, expected_cards: ["lumenloop_get_regions"] },
         { id: `${MARKER}-unbound`, question: MARKER, expected_cards: [`scout_${MARKER}`] },
         { id: `${MARKER}-ext-only`, question: MARKER, expected_cards: ["perplexity_search"] },
         { id: `${MARKER}-empty`, question: MARKER, expected_cards: [] },
@@ -65,13 +73,19 @@ describe("routing card binding helpers", () => {
     );
 
     expect(failures).toEqual([
-      { lane: "synthetic", caseIndex: 2, cardIndex: 0, reason: "unbound" },
-      { lane: "synthetic", caseIndex: 2, cardIndex: null, reason: "no-catalog-card" },
+      { lane: "synthetic", caseIndex: 3, cardIndex: 0, reason: "unbound" },
       { lane: "synthetic", caseIndex: 3, cardIndex: null, reason: "no-catalog-card" },
-      { lane: "synthetic", caseIndex: 4, cardIndex: null, reason: "no-cards" },
+      { lane: "synthetic", caseIndex: 4, cardIndex: null, reason: "no-catalog-card" },
       { lane: "synthetic", caseIndex: 5, cardIndex: null, reason: "no-cards" },
+      { lane: "synthetic", caseIndex: 6, cardIndex: null, reason: "no-cards" },
     ]);
     expect(JSON.stringify(failures)).not.toContain(MARKER);
+  });
+
+  it("keeps cards bound only to a searchable:false operation out of card@5", () => {
+    expect(rankableCards(["lumenloop_get_categories", "lumenloop_get_project"], SAMPLE_ENTRIES)).toEqual([
+      "lumenloop_get_project",
+    ]);
   });
 });
 
@@ -88,6 +102,17 @@ describe("committed routing corpus card bindings", () => {
     expect(
       searchableEntries.filter((e) => cardMatches("scout_skill_detail", e)).map((e) => e.id),
     ).toEqual(["scout.getSkill"]);
+  });
+
+  it("resolves every retired V1 card alias to exactly one exposed Lumenloop operation", () => {
+    const operations = manifest.entries.filter((e) => e.kind === "operation");
+    for (const card of Object.keys(RETIRED_CARD_ALIASES)) {
+      const exact = operations.filter((e) => cardMatchesExact(card, e));
+      expect(exact.map((e) => e.service), card).toEqual(["lumenloop"]);
+      // A searchable target is rankable; a searchable:false target is graded by top-k only.
+      const binding = classifyCardBinding(card, manifest.entries);
+      expect(binding, card).toBe(exact[0].searchable === false ? "unsearchable" : "operation");
+    }
   });
 
   // Holdout exact-card binding is already enforced on every `eval:routing -- --gate` run in eval/run-routing.mjs.

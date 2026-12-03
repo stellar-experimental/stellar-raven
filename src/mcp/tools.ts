@@ -125,15 +125,15 @@ Compose in ONE script: independent calls in parallel, then follow-ups built from
 
 async () => {
   const [dir, docs] = await Promise.all([
-    lumenloop.search_directory({ query: "soroswap", limit: 3 }),
+    lumenloop.projects_search({ query: "soroswap", match: "words", limit: 3 }),
     stellarDocs.search_docs({ query: "AMM liquidity pool", hitsPerPage: 3 })
   ]);
-  const top = dir.ok ? dir.data.projects[0] : null;
-  const detail = top ? await lumenloop.get_project({ slug: top.slug, compact: true }) : null;
-  return { project: detail?.ok ? detail.data : null, docs: docs.ok ? docs.data.hits.map(h => h.url) : docs.error };
+  const top = dir.ok ? dir.data.items[0] : null;
+  const detail = top ? await lumenloop.projects_get({ project: top.slug }) : null;
+  return { project: detail?.ok ? detail.data.item : null, docs: docs.ok ? docs.data.hits.map(h => h.url) : docs.error };
 }
 
-Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.projects\`, never \`r.projects\`. Artifact reads resolve to the same envelope shape. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
+Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.items\`, never \`r.items\`. Artifact reads resolve to the same envelope shape. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
 
 Helpers:
 - \`codemode.describe(id)\`: full types for an operation or skill.
@@ -152,7 +152,7 @@ export const BASE_SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`se
 
 Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full types. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
 
-Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } }. error.kind is "error" or "soft-empty" (inconclusive, NOT evidence of absence). \`asOf\` is an upstream-stated date, or the observation time when \`asOfBasis\` is "observed". An ok \`caveat\` is "no-rows" or "unverified-match". A closed-world exact empty applies only there. For an open-world identity, history, or topic question, ok results with a \`caveat\`, or off-target or adjacent rows, ground nothing: make one broad pass. Use \`lumenloop.search_content_semantic\` for content, \`scout.searchResearch\` for history, \`lumenloop.find_av_passages\` for speech, and \`stellarDocs.search_docs\` for technical text. Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context.
+Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } }. error.kind is "error" or "soft-empty" (inconclusive, NOT evidence of absence). \`asOf\` is an upstream-stated date, or the observation time when \`asOfBasis\` is "observed". An ok \`caveat\` is "no-rows" or "unverified-match". A closed-world exact empty applies only there. For an open-world identity, history, or topic question, ok results with a \`caveat\`, or off-target or adjacent rows, ground nothing: make one broad pass. Use \`lumenloop.documents_search\` for content and speech, \`scout.searchResearch\` for history, and \`stellarDocs.search_docs\` for technical text. Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context.
 
 Evidence discipline: copy exact symbols, types, formulas, and identifiers from results. State visible source conflicts instead of choosing silently.
 

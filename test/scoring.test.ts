@@ -38,8 +38,8 @@ const QUERY_BATTERY = [
   "soroban contract storage",
   "list validators",
   "search projects",
-  "lumenloop.get_project",
-  "get_project",
+  "lumenloop.projects_get",
+  "projects_get",
   "stellar docs search",
   "transaction history for an address",
   "account trustlines",
@@ -155,16 +155,18 @@ describe("source-witnessed acronym rescue", () => {
     expect(scoreEntryWeighted(source, "domain name system anchor")).not.toBeNull();
   });
 
-  it("does not promote SAME as an acronym", () => {
-    const query = "send alpha model every lumenloop";
+  it("does not promote an uppercase English word (AFTER) as an acronym", () => {
+    const target = catalog.entries.find((e) => e.id === "lumenloop.projects_get")!;
+    expect(target.description).toMatch(/\bAFTER\b/);
+    const query = "alpha foxtrot tango echo rabbit lumenloop";
     const hits = searchCatalog(catalog, { query, limit: 5 });
-    expect(hits[0]?.id).not.toBe("lumenloop.list_documents");
-    expect(hits.some((hit) => hit.id === "lumenloop.list_documents" && hit.tier === "gated")).toBe(false);
+    expect(hits[0]?.id).not.toBe("lumenloop.projects_get");
+    expect(hits.some((hit) => hit.id === "lumenloop.projects_get" && hit.tier === "gated")).toBe(false);
   });
 
   it.each(["description", "name"])(
     "uses lowercase %s evidence from the whole catalog before service filters", (field) => {
-      const template = catalog.entries.find((e) => e.kind === "operation")!;
+      const template = catalog.entries.find((e) => e.kind === "operation" && e.searchable !== false)!;
       const source: typeof template = {
         ...template, id: "scout.lookup", service: "scout", description: "BRAVE registry",
         keywords: [], routingKeywords: [], routingPhrases: []

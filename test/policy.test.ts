@@ -30,7 +30,8 @@ function entry(id: string): CatalogEntry {
 describe("guard — arg validation (exposure is build-time, ADR-0003)", () => {
   it("the excluded write/paid ops do not exist in the manifest at all", () => {
     for (const id of [
-      "lumenloop.request_research",
+      "lumenloop.research_request",
+      "lumenloop.account_get",
       "scout.submitFeedback",
       "scout.submitPartnerListing",
       "scout.partnerAssistant"
@@ -40,21 +41,21 @@ describe("guard — arg validation (exposure is build-time, ADR-0003)", () => {
   });
 
   it("rejects invalid args before any call, with actionable issues", () => {
-    const r = guard(entry("lumenloop.search_directory"), { limit: 3 }); // missing query
+    const r = guard(entry("lumenloop.projects_get"), {}); // missing required project
     if (!r || r.ok) throw new Error("expected validation refusal");
     expect(r.error.kind).toBe("error");
     expect(r.error.message).toContain("no call was made");
-    expect(JSON.stringify(r.error.details)).toContain("query");
+    expect(JSON.stringify(r.error.details)).toContain("project");
   });
 
   it("passes valid args (returns null = proceed)", () => {
-    expect(guard(entry("lumenloop.search_directory"), { query: "soroswap" })).toBeNull();
+    expect(guard(entry("lumenloop.projects_search"), { query: "soroswap" })).toBeNull();
     expect(guard(entry("scout.getStatus"), undefined)).toBeNull();
   });
 
   it("rejects an unknown Lumenloop document sort before upstream traffic", () => {
-    const r = guard(entry("lumenloop.list_documents"), {
-      collection: "jobs",
+    const r = guard(entry("lumenloop.documents_search"), {
+      kinds: ["job_listing"],
       sort: "definitely_not_a_real_sort_key"
     });
     if (!r || r.ok) throw new Error("expected validation refusal");
@@ -65,7 +66,7 @@ describe("guard — arg validation (exposure is build-time, ADR-0003)", () => {
 });
 
 describe("validateArgs — the manifest schema dialect", () => {
-  const schema = entry("lumenloop.search_directory").inputSchema;
+  const schema = entry("lumenloop.projects_search").inputSchema;
 
   it("accepts conforming args", () => {
     expect(validateArgs(schema, { query: "x", limit: 5 })).toEqual([]);
@@ -75,7 +76,7 @@ describe("validateArgs — the manifest schema dialect", () => {
     const issues = validateArgs(schema, { query: 42, limit: 500, bogus: true });
     const text = JSON.stringify(issues);
     expect(text).toContain("expected string");
-    expect(text).toContain("<= 100");
+    expect(text).toContain("<= 50");
     expect(text).toContain("unknown argument");
   });
 
@@ -88,19 +89,9 @@ describe("validateArgs — the manifest schema dialect", () => {
   });
 
   it("accepts every documented Lumenloop document sort field", () => {
-    const schema = entry("lumenloop.list_documents").inputSchema;
-    for (const sort of [
-      "processed_at",
-      "publishing_date",
-      "created_at",
-      "domain",
-      "source",
-      "start_at",
-      "updated_at",
-      "last_seen_at",
-      "published_at"
-    ]) {
-      expect(validateArgs(schema, { collection: "jobs", sort })).toEqual([]);
+    const schema = entry("lumenloop.documents_search").inputSchema;
+    for (const sort of ["newest", "oldest", "published", "relevance"]) {
+      expect(validateArgs(schema, { kinds: ["job_listing"], sort })).toEqual([]);
     }
   });
 

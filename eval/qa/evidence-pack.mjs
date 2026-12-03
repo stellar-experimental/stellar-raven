@@ -1,8 +1,10 @@
 const EVIDENCE_PACK_MAX_CHARS = 12000;
-// p9 shows the claim fields of every record that one answer claim lists from a source array, and
-// measures that coverage on the final text. It keeps the p8 claim-word fallback, the p7 claim-support
-// spans, the audit-only omissions, the p6 A/V created_at exclusions, and the p5 evidence boundaries.
-export const PACK_VERSION = "p9";
+// p10 treats Lumenloop NG media records (`kind: "media"`, `match.passage.startOffset`) as A/V and
+// dates a NG document by its own `occurredAt`, never by Lumen Loop's `publishedAt` on A/V. It keeps
+// V1 A/V detection, so stored V1 transcripts build the same evidence, plus the p9 entity lists, the
+// p8 claim-word fallback, the p7 claim-support spans, the audit-only omissions, the p6 A/V
+// created_at exclusions, and the p5 evidence boundaries.
+export const PACK_VERSION = "p10";
 const MAX_CANONICAL_URLS = 8;
 const MAX_CITED_SOURCE_TITLES = 24;
 const MAX_CITED_SOURCE_FIELDS = 24;
@@ -381,10 +383,14 @@ function activeSupportedAvContainer(text, index) {
   return [...containers].reverse().find((key) => isSupportedAvCollection(key)) ?? "";
 }
 
+// NG documents_search/documents_get input that asks for recordings only: `kinds: ["media"]`.
+const NG_MEDIA_ONLY_INPUT = /["']?\bkinds["']?\s*:\s*\[\s*["']media["']\s*\]/;
+
 function entryIsAv(entry) {
   const tool = String(entry.tool ?? "");
   if (/__lumenloop_find_av_passages$/.test(tool)) return true;
   const rawInput = String(entry.input ?? "");
+  if (/__lumenloop_documents_(?:search|get)$/.test(tool) && NG_MEDIA_ONLY_INPUT.test(rawInput)) return true;
   let input = rawInput;
   try {
     const parsed = JSON.parse(rawInput);
@@ -395,8 +401,15 @@ function entryIsAv(entry) {
   const operations = [...new Set([...input.matchAll(/\blumenloop\.([a-z_]+)/g)].map((match) => match[1]))];
   if (operations.length !== 1) return false;
   if (operations[0] === "find_av_passages") return true;
+  if (["documents_search", "documents_get"].includes(operations[0])) return NG_MEDIA_ONLY_INPUT.test(input);
   return ["list_documents", "search_documents", "get_document"].includes(operations[0]) &&
     /collection\s*:\s*["'](?:av|videos)["']/i.test(input);
+}
+
+/** A Lumenloop NG recording: `kind: "media"`, or a transcript passage match (`match.passage.startOffset`). */
+function isNgMediaRecord(value) {
+  return cleanText(value?.kind).toLowerCase() === "media" ||
+    Number.isInteger(value?.match?.passage?.startOffset);
 }
 
 function isAvSource(value, path, entryAv = false) {
@@ -405,24 +418,31 @@ function isAvSource(value, path, entryAv = false) {
     isSupportedAvCollection(value?.type) ||
     isSupportedAvCollection(value?.kind) ||
     isSupportedAvPath(path) ||
-    "start_offset" in value;
+    "start_offset" in value ||
+    isNgMediaRecord(value);
 }
 
 function omitsAvDateField(value, key, avSource) {
-  return avSource && (
-    key === "created_at" ||
-    key === "dateField" ||
-    (key === "date" && value?.dateField === "created_at")
-  );
+  if (!avSource) return false;
+  if (key === "created_at" || key === "dateField" || (key === "date" && value?.dateField === "created_at")) {
+    return true;
+  }
+  // A NG document carries `occurredAt` (its own date). Its `publishedAt` is when Lumen Loop published
+  // the record, and its `date` falls back to that publication when `occurredAt` is null (ll-019).
+  if (value && typeof value === "object" && "occurredAt" in value) {
+    return key === "publishedAt" || (key === "date" && value.occurredAt == null);
+  }
+  return false;
 }
 
 function sourceDate(value, path, entryAv) {
   const avSource = isAvSource(value, path, entryAv);
-  const dateFromAvCreatedAt = avSource && value?.dateField === "created_at";
+  const kept = (key) => (omitsAvDateField(value, key, avSource) ? undefined : value?.[key]);
   return cleanText(
-    (dateFromAvCreatedAt ? undefined : value?.date) ??
+    value?.occurredAt ??
+      kept("date") ??
       value?.publishing_date ??
-      value?.publishedAt ??
+      kept("publishedAt") ??
       (avSource ? undefined : value?.created_at) ??
       value?.updated_at ??
       value?.lastCommitAt ??
@@ -660,7 +680,7 @@ function classifiedAvDateFieldAt(text, index, entryAv) {
 
 function classifiedAvDateFieldsInRange(text, start, end, entryAv) {
   const fields = [];
-  const dateFieldRe = /"(?:created_at|date)"\s*:\s*"(?:\\.|[^"\\])*"/g;
+  const dateFieldRe = /"(?:created_at|date|publishedAt)"\s*:\s*"(?:\\.|[^"\\])*"/g;
   let match;
   while ((match = dateFieldRe.exec(text)) && match.index < end) {
     const fieldEnd = match.index + match[0].length;

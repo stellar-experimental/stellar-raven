@@ -21,7 +21,7 @@ import { getCatalog } from "../src/catalog/load";
 
 /** The candidate block as it read before the guard, so a test can prove only the sentence was added. */
 const BLOCK_BEFORE_GUARD = (count: number) =>
-  `\n\n--- CANDIDATE EVIDENCE ---\nThis run used ${count} semantic, research, A/V, or fallback-directory call(s). These rows are candidates, not identity or absence proof: require an exact identity or canonical slug plus source and date, date current or mutable claims by observation time, discard adjacent matches, and keep any non-verification source-scoped. For a closed-world directory answer, inspect match_mode and report only that source's exact result.`;
+  `\n\n--- CANDIDATE EVIDENCE ---\n${count} call(s) returned candidate evidence. Inspect Lumenloop row match.via (meaning or like) and Scout matchMode where present. These rows are candidates, not identity or absence proof: require an exact identity or canonical slug plus source and date, date current or mutable claims by observation time, discard adjacent matches, and keep any non-verification source-scoped. For a closed-world directory answer, report only that source's exact result.`;
 
 describe("the guard sentence", () => {
   it("names the record rather than the party, and requires attribution for the rest", () => {
@@ -113,7 +113,7 @@ describe("the call ledger", () => {
   });
 
   it("counts the other directory and detail reads that never carry the candidate block", () => {
-    for (const op of ["scout.getRepoTrust", "lumenloop.get_project", "lumenloop.get_document"]) {
+    for (const op of ["scout.getRepoTrust", "lumenloop.projects_get", "lumenloop.documents_get", "lumenloop.knowledge_get"]) {
       expect(summarizeOperationLedger([ok(op)]).uncorroboratedEvidence, op).toBe(1);
     }
   });

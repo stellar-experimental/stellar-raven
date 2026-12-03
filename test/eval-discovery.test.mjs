@@ -26,10 +26,10 @@ describe("discovery measurement extensions", () => {
   });
 
   it("grades visibility across multiple searches without crediting final prose", () => {
-    const c = { expectedFamilies: ["lumenloop"], acceptableOps: ["lumenloop.search_directory"] };
+    const c = { expectedFamilies: ["lumenloop"], acceptableOps: ["lumenloop.projects_search"] };
     const grade = gradeVisibleSearches(c, [
       { hits: [{ id: "scout.searchProjects", service: "scout" }] },
-      { hits: [{ id: "lumenloop.search_directory", service: "lumenloop" }] }
+      { hits: [{ id: "lumenloop.projects_search", service: "lumenloop" }] }
     ]);
     expect(grade).toEqual({ familyHitAt3: true, usableOpAt5: true });
   });

@@ -350,7 +350,7 @@ A projected answer without that envelope can remain `indeterminate`.
 
 ## Judging rubric and score comparability
 
-The default answering model and the default judge model are both the Claude Code alias `sonnet`, so each takes the newest Sonnet. The rubric is `v2.11` and the evidence pack `p9`.
+The default answering model and the default judge model are both the Claude Code alias `sonnet`, so each takes the newest Sonnet. The rubric is `v2.11` and the evidence pack `p10`.
 The artifact records the exact IDs that ran (`meta.model`, `meta.judgeModel`) beside the aliases requested (`meta.requestedModel`, `meta.judgeRequestedModel`).
 Within a run, the first response pins the resolved ID for every later call of that role. A call that reports no resolved ID stops judging, or makes the answering rows non-comparable.
 A resumed or re-judged file keeps the judge it recorded; an explicit different `--judge-model` is refused or labeled non-identical, as before.
@@ -379,9 +379,9 @@ Other conditions in the same must-avoid item, such as operator verification, bin
 Concrete wrong content inside the list still fires, such as a category called empty when the golden names live members.
 For non-stable cases, the bounded evidence pack supports sourced changes from the golden snapshot.
 Pack absence does not prove source absence.
-The pack omits detected A/V `created_at` values and preserves source-basis boundaries.
+The pack omits detected A/V `created_at` values, recognizes Lumenloop NG `kind: "media"` transcript hits (preferring `occurredAt` over `publishedAt` and quoting `match.passage`), and preserves source-basis boundaries.
 
-### Claim support in pack `p9`
+### Claim support in pack `p10`
 
 `claimSupport` shows execute-result text for candidate claims within the 12,000-character budget (stable rows still receive no pack). Anchors derive strictly from the candidate answer and saved execute results—never from judge verdicts—covering quoted/exact/phrase anchors, claim-word fallback sentences (with differing related statements kept neutrally), and `role=entity-list` units for multi-record claims.
 

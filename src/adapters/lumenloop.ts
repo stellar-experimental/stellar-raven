@@ -1,20 +1,15 @@
-/**
- * Lumenloop adapter: host-side `POST /v1/tools/{name}` with Bearer auth (ARCHITECTURE.md).
- * `meta.format === "text"` maps to `soft-empty` (advisory, not evidence); `"json"` and `"blocks"`
- * pass through normalized per tool (`lumenloop-shape.ts`). Timeout aborts are detected from
- * `signal.aborted`, never from the thrown error.
- */
+/** Host-side authenticated reads of the public Lumenloop capability plane. */
 import type { CatalogEntry } from "../catalog/types.ts";
 import {
   errResult,
-  okResult,
+  lumenloopObservation,
   caughtResult,
   OPERATION_BUDGET_MS,
   type AdapterEnv,
   type AdapterResult,
   type FetchLike
 } from "./types.ts";
-import { normalizeLumenloopOutput } from "./lumenloop-shape.ts";
+import { extractLumenloopNotice, normalizeLumenloopOutput } from "./lumenloop-shape.ts";
 
 const SERVICE = "lumenloop";
 const DEFAULT_LUMENLOOP_BASE = "https://api.lumenloop.com";
@@ -76,14 +71,28 @@ function timeoutResult(): AdapterResult {
 }
 
 type LumenloopEnvelope = {
-  success?: boolean;
+  success?: unknown;
   data?: unknown;
-  error?: string | null;
-  code?: string;
-  details?: unknown;
-  hint?: string;
-  meta?: { tool?: string; format?: string };
+  code?: unknown;
+  reason?: unknown;
+  retry?: unknown;
+  retryAfter?: unknown;
+  field?: unknown;
+  meta?: { untrusted?: unknown };
 };
+
+function machineLabel(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 64 && /^[A-Za-z][A-Za-z0-9_-]*$/u.test(value);
+}
+
+function untrustedPaths(paths: unknown): readonly string[] {
+  // Never keep a partial list. A lost or unrecognizable label covers the whole payload.
+  if (!Array.isArray(paths) || paths.length > 64) return ["."];
+  const pathPattern = /^(?:\.(?:[A-Za-z0-9_*-]+)(?:\[(?:\d+|\*)?\])*)+$/u;
+  return paths.every((path) =>
+    typeof path === "string" && path.length <= 128 && (path === "." || pathPattern.test(path))
+  ) ? paths : ["."];
+}
 
 export async function callLumenloop(
   entry: CatalogEntry,
@@ -146,7 +155,16 @@ export async function callLumenloop(
       });
     }
 
-    let body: LumenloopEnvelope;
+    if (res.status === 202) {
+      return errResult({
+        service: SERVICE,
+        kind: "error",
+        message: "lumenloop returned an asynchronous response to a public read",
+        status: res.status
+      });
+    }
+
+    let body: LumenloopEnvelope | null;
     try {
       body = (await res.json()) as LumenloopEnvelope;
     } catch {
@@ -160,36 +178,29 @@ export async function callLumenloop(
       });
     }
 
-    if (!res.ok || body.success === false) {
+    if (!res.ok || body?.success !== true || body.data == null) {
+      const { code, reason, retry, retryAfter, field } = body ?? {};
       return errResult({
         service: SERVICE,
         kind: "error",
-        message: body.error ?? `lumenloop tool call failed (HTTP ${res.status})`,
+        message: `lumenloop tool call failed (HTTP ${res.status})`,
         status: res.status,
-        ...(body.code ? { code: body.code } : {}),
-        ...(body.hint ? { hint: body.hint } : {}),
-        ...(body.details !== undefined ? { details: body.details } : {})
+        ...(machineLabel(code) ? { code } : {}),
+        ...(machineLabel(reason) ? { reason } : {}),
+        ...(retry === "never" || retry === "after_fix" || retry === "later" ? { retry } : {}),
+        ...(typeof retryAfter === "number" && Number.isSafeInteger(retryAfter) && retryAfter >= 0 ? { retryAfter } : {}),
+        ...(typeof field === "string" && field.length <= 128 && /^[A-Za-z_][A-Za-z0-9_.[\]-]*$/u.test(field) ? { field } : {})
       });
     }
 
-    const format = body.meta?.format ?? "json";
-
-    // Upstream `meta.format: "text"` is guidance under success:true, not evidence.
-    if (format === "text") {
-      const data = body.data as { text?: unknown } | null;
-      const text = typeof data?.text === "string" ? data.text : JSON.stringify(body.data);
-      return errResult({
-        service: SERVICE,
-        kind: "soft-empty",
-        message: text,
-        status: res.status,
-        hint:
-          "This lane is inconclusive. For an open-world topic, identity, or history question, make one broader Lumenloop pass with search_content_semantic; use search_directory only to resolve a project slug, and validate semantic rows against exact identity, source, and date before attribution."
-      });
-    }
-
-    // Consume upstream meta.format here; both "json" and "blocks" are evidence.
-    return okResult(normalizeLumenloopOutput(entry.id, body.data));
+    return {
+      ok: true,
+      data: normalizeLumenloopOutput(entry.id, body.data),
+      [lumenloopObservation]: {
+        untrustedPaths: untrustedPaths(body.meta?.untrusted),
+        wordsOnlyFallback: extractLumenloopNotice(body.data)?.code === "words_only"
+      }
+    };
   } catch (e) {
     return signal.aborted ? timeoutResult() : caughtResult(SERVICE, e);
   }

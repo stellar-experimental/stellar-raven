@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, resolve, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { aggregate, cardMatchesExact, gradeCase, tableRows } from "./lib/grade.mjs";
+import { aggregate, cardMatchesExact, gradeCase, rankableCards, tableRows } from "./lib/grade.mjs";
 import { overlayExpectedAnyById, unionExpectedAny } from "./lib/labels.mjs";
 import { confirmationOnlyFor, consoleValue, tagRows } from "./lib/confirmation-only.mjs";
 import { gateEvidenceFailures } from "./lib/gate-evidence.mjs";
@@ -142,7 +142,8 @@ async function main() {
     const overlayAny = expectedAnyById.get(c.id);
     const expectedAny = unionExpectedAny(c.expected_service, c.expected_any, overlayAny);
     const hits = searchCatalog(catalog, { query: c.question, limit: 5 });
-    const grade = gradeCase(hits, c.expected_service, c.expected_cards, expectedAny);
+    // A card bound only to an exposed `searchable: false` operation cannot rank, so card@5 skips it.
+    const grade = gradeCase(hits, c.expected_service, rankableCards(c.expected_cards, catalog.entries), expectedAny);
     return {
       id: c.id,
       expected_service: c.expected_service,

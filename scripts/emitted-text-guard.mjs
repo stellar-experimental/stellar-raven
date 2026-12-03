@@ -1,7 +1,7 @@
 /**
  * Allowlist-free ADR-0003 emitted-text guard shared across catalog, super-spec, and
  * demo emitters (backed by scripts/exposure.mjs).
- * Rejects excluded Lumenloop/Scout op names, raw excluded Scout paths, and retired-skill refs.
+ * Rejects excluded Lumenloop/Scout op names and paths, and retired-skill refs.
  * Full `service.op` allowlist checking stays in scripts/build-catalog.mjs (`assertNoNonExposedRefs`).
  */
 import {
@@ -17,13 +17,11 @@ const SCOUT_NAME_SPELLINGS = [...NON_EXPOSED_SCOUT_OP_NAMES].flatMap((name) => [
   name, name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()
 ]);
 const EXCLUDED_SCOUT_NAME_RE = new RegExp(`\\b(?:${SCOUT_NAME_SPELLINGS.join("|")})\\b`, "i");
-const EXCLUDED_LUMENLOOP_RE = new RegExp(`\\b(?:${[...EXCLUDED_LUMENLOOP_OPS].join("|")})\\b`, "i");
-// Service-qualified form ("lumenloop.request_research") — same dotted-token
-// shape build-catalog.mjs's callableRe matches, narrowed to the excluded
-// lumenloop op names only (no opIds allowlist available here).
-const EXCLUDED_LUMENLOOP_QUALIFIED_RE = new RegExp(
-  `(?<![.\\w])lumenloop\\.(?:${[...EXCLUDED_LUMENLOOP_OPS].join("|")})\\b`, "i"
+const EXCLUDED_LUMENLOOP_NAMES = [...EXCLUDED_LUMENLOOP_OPS].join("|");
+const EXCLUDED_LUMENLOOP_REFERENCE_RE = new RegExp(
+  `(?:\\blumenloop\\.|(?:/api)?/v1/tools/)(?:${EXCLUDED_LUMENLOOP_NAMES})\\b`, "i"
 );
+const EXCLUDED_LUMENLOOP_RE = new RegExp(`\\b(?:${EXCLUDED_LUMENLOOP_NAMES})\\b`, "i");
 
 /**
  * Throw with a precise message naming the offending reference and `label`
@@ -37,11 +35,11 @@ export function assertNoNonExposedRefsInText(text, label) {
         `(${scoutNameMatch[0]}) — scrub or rewrite the source text in scripts/description-notes.mjs.`
     );
   }
-  const qualifiedMatch = text.match(EXCLUDED_LUMENLOOP_QUALIFIED_RE);
-  if (qualifiedMatch) {
+  const referenceMatch = text.match(EXCLUDED_LUMENLOOP_REFERENCE_RE);
+  if (referenceMatch) {
     throw new Error(
       `ADR-0003 leak: ${label} emits a reference to non-exposed operation ` +
-        `"${qualifiedMatch[0]}" — scrub or rewrite the source text (scripts/description-notes.mjs / ` +
+        `"${referenceMatch[0]}" — scrub or rewrite the source text (scripts/description-notes.mjs / ` +
         `scripts/exposure.mjs).`
     );
   }

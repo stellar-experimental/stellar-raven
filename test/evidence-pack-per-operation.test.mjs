@@ -144,7 +144,7 @@ describe("QA transcript evidence pack", () => {
   });
 
   it("uses a new pack version for changed evidence selection", () => {
-    expect(PACK_VERSION).toBe("p9");
+    expect(PACK_VERSION).toBe("p10");
   });
 
   it("admits direct manifest-operation results but still ignores top-level search metadata", () => {
@@ -402,6 +402,90 @@ describe("QA transcript evidence pack", () => {
 
     expect(pack).not.toContain("2026-05-05T00:00:00Z");
     expect(pack).toContain('title="Composed research source" date="2026-05-04T00:00:00Z"');
+  });
+
+  it("dates NG documents by occurredAt and omits Lumen Loop publication dates on NG media", () => {
+    const result = JSON.stringify({
+      documents: [
+        {
+          id: "doc-media-dated",
+          kind: "media",
+          title: "Dated NG recording",
+          summary: "A recorded workshop.",
+          date: "2024-11-12T00:00:00Z",
+          occurredAt: "2024-11-12T00:00:00Z",
+          publishedAt: "2026-04-02T23:21:21.744Z",
+          match: { via: "meaning", passage: { startOffset: 24300 } }
+        },
+        {
+          id: "doc-media-undated",
+          kind: "media",
+          title: "Undated NG recording",
+          summary: "A recording without its own date.",
+          date: "2026-04-28T05:25:34.817Z",
+          occurredAt: null,
+          publishedAt: "2026-04-28T05:25:34.817Z"
+        },
+        {
+          id: "doc-passage-only",
+          title: "Passage-only NG row",
+          summary: "A row known as a recording only by its passage match.",
+          occurredAt: "2023-10-31T00:00:00Z",
+          publishedAt: "2026-04-29T08:50:01.168Z",
+          match: { via: "meaning", passage: { startOffset: 120 } }
+        },
+        {
+          id: "doc-article",
+          kind: "article",
+          title: "NG article",
+          summary: "An article written later than its subject.",
+          occurredAt: "2025-11-05T00:00:00Z",
+          publishedAt: "2025-11-06T00:00:00Z"
+        }
+      ],
+      total: 4
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      candidateAnswer: "Dated NG recording, Undated NG recording, Passage-only NG row, and NG article.",
+      transcript: [{
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({ code: 'async () => lumenloop.documents_search({ query: "workshop", match: "meaning" })' }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }]
+    });
+
+    const sourceLine = (title) => pack.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes(`title="${title}"`));
+    expect(sourceLine("Dated NG recording")).toContain('date="2024-11-12T00:00:00Z"');
+    expect(sourceLine("Undated NG recording")).not.toContain(" date=");
+    expect(sourceLine("Passage-only NG row")).toContain('date="2023-10-31T00:00:00Z"');
+    // A NG article prefers its own occurredAt to Lumen Loop's publishedAt and keeps both fields.
+    expect(sourceLine("NG article")).toContain('date="2025-11-05T00:00:00Z"');
+    expect(pack).toContain("2025-11-06T00:00:00Z");
+    for (const date of ["2026-04-02T23:21:21.744Z", "2026-04-28T05:25:34.817Z", "2026-04-29T08:50:01.168Z"]) {
+      expect(pack).not.toContain(date);
+    }
+  });
+
+  it("classifies a media-only NG documents_search entry as A/V", () => {
+    const result = JSON.stringify({
+      documents: [{ id: "doc-entry-av", title: "Media-only NG row", summary: "A recording.", publishedAt: "2026-06-18T18:18:47.672Z", occurredAt: null }]
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      candidateAnswer: "Media-only NG row 2026-06-18T18:18:47.672Z",
+      transcript: [{
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({ code: 'async () => lumenloop.documents_search({ kinds: ["media"], query: "passkeys" })' }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }]
+    });
+
+    expect(pack).not.toContain("2026-06-18T18:18:47.672Z");
   });
 
   it("keeps parsed and visible-text fact collection for a valid result", () => {

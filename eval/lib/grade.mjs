@@ -33,9 +33,43 @@ export function splitCard(token) {
   return { service: null, op: t };
 }
 
-/** Exact card-id match after applying the repository's card-prefix mapping. */
+/**
+ * Closed, reviewed V1 -> NG card alias table for retired Lumenloop operations (ADR-0013). Corpus
+ * labels under the read-only `eval/corpus/` keep their V1 names; grading resolves them here so
+ * each label binds to the NG operation that replaced it. Keys and values are canonical tokens.
+ * A V1 card absent from this table stays unbound and fails `findUnboundRoutingCards`, so a
+ * dropped operation (`list_research`, `get_related_projects`) can never bind by accident.
+ * Two targets, `documents_get` and `terms_list`, are exposed but `searchable: false`; see
+ * `classifyCardBinding` and `rankableCards` for how such a card is graded.
+ */
+export const RETIRED_CARD_ALIASES = Object.freeze({
+  lumenloop_search_directory: "lumenloop_projects_search",
+  lumenloop_find_similar_projects_semantic: "lumenloop_projects_search",
+  lumenloop_get_project: "lumenloop_projects_get",
+  lumenloop_search_content_semantic: "lumenloop_documents_search",
+  lumenloop_find_content_about_project: "lumenloop_documents_search",
+  lumenloop_find_content_by_entity: "lumenloop_documents_search",
+  lumenloop_find_av_passages: "lumenloop_documents_search",
+  lumenloop_list_documents: "lumenloop_documents_search",
+  lumenloop_search_documents: "lumenloop_documents_search",
+  lumenloop_get_document: "lumenloop_documents_get",
+  lumenloop_get_scf_submissions: "lumenloop_funding_search",
+  lumenloop_find_similar_scf_submissions: "lumenloop_funding_search",
+  lumenloop_get_categories: "lumenloop_terms_list",
+  lumenloop_get_regions: "lumenloop_terms_list",
+  lumenloop_get_tags_vocabulary: "lumenloop_terms_list",
+  lumenloop_get_project_tags_vocabulary: "lumenloop_terms_list",
+});
+
+/** Resolve a card label through `RETIRED_CARD_ALIASES`; returns a canonical token. */
+export function resolveCardAlias(card) {
+  const t = canonToken(card);
+  return Object.hasOwn(RETIRED_CARD_ALIASES, t) ? RETIRED_CARD_ALIASES[t] : t;
+}
+
+/** Exact card-id match after applying the retired-card aliases and the card-prefix mapping. */
 export function cardMatchesExact(expectedCard, hit) {
-  const expected = splitCard(expectedCard);
+  const expected = splitCard(resolveCardAlias(expectedCard));
   if (!expected.service || canonToken(expected.service) !== canonToken(hit.service)) return false;
   if (hit.service === "skills") {
     return expected.op === canonToken(hit.id.split("#", 1)[0].split(".").at(-1));
@@ -50,8 +84,8 @@ export function cardMatchesExact(expectedCard, hit) {
 
 /**
  * Tolerant card match between an expected card label (raven-next naming, e.g.
- * "lumenloop_search_directory") and a catalog hit (id "lumenloop.search_directory",
- * service "lumenloop"). Rules, documented:
+ * "scout_projects") and a catalog hit (id "scout.searchProjects", service "scout"). A retired
+ * label first resolves through `RETIRED_CARD_ALIASES`. Rules, documented:
  *   1. Full canonical equality (separators unified, case-insensitive).
  *   2. Same service (expected card's prefix vs. hit.service) AND op names equal.
  *   3. Same service AND one op name contains the other, when the shorter op is
@@ -61,7 +95,8 @@ export function cardMatchesExact(expectedCard, hit) {
  *      `get<noun>` operation by name (e.g. `scout_hackathon_detail` ->
  *      `scout.getHackathon`, `scout_skill_detail` -> `scout.getSkill`).
  */
-export function cardMatches(expectedCard, hit) {
+export function cardMatches(card, hit) {
+  const expectedCard = resolveCardAlias(card);
   if (cardMatchesExact(expectedCard, hit)) return true;
   const exp = canonToken(expectedCard);
   const hitCanon = canonToken(hit.id);
@@ -104,26 +139,50 @@ function searchableEntriesOf(entries) {
   return entries.filter((e) => e.searchable !== false && e.kind !== "skill-section");
 }
 
-function classifyCardBindingInSearchable(card, searchable) {
+/** Exposed operations that search never returns (`searchable: false`, ADR-0013). */
+function unsearchableOperationsOf(entries) {
+  return entries.filter((e) => e.searchable === false && e.kind === "operation");
+}
+
+function classifyCardBindingIn(card, searchable, unsearchable) {
   if (isExternalServiceCard(card)) return "external";
-  const { service } = splitCard(card);
+  const { service } = splitCard(resolveCardAlias(card));
   if (!service) return null;
   if (isServiceLevelCard(card)) {
     const svcCanon = canonToken(service);
     return searchable.some((e) => canonToken(e.service) === svcCanon) ? "service" : null;
   }
-  return searchable.some((e) => cardMatches(card, e)) ? "operation" : null;
+  if (searchable.some((e) => cardMatches(card, e))) return "operation";
+  // Only a reviewed retired-card alias may bind to a searchable:false operation; any other card
+  // naming a hidden operation stays unbound so its author has to notice.
+  if (!Object.hasOwn(RETIRED_CARD_ALIASES, canonToken(card))) return null;
+  return unsearchable.some((e) => cardMatchesExact(card, e)) ? "unsearchable" : null;
 }
 
 /**
- * Classify how a routing card binds to searchable catalog entries:
- *   - "external"  — documented general-web prefix outside this catalog (`perplexity_*`, `parallel_*`)
- *   - "service"   — `<service>_mcp` card whose service exists among searchable entries
- *   - "operation" — matches at least one searchable non-section entry via `cardMatches`
- *   - null        — unbound (unknown prefix, missing service, or zero matching operations)
+ * Classify how a routing card binds to catalog entries:
+ *   - "external"     — documented general-web prefix outside this catalog (`perplexity_*`, `parallel_*`)
+ *   - "service"      — `<service>_mcp` card whose service exists among searchable entries
+ *   - "operation"    — matches at least one searchable non-section entry via `cardMatches`
+ *   - "unsearchable" — a `RETIRED_CARD_ALIASES` card whose target is an exposed
+ *                      `searchable: false` operation; it binds the case to the catalog but
+ *                      search can never rank it
+ *   - null           — unbound (unknown prefix, missing service, or zero matching operations)
  */
 export function classifyCardBinding(card, entries) {
-  return classifyCardBindingInSearchable(card, searchableEntriesOf(entries));
+  return classifyCardBindingIn(card, searchableEntriesOf(entries), unsearchableOperationsOf(entries));
+}
+
+/**
+ * The expected cards that a top-k search rank can grade: drops retired-alias cards bound only to
+ * an exposed `searchable: false` operation. Such a card can never appear in a search page, so it is outside
+ * the card@5 metric for the same reason a service-level card is. The case still counts in top-k.
+ */
+export function rankableCards(cards, entries) {
+  if (!Array.isArray(cards)) return cards;
+  const searchable = searchableEntriesOf(entries);
+  const unsearchable = unsearchableOperationsOf(entries);
+  return cards.filter((card) => classifyCardBindingIn(card, searchable, unsearchable) !== "unsearchable");
 }
 
 /**
@@ -133,6 +192,7 @@ export function classifyCardBinding(card, entries) {
  */
 export function findUnboundRoutingCards(cases, entries, { lane = "routing" } = {}) {
   const searchable = searchableEntriesOf(entries);
+  const unsearchable = unsearchableOperationsOf(entries);
   const failures = [];
   cases.forEach((c, caseIndex) => {
     if (!Array.isArray(c.expected_cards) || c.expected_cards.length === 0) {
@@ -141,10 +201,10 @@ export function findUnboundRoutingCards(cases, entries, { lane = "routing" } = {
     }
     let hasCatalogBinding = false;
     c.expected_cards.forEach((card, cardIndex) => {
-      const binding = classifyCardBindingInSearchable(card, searchable);
+      const binding = classifyCardBindingIn(card, searchable, unsearchable);
       if (binding === null) {
         failures.push({ lane, caseIndex, cardIndex, reason: "unbound" });
-      } else if (binding === "service" || binding === "operation") {
+      } else if (binding === "service" || binding === "operation" || binding === "unsearchable") {
         hasCatalogBinding = true;
       }
     });

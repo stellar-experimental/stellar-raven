@@ -11,7 +11,19 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { GATE_EVIDENCE_INPUTS, REBASELINE_POINTER } from "./lib/gate-evidence.mjs";
-import { aggregate, cardMatches, cardMatchesExact, canonToken, gradeCase, isServiceLevelCard, tableRows } from "./lib/grade.mjs";
+import {
+  RETIRED_CARD_ALIASES,
+  aggregate,
+  cardMatches,
+  cardMatchesExact,
+  canonToken,
+  classifyCardBinding,
+  gradeCase,
+  isServiceLevelCard,
+  rankableCards,
+  resolveCardAlias,
+  tableRows,
+} from "./lib/grade.mjs";
 import {
   deriveExpectedAny,
   frontmatterRouting,
@@ -24,7 +36,7 @@ import {
 const E = {
   scoutProjects: { id: "scout.list_projects", service: "scout", kind: "operation", score: 0, description: "" },
   docsSearch: { id: "stellarDocs.search_docs", service: "stellarDocs", kind: "operation", score: 0, description: "" },
-  llDirectory: { id: "lumenloop.search_directory", service: "lumenloop", kind: "operation", score: 0, description: "" },
+  llDirectory: { id: "lumenloop.projects_search", service: "lumenloop", kind: "operation", score: 0, description: "" },
   skillContracts: { id: "skills.stellar-dev.smart-contracts", service: "skills", kind: "skill", score: 0, description: "" },
   skillContractsSection: { id: "skills.stellar-dev.smart-contracts#storage", service: "skills", kind: "skill-section", score: 0, description: "" },
   skillDossier: { id: "skills.lumenloop.stellar-project-dossier", service: "skills", kind: "skill", score: 0, description: "" },
@@ -87,7 +99,45 @@ check("canonToken unifies separators + case", () => {
   assert.equal(canonToken("Lumenloop.Search-Directory"), "lumenloop_search_directory");
 });
 check("cardMatches: exact canonical id match", () => {
+  assert.equal(cardMatches("lumenloop_projects_search", E.llDirectory), true);
+  assert.equal(cardMatches("lumenloop.projects_search", E.llDirectory), true);
+});
+check("retired V1 Lumenloop cards resolve through the closed alias table (ADR-0013)", () => {
+  assert.equal(resolveCardAlias("Lumenloop.Search-Directory"), "lumenloop_projects_search");
+  assert.equal(resolveCardAlias("lumenloop_get_document"), "lumenloop_documents_get");
+  assert.equal(resolveCardAlias("scout_projects"), "scout_projects"); // non-aliased cards pass through
+  assert.equal(cardMatchesExact("lumenloop_search_directory", E.llDirectory), true);
+  assert.equal(cardMatchesExact("lumenloop_find_similar_projects_semantic", E.llDirectory), true);
   assert.equal(cardMatches("lumenloop_search_directory", E.llDirectory), true);
+  // dropped V1 operations have no alias and bind to nothing
+  assert.equal(Object.hasOwn(RETIRED_CARD_ALIASES, "lumenloop_list_research"), false);
+  assert.equal(Object.hasOwn(RETIRED_CARD_ALIASES, "lumenloop_get_related_projects"), false);
+  // the table only renames within lumenloop
+  for (const [from, to] of Object.entries(RETIRED_CARD_ALIASES)) {
+    assert.ok(from.startsWith("lumenloop_") && to.startsWith("lumenloop_"), `${from} -> ${to}`);
+    assert.equal(canonToken(from), from);
+    assert.equal(Object.hasOwn(RETIRED_CARD_ALIASES, to), false, `${to} is itself aliased`);
+  }
+});
+check("a card aliased to an exposed searchable:false operation binds but is not card-graded", () => {
+  const entries = [
+    E.llDirectory,
+    { id: "lumenloop.documents_get", service: "lumenloop", kind: "operation", searchable: false },
+    { id: "lumenloop.terms_list", service: "lumenloop", kind: "operation", searchable: false },
+  ];
+  assert.equal(classifyCardBinding("lumenloop_get_document", entries), "unsearchable");
+  assert.equal(classifyCardBinding("lumenloop_get_regions", entries), "unsearchable");
+  assert.equal(classifyCardBinding("lumenloop_search_directory", entries), "operation");
+  assert.equal(classifyCardBinding("lumenloop_list_research", entries), null);
+  // a fresh card naming a hidden operation directly is not a reviewed alias: it stays unbound
+  assert.equal(classifyCardBinding("lumenloop_documents_get", entries), null);
+  assert.deepEqual(
+    rankableCards(["lumenloop_get_regions", "lumenloop_search_directory", "stellar_docs_mcp"], entries),
+    ["lumenloop_search_directory", "stellar_docs_mcp"],
+  );
+  assert.equal(rankableCards(undefined, entries), undefined);
+  const g = gradeCase(rank(E.llDirectory), "lumenloop", rankableCards(["lumenloop_get_categories"], entries));
+  assert.deepEqual(g, { top1: true, top3: true, top5: true, cardHit5: null });
 });
 check("cardMatchesExact: uses mapped service + exact operation only", () => {
   assert.equal(cardMatchesExact("stellar_docs_search_docs", E.docsSearch), true);
@@ -224,7 +274,7 @@ check("isServiceLevelCard: <service>_mcp cards are service-level, operation card
   assert.equal(isServiceLevelCard("stellar_docs_mcp"), true);
   assert.equal(isServiceLevelCard("scout_mcp"), true); // same family, any known service prefix
   assert.equal(isServiceLevelCard("scout_research"), false);
-  assert.equal(isServiceLevelCard("lumenloop_search_directory"), false);
+  assert.equal(isServiceLevelCard("lumenloop_projects_search"), false);
   // a skill whose terminal name merely contains "mcp" is an operation-level card
   assert.equal(isServiceLevelCard("skills_lumenloop_mcp_connect"), false);
 });

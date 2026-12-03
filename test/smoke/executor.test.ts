@@ -60,7 +60,7 @@ function occurrences(text: string, needle: string): number {
 }
 
 const BIG_SECRET_RESULT_CODE = `async () => {
-  const refused = await lumenloop.search_directory({ limit: 2 });
+  const refused = await lumenloop.projects_get({});
   return {
     sourceUrl: "https://user:pass@example.test/path?secret=1#frag",
     refused,
@@ -142,7 +142,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(outcome.result).toContain("--- SOURCE BASIS ---");
     expect(outcome.result).not.toContain("--- TRUNCATED ---");
     expect(outcome.result).toContain("artifact: id=");
-    expect(outcome.result).toContain("lumenloop.search_directory=error/");
+    expect(outcome.result).toContain("lumenloop.projects_get=error/");
     expect(outcome.result).toContain("https://example.test/path");
     expect(outcome.sourceBasis?.artifact?.state).toBe("available");
     expect(outcome.sourceBasis?.shape).toMatchObject({ kind: "object", totalKeys: 3 });
@@ -335,22 +335,19 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
   it("keeps concurrent executes isolated across owners and operation ledgers on the cached runner", async () => {
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      if (url.pathname.endsWith("/search_directory")) {
+      if (url.pathname.endsWith("/projects_search")) {
         await new Promise((resolve) => setTimeout(resolve, 25));
         return Response.json({
           success: true,
-          data: { count: 1, projects: [{ slug: "alpha" }], match_mode: "semantic" },
-          error: null,
-          meta: { tool: "search_directory", format: "json" }
+          data: { total: 1, items: [{ slug: "alpha", match: { via: "meaning" } }] },
+          meta: { untrusted: [".items[].slug"] }
         });
       }
-      if (url.pathname.endsWith("/get_categories")) {
+      if (url.pathname.endsWith("/terms_list")) {
         await new Promise((resolve) => setTimeout(resolve, 5));
         return Response.json({
           success: true,
-          data: { categories: ["payments"] },
-          error: null,
-          meta: { tool: "get_categories", format: "json" }
+          data: { vocabulary: "categories", items: [{ value: "payments" }], total: 1 }
         });
       }
       return Response.json({ success: false, error: `unexpected ${url.pathname}` }, { status: 500 });
@@ -360,11 +357,11 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     const ownerB = uniqueOwner("concurrent-b");
     const [a, b] = await Promise.all([
       run(`async () => {
-        const r = await lumenloop.search_directory({ query: "alpha" });
+        const r = await lumenloop.projects_search({ query: "alpha" });
         return { label: "a", ok: r.ok, rows: Array.from({ length: 1800 }, (_, i) => ({ i, pad: "a".repeat(40) })) };
       }`, { artifactOwner: ownerA }),
       run(`async () => {
-        const r = await lumenloop.get_categories({});
+        const r = await lumenloop.terms_list({ vocabulary: "categories" });
         return { label: "b", ok: r.ok, rows: Array.from({ length: 1800 }, (_, i) => ({ i, pad: "b".repeat(40) })) };
       }`, { artifactOwner: ownerB })
     ]);
@@ -373,8 +370,8 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(b.ok).toBe(true);
     if (!a.ok) throw new Error(a.error);
     if (!b.ok) throw new Error(b.error);
-    expect(a.sourceBasis?.calls.map((call) => call.op)).toEqual(["lumenloop.search_directory"]);
-    expect(b.sourceBasis?.calls.map((call) => call.op)).toEqual(["lumenloop.get_categories"]);
+    expect(a.sourceBasis?.calls.map((call) => call.op)).toEqual(["lumenloop.projects_search"]);
+    expect(b.sourceBasis?.calls.map((call) => call.op)).toEqual(["lumenloop.terms_list"]);
     expect(a.operationSummary?.candidateEvidence).toBe(1);
     expect(b.operationSummary?.candidateEvidence).toBeUndefined();
 
@@ -389,10 +386,10 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
     const metaA = (await env.ARTIFACTS.head(keysA[0]!))?.customMetadata;
     const metaB = (await env.ARTIFACTS.head(keysB[0]!))?.customMetadata;
-    expect(metaA?.opLedger).toContain("lumenloop.search_directory");
-    expect(metaA?.opLedger).not.toContain("lumenloop.get_categories");
-    expect(metaB?.opLedger).toContain("lumenloop.get_categories");
-    expect(metaB?.opLedger).not.toContain("lumenloop.search_directory");
+    expect(metaA?.opLedger).toContain("lumenloop.projects_search");
+    expect(metaA?.opLedger).not.toContain("lumenloop.terms_list");
+    expect(metaB?.opLedger).toContain("lumenloop.terms_list");
+    expect(metaB?.opLedger).not.toContain("lumenloop.projects_search");
   });
 
   it("classifies successful Scout repo searches as prior-art evidence", async () => {
@@ -491,18 +488,17 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
   it("appends the observation time and candidate marker to a compact ok result", async () => {
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.pathname).toBe("/v1/tools/search_content_semantic");
+      expect(url.pathname).toBe("/v1/tools/documents_search");
       return Response.json({
         success: true,
-        data: { articles: [{ title: "A grounded result" }] },
-        error: null,
-        meta: { tool: "search_content_semantic", format: "json" }
+        data: { documents: [{ id: "doc-1", title: "A grounded result", match: { via: "meaning" } }], total: 1 },
+        meta: { untrusted: [".documents[].title"] }
       });
     });
 
     const outcome = await run(`async () => {
-      const r = await lumenloop.search_content_semantic({ query: "grounded", limit: 1 });
-      return r.ok ? r.data.items.map((item) => item.title) : [];
+      const r = await lumenloop.documents_search({ query: "grounded", match: "meaning", limit: 1 });
+      return r.ok ? r.data.documents.map((doc) => doc.title) : [];
     }`);
 
     if (!outcome.ok) throw new Error(outcome.error);
@@ -510,7 +506,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(outcome.truncated).toBe(false);
     expect(outcome.result.startsWith(`["A grounded result"]\n${SOURCE_METADATA_MARKER}\n`)).toBe(true);
     expect(outcome.result).toContain(
-      "calls: lumenloop.search_content_semantic=ok/"
+      "calls: lumenloop.documents_search=ok/"
     );
     expect(outcome.result).toContain("[caveat: unverified-match] (totals ok=1 (1 with caveat)");
     expect(outcome.result).toMatch(/\nobservedAt: \d{4}-\d{2}-\d{2}T[\d:.]+Z\n/);
@@ -720,12 +716,11 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
           meta: { counts: { returned: 1, total: 1 } }
         });
       }
-      if (url.pathname.endsWith("/v1/tools/search_directory")) {
+      if (url.pathname.endsWith("/v1/tools/projects_search")) {
         return Response.json({
           success: true,
-          data: { count: 1, projects: [{ slug: "example" }], match_mode: "semantic" },
-          error: null,
-          meta: { tool: "search_directory", format: "json" }
+          data: { total: 1, items: [{ slug: "example", match: { via: "meaning" } }] },
+          meta: { untrusted: [".items[].slug"] }
         });
       }
       if (url.pathname.endsWith("/api/projects/search")) {
@@ -734,25 +729,20 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
           meta: { counts: { returned: 1, total: 1 } }
         });
       }
-      if (url.pathname.endsWith("/v1/tools/search_content_semantic")) {
+      if (url.pathname.endsWith("/v1/tools/documents_search")) {
         return Response.json({
           success: true,
           data: {
-            articles: [{ id: "article", similarity: 0.8 }],
-            events: [],
-            av: [],
-            query: "Example Builder"
+            documents: [{ id: "article", title: "Example Builder", match: { via: "meaning" } }],
+            total: 1
           },
-          error: null,
-          meta: { tool: "search_content_semantic", format: "json" }
+          meta: { untrusted: [".documents[].title"] }
         });
       }
-      if (url.pathname.endsWith("/v1/tools/find_similar_projects_semantic")) {
+      if (url.pathname.endsWith("/v1/tools/terms_list")) {
         return Response.json({
           success: true,
-          data: { results: [{ slug: "neighbor", title: "Neighbor", similarity: 0.8 }] },
-          error: null,
-          meta: { tool: "find_similar_projects_semantic", format: "json" }
+          data: { vocabulary: "categories", items: [{ value: "defi" }], total: 1 }
         });
       }
       if (url.pathname.includes("/discovery/v1/search/")) {
@@ -775,17 +765,16 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(narrow.recoveryHint?.mode).toBe("narrow-only");
     expect(narrow.recoveryHint?.sourceOperations).toEqual(["scout.getBuilders"]);
     expect(narrow.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
-      "scout.searchResearch",
-      "lumenloop.find_av_passages"
+      "lumenloop.documents_search",
+      "scout.searchResearch"
     ]);
 
     const failedAlternative = await run(`async () => {
-      const [builders, av] = await Promise.all([
+      const [builders, research] = await Promise.all([
         scout.getBuilders({ q: "Example Builder", limit: 1 }),
-        lumenloop.find_av_passages({ query: "Example Builder", limit: 1 })
+        scout.searchResearch({ q: "Example Builder", limit: 1 })
       ]);
-      return { buildersOk: builders.ok, avOk: av.ok };
+      return { buildersOk: builders.ok, researchOk: research.ok };
     }`);
     expect(failedAlternative.ok).toBe(true);
     if (!failedAlternative.ok) throw new Error(failedAlternative.error);
@@ -793,12 +782,11 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(failedAlternative.recoveryHint?.mode).toBe("narrow-only");
     expect(failedAlternative.recoveryHint?.sourceOperations).toEqual(["scout.getBuilders"]);
     expect(failedAlternative.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
-      "scout.searchResearch"
+      "lumenloop.documents_search"
     ]);
 
     const lumenloopDirectory = await run(`async () => {
-      const directory = await lumenloop.search_directory({ query: "Example Builder", limit: 1 });
+      const directory = await lumenloop.projects_search({ query: "Example Builder", limit: 1 });
       return { directoryOk: directory.ok };
     }`);
     expect(lumenloopDirectory.ok).toBe(true);
@@ -806,10 +794,10 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(lumenloopDirectory.operationSummary?.candidateEvidence).toBe(1);
     expect(lumenloopDirectory.recoveryHint?.mode).toBe("narrow-only");
     expect(lumenloopDirectory.recoveryHint?.sourceOperations).toEqual([
-      "lumenloop.search_directory"
+      "lumenloop.projects_search"
     ]);
     expect(lumenloopDirectory.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchProjects",
       "scout.searchResearch"
     ]);
@@ -825,7 +813,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(scoutDirectory.recoveryHint?.mode).toBe("narrow-only");
     expect(scoutDirectory.recoveryHint?.sourceOperations).toEqual(["scout.searchProjects"]);
     expect(scoutDirectory.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch",
       "scout.searchRepos"
     ]);
@@ -833,7 +821,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     const broadened = await run(`async () => {
       const [builders, semantic] = await Promise.all([
         scout.getBuilders({ q: "Example Builder", limit: 1 }),
-        lumenloop.search_content_semantic({ query: "Example Builder", limit: 1 })
+        lumenloop.documents_search({ query: "Example Builder", match: "meaning", limit: 1 })
       ]);
       return { buildersOk: builders.ok, semanticOk: semantic.ok };
     }`);
@@ -842,12 +830,12 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(broadened.operationSummary?.candidateEvidence).toBe(1);
     expect(broadened.recoveryHint?.mode).toBe("conditional-alternatives");
     expect(broadened.recoveryHint?.sourceOperations).toEqual([
-      "lumenloop.search_content_semantic"
+      "lumenloop.documents_search"
     ]);
     expect(broadened.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
       "stellarDocs.search_docs",
-      "lumenloop.find_av_passages"
+      "lumenloop.knowledge_search"
     ]);
 
     const docsOnly = await run(`async () => {
@@ -861,7 +849,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(docsOnly.recoveryHint?.sourceOperations).toEqual(["stellarDocs.search_docs"]);
     expect(docsOnly.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_meeting_notes"
     ]);
     // The whole-page read rides beside the three alternatives, not among them.
@@ -885,21 +873,21 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     expect(searchThenRead.recoveryHint?.mode).toBe("conditional-alternatives");
     expect(searchThenRead.recoveryHint?.candidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_meeting_notes"
     ]);
 
-    const unprofiledSemantic = await run(`async () => {
-      const [builders, similar] = await Promise.all([
+    const unprofiledOp = await run(`async () => {
+      const [builders, terms] = await Promise.all([
         scout.getBuilders({ q: "Example Builder", limit: 1 }),
-        lumenloop.find_similar_projects_semantic({ slug: "example", limit: 1 })
+        lumenloop.terms_list({ vocabulary: "categories" })
       ]);
-      return { buildersOk: builders.ok, similarOk: similar.ok };
+      return { buildersOk: builders.ok, termsOk: terms.ok };
     }`);
-    expect(unprofiledSemantic.ok).toBe(true);
-    if (!unprofiledSemantic.ok) throw new Error(unprofiledSemantic.error);
-    expect(unprofiledSemantic.operationSummary?.candidateEvidence).toBeUndefined();
-    expect(unprofiledSemantic.recoveryHint).toBeUndefined();
+    expect(unprofiledOp.ok).toBe(true);
+    if (!unprofiledOp.ok) throw new Error(unprofiledOp.error);
+    expect(unprofiledOp.operationSummary?.candidateEvidence).toBeUndefined();
+    expect(unprofiledOp.recoveryHint).toBeUndefined();
   });
 
   it("ownerless truncated results get a generic unavailable artifact line with no auth-mode wording", async () => {
@@ -1154,7 +1142,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
   it("guards a FAILED envelope: r.data warns undefined, writes go through", async () => {
     // An arg-validation refusal produces the { ok: false } envelope entirely offline.
     const outcome = await run(`async () => {
-      const r = await lumenloop.search_directory({ limit: 2 }); // missing required query
+      const r = await lumenloop.projects_get({}); // missing required project
       const dataIsUndefined = r.data === undefined; // logs the [envelope] warning
       r.note = "write-through ok"; // decorating the envelope stays legal
       return { dataIsUndefined, note: r.note };
@@ -1163,8 +1151,8 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     if (outcome.ok) {
       expect(parseResultJsonWithMetadata(outcome.result))
         .toEqual({ dataIsUndefined: true, note: "write-through ok" });
-      expect(outcome.sourceBasis?.calls[0]?.reason).toBe("invalid-args: query");
-      expect(outcome.logs.join("\n")).toContain("[envelope] lumenloop.search_directory");
+      expect(outcome.sourceBasis?.calls[0]?.reason).toBe("invalid-args: project");
+      expect(outcome.logs.join("\n")).toContain("[envelope] lumenloop.projects_get");
     }
   });
 
@@ -1174,22 +1162,22 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     // Host-side adapters run in this isolate, so the global stub reaches them.
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/search_directory");
+      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/projects_search");
       return Response.json({
         success: true,
-        data: { count: 1, projects: [{ slug: "smoke-project" }] },
-        meta: { tool: "search_directory", format: "json" }
+        data: { total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] },
+        meta: { untrusted: [".items[].slug"] }
       });
     });
     const outcome = await run(`async () => {
-      const dir = await lumenloop.search_directory({ query: "smoke" });
+      const dir = await lumenloop.projects_search({ query: "smoke" });
       let payloadReadError = "";
       try {
-        dir.projects; // wrong level — must throw a pointer at dir.data.projects
+        dir.items; // wrong level — must throw a pointer at dir.data.items
       } catch (e) {
         payloadReadError = String(e && e.message);
       }
-      return { ok: dir.ok, viaData: dir.data.count, payloadReadError };
+      return { ok: dir.ok, viaData: dir.data.total, payloadReadError };
     }`);
     expect(outcome.ok).toBe(true);
     if (outcome.ok) {
@@ -1202,40 +1190,40 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
       };
       expect(parsed.ok).toBe(true);
       expect(parsed.viaData).toBe(1);
-      expect(parsed.payloadReadError).toContain("r.data.projects");
+      expect(parsed.payloadReadError).toContain("r.data.items");
     }
   });
 
   it("serializes guarded object payloads across the real Dynamic Worker RPC boundary", async () => {
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/search_directory");
+      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/projects_search");
       return Response.json({
         success: true,
-        data: { count: 1, projects: [{ slug: "smoke-project" }] },
-        meta: { tool: "search_directory", format: "json" }
+        data: { total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] },
+        meta: { untrusted: [".items[].slug"] }
       });
     });
 
     const outcome = await run(`async () => {
-      const r = await lumenloop.search_directory({ query: "smoke" });
-      return { raw: r, payload: r.data, slugs: r.data.projects.map((project) => project.slug) };
+      const r = await lumenloop.projects_search({ query: "smoke" });
+      return { raw: r, payload: r.data, slugs: r.data.items.map((project) => project.slug) };
     }`);
 
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) throw new Error(outcome.error);
     const parsed = parseResultJsonWithMetadata(outcome.result) as {
-      raw: { ok: boolean; data: { count: number; projects: { slug: string }[] } };
-      payload: { count: number; projects: { slug: string }[] };
+      raw: { ok: boolean; data: { total: number; items: { slug: string; match: { via: string } }[] } };
+      payload: { total: number; items: { slug: string; match: { via: string } }[] };
       slugs: string[];
     };
     expect(parsed.raw).toEqual({
       ok: true,
-      data: { count: 1, projects: [{ slug: "smoke-project" }] },
+      data: { total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] },
       asOf: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       asOfBasis: "observed"
     });
-    expect(parsed.payload).toEqual({ count: 1, projects: [{ slug: "smoke-project" }] });
+    expect(parsed.payload).toEqual({ total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] });
     expect(parsed.slugs).toEqual(["smoke-project"]);
   });
 
@@ -1340,7 +1328,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
   it("in-sandbox discovery works offline: codemode.search + catalog() + skill.read", async () => {
     const outcome = await run(`async () => {
-      const found = await codemode.search("search directory");
+      const found = await codemode.search("projects search");
       const catalog = await codemode.catalog();
       const skill = await codemode.skill.read("skills.stellar-dev.assets");
       return {
@@ -1360,7 +1348,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
         allCallable: boolean;
         skillOk: boolean;
       };
-      expect(parsed.topHit).toBe("lumenloop.search_directory");
+      expect(parsed.topHit).toBe("lumenloop.projects_search");
       expect(parsed.confidence?.hitCount).toBeGreaterThan(0);
       const gap = parsed.confidence?.topScoreGap;
       expect(gap === null || gap === undefined || gap >= 0).toBe(true);

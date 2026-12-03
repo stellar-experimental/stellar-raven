@@ -306,7 +306,7 @@ describe("MCP and sandbox search-resolution parity", () => {
     const mcp = await mcpFacts(args);
     expect(await sandboxFacts(args)).toEqual(mcp);
     expect(mcp.recovery.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch"
     ]);
   });
@@ -322,8 +322,8 @@ describe("MCP and sandbox search-resolution parity", () => {
     expect(await sandboxFacts(args)).toEqual(mcp);
     expect(mcp.hits.every((hit) => hit.tier === "backfill")).toBe(true);
     expect(mcp.widerCandidates.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.find_av_passages",
-      "lumenloop.search_content_semantic"
+      "lumenloop.documents_search",
+      "lumenloop.knowledge_search"
     ]);
   });
 

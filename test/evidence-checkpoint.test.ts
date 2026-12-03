@@ -1,25 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
+  candidateEvidenceBlock,
   detailOnlyHint,
   evidenceCheckpointBlock,
   type EvidenceRecoveryHint
 } from "../src/policy/evidence-checkpoint";
 
 describe("evidence checkpoint prose", () => {
+  it("identifies row and Scout match signals in candidate guidance", () => {
+    const text = candidateEvidenceBlock(2);
+    expect(text).toContain("match.via (meaning or like)");
+    expect(text).toContain("Scout matchMode");
+  });
+
   it("names only catalog-derived recovery candidates", () => {
     const block = evidenceCheckpointBlock({
       mode: "narrow-only",
       sourceOperations: ["scout.getBuilders"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "broader-semantic",
           reasons: ["empty", "weak"]
         }
       ]
     });
     expect(block).toContain("scout.getBuilders");
-    expect(block).toContain("lumenloop.search_content_semantic (broader-semantic; empty/weak)");
+    expect(block).toContain("lumenloop.documents_search (broader-semantic; empty/weak)");
     expect(block).toContain("If it exactly answers the request");
   });
 
@@ -29,7 +36,7 @@ describe("evidence checkpoint prose", () => {
       sourceOperations: ["stellarDocs.search_docs"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "cross-family",
           reasons: ["weak", "adjacent", "ambiguous"]
         }

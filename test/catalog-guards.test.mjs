@@ -303,7 +303,7 @@ describe("Scout upstream prose follows ADR-0003 before extraction", () => {
   }
 
   for (const field of ["purpose", "useWhen", "exampleQuestions", "keywords", "notFor"]) {
-    it.each(["reviewSubmission", "get_rwa_assets", "/api/hackathons%2Freview", "lumenloop.request_research"])(
+    it.each(["reviewSubmission", "get_rwa_assets", "/api/hackathons%2Freview", "lumenloop.request_research", "lumenloop.research_request"])(
       `rejects an unhandled reference %s in x-routing.${field}`, (reference) => {
         const text = `Use ${reference} here.`;
         const changed = withHackathonsRouting({

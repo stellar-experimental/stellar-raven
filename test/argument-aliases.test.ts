@@ -77,7 +77,7 @@ describe("documented argument aliases", () => {
     expect(applyArgumentAliases(entry("scout.searchResearch"), both)).toBe(both);
     expect(guard(entry("scout.searchResearch"), both)).not.toBeNull();
     const other = { query: "a,b" };
-    expect(applyArgumentAliases(entry("lumenloop.search_directory"), other)).toBe(other);
+    expect(applyArgumentAliases(entry("lumenloop.projects_search"), other)).toBe(other);
     expect(applyArgumentAliases(entry("scout.searchResearch"), undefined)).toBeUndefined();
   });
 
@@ -111,38 +111,54 @@ describe("documented argument aliases", () => {
     expect(applyArgumentAliases(entry("scout.getLeaderboard"), { type: "DEX,Lending" }))
       .toEqual({ type: ["DEX", "Lending"] });
     const undocumented = { sources: "a,b" };
-    expect(applyArgumentAliases(entry("lumenloop.search_content_semantic"), undocumented)).toBe(undocumented);
-    expect(guard(entry("lumenloop.search_content_semantic"), undocumented)).not.toBeNull();
+    expect(applyArgumentAliases(entry("lumenloop.documents_search"), undocumented)).toBe(undocumented);
+    expect(guard(entry("lumenloop.documents_search"), undocumented)).not.toBeNull();
   });
 });
 
 describe("canonical integer-string coercion for numeric parameters", () => {
+  // Synthetic number-typed entry to keep `type: "number"` branch coverage alongside real NG integer schemas.
+  const numberParamEntry: ReturnType<typeof entry> = {
+    ...entry("lumenloop.projects_search"),
+    id: "lumenloop.synthetic_number_param",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "number" } },
+      additionalProperties: false
+    }
+  };
+
   it.each([
-    ["number parameter positive id", "lumenloop.get_document", { collection: "articles", id: "12345" }, { collection: "articles", id: 12345 }],
-    ["number parameter zero", "lumenloop.get_document", { collection: "articles", id: "0" }, { collection: "articles", id: 0 }],
-    ["number parameter negative integer", "lumenloop.get_document", { collection: "articles", id: "-5" }, { collection: "articles", id: -5 }],
-    ["number parameter 15-digit integer", "lumenloop.get_document", { collection: "articles", id: "999999999999999" }, { collection: "articles", id: 999999999999999 }],
-    ["integer parameter positive", "scout.getAwardRoundCoverage", { round: "44" }, { round: 44 }],
-    ["integer parameter zero within bounds", "scout.getBuilders", { offset: "0" }, { offset: 0 }],
-    ["integer parameter bounded search limit", "stellarDocs.search_docs", { query: "soroban", hitsPerPage: "10" }, { query: "soroban", hitsPerPage: 10 }]
-  ])("coerces %s and passes guard", (_label, id, args, expected) => {
-    const out = applyArgumentAliases(entry(id), args);
+    ["number parameter positive id", numberParamEntry, { id: "12345" }, { id: 12345 }],
+    ["number parameter zero", numberParamEntry, { id: "0" }, { id: 0 }],
+    ["number parameter negative integer", numberParamEntry, { id: "-5" }, { id: -5 }],
+    ["number parameter 15-digit integer", numberParamEntry, { id: "999999999999999" }, { id: 999999999999999 }],
+    ["NG integer parameter positive limit", entry("lumenloop.projects_search"), { query: "soroban", limit: "5" }, { query: "soroban", limit: 5 }],
+    ["NG integer parameter 15-digit fundingRound", entry("lumenloop.projects_search"), { fundingRound: "999999999999999" }, { fundingRound: 999999999999999 }],
+    ["NG integer parameter zero round", entry("lumenloop.funding_search"), { round: "0" }, { round: 0 }],
+    ["integer parameter positive", entry("scout.getAwardRoundCoverage"), { round: "44" }, { round: 44 }],
+    ["integer parameter zero within bounds", entry("scout.getBuilders"), { offset: "0" }, { offset: 0 }],
+    ["integer parameter bounded search limit", entry("stellarDocs.search_docs"), { query: "soroban", hitsPerPage: "10" }, { query: "soroban", hitsPerPage: 10 }]
+  ])("coerces %s and passes guard", (_label, targetEntry, args, expected) => {
+    const out = applyArgumentAliases(targetEntry, args);
     expect(out).toEqual(expected);
-    expect(guard(entry(id), out)).toBeNull();
+    expect(guard(targetEntry, out)).toBeNull();
   });
 
   it("preserves exact Number(value) conversion for signed zero", () => {
-    const out = applyArgumentAliases(entry("lumenloop.get_document"), { collection: "articles", id: "-0" }) as {
-      collection: string;
-      id: number;
-    };
+    const out = applyArgumentAliases(numberParamEntry, { id: "-0" }) as { id: number };
     expect(Object.is(out.id, -0)).toBe(true);
-    expect(guard(entry("lumenloop.get_document"), out)).toBeNull();
+    expect(guard(numberParamEntry, out)).toBeNull();
+    const ngOut = applyArgumentAliases(entry("lumenloop.funding_search"), { round: "-0" }) as { round: number };
+    expect(Object.is(ngOut.round, -0)).toBe(true);
+    expect(guard(entry("lumenloop.funding_search"), ngOut)).toBeNull();
   });
 
   it("preserves exact object identity when numeric arguments are already numbers", () => {
-    const numArgs = { collection: "articles", id: 12345 };
-    expect(applyArgumentAliases(entry("lumenloop.get_document"), numArgs)).toBe(numArgs);
+    const numArgs = { id: 12345 };
+    expect(applyArgumentAliases(numberParamEntry, numArgs)).toBe(numArgs);
+    const ngArgs = { query: "soroban", limit: 5 };
+    expect(applyArgumentAliases(entry("lumenloop.projects_search"), ngArgs)).toBe(ngArgs);
     const intArgs = { round: 44 };
     expect(applyArgumentAliases(entry("scout.getAwardRoundCoverage"), intArgs)).toBe(intArgs);
   });
@@ -150,12 +166,20 @@ describe("canonical integer-string coercion for numeric parameters", () => {
   it.each(["abc", "05", "-05", "1e3", " 5", "5 ", "", "12.3", "+5", "1234567890123456", "-1234567890123456"])(
     "leaves non-canonical numeric string %j unchanged for validation",
     (raw) => {
-      const numberArgs = { collection: "articles", id: raw };
-      const numberOut = applyArgumentAliases(entry("lumenloop.get_document"), numberArgs);
+      const numberArgs = { id: raw };
+      const numberOut = applyArgumentAliases(numberParamEntry, numberArgs);
       expect(numberOut).toBe(numberArgs);
-      expect(guard(entry("lumenloop.get_document"), numberOut)).toMatchObject({
+      expect(guard(numberParamEntry, numberOut)).toMatchObject({
         ok: false,
         error: { details: [{ path: "id", message: "expected number, got string" }] }
+      });
+
+      const ngIntArgs = { limit: raw };
+      const ngIntOut = applyArgumentAliases(entry("lumenloop.projects_search"), ngIntArgs);
+      expect(ngIntOut).toBe(ngIntArgs);
+      expect(guard(entry("lumenloop.projects_search"), ngIntOut)).toMatchObject({
+        ok: false,
+        error: { details: [{ path: "limit", message: "expected integer, got string" }] }
       });
 
       const intArgs = { round: raw };
@@ -338,7 +362,7 @@ describe("documented argument aliases reach the wire", () => {
       if (new URL(url).hostname === "api.mintlify.com") {
         return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
       }
-      return Response.json({ success: true, data: { id: 12345, title: "Doc" } });
+      return Response.json({ success: true, data: { items: [], total: 0 } });
     };
     const ops = buildOpsFns(
       catalog,
@@ -346,9 +370,9 @@ describe("documented argument aliases reach the wire", () => {
       { fetchImpl }
     );
 
-    const doc = await ops.lumenloop!.get_document!({ collection: "articles", id: "12345" });
-    expect(doc.ok).toBe(true);
-    expect(calls[0]?.body).toEqual({ collection: "articles", id: 12345 });
+    const search = await ops.lumenloop!.projects_search!({ query: "soroban", limit: "5" });
+    expect(search.ok).toBe(true);
+    expect(calls[0]?.body).toEqual({ query: "soroban", limit: 5 });
 
     const slashless = await ops.stellarDocs!.get_doc_page!({ path: "docs/build/smart-contracts" });
     expect(slashless.ok).toBe(true);

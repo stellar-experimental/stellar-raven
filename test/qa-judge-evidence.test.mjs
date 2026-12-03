@@ -116,7 +116,7 @@ describe("QA judge CLI evidence", () => {
       consistencyViolations: [],
       costUsd: 0.375,
       rubric: "v2.11",
-      packVersion: "p9",
+      packVersion: "p10",
       cliFailure: {
         kind: "nonzero-exit",
         exitStatus: 1,
@@ -1928,7 +1928,7 @@ describe("QA judge CLI evidence", () => {
       // ignores the auxiliary Haiku key.
       resolvedModel: "claude-sonnet-5-5",
       rubric: "v2.11",
-      packVersion: "p9",
+      packVersion: "p10",
       promptSha256: verdict.promptSha256
     });
     expect(verdict).not.toHaveProperty("cliFailure");

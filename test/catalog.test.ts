@@ -87,7 +87,7 @@ describe("build-catalog.mjs", () => {
       (entry) => entry.knownAliases
     );
     expect(aliased.map((entry) => entry.id)).toEqual([
-      "lumenloop.find_content_by_entity"
+      "lumenloop.documents_search"
     ]);
     for (const entry of aliased) {
       expect(entry.knownAliases).toEqual([
@@ -110,37 +110,37 @@ describe("build-catalog.mjs", () => {
       provenance: [],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/no receipt provenance/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [null],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/receipt objects/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: "research/does-not-exist.txt" }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/does not exist/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: "node_modules/.package-lock.json" }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/not checked in/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: VALID_ALIAS_RECEIPTS[0].path }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/requires SHA-256/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ ...VALID_ALIAS_RECEIPTS[0], sha256: "0".repeat(64) }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/SHA-256 does not match/);
     for (const trigger of [
       "credit",
@@ -156,7 +156,7 @@ describe("build-catalog.mjs", () => {
         provenance: VALID_ALIAS_RECEIPTS,
         aliases: ["one", "two"],
         triggers: [trigger],
-        entryIds: ["lumenloop.search_directory"]
+        entryIds: ["lumenloop.projects_search"]
       }]), trigger).toThrow(/generic or a stopword/);
     }
     expect(() => attachKnownAliases(entries, [{
@@ -326,7 +326,7 @@ describe("build-catalog.mjs", () => {
       emptyScope: "operation",
       recoverWith: [
         { id: "scout.searchRepos", relation: "source-code", on: ["empty", "partial"] },
-        { id: "lumenloop.search_content_semantic", relation: "broader-semantic", on: broadMiss },
+        { id: "lumenloop.documents_search", relation: "broader-semantic", on: broadMiss },
         { id: "scout.searchResearch", relation: "cited-research", on: corroborate }
       ]
     });
@@ -335,7 +335,7 @@ describe("build-catalog.mjs", () => {
       emptyScope: "operation",
       recoverWith: [
         { id: "scout.searchRepos", relation: "source-code", on: ["empty", "partial"] },
-        { id: "lumenloop.search_content_semantic", relation: "broader-semantic", on: broadMiss },
+        { id: "lumenloop.documents_search", relation: "broader-semantic", on: broadMiss },
         { id: "scout.searchResearch", relation: "cited-research", on: corroborate }
       ]
     });
@@ -345,8 +345,8 @@ describe("build-catalog.mjs", () => {
         emptyScope: "inconclusive",
         recoverWith: [
           {
-            id: "lumenloop.find_similar_scf_submissions",
-            relation: "broader-semantic",
+            id: "lumenloop.funding_search",
+            relation: "cross-family",
             on: broadMiss
           },
           { id: "scout.searchHackathonBuilds", relation: "source-code", on: ["weak", "partial"] },
@@ -361,12 +361,29 @@ describe("build-catalog.mjs", () => {
     const count = (pred: (e: Catalog["entries"][number]) => boolean) =>
       catalog.entries.filter(pred).length;
 
-    // Lumenloop: 18 of 21 ops (paid research trigger and account-scoped reads excluded; ADR-0003).
-    expect(count((e) => e.service === "lumenloop" && e.kind === "operation")).toBe(18);
-    expect(count((e) => e.id === "lumenloop.request_research")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.research_result")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.list_my_research")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.list_research")).toBe(1);
+    // Lumenloop NG: 8 public ops (5 searchable + 3 searchable: false; paid research and account surface excluded, ADR-0003).
+    const lumenloopOps = catalog.entries.filter((e) => e.service === "lumenloop" && e.kind === "operation");
+    expect(lumenloopOps).toHaveLength(8);
+    expect(lumenloopOps.filter((e) => e.searchable !== false).map((e) => e.id).sort()).toEqual([
+      "lumenloop.documents_search",
+      "lumenloop.funding_search",
+      "lumenloop.knowledge_search",
+      "lumenloop.projects_get",
+      "lumenloop.projects_search"
+    ]);
+    expect(lumenloopOps.filter((e) => e.searchable === false).map((e) => e.id).sort()).toEqual([
+      "lumenloop.documents_get",
+      "lumenloop.knowledge_get",
+      "lumenloop.terms_list"
+    ]);
+    for (const excluded of [
+      "lumenloop.research_request",
+      "lumenloop.account_get",
+      "lumenloop.account_keys_list",
+      "lumenloop.request_research"
+    ]) {
+      expect(count((e) => e.id === excluded), excluded).toBe(0);
+    }
 
     // Lumenloop's 14 API-served skills are never emitted (ADR-0003); none is
     // pinned either (ADR-0012), so no lumenloop.skill.* or skills.lumenloop.* id exists.
@@ -438,8 +455,8 @@ describe("build-catalog.mjs", () => {
       ["stellarOrg.search_site", "search"]
     ]);
 
-    // Grand total: 63 operations + 8 whole skills + 87 skill sections.
-    expect(catalog.entries).toHaveLength(158);
+    // Grand total: 53 operations + 8 whole skills + 87 skill sections.
+    expect(catalog.entries).toHaveLength(148);
   });
 
   it("carries exactly version/generatedAt/entries at the top level", () => {
@@ -473,11 +490,11 @@ describe("build-catalog.mjs", () => {
       expect(Date.parse(op.provenance.fetchedAt), op.id).not.toBeNaN();
     }
     // Spot-check transports.
-    const searchDirectory = ops.find((e) => e.id === "lumenloop.search_directory");
-    expect(searchDirectory?.transport).toMatchObject({
+    const projectsSearch = ops.find((e) => e.id === "lumenloop.projects_search");
+    expect(projectsSearch?.transport).toMatchObject({
       type: "http",
       method: "POST",
-      path: "/v1/tools/search_directory"
+      path: "/v1/tools/projects_search"
     });
     const searchProjects = ops.find((e) => e.id === "scout.searchProjects");
     expect(searchProjects?.transport).toMatchObject({
@@ -489,27 +506,16 @@ describe("build-catalog.mjs", () => {
 
   it("preserves the evidence-backed model contracts", () => {
     const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]));
-    const entity = byId.get("lumenloop.find_content_by_entity")!;
-    const related = byId.get("lumenloop.get_related_projects")!;
-    const av = byId.get("lumenloop.find_av_passages")!;
+    const projectsSearch = byId.get("lumenloop.projects_search")!;
+    const documentsSearch = byId.get("lumenloop.documents_search")!;
+    const fundingSearch = byId.get("lumenloop.funding_search")!;
     const hackathon = byId.get("scout.searchHackathonBuilds")!;
     const rfps = byId.get("scout.getRfps")!;
 
-    expect(entity.description).toContain("Content grouped by type in articles, av, events, proposals, and scf_submissions");
-    expect(entity.description).not.toContain("Array of content items");
-    expect(related.description).toContain("An object with content");
-    expect(related.description).not.toContain("Array of mentioned projects");
-    const avOperationDescription = av.description.split("\n\n")[0]!;
-    expect(avOperationDescription).toBe(
-      "Find specific passages in long videos, podcasts, and recorded talks by semantic similarity. Returns parent recording metadata, AI summaries, and an opaque ordering offset."
-    );
-    expect(avOperationDescription).not.toContain("Transcript text");
-    expect(av.description).toContain(
-      "created_at (upstream metadata; do not treat it as the recording date or recency evidence)"
-    );
-    expect(av.description).not.toContain("matched chunk text");
-    expect(av.description).not.toContain("recording's date");
-    expect(av.description).not.toContain("quote what was said");
+    expect(projectsSearch.description).toContain("match.via meaning or like row is a candidate, not identity proof");
+    expect(documentsSearch.description).toContain("mentions never matches a person");
+    expect(documentsSearch.description).toContain("a meaning or like row is a candidate, not identity proof");
+    expect(fundingSearch.description).toContain("totalAwardedUsd is null when the project is credited by name match alone");
     expect(Object.keys((hackathon.inputSchema as { properties: Record<string, unknown> }).properties).sort()).toEqual([
       "category",
       "hackathon",

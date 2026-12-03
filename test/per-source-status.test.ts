@@ -105,6 +105,27 @@ describe("per-call attempts and final status", () => {
     expect(calls[0]).toMatchObject({ op: "stellarOrg.get_page", outcome: "ok", attempts: 2, finalStatus: "200" });
   });
 
+  it("records one HTTP 202 error and never polls an unexpected job", async () => {
+    const calls: OpLedgerCall[] = [];
+    const providers = buildSandbox({
+      ...catalog,
+      entries: [{
+        id: "lumenloop.projects_get", service: "lumenloop", kind: "operation", description: "Get project",
+        inputSchema: { type: "object", properties: {} }, outputSchema: null,
+        transport: { type: "http", path: "/v1/tools/projects_get" },
+        provenance: { source: "fixture", fetchedAt: "2026-01-01" }
+      }]
+    }, skillSource, env, {
+      fetchImpl: async () => Response.json({ success: true, data: { waiting: true } }, { status: 202 }),
+      onOpCall: (call) => calls.push(call)
+    });
+    const result = await fnsOf(providers, "lumenloop").projects_get!({});
+    expect(result).toMatchObject({ ok: false, error: { kind: "error", status: 202 } });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ outcome: "error", finalStatus: "202", attempts: 1 });
+    expect(calls[0]).not.toHaveProperty("observedAt");
+  });
+
   it("labels a call whose last request timed out `timeout`", async () => {
     const realTimeout = AbortSignal.timeout.bind(AbortSignal);
     const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(5));
@@ -133,11 +154,11 @@ describe("per-call attempts and final status", () => {
   it("labels a guard refusal and a missing key `none` with zero attempts", async () => {
     const fetchImpl = vi.fn<FetchLike>(async () => Response.json({}));
     const refused = run(fetchImpl);
-    await fnsOf(refused.providers, "lumenloop").get_document!({ collection: "articles" });
+    await fnsOf(refused.providers, "lumenloop").projects_get!({});
     expect(refused.calls[0]).toMatchObject({ outcome: "error", attempts: 0, finalStatus: "none" });
 
     const keyless = run(fetchImpl, {});
-    await fnsOf(keyless.providers, "lumenloop").search_directory!({ query: "x" });
+    await fnsOf(keyless.providers, "lumenloop").projects_search!({ query: "x" });
     expect(keyless.calls[0]).toMatchObject({ outcome: "error", attempts: 0, finalStatus: "none" });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -149,9 +170,9 @@ describe("per-call attempts and final status", () => {
       lumen.push({ url, init });
       return new Response(fixture("lumenloop-success.json"), { headers: { "content-type": "application/json" } });
     });
-    await fnsOf(llRun.providers, "lumenloop").search_directory!({ query: "soroban" });
+    await fnsOf(llRun.providers, "lumenloop").documents_search!({ query: "soroban" });
     expect(lumen).toHaveLength(1);
-    expect(lumen[0]!.url).toContain("/v1/tools/search_directory");
+    expect(lumen[0]!.url).toContain("/v1/tools/documents_search");
     expect(lumen[0]!.init).toMatchObject({
       method: "POST",
       headers: { Authorization: `Bearer ${env.LUMENLOOP_API_KEY}`, "Content-Type": "application/json" }
@@ -242,7 +263,7 @@ describe("per-call attempts and final status", () => {
         return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
       };
       const { calls, providers } = run(stalled);
-      const result = await fnsOf(providers, "lumenloop").search_directory!({ query: "x" });
+      const result = await fnsOf(providers, "lumenloop").projects_search!({ query: "x" });
       expect(result).toMatchObject({ ok: false, error: { kind: "error", message: "lumenloop timed out after 24 s" } });
       expect(calls[0]).toMatchObject({ outcome: "error", reason: "timeout", attempts: 1, finalStatus: "timeout" });
     } finally {
@@ -268,13 +289,13 @@ describe("sourceSummary", () => {
 
   it("summarizes a mixed ledger per service with fixed keys only", () => {
     const summary = summarizeSourceLedger([
-      call("lumenloop.search_directory", "ok", 1, "200"),
-      call("lumenloop.search_directory", "error", 1, "timeout"),
+      call("lumenloop.projects_search", "ok", 1, "200"),
+      call("lumenloop.projects_search", "error", 1, "timeout"),
       call("scout.searchResearch", "error", 1, "503"),
       call("stellarDocs.get_doc_page", "soft-empty", 3, "404"),
       call("stellarDocs.search_docs", "ok", 2, "200"),
       call("stellarOrg.get_page", "error", 0, "none"),
-      call("lumenloop.get_document", "error", 1, "429")
+      call("lumenloop.documents_get", "error", 1, "429")
     ]);
     expect(summary).toEqual({
       lumenloop: {

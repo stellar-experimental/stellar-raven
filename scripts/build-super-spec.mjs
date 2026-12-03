@@ -14,6 +14,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   LUMENLOOP_DESCRIPTION_NOTES,
+  lumenloopContract,
   SCOUT_DESCRIPTION_NOTES,
   assertSkillDescriptionOverrideIdsResolve,
   scoutRefRewrites,
@@ -28,13 +29,12 @@ import { compactResponseSchema } from "./lib/super-spec-compaction.ts";
 import { scrubNonExposedRefs } from "./exposure.mjs";
 import { assertNoNonExposedRefsInText } from "./emitted-text-guard.mjs";
 import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
-import { lumenloopInputSchema, lumenloopOutputSchema } from "../src/adapters/lumenloop-shape.ts";
-import { isOversizedOutputBlock } from "../src/catalog/output-compaction.ts";
 import {
-  jsonSchemaToType,
-  sanitizeToolName,
-  toPascalCase
-} from "../src/catalog/vendor/json-schema-types.ts";
+  isOversizedOutputBlock,
+  outputSchemaProperties,
+  renderOutputBlock
+} from "../src/catalog/output-compaction.ts";
+import { sanitizeToolName, toPascalCase } from "../src/catalog/vendor/json-schema-types.ts";
 import { parseFrontmatter, plainText, slugify } from "./lib/skill-markdown.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -74,8 +74,9 @@ function exposedIds(manifest) {
  *
  * The decision uses the same rendered-output threshold as compact search
  * signatures. The compact schema keeps the exact top-level property names
- * and required list. The catalog remains the full-schema source used by
- * codemode.describe(id).
+ * and required list; a root union contributes the names of every branch, as it
+ * does for a search hit's outputKeys. The catalog remains the full-schema
+ * source used by codemode.describe(id).
  */
 function compactOversizedResponseSchemas(paths, manifest) {
   const entries = new Map(
@@ -90,8 +91,7 @@ function compactOversizedResponseSchemas(paths, manifest) {
 
       const operationName = entry.id.slice(entry.id.lastIndexOf(".") + 1);
       const typeName = `${toPascalCase(sanitizeToolName(operationName))}Output`;
-      const outputBlock = jsonSchemaToType(entry.outputSchema, typeName);
-      if (!isOversizedOutputBlock(outputBlock)) continue;
+      if (!isOversizedOutputBlock(renderOutputBlock(entry.outputSchema, typeName))) continue;
 
       const media = op.responses?.["200"]?.content?.["application/json"];
       if (!media?.schema) {
@@ -100,7 +100,10 @@ function compactOversizedResponseSchemas(paths, manifest) {
         );
       }
 
-      media.schema = compactResponseSchema(entry);
+      media.schema = compactResponseSchema({
+        id: entry.id,
+        outputSchema: { ...entry.outputSchema, properties: outputSchemaProperties(entry.outputSchema) }
+      });
       compacted.push(entry.id);
     }
   }
@@ -121,25 +124,15 @@ function buildLumenloopPaths(inv, exposed) {
   for (const tool of inv.tools) {
     const id = `lumenloop.${tool.name}`;
     if (!exposed.has(id)) continue;
-    const contract = applyModelContractCorrection(id, {
-      description: tool.description,
-      returns: tool.returns,
-      inputSchema: lumenloopInputSchema(id, tool.input_schema ?? null),
-      outputSchema: lumenloopOutputSchema(id, tool.output_schema ?? null)
-    });
-    const descriptionParts = [contract.description];
-    if (tool.when_to_use) descriptionParts.push(`When to use: ${tool.when_to_use}`);
-    if (contract.returns) descriptionParts.push(`Returns: ${contract.returns}`);
-    const note = LUMENLOOP_DESCRIPTION_NOTES[tool.name];
-    if (note !== undefined) {
-      descriptionParts.push(note);
-      consumedNotes.add(tool.name);
-    }
+    // The same contract the catalog entry was built from (scripts/description-notes.mjs).
+    const contract = lumenloopContract(tool);
+    if (contract.hasNote) consumedNotes.add(tool.name);
     const { inputSchema, outputSchema } = contract;
     const op = {
       operationId: id,
-      summary: firstSentence(contract.description),
-      description: descriptionParts.join("\n\n"),
+      summary: firstSentence(contract.upstreamDescription),
+      // The spec is reference text: it carries the whole description, not the scored one.
+      description: contract.fullDescription ?? contract.description,
       tags: ["lumenloop", ...(tool.category ? [tool.category] : [])],
       requestBody: inputSchema
         ? {
@@ -632,7 +625,7 @@ async function main() {
     {
       name: "lumenloop",
       description:
-        "Lumenloop Stellar ecosystem intelligence API: curated project directory, documents/content corpus, SCF submissions, semantic search, partner research (partner key held host-side)."
+        "Lumen Loop Stellar ecosystem intelligence API: curated project directory, documents (articles, media, events, proposals, job listings), SCF funding records, dated knowledge notes; search by words or by meaning (keys held host-side)."
     },
     {
       name: "scout",
@@ -670,8 +663,8 @@ async function main() {
         "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout " +
         "(Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). " +
         "Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation " +
-        "with operationId 'lumenloop.search_directory' is invoked inside the execute tool's sandbox as " +
-        "`await lumenloop.search_directory(args)` — args is ONE object matching the operation's requestBody schema " +
+        "with operationId 'lumenloop.projects_search' is invoked inside the execute tool's sandbox as " +
+        "`await lumenloop.projects_search(args)` — args is ONE object matching the operation's requestBody schema " +
         "(POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. " +
         "Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or " +
         "{ ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. " +
@@ -691,7 +684,7 @@ async function main() {
         authEnv: lumenloop.source.authEnv,
         fetchedAt: lumenloop.fetchedAt,
         source: lumenloop.source.tools,
-        note: "Exactly the cataloged tools — the account/billing/discovery API surface is host-side only and not described here (ADR-0003: the spec contains only what code can call)."
+        note: "Exactly the cataloged tools — every other tool and the account/billing/discovery API surface are not described here (ADR-0003: the spec contains only what code can call)."
       },
       scout: {
         base: stellarLight.openapi.servers?.[0]?.url ?? "https://stellarlight.xyz",

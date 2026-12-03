@@ -1,1 +1,13 @@
-{"success":true,"data":{"count":2,"projects":[{"slug":"nectar-network","title":"Nectar Network","description":"Nectar Network is a generalized automation and liquidation layer for Soroban DeFi. Any protocol can register time-sensitive on-chain tasks — liquidations, auto-compounding, oracle updates, rebalancing — executed reliably by keepers competing for rewards. Supports Blend liquidations, FxDAO CDPs, DeFindex rebalancing, and oracle refreshes. Open-sourced as public-good infrastructure for the entire Stellar ecosystem.","category":"Financial Protocols","tags":["DeFi","Automation","Liquidity"],"website":"[\"nectarnetwork.fun\"]"},{"slug":"stellar-oracle-shield","title":"Stellar Oracle Shield","description":"An oracle monitoring and protection tool for the Stellar network, built by Sun Zu Lab. Applies data analytics and AI-powered detection to identify price feed anomalies and manipulation attempts in real time, helping Soroban DeFi developers shield their protocols from oracle-based attacks.","category":"Developer Tooling","tags":["Oracle","Security","DeFi"],"website":"[\"sunzulab.com\"]"}]},"error":null,"meta":{"tool":"search_directory","format":"json"}}
+{
+  "success": true,
+  "data": {
+    "documents": [
+      { "id": "doc-1", "title": "Sample document", "match": { "via": "words" } },
+      { "id": "doc-2", "title": "Another document", "match": { "via": "meaning" } }
+    ],
+    "total": 2,
+    "nextCursor": null,
+    "prevCursor": null
+  },
+  "meta": { "untrusted": [".documents[].title"] }
+}

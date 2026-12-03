@@ -3,15 +3,151 @@
  * Shared by build-catalog.mjs and build-super-spec.mjs so manifest and sandbox stay aligned.
  * These strings feed lexical scoring; measure wording changes with the routing gate.
  */
+import {
+  EXCLUDED_LUMENLOOP_OPS,
+  EXCLUDED_SCOUT_OPS,
+  NON_EXPOSED_SCOUT_OP_NAMES,
+  scrubNonExposedRefs
+} from "./exposure.mjs";
+import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
+import { lumenloopInputSchema, lumenloopOutputSchema } from "../src/adapters/lumenloop-shape.ts";
 
 export const LUMENLOOP_DESCRIPTION_NOTES = {
-  find_content_by_entity:
-    'Catalog note: entity_type "person" can return ok data with all-empty groups even for heavily covered people (live-verified 2026-07-03). This is a data-shaped empty, not a transport or soft-empty failure. It supports only the scoped statement that this exact lookup linked no content. For open-world person coverage, use search_content_semantic, then require exact identity plus source and date before attribution.',
-  search_directory:
-    "Catalog note: use this lane plus find_content_about_project for narrative editorial context about a named ecosystem project; the scout project search returns structured fields only. A match_mode semantic row is a candidate, not exact identity proof.",
-  search_content_semantic:
-    "Catalog note: this is the wide-net recovery lane for open-world identity, history, event, and obscure-topic questions after directory, entity, or docs lookups are empty or off-target. Raven normalizes every returned collection into one items array, globally sorted by the upstream similarity score; each row carries collection, while counts and meta preserve shape context. Filter items before projecting compact fields. Semantic rows are candidates, not attribution: require exact identity plus source and date, and discard merely adjacent results."
+  // Upstream's when-to-use text names no content vocabulary (news, podcast, video, talk,
+  // research); the first sentence here carries it until upstream does.
+  documents_search:
+    'Catalog note: semantic and keyword search over recent Stellar ecosystem content — the latest news, current coverage, articles and research write-ups (kinds article), podcasts, videos, recorded talks and X Spaces (kinds media), upcoming and past events, meetups and conferences (kinds event), DAO governance proposals, and job listings. A words query sorts newest first: pass sort "relevance" or match "meaning" for a topic. Cite a row\'s url and date (occurredAt), or sourceUrl when it has no Lumen Loop page. mentions never matches a person. match.via says how each row was found: a meaning or like row is a candidate, not identity proof. On an empty answer, run the calls in empty.next.',
+  // Keep the source boundary aligned with SCOUT_DESCRIPTION_NOTES.searchProjects.
+  projects_search:
+    "Catalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. candidates are proposed projects still in review, not directory entries, and a match.via meaning or like row is a candidate, not identity proof.",
+  funding_search:
+    "Catalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
+  knowledge_search:
+    "Catalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic."
 };
+
+/**
+ * An upstream operation description longer than this is reference prose, not routing text:
+ * scored whole, it passes the lexical coverage gate on ordinary English and captures unrelated
+ * queries (ADR-0013). No Scout description reaches it today (the longest is about 700 characters).
+ */
+export const SCORED_DESCRIPTION_SOURCE_MAX_CHARS = 1000;
+
+/** The opening sentence of a description: up to the first full stop outside code and brackets. */
+export function leadingSentence(text) {
+  let inCode = false;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === "`") inCode = !inCode;
+    if (inCode) continue;
+    if (char === "(" || char === "[") depth += 1;
+    else if (char === ")" || char === "]") depth = Math.max(0, depth - 1);
+    else if (depth === 0 && (char === "." || char === "!" || char === "?")) {
+      const next = text[i + 1];
+      if (next !== undefined && !/\s/.test(next)) continue;
+      if (/\b(?:e\.g|i\.e|etc|vs|cf)$/i.test(text.slice(0, i))) continue;
+      return text.slice(0, i + 1).trim();
+    }
+  }
+  return text.trim();
+}
+
+/**
+ * The two texts of one operation (ADR-0013). `description` is what search scores and a card
+ * shows. When the upstream description is longer than SCORED_DESCRIPTION_SOURCE_MAX_CHARS,
+ * `description` keeps its opening sentence, its when-to-use line, and the catalog note, and
+ * `fullDescription` keeps everything for `codemode.describe(id)` and `codemode.spec()`.
+ * A short upstream description stays one text.
+ */
+export function operationDescriptions({ description, whenToUse, returns, note }) {
+  const whenLine = whenToUse ? `When to use: ${whenToUse}` : undefined;
+  const whole = [description, whenLine, returns ? `Returns: ${returns}` : undefined, note]
+    .filter(Boolean)
+    .join("\n\n");
+  if (description.length <= SCORED_DESCRIPTION_SOURCE_MAX_CHARS) return { description: whole };
+  return {
+    description: [leadingSentence(description), whenLine, note].filter(Boolean).join("\n\n"),
+    fullDescription: whole
+  };
+}
+
+const LUMENLOOP_NAME_ALTERNATION = [...EXCLUDED_LUMENLOOP_OPS]
+  .sort((a, b) => b.length - a.length)
+  .join("|");
+const lumenloopNonExposedNameRe = () => new RegExp(`\\b(?:${LUMENLOOP_NAME_ALTERNATION})\\b`, "i");
+// "(documents_confirm or projects_confirm)": a bracketed list of nothing but non-exposed tools.
+const LUMENLOOP_NON_EXPOSED_LIST_RE = new RegExp(
+  `\\s*\\((?:${LUMENLOOP_NAME_ALTERNATION})(?:(?:\\s*,\\s*(?:(?:or|and)\\s+)?|\\s+(?:or|and)\\s+)(?:${LUMENLOOP_NAME_ALTERNATION}))*\\)`,
+  "gi"
+);
+
+/**
+ * Remove references to Lumenloop tools that Raven does not expose (ADR-0003). Upstream prose
+ * points a reader at its write tools ("documents_vote and documents_report act on its votes"); a
+ * model that reads the name will try to call it. A bracketed list of such names is dropped, then
+ * every sentence or semicolon clause that still names one. The emitted-text guard stays the
+ * backstop: a reference this cannot remove fails the build.
+ */
+export function scrubNonExposedLumenloopText(text) {
+  if (typeof text !== "string" || !lumenloopNonExposedNameRe().test(text)) return text;
+  const withoutLists = text.replace(LUMENLOOP_NON_EXPOSED_LIST_RE, "");
+  const kept = withoutLists
+    .split(/(?<=[.!?;])\s+|\n+/u)
+    .filter((clause) => !lumenloopNonExposedNameRe().test(clause));
+  return kept.join(" ").replace(/;$/u, ".").trim();
+}
+
+/** The same scrub over every `description` in a schema. A description left empty is dropped. */
+export function scrubNonExposedLumenloopSchemaRefs(value) {
+  if (Array.isArray(value)) return value.map(scrubNonExposedLumenloopSchemaRefs);
+  if (!value || typeof value !== "object") return value;
+  const out = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (key === "description" && typeof item === "string") {
+      const scrubbed = scrubNonExposedLumenloopText(item);
+      if (scrubbed) out[key] = scrubbed;
+    } else {
+      out[key] = scrubNonExposedLumenloopSchemaRefs(item);
+    }
+  }
+  return out;
+}
+
+/**
+ * The model-facing contract of one admitted Lumenloop tool, shared by the catalog and super-spec
+ * builders so the two cannot drift: scrubbed prose, both description texts, and scrubbed schemas.
+ */
+export function lumenloopContract(tool) {
+  const id = `lumenloop.${tool.name}`;
+  const prose = (text, field) => {
+    if (typeof text !== "string" || text.trim() === "") return undefined;
+    const scrubbed = scrubNonExposedRefs(scrubNonExposedLumenloopText(text), `${id} ${field}`).trim();
+    return scrubbed === "" ? undefined : scrubbed;
+  };
+  const corrected = applyModelContractCorrection(id, {
+    description: tool.description,
+    returns: tool.returns
+  });
+  const description = prose(corrected.description, "description");
+  if (!description) throw new Error(`${id} has no description left after the exposure scrub`);
+  const returns = prose(corrected.returns, "returns");
+  const note = LUMENLOOP_DESCRIPTION_NOTES[tool.name];
+  return {
+    id,
+    upstreamDescription: description,
+    returns,
+    hasNote: note !== undefined,
+    ...operationDescriptions({
+      description,
+      whenToUse: prose(tool.when_to_use, "when_to_use"),
+      returns,
+      note
+    }),
+    inputSchema: scrubNonExposedLumenloopSchemaRefs(lumenloopInputSchema(id, tool.input_schema ?? null)),
+    outputSchema: scrubNonExposedLumenloopSchemaRefs(lumenloopOutputSchema(id, tool.output_schema ?? null))
+  };
+}
 
 // Host-owned discovery descriptions (exact-ID; generators fail if a key goes stale).
 // Does not alter pinned bytes served by skill.read.
@@ -41,7 +177,6 @@ export function assertSkillDescriptionOverrideIdsResolve(skillIds, consumer) {
 // build-super-spec). Upstream OpenAPI prose cites raw REST paths and snake_case tool names;
 // sandbox code calls scout.<opId>(args). Only exact spec-declared paths and opIds are rewritten.
 
-import { EXCLUDED_SCOUT_OPS, NON_EXPOSED_SCOUT_OP_NAMES } from "./exposure.mjs";
 
 const SCOUT_HTTP_METHODS = ["get", "post", "put", "patch", "delete"];
 
@@ -207,9 +342,9 @@ export function scrubScoutDescription(opId, { summary = "", description = "" }) 
 }
 
 export const SCOUT_DESCRIPTION_NOTES = {
-  // Keep source boundary aligned with LUMENLOOP_DESCRIPTION_NOTES.search_directory.
+  // Keep source boundary aligned with LUMENLOOP_DESCRIPTION_NOTES.projects_search.
   searchProjects:
-    "Catalog note: results are structured directory facts, not editorial pieces — for articles, AV, interviews, or research summaries about a project, use the lumenloop semantic and directory ops.",
+    "Catalog note: results are structured directory facts, not editorial pieces — for articles, recordings, interviews, or knowledge notes about a project, use the lumenloop documents and projects searches.",
   searchRepos:
     "Catalog note: repoScore, stars, rank, and directory presence are discovery metadata, not API, security, license, audit, maintenance, or production evidence. Verify those claims at the repository and primary sources before reusing code.",
   searchResearch:

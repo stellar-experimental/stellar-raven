@@ -26,7 +26,7 @@ export const KNOWN_ALIAS_PACKS = Object.freeze([
     ],
     triggers: ["CRDT", "CRDYX", "WisdomTree"],
     entryIds: [
-      "lumenloop.find_content_by_entity"
+      "lumenloop.documents_search"
     ]
   }
 ]);

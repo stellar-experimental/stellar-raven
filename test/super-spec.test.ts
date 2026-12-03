@@ -8,7 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
 import { compactResponseSchema } from "../scripts/lib/super-spec-compaction.ts";
-import { isOversizedOutputBlock } from "../src/catalog/output-compaction.ts";
+import { isOversizedOutputBlock, outputSchemaProperties } from "../src/catalog/output-compaction.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
 import {
   jsonSchemaToType,
@@ -181,7 +181,7 @@ describe("shape and counts", () => {
     }
     // Exactly the manifest operations: excluded ops (paid research, account
     // surface, scout writes) never reach the spec.
-    expect(counts.lumenloop).toBe(18);
+    expect(counts.lumenloop).toBe(8);
     expect(counts.scout).toBe(31);
     expect(counts.stellarDocs).toBe(12);
     expect(counts.stellarOrg).toBe(2);
@@ -233,7 +233,7 @@ describe("consistency with the catalog (single source of truth)", () => {
   it("every cataloged operation id appears as an operationId (spec = manifest)", () => {
     const byOperationId = new Map(allOps().map(([, , op]) => [op.operationId, op]));
     const catalogOps = manifest.entries.filter((e) => e.kind === "operation");
-    expect(catalogOps.length).toBe(18 + 31 + 12 + 2);
+    expect(catalogOps.length).toBe(8 + 31 + 12 + 2);
     for (const entry of catalogOps) {
       expect(
         byOperationId.get(entry.id),
@@ -385,7 +385,7 @@ describe("oversized response-schema compaction", () => {
       const schema = operationById(spec, entry.id).responses?.["200"]?.content?.[
         "application/json"
       ]?.schema as Record<string, unknown>;
-      const expectedKeys = Object.keys(entry.outputSchema?.properties ?? {}).sort();
+      const expectedKeys = Object.keys(outputSchemaProperties(entry.outputSchema)).sort();
       const properties = schema.properties as Record<string, unknown> | undefined;
       expect(Object.keys(properties ?? {}).sort(), entry.id).toEqual(expectedKeys);
       expect(schema.required, entry.id).toEqual(entry.outputSchema?.required);
@@ -500,34 +500,27 @@ describe("service specifics", () => {
   });
 
   it("lumenloop tool descriptions carry when_to_use/returns; excluded ops have no path", () => {
-    const searchDirectory = spec.paths["/lumenloop/search_directory"]!.post!;
-    expect(searchDirectory.description).toContain("When to use:");
-    expect(searchDirectory.description).toContain("Returns:");
+    const projectsSearch = spec.paths["/lumenloop/projects_search"]!.post!;
+    expect(projectsSearch.description).toContain("When to use:");
+    expect(projectsSearch.description).toContain("Returns:");
     // The paid research trigger and the account surface are build-time
     // excluded (ADR-0003) — they do not exist in the spec at all.
+    expect(spec.paths["/lumenloop/research_request"]).toBeUndefined();
+    expect(spec.paths["/lumenloop/account_get"]).toBeUndefined();
     expect(spec.paths["/lumenloop/request_research"]).toBeUndefined();
     expect(JSON.stringify(Object.keys(spec.paths))).not.toContain("webhook");
   });
 
-  it("matches the corrected Lumenloop prose and Scout inputs in the model spec", () => {
-    const entity = spec.paths["/lumenloop/find_content_by_entity"]!.post!;
-    const related = spec.paths["/lumenloop/get_related_projects"]!.post!;
-    const av = spec.paths["/lumenloop/find_av_passages"]!.post!;
+  it("matches the current Lumenloop NG prose and Scout inputs in the model spec", () => {
+    const projectsSearch = spec.paths["/lumenloop/projects_search"]!.post!;
+    const documentsSearch = spec.paths["/lumenloop/documents_search"]!.post!;
+    const fundingSearch = spec.paths["/lumenloop/funding_search"]!.post!;
     const hackathon = spec.paths["/scout/searchHackathonBuilds"]!.get!;
 
-    expect(entity.responses?.["200"]?.description).toContain("Content grouped by type in articles");
-    expect(related.responses?.["200"]?.description).toContain("An object with content");
-    const avOperationDescription = av.description?.split("\n\n")[0];
-    expect(avOperationDescription).toBe(
-      "Find specific passages in long videos, podcasts, and recorded talks by semantic similarity. Returns parent recording metadata, AI summaries, and an opaque ordering offset."
-    );
-    expect(avOperationDescription).not.toContain("Transcript text");
-    expect(av.responses?.["200"]?.description).toContain(
-      "created_at (upstream metadata; do not treat it as the recording date or recency evidence)"
-    );
-    expect(av.description).not.toContain("matched chunk text");
-    expect(av.description).not.toContain("recording's date");
-    expect(av.description).not.toContain("quote what was said");
+    expect(projectsSearch.responses?.["200"]?.description).toContain("Hidden and test projects are never returned");
+    expect(documentsSearch.responses?.["200"]?.description).toContain("Cite url and date");
+    expect(documentsSearch.description).toContain("mentions never matches a person");
+    expect(fundingSearch.description).toContain("totalAwardedUsd is null");
     expect((hackathon as { parameters?: Array<{ name: string }> }).parameters?.map((p) => p.name).sort()).toEqual([
       "category",
       "hackathon",

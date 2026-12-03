@@ -58,7 +58,7 @@ describe("server instructions — Claude Code character budget", () => {
       '`asOf` is an upstream-stated date, or the observation time when `asOfBasis` is "observed"',
       'An ok `caveat` is "no-rows" or "unverified-match"',
       "ok results with a `caveat`, or off-target or adjacent rows, ground nothing",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch",
       "exact identity or canonical slug plus source and date"
     ]) {
@@ -207,8 +207,8 @@ describe("tool descriptions — one contract inside the character cap", () => {
       { hits: [], truncated: false, widerCandidates: [{ basis: "short-query-directory" }] }
     ].map((page) => searchNextSteps(page as unknown as Parameters<typeof searchNextSteps>[0]));
     const surface = [SERVER_INSTRUCTIONS, SEARCH_DESCRIPTION, EXECUTE_DESCRIPTION, ...pages].join("\n");
-    expect(surface.match(/never `r\.projects`/g)).toEqual(["never `r.projects`"]);
-    expect(EXECUTE_DESCRIPTION).toContain("`r.data.projects`, never `r.projects`");
+    expect(surface.match(/never `r\.items`/g)).toEqual(["never `r.items`"]);
+    expect(EXECUTE_DESCRIPTION).toContain("`r.data.items`, never `r.items`");
   });
 
   it("teaches mechanics through host errors, not prefix text", () => {

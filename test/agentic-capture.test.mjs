@@ -18,7 +18,7 @@ const PAGE = {
   ],
   total: 7,
   truncated: true,
-  widerCandidates: [{ id: "lumenloop.search_content_semantic" }]
+  widerCandidates: [{ id: "lumenloop.documents_search" }]
 };
 const SSE_RESPONSE = `event: message\ndata: ${JSON.stringify({
   jsonrpc: "2.0",
@@ -44,7 +44,7 @@ function transcribedCall(query) {
     total: PAGE.total,
     truncated: PAGE.truncated,
     zeroGated: false,
-    widerCandidateIds: ["lumenloop.search_content_semantic"]
+    widerCandidateIds: ["lumenloop.documents_search"]
   };
 }
 

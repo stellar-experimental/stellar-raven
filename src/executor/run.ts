@@ -174,7 +174,7 @@ export function assertExecutorEvidenceOperationIds(catalog: Catalog): void {
   }
 }
 
-const BROAD_RETRIEVAL_LANES = new Set(["semantic", "research", "av", "corpus"]);
+const BROAD_RETRIEVAL_LANES = new Set(["semantic", "research", "corpus"]);
 
 export function summarizeOperationLedger(calls: readonly OpLedgerCall[]): ExecuteOperationSummary {
   const summary: ExecuteOperationSummary = { total: calls.length, ok: 0, error: 0, softEmpty: 0 };

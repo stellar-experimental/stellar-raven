@@ -161,7 +161,7 @@ describe("demo tools at the worker boundary", () => {
       expect(result.confidence.topScoreGap === null || result.confidence.topScoreGap >= 0).toBe(true);
       expect(result.recoveryMetadata.serviceFilterExcludedSkills).toEqual([]);
       expect(result.recovery.map((candidate) => candidate.id)).toEqual([
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ]);
       expect(result.recovery.every((candidate) => candidate.from === "scout.getBuilders")).toBe(
@@ -183,27 +183,20 @@ describe("demo tools at the worker boundary", () => {
       ]);
       expect(semantic).toMatchObject({
         from: "scout.getBuilders",
-        id: "lumenloop.search_content_semantic",
+        id: "lumenloop.documents_search",
         service: "lumenloop",
         relation: "broader-semantic",
         reasons: ["empty", "weak", "adjacent", "ambiguous"],
         lane: "directory",
-        outputKeys: ["counts", "items", "meta"]
+        outputKeys: ["counts", "documents", "empty", "nextCursor", "notice", "podcast", "prevCursor", "total"]
       });
-      expect(semantic.outputItemKeys?.items).toEqual([
-        "collection",
-        "date",
-        "dateField",
-        "snippet",
-        "source",
-        "sourceField",
-        "title",
-        "url"
-      ]);
+      expect(semantic.outputItemKeys?.documents).toEqual(
+        expect.arrayContaining(["id", "kind", "match", "occurredAt", "sourceUrl", "title", "url"])
+      );
       expect(semantic.description.length).toBeLessThanOrEqual(244);
       expect(semantic.signature?.length).toBeLessThanOrEqual(400);
       expect(semantic.signature?.split("\n").at(-1)).toContain(
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       );
 
       const event = logSpy.mock.calls
@@ -217,7 +210,7 @@ describe("demo tools at the worker boundary", () => {
         .find((entry) => entry?.evt === "demo-search" && entry.recovery === 2);
       expect(event).toMatchObject({
         recovery: 2,
-        recoveryTop: ["lumenloop.search_content_semantic", "scout.searchResearch"]
+        recoveryTop: ["lumenloop.documents_search", "scout.searchResearch"]
       });
       expect(event).not.toHaveProperty("query");
     } finally {
@@ -294,18 +287,27 @@ describe("demo tools at the worker boundary", () => {
     };
     expect(result.widerCandidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_docs"
     ]);
     const semantic = result.widerCandidates.find(
-      (candidate) => candidate.id === "lumenloop.search_content_semantic"
+      (candidate) => candidate.id === "lumenloop.documents_search"
     );
     expect(semantic?.description.length).toBeLessThanOrEqual(244);
     expect(semantic?.signature).toContain(
-      "lumenloop.search_content_semantic"
+      "lumenloop.documents_search"
     );
-    expect(semantic?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(semantic?.outputItemKeys?.items).toContain("dateField");
+    expect(semantic?.outputKeys).toEqual([
+      "counts",
+      "documents",
+      "empty",
+      "nextCursor",
+      "notice",
+      "podcast",
+      "prevCursor",
+      "total"
+    ]);
+    expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
     expect(result.nextSteps).toContain("widerCandidates");
     expect(result.hits.length).toBeGreaterThan(0);
     expect(result.nextSteps).toContain("prefer the leading hit");
@@ -540,7 +542,7 @@ describe("demo tools at the worker boundary", () => {
   it("keeps canonical operation payload keys visible when demo signatures are clipped", async () => {
     const { search } = makeTools();
     const result = (await search.execute({
-      query: "lumenloop.search_content_semantic",
+      query: "lumenloop.documents_search",
       kind: "operation",
       limit: 5
     })) as {
@@ -551,10 +553,19 @@ describe("demo tools at the worker boundary", () => {
         outputItemKeys?: Record<string, string[]>;
       }>;
     };
-    const semantic = result.hits.find((hit) => hit.id === "lumenloop.search_content_semantic");
+    const semantic = result.hits.find((hit) => hit.id === "lumenloop.documents_search");
     expect(semantic?.signature).toContain("[middle clipped for the demo]");
-    expect(semantic?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(semantic?.outputItemKeys?.items).toContain("dateField");
+    expect(semantic?.outputKeys).toEqual([
+      "counts",
+      "documents",
+      "empty",
+      "nextCursor",
+      "notice",
+      "podcast",
+      "prevCursor",
+      "total"
+    ]);
+    expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
   });
 
   it("enables the main MCP's in-execute codemode discovery path", async () => {
@@ -715,7 +726,7 @@ describe("demo tools at the worker boundary", () => {
 
     const failed = (await execute.execute({
       code: `async () => {
-        const documents = await lumenloop.list_documents({ limit: 1 });
+        const documents = await lumenloop.documents_search({ limit: 1 });
         return { documentsOk: documents.ok };
       }`
     })) as string;
@@ -808,7 +819,7 @@ describe("demo tools at the worker boundary", () => {
     const result = (await execute.execute({
       code: `async () => {
         const failed = await Promise.all(
-          Array.from({ length: 10 }, () => lumenloop.search_directory({ limit: 2 }))
+          Array.from({ length: 10 }, () => lumenloop.projects_get({}))
         );
         return { failed, padding: "x".repeat(25000) };
       }`

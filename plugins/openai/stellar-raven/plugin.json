@@ -62,7 +62,7 @@
               "description": "Connect with the supplied reviewer access. Compare lending projects with funding evidence from public sources. Results can change.",
               "prompt": "Which lending protocols are built on Stellar, and which ones got Stellar Community Fund awards?",
               "tools_triggered": "search, execute",
-              "expected_behavior": "Search scout for lending projects and lumenloop for SCF records. Execute scout.searchProjects with type Lending. Check award evidence through returned project fields and lumenloop.get_scf_submissions for identified projects. Separate a submission from an award. Include source links and lifecycle status. Identify any limited coverage. Do not invent missing awards."
+              "expected_behavior": "Search scout for lending projects and lumenloop for SCF records. Execute scout.searchProjects with type Lending. Check award evidence through returned project fields and lumenloop.funding_search for identified projects. Separate a submission from an award. Include source links and lifecycle status. Identify any limited coverage. Do not invent missing awards."
             },
             {
               "description": "Connect with the supplied reviewer access. Retrieve a passkey integration playbook and official reference material.",

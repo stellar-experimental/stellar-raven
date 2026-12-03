@@ -36,10 +36,15 @@ import {
   type JsonSchema
 } from "./vendor/json-schema-types.ts";
 import {
-  isOversizedOutputBlock
+  clipProse,
+  fitOutputSchema,
+  isOversizedOutputBlock,
+  outputSchemaProperties,
+  renderOutputBlock,
+  renderableSchema
 } from "./output-compaction.ts";
 
-export { COMPACT_OUTPUT_THRESHOLD } from "./output-compaction.ts";
+export { COMPACT_OUTPUT_THRESHOLD, clipProse } from "./output-compaction.ts";
 
 export type { Catalog, CatalogEntry } from "./types.ts";
 
@@ -59,16 +64,17 @@ export type SearchHit = {
   description: string;
   /**
    * Rendered TypeScript signature (operation entries only). Input type and
-   * callable envelope line are always full; an output type block over
+   * callable envelope line are always present; an output type block over
    * COMPACT_OUTPUT_THRESHOLD chars is stubbed down to its top-level field
-   * names. The full shape is `codemode.describe(id)`'s job.
+   * names. The shape is `codemode.describe(id)`'s job.
    */
   signature?: string;
   /**
    * Top-level keys on a successful operation's `r.data` payload. Kept as a
    * separate structural field so UI-specific prose/signature clipping cannot
-   * hide the canonical projection contract. Omitted for non-object outputs
-   * and non-callable entries; use `codemode.describe(id)` for nested shapes.
+   * hide the canonical projection contract. A root union contributes the keys
+   * of every branch. Omitted for non-object outputs and non-callable entries;
+   * use `codemode.describe(id)` for nested shapes.
    */
   outputKeys?: string[];
   /** Array-valued payload fields mapped to their documented item keys. */
@@ -98,7 +104,7 @@ export type WiderCandidate = {
   id: string;
   service: string;
   /** The candidate operation's own retrieval lane. */
-  lane: "directory" | "semantic" | "research" | "av" | "corpus";
+  lane: "directory" | "semantic" | "research" | "corpus";
   basis: "short-query-directory" | "page-broad-hit" | "catalog-anchor";
   description: string;
   signature?: string;
@@ -178,7 +184,7 @@ export const MAX_SEARCH_LIMIT = 50;
  * the comparison is legitimate across the seam.
  */
 export const TIER_INTERLEAVE_MARGIN = 1.6;
-const BROAD_RETRIEVAL_LANES = new Set(["semantic", "research", "av", "corpus"] as const);
+const BROAD_RETRIEVAL_LANES = new Set(["semantic", "research", "corpus"] as const);
 type BroadRetrievalLane = Exclude<WiderCandidate["lane"], "directory">;
 const WIDER_RETRIEVAL_LANES = new Set<WiderCandidate["lane"]>([
   "directory",
@@ -510,18 +516,18 @@ function rejectsRoutingIntent(
 
 function outputKeysOf(entry: CatalogEntry): string[] {
   if (entry.kind !== "operation") return [];
-  const schema = entry.outputSchema as { properties?: Record<string, unknown> } | undefined;
-  return schema?.properties ? Object.keys(schema.properties).sort() : [];
+  return Object.keys(outputSchemaProperties(entry.outputSchema)).sort();
 }
 
 function outputItemKeysOf(entry: CatalogEntry): Record<string, string[]> {
   if (entry.kind !== "operation") return {};
-  const schema = entry.outputSchema as {
-    properties?: Record<string, { type?: unknown; items?: { properties?: Record<string, unknown> } }>;
-  } | undefined;
+  const properties = outputSchemaProperties(entry.outputSchema) as Record<
+    string,
+    { type?: unknown; items?: { properties?: Record<string, unknown> } } | boolean
+  >;
   const out: Record<string, string[]> = {};
-  for (const [key, property] of Object.entries(schema?.properties ?? {})) {
-    if (property.type !== "array" || !property.items?.properties) continue;
+  for (const [key, property] of Object.entries(properties)) {
+    if (typeof property !== "object" || property.type !== "array" || !property.items?.properties) continue;
     const itemKeys = Object.keys(property.items.properties).sort();
     if (itemKeys.length > 0) out[key] = itemKeys;
   }
@@ -534,30 +540,12 @@ function inBlockComment(text: string): string {
 }
 
 function compactOutputStub(entry: CatalogEntry, typeName: string): string {
-  const schema = entry.outputSchema as JsonSchema;
   const pointer = `full shape via codemode.describe(${JSON.stringify(entry.id)})`;
-  const props =
-    typeof schema === "object" && schema !== null && schema.properties
-      ? Object.keys(schema.properties)
-      : [];
+  const props = Object.keys(outputSchemaProperties(entry.outputSchema));
   if (props.length === 0) {
     return `type ${typeName} = unknown /* ${inBlockComment(`output type elided in search hits — ${pointer}`)} */`;
   }
   return `type ${typeName} = { /* ${inBlockComment(`${props.length} top-level field${props.length === 1 ? "" : "s"}: ${props.join(", ")} — ${pointer}`)} */ }`;
-}
-
-/**
- * Keep whole sentences inside `max` chars; fall back to a word boundary. Text
- * with no word boundary keeps its first character, as one whole code point.
- */
-export function clipProse(text: string, max: number): string {
-  if (text.length <= max) return text;
-  const head = text.slice(0, max);
-  const sentenceEnd = Math.max(head.lastIndexOf(". "), head.lastIndexOf(".\n"));
-  if (sentenceEnd >= max / 3) return head.slice(0, sentenceEnd + 1);
-  const wordEnd = head.lastIndexOf(" ");
-  const kept = wordEnd > 0 ? head.slice(0, wordEnd) : String.fromCodePoint(text.codePointAt(0)!);
-  return `${kept.trimEnd()}…`;
 }
 
 const CARD_FIELD_DOC_CHARS = 100;
@@ -576,12 +564,24 @@ function withShortFieldDocs(schema: JsonSchema): JsonSchema {
   return out as JsonSchema;
 }
 
+/** The comment above a fitted output type: what was shortened, so the reader does not take it for the whole shape. */
+function fittedOutputNote(typeBase: string, fitted: { mergedUnion?: boolean }): string {
+  return (
+    `// ${typeBase}Output is shortened to fit: a nested object shows as Record<string, unknown> with its field names in the doc above it.` +
+    (fitted.mergedUnion
+      ? " The upstream union of answers (rows, or an empty answer) shows as one object; a field of one answer is optional."
+      : "")
+  );
+}
+
 /**
  * Render TypeScript input/output types and the envelope-typed callable line for an
  * operation. `compactOversizedOutput` stubs output blocks over
  * `COMPACT_OUTPUT_THRESHOLD` (search hits); `inputOnly` omits the output type declaration
  * while keeping short-doc input types and the two-arm callable line (public cards);
- * default renders full types (`codemode.describe`).
+ * default renders the input type whole and the output type within
+ * `DESCRIBE_OUTPUT_MAX_CHARS` (`codemode.describe`). Every mode renders a large closed enum
+ * as its value type and count (`renderableSchema`).
  */
 export function renderSignature(
   entry: CatalogEntry,
@@ -591,14 +591,23 @@ export function renderSignature(
   const typeBase = toPascalCase(sanitizeToolName(entryName(entry)));
   const parts: string[] = [];
   const inputSchema = entry.inputSchema as JsonSchema;
-  parts.push(jsonSchemaToType(opts?.inputOnly ? withShortFieldDocs(inputSchema) : inputSchema, `${typeBase}Input`));
+  parts.push(
+    jsonSchemaToType(
+      renderableSchema(opts?.inputOnly ? withShortFieldDocs(inputSchema) : inputSchema),
+      `${typeBase}Input`
+    )
+  );
   if (entry.outputSchema && !opts?.inputOnly) {
-    const outputBlock = jsonSchemaToType(entry.outputSchema as JsonSchema, `${typeBase}Output`);
-    parts.push(
-      opts?.compactOversizedOutput && isOversizedOutputBlock(outputBlock)
-        ? compactOutputStub(entry, `${typeBase}Output`)
-        : outputBlock
-    );
+    const outputSchema = entry.outputSchema as JsonSchema;
+    if (opts?.compactOversizedOutput) {
+      const outputBlock = renderOutputBlock(outputSchema, `${typeBase}Output`);
+      parts.push(
+        isOversizedOutputBlock(outputBlock) ? compactOutputStub(entry, `${typeBase}Output`) : outputBlock
+      );
+    } else {
+      const fitted = fitOutputSchema(outputSchema, `${typeBase}Output`);
+      parts.push(fitted.maxDepth === undefined ? fitted.block : `${fittedOutputNote(typeBase, fitted)}\n${fitted.block}`);
+    }
   }
   const outputType = entry.outputSchema ? `${typeBase}Output` : "unknown";
   // Callable line as the model uses it inside `execute`: the namespaced global.
@@ -609,6 +618,22 @@ export function renderSignature(
       : `${callable}: Promise<{ ok: true, data: ${outputType} } | { ok: false, error: { kind: "error" | "soft-empty", message: string, hint?: string } }>`
   );
   return parts.join("\n");
+}
+
+/**
+ * The output schema `codemode.describe(id)` returns beside the signature: the same schema the
+ * signature's output type was rendered from, so the two never disagree about depth. It is the
+ * upstream schema when that fits `DESCRIBE_OUTPUT_MAX_CHARS`.
+ */
+export function describeOutputSchema(entry: CatalogEntry): CatalogEntry["outputSchema"] {
+  if (entry.kind !== "operation" || !entry.outputSchema) return entry.outputSchema;
+  const typeName = `${toPascalCase(sanitizeToolName(entryName(entry)))}Output`;
+  const fitted = fitOutputSchema(entry.outputSchema as JsonSchema, typeName);
+  if (fitted.maxDepth === undefined || typeof fitted.schema !== "object") return entry.outputSchema;
+  return {
+    ...fitted.schema,
+    "x-codemode-shortened": fittedOutputNote(typeName.slice(0, -"Output".length), fitted).slice(3)
+  } as CatalogEntry["outputSchema"];
 }
 
 /**
@@ -688,8 +713,8 @@ function scoreCandidates(
   const scored: { entry: CatalogEntry; score: number }[] = [];
   const discriminativeTokens = discriminativeRoutingTokens(catalog);
   for (const entry of catalog.entries) {
-    // Search-visibility seam (skills-form arms): searchable:false entries are
-    // exposed (exact-id describe/read/run) but never scored or counted here.
+    // Search-visibility seam: a searchable:false entry (a skill section, or an
+    // exact-id operation) is exposed for describe/read/run but never scored or counted here.
     if (entry.searchable === false) continue;
     if (opts.kind && entry.kind !== opts.kind) continue;
     if (opts.service && entry.service !== opts.service) continue;
@@ -1086,12 +1111,18 @@ const FRESHNESS_INTENT_TOKENS = new Set([
   "today", "trend", "trended", "trending", "trends"
 ]);
 
+/** The input pairs that bound a search by date. An operation needs both fields of one pair. */
+const DATE_RANGE_INPUT_PAIRS = [["date_start", "date_end"], ["from", "to"]] as const;
+
 function supportsDatedSemanticSearch(entry: CatalogEntry): boolean {
   if (entry.retrievalProfile?.lane !== "semantic") return false;
   const properties = (entry.inputSchema as {
     properties?: Record<string, unknown>;
   } | undefined)?.properties;
-  return properties?.date_start !== undefined && properties.date_end !== undefined;
+  if (!properties) return false;
+  return DATE_RANGE_INPUT_PAIRS.some(
+    ([start, end]) => properties[start] !== undefined && properties[end] !== undefined
+  );
 }
 
 /** Prefer a selected dated-semantic result over adjacent title-only search for fresh questions. */
@@ -1267,6 +1298,8 @@ function widerCandidateOf(
   const lane = entry.retrievalProfile?.lane;
   if (
     entry.kind !== "operation" ||
+    // An operation kept out of ranked hits is not advised from the same page either.
+    entry.searchable === false ||
     lane === undefined ||
     !WIDER_RETRIEVAL_LANES.has(lane as WiderCandidate["lane"])
   ) {
@@ -1341,7 +1374,8 @@ function isShortUnresolvedOperationQuery(
   if (opts.kind === "skill") return false;
   if (queryTokens.length !== 1) return false;
   return !catalog.entries.some((entry) => {
-    if (entry.kind !== "operation") return false;
+    // A name search cannot return an operation kept out of search, so it does not resolve the query.
+    if (entry.kind !== "operation" || entry.searchable === false) return false;
     if (opts.service !== undefined && entry.service !== opts.service) return false;
     const identityTokens = tokenize(`${entry.id} ${lastIdSegment(entry.id)}`);
     return queryTokens.some((queryToken) =>

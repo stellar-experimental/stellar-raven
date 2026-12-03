@@ -22,13 +22,13 @@ import { tokenize } from "../src/catalog/vendor/search-scoring.ts";
 import { canonicalRoutingToken } from "../src/catalog/scoring.ts";
 import { isGenericAliasTrigger } from "../src/catalog/known-aliases.ts";
 import { detailJoinKeys } from "../src/catalog/detail-relation.ts";
+import { isLargeClosedEnum, outputSchemaProperties } from "../src/catalog/output-compaction.ts";
 import { writeFileAtomic } from "./lib/shared.mjs";
 import { loadSkillTexts, skillFileUrl } from "./lib/skill-mirror.mjs";
 import { RETRIEVAL_PROFILES } from "./catalog-data/retrieval-profiles.mjs";
 import { KNOWN_ALIAS_PACKS } from "./catalog-data/known-aliases.mjs";
 import { CARD_CAVEATS, CARD_CAVEAT_MAX_CHARS } from "./catalog-data/card-caveats.mjs";
 import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
-import { lumenloopInputSchema, lumenloopOutputSchema } from "../src/adapters/lumenloop-shape.ts";
 
 function guardedTokens(text) {
   assertNoNonExposedRefsInText(text, "operation keyword source");
@@ -46,10 +46,12 @@ const OUT_PATH = join(ROOT, "catalog", "manifest.json");
 
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 
-// Operation keywords (scoring.ts lever 4): harvest schema property names, enum values, and
-// docs page titles (never schema description prose), dropping high-DF per-service boilerplate.
+// Operation keywords (scoring.ts lever 4): harvest the vocabulary a caller can ask in — input
+// property names and enum values, the top-level output fields, and docs page titles (never schema
+// description prose) — dropping high-DF per-service boilerplate. The harvest is bounded (ADR-0013):
+// a large closed enum is data, not vocabulary, and nested output fields describe rows, not intent.
 
-/** Collect property names and enum values from a JSON schema subtree. */
+/** Collect property names and enum values from an input schema subtree. */
 function schemaTextParts(schema, out = []) {
   if (!schema || typeof schema !== "object") return out;
   if (Array.isArray(schema)) {
@@ -63,12 +65,18 @@ function schemaTextParts(schema, out = []) {
         schemaTextParts(sub, out);
       }
     } else if (key === "enum" && Array.isArray(value)) {
+      if (isLargeClosedEnum(schema)) continue;
       for (const v of value) if (typeof v === "string") out.push(v);
     } else if (value && typeof value === "object") {
       schemaTextParts(value, out);
     }
   }
   return out;
+}
+
+/** The top-level output field names (every branch of a root union), and nothing below them. */
+function outputTextParts(schema) {
+  return Object.keys(outputSchemaProperties(schema));
 }
 
 /** Max fraction of a service's ops sharing a token before it is dropped as boilerplate. */
@@ -79,7 +87,9 @@ const OP_KEYWORD_MAX_DF = 0.3;
  * across schema tokens and `extraBodiesById` (e.g. docs page titles).
  */
 function attachOperationKeywords(entries, extraBodiesById = new Map(), { cap } = {}) {
-  const ops = entries.filter((e) => e.kind === "operation");
+  // An operation kept out of search is never scored: it takes no keywords and does not count
+  // toward what its service's searchable operations share.
+  const ops = entries.filter((e) => e.kind === "operation" && e.searchable !== false);
   const tokenSetById = new Map(
     ops.map((e) => [
       e.id,
@@ -87,7 +97,7 @@ function attachOperationKeywords(entries, extraBodiesById = new Map(), { cap } =
         guardedTokens(
           [
             ...schemaTextParts(e.inputSchema),
-            ...schemaTextParts(e.outputSchema),
+            ...outputTextParts(e.outputSchema),
             ...(extraBodiesById.get(e.id) ?? [])
           ].join("\n")
         )
@@ -403,13 +413,61 @@ export function assertSideEffectingOpsExcluded(openapi, excluded = EXCLUDED_SCOU
   }
 }
 
-function assertLumenloopExclusionsResolve(inv) {
-  const names = new Set(inv.tools.map((t) => t.name));
-  const stale = [...EXCLUDED_LUMENLOOP_OPS].filter((n) => !names.has(n));
-  if (stale.length > 0) {
+/**
+ * Fail closed on Lumenloop exposure drift (ADR-0013). The allowlist is exact names, so every way
+ * the upstream surface can move under it stops the build: an admitted tool that left the keyless
+ * catalog or is no longer a plain read, a new keyless tool nobody classified, and a tool whose
+ * metered state changed (a metered read is budget-gated at runtime by this same list).
+ */
+export function assertLumenloopExposureResolves(inv) {
+  const fix = "reconcile the Lumenloop lists in scripts/exposure.mjs";
+  for (const name of SEARCHABLE_FALSE_LUMENLOOP_OPS) {
+    if (!ADMITTED_LUMENLOOP_OPS.has(name)) {
+      throw new Error(`SEARCHABLE_FALSE_LUMENLOOP_OPS names "${name}", which is not admitted; ${fix}`);
+    }
+  }
+  for (const name of LUMENLOOP_METERED_READ_OPS) {
+    if (!ADMITTED_LUMENLOOP_OPS.has(name)) {
+      throw new Error(`LUMENLOOP_METERED_READ_OPS names "${name}", which is not admitted; ${fix}`);
+    }
+  }
+  for (const name of DEFERRED_LUMENLOOP_OPS) {
+    if (ADMITTED_LUMENLOOP_OPS.has(name)) {
+      throw new Error(`lumenloop tool "${name}" is both admitted and deferred; ${fix}`);
+    }
+  }
+
+  const byName = new Map(inv.tools.map((tool) => [tool.name, tool]));
+  for (const name of ADMITTED_LUMENLOOP_OPS) {
+    const tool = byName.get(name);
+    const problem = !tool
+      ? "is not in inventory/lumenloop.json (renamed or removed upstream?)"
+      : tool.listed_in_public_catalog !== true
+        ? "is not listed in the keyless public catalog"
+        : tool.partner_stub === true
+          ? "is a partner name-only stub"
+          : tool.annotations?.readOnlyHint !== true
+            ? "is not annotated readOnlyHint: true"
+            : tool.async_flow != null
+              ? "starts an async flow"
+              : (tool.metered === true) !== LUMENLOOP_METERED_READ_OPS.has(name)
+                ? `is ${tool.metered === true ? "metered" : "not metered"} upstream, which LUMENLOOP_METERED_READ_OPS does not say`
+                : undefined;
+    if (problem) throw new Error(`admitted lumenloop tool "${name}" ${problem}; ${fix}`);
+  }
+  for (const name of DEFERRED_LUMENLOOP_OPS) {
+    if (byName.get(name)?.listed_in_public_catalog !== true) {
+      throw new Error(`deferred lumenloop tool "${name}" is no longer in the keyless public catalog; ${fix}`);
+    }
+  }
+  const unclassified = inv.tools
+    .filter((tool) => tool.listed_in_public_catalog === true)
+    .map((tool) => tool.name)
+    .filter((name) => !ADMITTED_LUMENLOOP_OPS.has(name) && !DEFERRED_LUMENLOOP_OPS.has(name));
+  if (unclassified.length > 0) {
     throw new Error(
-      `EXCLUDED_LUMENLOOP_OPS no longer present in the lumenloop inventory: ${stale.join(", ")}. ` +
-        `Upstream renamed or removed them — reconcile the exclusion list in build-catalog.mjs.`
+      `keyless public lumenloop tools are neither admitted nor deferred: ${unclassified.join(", ")}. ` +
+        `Decide each one (admit it, or defer it by name); ${fix}`
     );
   }
 }
@@ -418,6 +476,7 @@ function assertLumenloopExclusionsResolve(inv) {
 // rationale (single source so manifest and in-sandbox spec cannot drift).
 import {
   LUMENLOOP_DESCRIPTION_NOTES,
+  lumenloopContract,
   SCOUT_DESCRIPTION_NOTES,
   SCOUT_DESCRIPTION_SCRUBS,
   assertSkillDescriptionOverrideIdsResolve,
@@ -428,11 +487,15 @@ import {
   scrubNonExposedScoutSchemaRefs
 } from "./description-notes.mjs";
 import {
-  EXCLUDED_LUMENLOOP_OPS,
+  ADMITTED_LUMENLOOP_OPS,
+  DEFERRED_LUMENLOOP_OPS,
   EXCLUDED_SCOUT_OPERATIONS,
   EXCLUDED_SCOUT_OPS,
+  LUMENLOOP_METERED_READ_OPS,
   OPTIONAL_EXCLUDED_SCOUT_OPERATIONS,
   SCOUT_PATHS_ABSENT_FROM_SPEC,
+  SEARCHABLE_FALSE_LUMENLOOP_OPS,
+  isLumenloopOpSearchable,
   lumenloopOpExcluded,
   scrubNonExposedRefs
 } from "./exposure.mjs";
@@ -488,8 +551,9 @@ function firstParagraph(lines, startIndex) {
 }
 
 // ---------------------------------------------------------------------------
-// Lumenloop — one entry per exposed tool (exclusions filtered at build time;
-// API-served `/v1/skills` metadata is never emitted — ADR-0003, ADR-0012)
+// Lumenloop — one entry per admitted tool, under its upstream name (ADR-0013). Every
+// other tool is filtered at build time; API-served `/v1/skills` metadata is never
+// emitted (ADR-0003, ADR-0012).
 // ---------------------------------------------------------------------------
 
 function buildLumenloop(inv) {
@@ -498,35 +562,19 @@ function buildLumenloop(inv) {
   const consumedNotes = new Set();
 
   for (const tool of inv.tools) {
-    // Partner tools are name-only stubs in inventory; fail if one is unexcluded (AGENTS.md).
-    if (tool.partner_stub && !lumenloopOpExcluded(tool)) {
-      throw new Error(
-        `lumenloop tool "${tool.name}" is a partner name-only stub but is not excluded — ` +
-          `it cannot be emitted. Add it to EXCLUDED_LUMENLOOP_OPS (scripts/exposure.mjs), or ` +
-          `deliberately restore partner detail persistence in scripts/refresh-inventory.mjs.`
-      );
-    }
+    // Fail closed: only an admitted plain read passes. A partner name-only stub never does, and
+    // assertLumenloopExposureResolves stops the build when an admitted name becomes one.
     if (lumenloopOpExcluded(tool)) continue;
-    const id = `lumenloop.${tool.name}`;
-    const contract = applyModelContractCorrection(id, {
-      description: tool.description,
-      returns: tool.returns,
-      inputSchema: lumenloopInputSchema(id, tool.input_schema ?? null),
-      outputSchema: lumenloopOutputSchema(id, tool.output_schema ?? null)
-    });
-    const descriptionParts = [contract.description];
-    if (tool.when_to_use) descriptionParts.push(`When to use: ${tool.when_to_use}`);
-    if (contract.returns) descriptionParts.push(`Returns: ${contract.returns}`);
-    const note = LUMENLOOP_DESCRIPTION_NOTES[tool.name];
-    if (note !== undefined) {
-      descriptionParts.push(note);
-      consumedNotes.add(tool.name);
-    }
+    const contract = lumenloopContract(tool);
+    if (contract.hasNote) consumedNotes.add(tool.name);
     entries.push({
-      id,
+      id: contract.id,
       service: "lumenloop",
       kind: "operation",
-      description: descriptionParts.join("\n\n"),
+      description: contract.description,
+      ...(contract.fullDescription !== undefined ? { fullDescription: contract.fullDescription } : {}),
+      // Callable and describable by exact id, absent from ranked search.
+      ...(isLumenloopOpSearchable(tool.name) ? {} : { searchable: false }),
       inputSchema: contract.inputSchema,
       outputSchema: contract.outputSchema,
       transport: { type: "http", method: "POST", path: `/v1/tools/${tool.name}`, base: origin },
@@ -1050,6 +1098,7 @@ export function assertNoNonExposedRefs(entries) {
   for (const entry of entries) {
     const text = [
       entry.description ?? "",
+      entry.fullDescription ?? "",
       entry.cardCaveat ?? "",
       ...(entry.keywords ?? []),
       ...(entry.routingKeywords ?? []),
@@ -1084,7 +1133,7 @@ async function main() {
   const stellarDocsTitles = readJson("inventory/stellar-docs-titles.json");
   const stellarOrgSpec = readJson("specs/stellar-org.json");
   const skillsManifest = readJson("ecosystem-skills/MANIFEST.json");
-  assertLumenloopExclusionsResolve(lumenloop);
+  assertLumenloopExposureResolves(lumenloop);
   assertScoutExclusionsResolve(stellarLight.openapi);
   assertSideEffectingOpsExcluded(stellarLight.openapi);
 

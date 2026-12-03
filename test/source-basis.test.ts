@@ -242,6 +242,19 @@ describe("source-basis manifest", () => {
     expect(escaped).toContain("--- SOURCE METADATA (result text) ---");
   });
 
+  it.each([true, false])("preserves NG provenance and words_only when later calls are omitted (truncated %s)", (truncated) => {
+    const text = buildSourceBasisManifest({
+      shape: validObjectShape,
+      calls: [...calls(45), { op: "lumenloop.documents_search", outcome: "ok", ms: 3,
+        untrustedData: true, wordsOnlyFallback: true }],
+      truncated
+    });
+    expect(text).toContain("untrusted third-party data");
+    expect(text).toContain("words_only fallback to lexical search");
+    expect(text).not.toContain("lumenloop.documents_search=ok");
+    expect(text.length).toBeLessThanOrEqual(SOURCE_BASIS_MANIFEST_MAX_CHARS);
+  });
+
   it("does not change the manifest when source metadata is absent", () => {
     const input: BuildSourceBasisManifestInput = {
       shape: validObjectShape,
@@ -372,6 +385,20 @@ describe("source-basis telemetry", () => {
     expect(demoTelemetry?.calls.first).toHaveLength(8);
     expect(demoTelemetry?.calls.omitted).toBe(7);
     expect(JSON.stringify(mcpTelemetry)).not.toContain("sensitive.example");
+  });
+
+  it("drops runtime ledger extensions containing source text and exact row URLs", () => {
+    const call = {
+      op: "lumenloop.documents_search", outcome: "ok" as const, ms: 3,
+      untrustedData: true, wordsOnlyFallback: true,
+      sourceMetadata: [{ path: "data.asOf", value: "private source text" }],
+      exactRows: [{ index: 0, key: "private key", url: "https://example.test/private" }]
+    };
+    const telemetry = projectSourceBasisTelemetry({ shape: validObjectShape, calls: [call] }, 12);
+    expect(telemetry?.calls.first).toEqual([{
+      op: call.op, outcome: "ok", ms: 3, untrustedData: true, wordsOnlyFallback: true
+    }]);
+    expect(JSON.stringify(telemetry)).not.toContain("private");
   });
 
   it("preserves null and absent-field defaults", () => {

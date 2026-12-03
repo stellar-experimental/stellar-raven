@@ -1,3 +1,4 @@
+import { UNTRUSTED_DATA_GUIDANCE } from "./evidence-checkpoint.ts";
 import type { ResultCaveat } from "../adapters/types.ts";
 import { CHARS_PER_TOKEN, DEFAULT_MAX_TOKENS, truncateForModel, type Truncated } from "./truncate.ts";
 
@@ -85,6 +86,8 @@ export type SourceBasisCall = {
   reason?: string;
   /** Host-derived caveat on an ok call: no rows, or only unverified matches. */
   caveat?: ResultCaveat;
+  untrustedData?: boolean;
+  wordsOnlyFallback?: boolean;
   /** Rows the host recognized as the document the query names by identifier. */
   exactRows?: Array<{ index: number; key: string }>;
 };
@@ -139,7 +142,10 @@ export function projectSourceBasisTelemetry(
   return {
     shape: input.shape.kind,
     calls: {
-      first: calls.slice(0, callLimit),
+      // The runtime ledger also holds source metadata and exact-row URLs. Project host fields explicitly.
+      first: calls.slice(0, callLimit).map(({ op, outcome, ms, reason, caveat, untrustedData, wordsOnlyFallback }) =>
+        ({ op, outcome, ms, reason, caveat, untrustedData, wordsOnlyFallback })
+      ),
       total: calls.length,
       omitted: Math.max(0, calls.length - callLimit),
       totals: sourceBasisCallTotals(calls)
@@ -266,15 +272,21 @@ function serializeManifest(
     shapeDetailLimit: number;
   }
 ): string {
+  const provenance: string[] = [];
+  if (input.calls.some((call) => call.untrustedData)) provenance.push(UNTRUSTED_DATA_GUIDANCE);
+  if (input.calls.some((call) => call.wordsOnlyFallback)) {
+    provenance.push("Lumenloop reported words_only fallback to lexical search.");
+  }
   if (isCompactFooter(input, sourceMetadata)) {
     // A clean ok-only run: shape, URLs, and artifact state carry nothing here.
-    const compact = [SOURCE_METADATA_MARKER, `calls: ${callsLine(input.calls, limits.callLimit)}`];
+    const compact = [SOURCE_METADATA_MARKER, ...provenance, `calls: ${callsLine(input.calls, limits.callLimit)}`];
     if (input.observedAt) compact.push(`observedAt: ${truncateAtom(input.observedAt, MAX_ATOM_CHARS)}`);
     compact.push(`guidance: ${guidanceLine(input, true)}`);
     return compact.join("\n");
   }
   const lines = [
     input.truncated === false ? SOURCE_METADATA_MARKER : SOURCE_BASIS_MARKER,
+    ...provenance,
     `shape: ${shapeLine(input.shape, limits.shapeDetailLimit)}`,
     `calls: ${callsLine(input.calls, limits.callLimit)}`
   ];

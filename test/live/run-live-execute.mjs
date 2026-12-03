@@ -19,7 +19,7 @@ export const CASES = [
       const discovery = await codemode.search({ query: "search stellar docs", limit: 3 });
       const [status, dir, docs, skill] = await Promise.all([
         scout.getStatus({}),
-        lumenloop.search_directory({ query: "soroban defi", limit: 3 }),
+        lumenloop.projects_search({ query: "soroban", match: "words", limit: 3 }),
         stellarDocs.search_docs({ query: "soroban storage", hitsPerPage: 3 }),
         codemode.skill.read("skills.stellar-dev.standards")
       ]);
@@ -27,8 +27,8 @@ export const CASES = [
       return {
         scoutApiVersion: status.ok ? status.data.apiVersion : status.error,
         scoutProjects: status.ok ? status.data.sources.find(s => s.name === "projects").count : null,
-        lumenloopCount: dir.ok ? dir.data.count : dir.error,
-        lumenloopTop: dir.ok && dir.data.projects[0] ? dir.data.projects[0].slug : null,
+        lumenloopTotal: dir.ok ? dir.data.total : dir.error,
+        lumenloopTop: dir.ok && dir.data.items[0] ? dir.data.items[0].slug : null,
         docsCandidates: docs.ok ? docs.data.candidates : docs.error,
         docsTopUrl: docs.ok ? docs.data.hits[0].url : null,
         skillChars: skill.ok ? skill.data.content.length : skill.error
@@ -36,18 +36,18 @@ export const CASES = [
     }`
   },
   {
-    label: "2. progression: broad search_directory → deeper get_project(top slug)",
+    label: "2. progression: broad projects_search → deeper projects_get(top slug)",
     code: `async () => {
-      const dir = await lumenloop.search_directory({ query: "soroswap", limit: 3 });
-      if (!dir.ok || dir.data.count === 0) return { step1: dir };
-      const slug = dir.data.projects[0].slug;
-      const detail = await lumenloop.get_project({ slug, compact: true });
+      const dir = await lumenloop.projects_search({ query: "soroban", match: "words", limit: 3 });
+      if (!dir.ok || !dir.data.items || dir.data.items.length === 0) return { step1: dir };
+      const slug = dir.data.items[0].slug;
+      const detail = await lumenloop.projects_get({ project: slug });
       return {
-        broadCount: dir.data.count,
+        broadTotal: dir.data.total,
         slug,
         detailOk: detail.ok,
-        detailCategory: detail.ok ? detail.data.category : detail.error,
-        detailWebsite: detail.ok && detail.data.links ? detail.data.links.website : null
+        detailCategory: detail.ok ? detail.data.item?.category : detail.error,
+        detailTitle: detail.ok ? detail.data.item?.title : null
       };
     }`
   },
@@ -91,22 +91,22 @@ export const CASES = [
     label:
       "6. envelope guard split contract: payload reads throw a pointer; failed-call r.data is undefined + [envelope] warning; writes are write-through; raw envelope still returns",
     code: `async () => {
-      const dir = await lumenloop.search_directory({ query: "soroswap", limit: 2 });
-      const failed = await lumenloop.search_directory({ limit: 2 }); // missing required query -> guard error
+      const dir = await lumenloop.projects_search({ query: "soroban", match: "words", limit: 2 });
+      const failed = await lumenloop.projects_search({ bogus_arg: 1 }); // unknown argument -> guard error
       const sp = await scout.searchProjects({ q: "soroban", limit: 1 });
-      const out = { okGuard: null, errGuardIsUndefined: null, metaGuard: null, spOk: sp.ok, writeBack: null, viaData: dir.ok ? dir.data.count : null, raw: dir };
-      try { void dir.projects; out.okGuard = "NOT THROWN — guard missing"; }
+      const out = { okGuard: null, errGuardIsUndefined: null, metaGuard: null, spOk: sp.ok, writeBack: null, viaData: dir.ok ? dir.data.total : null, raw: dir };
+      try { void dir.items; out.okGuard = "NOT THROWN — guard missing"; }
       catch (e) { out.okGuard = String(e.message).slice(0, 160); }
       out.errGuardIsUndefined = typeof failed.data === "undefined";
       try { void sp.meta; out.metaGuard = "NOT THROWN — guard missing"; }
       catch (e) { out.metaGuard = String(e.message).slice(0, 160); }
-      dir.count = dir.ok ? dir.data.count : -1;
-      out.writeBack = dir.count;
+      dir.total = dir.ok ? dir.data.total : -1;
+      out.writeBack = dir.total;
       return out;
     }`,
     check: (text) => {
-      if (!text.includes("[envelope] lumenloop.search_directory")) {
-        return "console block missing the [envelope] lumenloop.search_directory warning";
+      if (!text.includes("[envelope] lumenloop.projects_search")) {
+        return "console block missing the [envelope] lumenloop.projects_search warning";
       }
       // execute emits compact single-line JSON before any host-appended blocks or console output.
       const nl = text.indexOf("\n");
@@ -114,7 +114,7 @@ export const CASES = [
       try {
         const out = JSON.parse(body);
         if (!out.raw?.ok || out.viaData === null) {
-          return "precondition: lumenloop.search_directory not ok (upstream)";
+          return "precondition: lumenloop.projects_search not ok (upstream)";
         }
         if (!out.spOk) {
           return "precondition: scout.searchProjects not ok (upstream)";
@@ -122,8 +122,8 @@ export const CASES = [
         if (out.errGuardIsUndefined !== true) {
           return "failed.data was not undefined (errGuardIsUndefined false)";
         }
-        if (typeof out.okGuard !== "string" || !out.okGuard.includes("use r.data.projects")) {
-          return "dir.projects did not throw a pointer at r.data.projects";
+        if (typeof out.okGuard !== "string" || !out.okGuard.includes("use r.data.items")) {
+          return "dir.items did not throw a pointer at r.data.items";
         }
         if (typeof out.metaGuard !== "string" || !out.metaGuard.includes("use r.data.meta")) {
           return "sp.meta did not throw a pointer at r.data.meta";

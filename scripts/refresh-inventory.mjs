@@ -1,16 +1,14 @@
 #!/usr/bin/env node
 // Regenerate the four service inventory snapshots under inventory/ (lumenloop,
 // stellar-light, stellar-docs + titles, stellar-org).
-//   node scripts/refresh-inventory.mjs [--service lumenloop|stellar-light|stellar-docs|stellar-org]
+//   node scripts/refresh-inventory.mjs [--service SERVICE [--keyless]]
 //
 // Reads .env (LUMENLOOP_API_KEY, MINTLIFY_ASSISTANT_API_KEY) + process.env.
 // Deterministic and idempotent (preserves existing fetchedAt when content is unchanged);
-// refuses to write if any `.env` or `SECRET_ENV_NAMES` value (>=6 chars) appears in output.
+// Refuses to write if a secret `.env` or `SECRET_ENV_NAMES` value (>=6 chars) appears in output.
 //
-// LUMENLOOP_PARTNER_TOOLS supplies partner names hidden by GET /v1/tools (validated against
-// GET /v1/me tools.available; see ARCHITECTURE.md). Partner-lane tools and partner-set skills
-// are persisted as name-only stubs (`partner_stub: true`; no descriptions, schemas, files, or
-// `me.limits`) so partner-tier detail is never committed.
+// Lumenloop public metadata is fetched keylessly. Authenticated discovery adds
+// tool and skill stubs and the caller's tier/lane.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,13 +19,10 @@ import { fetchJson, parseEnvFile, sortDeep } from "./lib/shared.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const INVENTORY_DIR = join(ROOT, "inventory");
 
-// ---------------------------------------------------------------------------
-// Authored config — Lumenloop partner lane
-// ---------------------------------------------------------------------------
-// Union authored partner names with GET /v1/tools and validate GET /v1/me tools.available.
-// ARCHITECTURE.md describes the inventory and exposure boundaries.
-const LUMENLOOP_BASE = "https://api.lumenloop.com/v1";
-const LUMENLOOP_PARTNER_TOOLS = ["list_my_research", "request_research", "research_result"];
+const LUMENLOOP_PRODUCTION_ORIGIN = "https://api.lumenloop.com";
+const LUMENLOOP_PREVIEW_ORIGIN = "https://api.lumenloop.dev";
+const LUMENLOOP_ORIGINS = new Set([LUMENLOOP_PRODUCTION_ORIGIN, LUMENLOOP_PREVIEW_ORIGIN]);
+const LUMENLOOP_BASE = `${LUMENLOOP_PRODUCTION_ORIGIN}/v1`;
 
 // ---------------------------------------------------------------------------
 // Stellar Docs (Mintlify) — backend identity mirrors specs/stellar-docs.json `backend`.
@@ -80,7 +75,9 @@ const SECRET_VALUES = (() => {
   const add = (k, v) => {
     if (typeof v === "string" && v.length >= 6) byPair.set(`${k}=${v}`, [k, v]);
   };
-  for (const [k, v] of Object.entries(parseEnvFile(join(ROOT, ".env")))) add(k, v);
+  for (const [k, v] of Object.entries(parseEnvFile(join(ROOT, ".env")))) {
+    if (k !== "LUMENLOOP_API_BASE") add(k, v);
+  }
   for (const k of SECRET_ENV_NAMES) add(k, process.env[k]);
   return [...byPair.values()];
 })();
@@ -139,13 +136,22 @@ function writeInventory(fileName, candidate) {
 // ---------------------------------------------------------------------------
 // fetch helpers (fetchJson imported from ./lib/shared.mjs)
 // ---------------------------------------------------------------------------
-async function lumenloopGet(path, apiKey) {
-  const body = await fetchJson(`${LUMENLOOP_BASE}${path}`, {
+async function fetchLumenloopJson(base, path, apiKey) {
+  const label = `lumenloop ${path || "/v1"}`;
+  const res = await fetch(`${base}${path}`, {
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-    label: `lumenloop ${path}`,
+    redirect: "manual",
+    signal: AbortSignal.timeout(30_000),
   });
+  if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function lumenloopGet(base, path, apiKey) {
+  const body = await fetchLumenloopJson(base, path, apiKey);
   if (body.success !== true) {
-    throw new Error(`lumenloop ${path}: envelope error ${body.code ?? ""} ${body.error ?? ""}`);
+    const details = apiKey ? "" : ` ${body.code ?? ""} ${body.error ?? ""}`;
+    throw new Error(`lumenloop ${path || "/v1"}: envelope error${details}`);
   }
   return body.data;
 }
@@ -163,119 +169,128 @@ function countOperations(openapi) {
 // ---------------------------------------------------------------------------
 // Lumenloop
 // ---------------------------------------------------------------------------
-async function refreshLumenloop() {
-  const apiKey = requireEnv("LUMENLOOP_API_KEY");
+const PUBLIC_TOOL_FIELDS = [
+  "name", "tier", "category", "description", "when_to_use", "returns", "annotations",
+  "metered", "cost", "async_flow", "input_schema", "output_schema", "example_args", "detail",
+  "invoke", "anonymous_invoke", "anonymous_mcp",
+];
 
-  const [toolList, me, skillList, changelog, openapi] = await Promise.all([
-    lumenloopGet("/tools"), // keyless list: guest lane only (hides partner tools)
-    lumenloopGet("/me", apiKey),
-    lumenloopGet("/skills", apiKey), // lists partner skills but marks them available:false
-    lumenloopGet("/changelog"),
-    // Raw OpenAPI 3.1 (keyless, not enveloped); omits partner tools like /v1/tools.
-    fetchJson(`${LUMENLOOP_BASE}/openapi.json`, { label: "lumenloop /openapi.json" }),
+function canonicalizeLumenloopUrls(value) {
+  return JSON.parse(JSON.stringify(value).replace(
+    /https:\/\/((?:api|mcp)\.)?lumenloop\.dev(?![\w.-])/g, "https://$1lumenloop.com",
+  ));
+}
+
+function lumenloopNames(entries, kind, namePattern) {
+  if (!Array.isArray(entries)) throw new Error(`lumenloop: expected a ${kind} list`);
+  const names = new Set();
+  for (const { name } of entries) {
+    if (typeof name !== "string" || !namePattern.test(name) || names.has(name)) {
+      throw new Error(`lumenloop: invalid or duplicate ${kind} name`);
+    }
+    names.add(name);
+  }
+  return names;
+}
+
+export async function captureLumenloopInventory({ origin = LUMENLOOP_PRODUCTION_ORIGIN, apiKey } = {}) {
+  if (!LUMENLOOP_ORIGINS.has(origin)) {
+    throw new Error("LUMENLOOP_API_BASE must be https://api.lumenloop.com or https://api.lumenloop.dev");
+  }
+  const base = `${origin}/v1`;
+  const [publicTools, publicSkills, changelog, openapi] = await Promise.all([
+    lumenloopGet(base, "/tools"),
+    lumenloopGet(base, "/skills"),
+    lumenloopGet(base, "/changelog"),
+    fetchLumenloopJson(base, "/openapi.json"),
+  ]);
+  const toolNamePattern = /^[a-z][a-z0-9_]*$/;
+  const skillNamePattern = /^[a-z0-9][a-z0-9-]*$/;
+  const publicToolNames = lumenloopNames(publicTools.tools, "tool", toolNamePattern);
+  const publicSkillNames = lumenloopNames(publicSkills.skills, "skill", skillNamePattern);
+  const [tools, skills] = await Promise.all([
+    Promise.all([...publicToolNames].map(async (name) => {
+      const detail = await lumenloopGet(base, `/tools/${name}`);
+      if (detail.name !== name) throw new Error(`lumenloop /tools/${name}: detail name mismatch`);
+      const tool = Object.fromEntries(PUBLIC_TOOL_FIELDS.map((field) => [field, detail[field]]));
+      return { ...tool, listed_in_public_catalog: true };
+    })),
+    Promise.all(publicSkills.skills.map(async ({ name, set, tier, description }) => {
+      if (set !== "public") throw new Error(`lumenloop /skills/${name}: expected a public skill`);
+      const detail = await lumenloopGet(base, `/skills/${name}`);
+      const files = detail.files.map(({ path }) => path);
+      if (files.some((path) => typeof path !== "string")) {
+        throw new Error(`lumenloop /skills/${name}: invalid file path`);
+      }
+      return { name, set, tier, description, files: files.sort() };
+    })),
   ]);
 
-  const listedToolNames = (toolList.tools ?? []).map((t) => t.name);
-  const toolNames = [...new Set([...listedToolNames, ...LUMENLOOP_PARTNER_TOOLS])].sort();
-
-  const available = me?.tools?.available;
-  if (toolNames.length !== available) {
-    throw new Error(
-      `lumenloop tool union has ${toolNames.length} tools but /v1/me reports ${available} available — ` +
-        `update LUMENLOOP_PARTNER_TOOLS in scripts/refresh-inventory.mjs (the list endpoint hides partner tools).`,
-    );
+  let access = null;
+  if (apiKey) {
+    const [root, callerTools, callerSkills] = await Promise.all([
+      lumenloopGet(base, "", apiKey),
+      lumenloopGet(base, "/tools", apiKey),
+      lumenloopGet(base, "/skills", apiKey),
+    ]);
+    const { tier, lane } = root.your_access ?? {};
+    if (typeof tier !== "string" || typeof lane !== "string") {
+      throw new Error("lumenloop /v1: authenticated discovery did not return your_access tier and lane");
+    }
+    access = { tier, lane };
+    for (const name of lumenloopNames(callerTools.tools, "caller tool", toolNamePattern)) {
+      if (!publicToolNames.has(name)) tools.push({ name, listed_in_public_catalog: false, partner_stub: true });
+    }
+    lumenloopNames(callerSkills.skills, "caller skill", skillNamePattern);
+    for (const { name, set, tier } of callerSkills.skills) {
+      if (set === "partner" || !publicSkillNames.has(name)) {
+        if (typeof set !== "string" || typeof tier !== "string") {
+          throw new Error("lumenloop /skills: caller skill is missing set or tier");
+        }
+        skills.push({ name, set, tier, partner_stub: true });
+      }
+    }
   }
 
-  // Persist partner tools as name-only stubs (publish-safety; keeps union and exclusion guards intact).
-  const listedSet = new Set(listedToolNames);
-  const tools = await Promise.all(
-    toolNames.map(async (name) => {
-      if (!listedSet.has(name)) {
-        return { name, listed_in_catalog: false, partner_stub: true };
-      }
-      const detail = await lumenloopGet(`/tools/${name}`, apiKey);
-      return { ...detail, listed_in_catalog: true };
-    }),
-  );
-  tools.sort((a, b) => a.name.localeCompare(b.name));
-
-  // Skills metadata only (no zip contents); partner-set skills stay name/set/tier stubs.
-  const skills = await Promise.all(
-    (skillList.skills ?? []).map(async (entry) => {
-      if (entry.set === "partner") {
-        return {
-          name: entry.name,
-          set: entry.set,
-          tier: entry.tier,
-          listed_available: entry.available,
-          partner_stub: true,
-        };
-      }
-      const detail = await lumenloopGet(`/skills/${entry.name}`, apiKey);
-      return {
-        name: entry.name,
-        set: entry.set,
-        tier: entry.tier,
-        description: entry.description,
-        listed_available: entry.available,
-        detail_available: true,
-        files: (detail.files ?? []).map((f) => f.path).sort(),
-      };
-    }),
-  );
-  skills.sort((a, b) => a.name.localeCompare(b.name));
-
-  const entries = changelog.entries ?? [];
-  const latest = entries.reduce((a, b) => (!a || (b.date ?? "") > (a.date ?? "") ? b : a), null);
-
-  writeInventory("lumenloop.json", {
+  const entries = changelog.entries;
+  const [latest] = [...entries].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return canonicalizeLumenloopUrls({
     service: "lumenloop",
     fetchedAt: new Date().toISOString(),
     source: {
       base: LUMENLOOP_BASE,
+      access: LUMENLOOP_BASE,
       tools: `${LUMENLOOP_BASE}/tools`,
       toolDetail: `${LUMENLOOP_BASE}/tools/{name}`,
-      me: `${LUMENLOOP_BASE}/me`,
       skills: `${LUMENLOOP_BASE}/skills`,
+      skillDetail: `${LUMENLOOP_BASE}/skills/{name}`,
       changelog: `${LUMENLOOP_BASE}/changelog`,
       openapi: `${LUMENLOOP_BASE}/openapi.json`,
       authEnv: "LUMENLOOP_API_KEY",
       research: "research/services/lumenloop.md",
     },
-    quirk:
-      "GET /v1/tools and GET /v1/skills hide (or mark unavailable) partner-tier items even with a partner key. " +
-      "This inventory unions the list endpoints and validates the tool count against GET /v1/me tools.available. " +
-      "Partner-tier items are persisted as name-only stubs (partner_stub: true) — detail is never committed.",
-    changelogCursor: latest
-      ? { date: latest.date, title: latest.title, breaking: latest.breaking ?? false }
-      : null,
-    changelogEntryCount: changelog.count ?? entries.length,
-    // Account limits/quotas are deliberately NOT persisted (partner-tier
-    // account detail; publish-safety). tools.available is what the union
-    // count-guard above asserts against, so it stays.
-    me: {
-      tier: me.tier,
-      lane: me.lane,
-      tools: me.tools,
-    },
+    access,
+    publicToolCount: publicToolNames.size,
+    stubToolCount: tools.length - publicToolNames.size,
     toolCount: tools.length,
-    tools,
+    tools: tools.sort((a, b) => a.name.localeCompare(b.name)),
     skillCount: skills.length,
-    skills,
-    // Full raw OpenAPI 3.1 spec, embedded like stellar-light's. Guest-lane only:
-    // 18 POST /tools/{name} invoke paths + account/discovery endpoints; the 3
-    // partner tools never appear here (see `quirk`) — `tools` above is the union truth.
+    skills: skills.sort((a, b) => a.name.localeCompare(b.name)),
+    changelogCursor: latest ? { date: latest.date, title: latest.title, breaking: latest.breaking ?? false } : null,
+    changelogEntryCount: changelog.count ?? entries.length,
     openapiVersion: openapi.info?.version ?? null,
     openapiOperationCount: countOperations(openapi),
     openapi,
   });
+}
 
-  return {
-    toolCount: tools.length,
-    partnerToolCount: tools.filter((t) => !t.listed_in_catalog).length,
-    skillCount: skills.length,
-    openapiOperationCount: countOperations(openapi),
-  };
+async function refreshLumenloop({ keyless = false } = {}) {
+  const inventory = await captureLumenloopInventory({
+    origin: ENV.LUMENLOOP_API_BASE,
+    apiKey: keyless ? undefined : requireEnv("LUMENLOOP_API_KEY"),
+  });
+  writeInventory("lumenloop.json", inventory);
+  return inventory;
 }
 
 // ---------------------------------------------------------------------------
@@ -564,7 +579,7 @@ async function refreshStellarOrg() {
 export function parseServiceArg(args) {
   if (args.length === 0) return "all";
   if (args.length !== 2 || args[0] !== "--service") {
-    throw new Error("usage: node scripts/refresh-inventory.mjs [--service lumenloop|stellar-light|stellar-docs|stellar-org]");
+    throw new Error("usage: node scripts/refresh-inventory.mjs [--service SERVICE [--keyless]]");
   }
   const service = args[1];
   if (!["lumenloop", "stellar-light", "stellar-docs", "stellar-org"].includes(service)) {
@@ -575,10 +590,13 @@ export function parseServiceArg(args) {
 
 async function main() {
   mkdirSync(INVENTORY_DIR, { recursive: true });
-  const service = parseServiceArg(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  const keyless = args.at(-1) === "--keyless";
+  const service = parseServiceArg(keyless ? args.slice(0, -1) : args);
+  if (keyless && service !== "lumenloop") throw new Error("--keyless requires --service lumenloop");
   if (service === "lumenloop") {
-    const result = await refreshLumenloop();
-    console.log(`done: lumenloop ${result.toolCount} tools (${result.partnerToolCount} partner, hidden from /v1/tools) + ${result.skillCount} skills + openapi (${result.openapiOperationCount} ops)`);
+    const result = await refreshLumenloop({ keyless });
+    console.log(`done: lumenloop ${result.toolCount} tools (${result.publicToolCount} public, ${result.stubToolCount} stubs) + ${result.skillCount} skills + openapi (${result.openapiOperationCount} ops)`);
   } else if (service === "stellar-light") {
     const result = await refreshStellarLight();
     console.log(`done: stellar-light ${result.operationCount} ops`);
@@ -596,7 +614,7 @@ async function main() {
       refreshStellarOrg(),
     ]);
     console.log(
-      `done: lumenloop ${lumenloop.toolCount} tools (${lumenloop.partnerToolCount} partner, hidden from /v1/tools) + ${lumenloop.skillCount} skills + openapi (${lumenloop.openapiOperationCount} ops); ` +
+      `done: lumenloop ${lumenloop.toolCount} tools (${lumenloop.publicToolCount} public, ${lumenloop.stubToolCount} stubs) + ${lumenloop.skillCount} skills + openapi (${lumenloop.openapiOperationCount} ops); ` +
         `stellar-light ${stellarLight.operationCount} ops; stellar-docs Mintlify contract + ${stellarDocs.pageTitleCount} page titles; stellar-org site contract`,
     );
   }

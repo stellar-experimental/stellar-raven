@@ -1365,9 +1365,9 @@ export const DOC_TRACE_EXAMPLE = {
   query: "find Soroswap project and research its liquidity",
   limit: 3,
   hitIds: [
-    "lumenloop.find_content_about_project",
     "scout.searchResearch",
-    "scout.searchProjects"
+    "scout.searchProjects",
+    "lumenloop.documents_search"
   ],
   executeOperationIds: ["scout.searchProjects", "scout.searchResearch"]
 };
@@ -1492,8 +1492,8 @@ ${docTrace()}
 <p>Each family answers different questions:</p>
 <ul>
   <li><b>Lumenloop</b> (lumenloop.*), run by the independent
-    <a href="https://lumenloop.com/" target="_blank" rel="noopener">Lumen Loop</a> team — community and editorial ecosystem intelligence: project
-    directory details, published research, content, audio/video passages, and SCF funding context.</li>
+    <a href="https://lumenloop.com/" target="_blank" rel="noopener">Lumen Loop</a> team — community and editorial ecosystem intelligence: the project
+    directory, news and articles, talks and podcasts, events, jobs, DAO proposals, SCF funding records, and dated knowledge notes.</li>
   <li><b>Scout</b> (scout.*), run by the
     <a href="https://stellarlight.xyz/" target="_blank" rel="noopener">Stellar Light</a> team — the live ecosystem graph: projects, repos, builders, partners,
     hackathons, audits, and stablecoins.</li>

@@ -18,6 +18,7 @@ import {
 } from "../catalog/types.ts";
 import {
   catalogServices,
+  describeOutputSchema,
   renderSignature,
   sectionKeysOf
 } from "../catalog/search.ts";
@@ -26,7 +27,15 @@ import { lastIdSegment, VALID_IDENT } from "../catalog/id.ts";
 import { detailJoinKeys, rowsCarryJoinKeys } from "../catalog/detail-relation.ts";
 import { identifierTokens, stripLeadingZeros } from "../policy/identifier-token.ts";
 import { callService } from "../adapters/index.ts";
-import type { AdapterEnv, AdapterResult, ExactRow, FetchLike, ResultCaveat } from "../adapters/types.ts";
+import { extractLumenloopMatchVias } from "../adapters/lumenloop-shape.ts";
+import {
+  lumenloopObservation,
+  type AdapterEnv,
+  type AdapterResult,
+  type ExactRow,
+  type FetchLike,
+  type ResultCaveat
+} from "../adapters/types.ts";
 import { guard } from "../policy/guard.ts";
 import { applyArgumentAliases } from "../policy/argument-aliases.ts";
 import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
@@ -53,6 +62,9 @@ export type OpLedgerCall = {
   outcome: "ok" | "error" | "soft-empty";
   /** Host-only structural evidence signal. It never changes the service envelope. */
   hasServiceData?: boolean;
+  /** Host observations retained even when a script returns only a projection. */
+  untrustedData?: boolean;
+  wordsOnlyFallback?: boolean;
   /**
    * The `detail` targets of this operation whose join keys at least one returned row carries. Set
    * only for an operation with a `detail` edge; absent means the result was not checked.
@@ -213,36 +225,34 @@ export function hasServiceData(value: unknown): boolean {
   if (typeof value !== "object") return true;
   if (hasDisambiguationCandidates(value)) return true;
 
+  // terms_list echoes the vocabulary selector even on an empty page.
+  const envelope = value as Record<string, unknown>;
+  const hasVocabularySelector = Array.isArray(envelope.items) && typeof envelope.vocabulary === "string";
   const seen = new Set<object>();
-  let hasData = false;
-  const metadataKeys = new Set(["meta", "metadata", "counts", "pagination", "pageInfo"]);
-  const visit = (current: unknown, metadataBranch = false): void => {
-    if (current === null || hasData) return;
-    if (typeof current !== "object") {
-      if (!metadataBranch) hasData = true;
-      return;
-    }
-    if (seen.has(current)) return;
+  const visit = (current: unknown): boolean => {
+    if (current == null) return false;
+    if (typeof current !== "object") return true;
+    if (seen.has(current)) return false;
     seen.add(current);
-    if (Array.isArray(current)) {
-      if (!metadataBranch && current.length > 0) hasData = true;
-      return;
-    }
-    for (const [key, nested] of Object.entries(current)) {
-      visit(nested, metadataBranch || metadataKeys.has(key));
-    }
+    if (Array.isArray(current)) return current.length > 0;
+    return Object.entries(current).some(([key, nested]) => {
+      if (METADATA_KEYS.has(key)) return false;
+      if (current === value && (ENVELOPE_KEYS.has(key) || (hasVocabularySelector && key === "vocabulary"))) {
+        return false;
+      }
+      return visit(nested);
+    });
   };
-  visit(value);
-  return hasData;
+  return visit(value);
 }
 
+const METADATA_KEYS = new Set(["meta", "metadata", "counts", "pagination", "pageInfo"]);
+const ENVELOPE_KEYS = new Set(["total", "nextCursor", "prevCursor", "empty", "notice", "dataAsOf"]);
+
 /** Catalog retrieval lanes whose rows are similarity or research matches by contract. */
-const CANDIDATE_LANES = new Set(["semantic", "research", "av"]);
+const CANDIDATE_LANES = new Set(["semantic", "research"]);
 /**
- * Upstream match modes that mark rows as unverified matches: Lumenloop
- * `match_mode: "semantic"` (directory fell back to vector neighbours) and
- * Scout `meta.matchMode` "semantic" (no keyword tier matched) or "corrected"
- * (rows matched only through a spelling correction). See inventory/.
+ * Scout rows matched through semantic search or spelling correction are candidate evidence.
  */
 const CANDIDATE_MATCH_MODES = new Set(["semantic", "corrected"]);
 const MATCH_MODE_PATHS = new Set<SourceMetadataPath>([
@@ -265,9 +275,8 @@ const AS_OF_PATHS: readonly SourceMetadataPath[] = [
 ];
 
 /**
- * Host-derived caveat for an ok result. It reads only the result shape, the
- * catalog retrieval lane, and allowlisted match-mode metadata; it never judges
- * row relevance, so adjacent or off-target rows stay unmarked.
+ * NG declares its retrieval mode per row. Other services use their catalog lane
+ * and allowlisted match-mode metadata. Neither signal assesses row relevance.
  */
 export function resultCaveat(
   entry: CatalogEntry,
@@ -275,6 +284,10 @@ export function resultCaveat(
   sourceMetadata: readonly SourceMetadataField[] | undefined
 ): ResultCaveat | undefined {
   if (!hasServiceData(data)) return "no-rows";
+  if (entry.service === "lumenloop") {
+    const vias = extractLumenloopMatchVias(data);
+    return vias.has("meaning") || vias.has("like") ? "unverified-match" : undefined;
+  }
   const lane = entry.retrievalProfile?.lane;
   if (lane !== undefined && CANDIDATE_LANES.has(lane)) return "unverified-match";
   const candidateMode = sourceMetadata?.some(
@@ -573,6 +586,8 @@ export function buildOpsFns(
       const ms = Date.now() - t0;
       const attempts = trace.attempts;
       const finalStatus = finalStatusOf(result, trace);
+      // Secret redaction may clone the envelope. Read the host-only symbol from the original.
+      const observation = result.ok ? result[lumenloopObservation] : undefined;
       const redactedResult = redactSecrets(result, secrets);
       if (!redactedResult.ok) {
         logEvent("op", { id: entry.id, outcome: redactedResult.error.kind, attempts, finalStatus, ms });
@@ -589,21 +604,25 @@ export function buildOpsFns(
       const sourceMetadata = captureSourceMetadata(redactedResult.data);
       const observedAt = new Date().toISOString();
       const caveat = resultCaveat(entry, redactedResult.data, sourceMetadata);
-      const exactRows = exactRowsOf(entry, (args ?? {}) as Record<string, unknown>, redactedResult.data);
+      const exactRows = caveat === "unverified-match"
+        ? exactRowsOf(entry, (args ?? {}) as Record<string, unknown>, redactedResult.data)
+        : [];
       logEvent("op", {
         id: entry.id,
         outcome: "ok",
         attempts,
         finalStatus,
         ms,
-        ...(caveat ? { caveat } : {})
+        ...(caveat ? { caveat } : {}),
+        ...(observation?.wordsOnlyFallback ? { wordsOnly: true } : {})
       });
       deps?.onOpCall?.({
         op: entry.id,
         outcome: "ok",
         attempts,
         finalStatus,
-        hasServiceData: hasServiceData(redactedResult.data),
+        hasServiceData: caveat !== "no-rows",
+        ...(observation ? { untrustedData: true, wordsOnlyFallback: observation.wordsOnlyFallback } : {}),
         ...detailReadyOf(catalog, entry, redactedResult.data),
         sourceMetadata,
         ...(caveat ? { caveat } : {}),
@@ -614,7 +633,10 @@ export function buildOpsFns(
       return {
         ok: true,
         data: redactedResult.data,
-        ...asOfSignal(sourceMetadata, observedAt),
+        ...asOfSignal(
+          entry.service === "lumenloop" ? sourceMetadata?.filter((f) => f.path === "data.dataAsOf") : sourceMetadata,
+          observedAt
+        ),
         ...(caveat ? { caveat } : {}),
         ...(exactRows.length > 0 ? { exactRows: exactRows.map(({ index, key }) => ({ index, key })) } : {})
       };
@@ -675,7 +697,7 @@ function catalogEntryView(entry: CatalogEntry) {
     kind: entry.kind,
     description: entry.description,
     inputSchema: entry.inputSchema,
-    outputSchema: entry.outputSchema,
+    outputSchema: describeOutputSchema(entry),
     ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {})
   };
 }
@@ -703,7 +725,7 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
     id: entry.id,
     service: entry.service,
     kind: entry.kind,
-    description: entry.description,
+    description: entry.fullDescription ?? entry.description,
     ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {})
   };
   if (entry.kind === "skill") {
@@ -733,7 +755,7 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
     ...base,
     ...(signature ? { signature } : {}),
     inputSchema: entry.inputSchema,
-    outputSchema: entry.outputSchema,
+    outputSchema: describeOutputSchema(entry),
     usage: "call it exactly as the signature's callable line shows — the payload arrives under r.data ({ ok: true, data, asOf, asOfBasis, caveat? } | { ok: false, error }), never at the top level"
   };
 }
@@ -1016,7 +1038,7 @@ export function buildCodemodeProvider(
             };
           },
 
-          // Canonical detail-on-demand step: always renders the full signature (search hits stub oversized outputs).
+          // Canonical detail-on-demand step: renders full prose and fitted schemas (search hits stub oversized outputs).
           describe: async (id?: unknown) => describeCatalogEntry(catalog, id)
         }
       : {}),

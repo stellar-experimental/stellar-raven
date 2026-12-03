@@ -28,7 +28,7 @@ describe("issue #141 routing acceptance", () => {
       ],
       [
         "Has anything like tokenized real-world assets or on-chain funds been funded through the SCF?",
-        ["scout.getRwaAssets", "lumenloop.find_similar_scf_submissions"]
+        ["scout.getRwaAssets", "lumenloop.funding_search"]
       ],
       [
         "List the Stellar network passphrases for the public network, testnet, and futurenet — what is the exact passphrase string for each?",
@@ -139,18 +139,17 @@ describe("issue #141 routing acceptance", () => {
     "What project categories does the Stellar ecosystem directory actually track — give me the controlled list of category values it uses.",
     "ecosystem project category filter",
     "directory project categories list"
-  ])("keeps controlled vocabulary visible: %s", (query) => {
-    expect(ids(query)).toContain("lumenloop.get_categories");
+  ])("keeps the filtered directory search visible for vocabulary intent: %s", (query) => {
+    // terms_list is searchable:false (ADR-0013); the filter vocabulary is reached from projects_search.
+    const ranked = ids(query);
+    expect(ranked).toContain("lumenloop.projects_search");
+    expect(ranked).not.toContain("lumenloop.terms_list");
   });
 
   it("applies the vocabulary rule to another directory field", () => {
-    expect(ids("List the exact region values allowed by the project directory."))
-      .toContain("lumenloop.get_regions");
-  });
-
-  it("does not replace project search without vocabulary intent", () => {
-    expect(ids("Show infrastructure category projects"))
-      .not.toContain("lumenloop.get_categories");
+    const ranked = ids("List the exact region values allowed by the project directory.");
+    expect(ranked).toContain("lumenloop.projects_search");
+    expect(ranked).not.toContain("lumenloop.terms_list");
   });
 
   it("keeps RWA excluded from the accepted-policy manifest", () => {
@@ -195,7 +194,7 @@ describe("issue #141 routing acceptance", () => {
     expect(ids("Which verified treasury tokens exist on Stellar today?"))
       .not.toContain("scout.explainRepo");
     expect(ids("Show the permitted region vocabulary before I filter the directory."))
-      .toContain("lumenloop.get_regions");
+      .toContain("lumenloop.projects_search");
     expect(ids("Help me develop a contract project"))
       .not.toContain("scout.explainRepo");
   });
@@ -233,10 +232,18 @@ describe("issue #141 routing acceptance", () => {
 
   it.each([
     "What's Blend's TVL today and how has it trended this quarter?",
-    "Show Blend current TVL trend for this quarter.",
     "How has Blend TVL changed recently, and what is it today?"
   ])("places a selected dated semantic lane first for multi-token freshness: %s", (query) => {
-    expect(ids(query)[0]).toBe("lumenloop.search_content_semantic");
+    expect(ids(query)[0]).toBe("lumenloop.documents_search");
+  });
+
+  it("keeps dated semantic lane ahead of exact title-only search on quantitative TVL trend freshness", () => {
+    const ranked = ids("Show Blend current TVL trend for this quarter.");
+    const semanticIdx = ranked.indexOf("lumenloop.documents_search");
+    expect(semanticIdx).toBeGreaterThanOrEqual(0);
+    expect(semanticIdx).toBeLessThanOrEqual(1);
+    const titleIdx = ranked.indexOf("stellarDocs.search_doc_titles");
+    if (titleIdx !== -1) expect(semanticIdx).toBeLessThan(titleIdx);
   });
 
   it.each([

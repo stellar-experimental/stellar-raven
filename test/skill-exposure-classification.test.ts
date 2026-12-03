@@ -61,11 +61,13 @@ const REQUIRED_INVENTORY_IDS = [
   "skills.lumenloop.stellar-integration-finder",
   "skills.lumenloop.stellar-project-dossier",
   "lumenloop-mcp-connect",
+  "lumenloop-search-then-contribute",
   "lumenloop-api-billing",
   "lumenloop-api-connect",
   "lumenloop-api-integrate",
   "lumenloop-api-keys",
   "lumenloop-api-query",
+  "lumenloop-api-quickstart",
   "lumenloop-api-research",
   "skills.stellar-dev.smart-contracts",
   "legacy-soroban",
@@ -117,10 +119,12 @@ describe("skill exposure classifications", () => {
     }
   });
 
-  it("keeps the public connector as internal guidance and partner skills as removed", () => {
-    expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get("lumenloop-mcp-connect")?.classification).toBe(
-      "internal-guidance"
-    );
+  it("keeps the public onboarding skills as internal guidance and partner skills as removed", () => {
+    expect(RETIRED_ONBOARDING_SKILLS).toEqual(new Set(["lumenloop-mcp-connect", "lumenloop-search-then-contribute"]));
+    expect(RETIRED_PARTNER_ONBOARDING_SKILLS.has("lumenloop-api-quickstart")).toBe(true);
+    for (const id of RETIRED_ONBOARDING_SKILLS) {
+      expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get(id)?.classification, id).toBe("internal-guidance");
+    }
     for (const id of RETIRED_PARTNER_ONBOARDING_SKILLS) {
       expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get(id)?.classification, id).toBe("removed");
     }
@@ -204,11 +208,13 @@ describe("skill exposure inventory artifact", () => {
     const leakGuardIds = inventory.entries.flatMap((entry) => entry.leakGuardIds ?? []);
     expect(leakGuardIds).toEqual([
       "lumenloop-mcp-connect",
+      "lumenloop-search-then-contribute",
       "lumenloop-api-billing",
       "lumenloop-api-connect",
       "lumenloop-api-integrate",
       "lumenloop-api-keys",
       "lumenloop-api-query",
+      "lumenloop-api-quickstart",
       "lumenloop-api-research",
       "stellar-developer-activity"
     ]);

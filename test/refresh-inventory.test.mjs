@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  captureLumenloopInventory,
   docsPathFromLlmsUrl,
   normalizeScoutStatus,
   normalizeTitles,
   parseLlmsIndex,
   parseServiceArg
 } from "../scripts/refresh-inventory.mjs";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("refresh-inventory service selection", () => {
   it("defaults to all and accepts the four isolated refresh lanes", () => {
@@ -19,6 +22,124 @@ describe("refresh-inventory service selection", () => {
   it("rejects unknown or malformed selectors before reading service credentials", () => {
     expect(() => parseServiceArg(["--service", "nope"])).toThrow(/unknown service/);
     expect(() => parseServiceArg(["stellar-light"])).toThrow(/usage/);
+  });
+});
+
+describe("Lumenloop NG inventory", () => {
+  const preview = "https://api.lumenloop.dev";
+  const production = "https://api.lumenloop.com";
+
+  it("keeps public bytes identical in keyed and keyless captures and retains only caller stubs", async () => {
+    const name = "documents_get";
+    const publicSkill = { name: "public-skill", set: "public", tier: "guest", description: "Public description." };
+    const publicTool = {
+      name,
+      annotations: { readOnlyHint: true },
+      invoke: { path: `${preview}/v1/tools/${name}` },
+      anonymous_invoke: { example: `${preview}/v1/tools/${name}?args=%7B%7D` },
+    };
+    const privateSkill = { name: "partner-skill", set: "partner", tier: "partner" };
+    const wrap = (data) => Response.json({ success: true, data });
+    const fetch = vi.fn(async (url, options) => {
+      expect(options.redirect).toBe("manual");
+      const { origin, pathname } = new URL(url);
+      const keyed = Object.hasOwn(options.headers, "Authorization");
+      expect(options.headers).toEqual(keyed ? { Authorization: "Bearer fixture-key" } : {});
+      expect(origin).toBe(preview);
+      switch (pathname) {
+        case "/v1":
+          expect(keyed).toBe(true);
+          return wrap({ your_access: { tier: "partner", lane: "external", limits: "private fixture" } });
+        case "/v1/tools":
+          return wrap(keyed ? {
+            tools: [{ name, description: "private fixture" }, { name: "account_get", input_schema: "private fixture" }],
+            exclusions: [{ name: "account_keys_create", reason: "private fixture" }],
+            workflows: ["private fixture"],
+          } : { tools: [{ name }] });
+        case "/v1/skills":
+          return wrap({ skills: keyed ? [
+            { ...publicSkill, description: "private fixture" },
+            { ...privateSkill, description: "private fixture", files: ["private fixture"] },
+          ] : [publicSkill] });
+        case `/v1/tools/${name}`:
+          expect(keyed).toBe(false);
+          return wrap({ ...publicTool, account_id: "private fixture", fetched_at: "volatile fixture" });
+        case `/v1/skills/${publicSkill.name}`:
+          expect(keyed).toBe(false);
+          return wrap({ files: ["z.md", "SKILL.md"].map((path) => ({ path, content: "body fixture" })) });
+        case "/v1/changelog":
+          expect(keyed).toBe(false);
+          return wrap({ entries: [
+            { date: "2026-12-02", title: "First" },
+            { date: "2026-12-03", title: "Last" },
+            { date: "2026-12-03", title: "A breaking change", breaking: true },
+          ] });
+        case "/v1/openapi.json":
+          expect(keyed).toBe(false);
+          return Response.json({
+            openapi: "3.1.0",
+            info: { version: "1.0", description: `See ${preview}/v1.` },
+            servers: [{ url: `${preview}/v1` }],
+            paths: { [`/tools/${name}`]: { post: {} } },
+          });
+        default:
+          throw new Error(`Unexpected inventory request ${pathname}`);
+      }
+    });
+    vi.stubGlobal("fetch", fetch);
+
+    const keyless = await captureLumenloopInventory({ origin: preview });
+    expect(fetch.mock.calls.every(([, options]) => Object.keys(options.headers).length === 0)).toBe(true);
+    const keyed = await captureLumenloopInventory({ origin: preview, apiKey: "fixture-key" });
+    expect(JSON.stringify(keyed.tools.filter((tool) => tool.listed_in_public_catalog))).toBe(JSON.stringify(keyless.tools));
+    expect(JSON.stringify(keyed.skills.filter((skill) => !skill.partner_stub))).toBe(JSON.stringify(keyless.skills));
+    expect(keyless).toMatchObject({ access: null, publicToolCount: 1, stubToolCount: 0, toolCount: 1, skillCount: 1 });
+    expect(keyed).toMatchObject({
+      access: { tier: "partner", lane: "external" }, publicToolCount: 1, stubToolCount: 1, toolCount: 2, skillCount: 2,
+      source: { access: `${production}/v1`, tools: `${production}/v1/tools` },
+      changelogCursor: { date: "2026-12-03", title: "A breaking change", breaking: true },
+      changelogEntryCount: 3, openapiOperationCount: 1,
+      openapi: { info: { description: `See ${production}/v1.` }, servers: [{ url: `${production}/v1` }] },
+    });
+    expect(keyed.tools).toEqual([
+      { name: "account_get", listed_in_public_catalog: false, partner_stub: true },
+      {
+        ...publicTool, listed_in_public_catalog: true,
+        invoke: { path: `${production}/v1/tools/${name}` },
+        anonymous_invoke: { example: `${production}/v1/tools/${name}?args=%7B%7D` },
+      },
+    ]);
+    expect(keyed.skills).toEqual([
+      { ...privateSkill, partner_stub: true },
+      { ...publicSkill, files: ["SKILL.md", "z.md"] },
+    ]);
+    expect(JSON.stringify(keyed)).not.toMatch(/private fixture|volatile fixture|body fixture|api\.lumenloop\.dev/);
+  });
+
+  it("rejects an unapproved origin before making any request and refuses redirects", async () => {
+    const fetch = vi.fn(async () => new Response(null, { status: 308, headers: { Location: "https://example.test" } }));
+    vi.stubGlobal("fetch", fetch);
+    for (const origin of ["https://example.test", `${preview}/`, "", "http://api.lumenloop.dev"]) {
+      await expect(captureLumenloopInventory({ origin, apiKey: "fixture-key" })).rejects.toThrow(/LUMENLOOP_API_BASE/);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    await expect(captureLumenloopInventory()).rejects.toThrow(/HTTP 308/);
+    expect(fetch.mock.calls.map(([url]) => new URL(url).origin)).toEqual(Array(4).fill(production));
+  });
+
+  it("fails when the keyed root returns no access", async () => {
+    const fetch = vi.fn(async (url) => {
+      switch (new URL(url).pathname) {
+        case "/v1": return Response.json({ success: true, data: { your_access: null } });
+        case "/v1/tools": return Response.json({ success: true, data: { tools: [] } });
+        case "/v1/skills": return Response.json({ success: true, data: { skills: [] } });
+        case "/v1/changelog": return Response.json({ success: true, data: { entries: [] } });
+        case "/v1/openapi.json": return Response.json({ openapi: "3.1.0" });
+        default: throw new Error(`Unexpected request ${url}`);
+      }
+    });
+    vi.stubGlobal("fetch", fetch);
+    await expect(captureLumenloopInventory({ apiKey: "fixture-key" })).rejects.toThrow(/your_access tier and lane/);
   });
 });
 
