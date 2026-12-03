@@ -320,6 +320,20 @@ Recheck only when the named trigger fires (full per-finding tables in the
   verify both skill URLs and preserve preview deployments.
 - **Coins.ph (not filed):** Scout partner profile describes current PHP ramps while marked `aging` /
   `isCurrent: false`. File only if it drops that flag while keeping the claim.
+- **Lumenloop NG post-cutover sweep (draft PR #604):** Live probes against `api.lumenloop.dev` on
+  2026-12-03 showed NG already fixes or backfills many open `ll-*` findings (`ll-002`, `ll-009`,
+  `ll-011`, `ll-013`, `ll-015`, `ll-016`, `ll-018`, `ll-020`, `ll-022`–`ll-027`, `ll-032`,
+  `ll-034`, `ll-036`, `ll-039`, and `lobstr` in `ll-008`), while `slender` (`ll-033`), `xbull`
+  (`ll-038`), `moneygram` (`ll-008`), `wisdomtree` sub-products (`ll-030`), broad RWA state
+  (`ll-012`), and `sk-030` still reproduce, and `projects_get` returns empty `knowledge`/`parts`
+  even where standalone `knowledge_search` notes exist.
+  - *Trigger 1 (PR #604 Rung 2 paired A/B):* Check transcripts for models stopping at `projects_get`
+    and missing standalone `knowledge_search` notes; do not tune prompts preemptively (prefer
+    upstream `project.knowledge`/`parts` backfill first).
+  - *Trigger 2 (`api.lumenloop.com` NG cutover):* Run an `improvements-pipeline` retirement sweep
+    to live-verify and retire resolved `ll-*` findings (and update Owner decision #1's `ll-039`
+    note), and confirm with Lumenloop maintainers whether `improvements/intake.json` should route
+    project-knowledge backfills differently.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
