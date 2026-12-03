@@ -2,7 +2,7 @@
   "id": "q-eco-pyusd-stellar-freshness",
   "question": "Is PayPal's PYUSD live on Stellar, and when did it launch?",
   "surface": [
-    "lumenloop.find_content_by_entity"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "Yes. PayPal USD (PYUSD) went live on Stellar on 2025-09-18. It is PayPal-branded and issued by Paxos, not PayPal. The issuing entity is now Paxos Trust Company, N.A., after its OCC-approved conversion from Paxos Trust Company, LLC, which issued PYUSD at the Stellar launch. Cite a ledger and date for any supply figure.",

@@ -3,7 +3,7 @@
   "question": "What did Stellar Protocol 27 \"Zipper\" (CAP-0071) change, and when did it activate on Mainnet?",
   "surface": [
     "stellarDocs.search_protocol_concepts_docs",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "Protocol 27 Zipper activated on Mainnet at ledger 63386819, closed 2026-07-08 17:00 UTC. CAP-0071 adds authentication delegation for custom accounts (SOROBAN_CREDENTIALS_ADDRESS_WITH_DELEGATES and recursive delegate signatures) and the address-bound SOROBAN_CREDENTIALS_ADDRESS_V2. It is a Soroban authorization change, not ZK, consensus or parallelism.",

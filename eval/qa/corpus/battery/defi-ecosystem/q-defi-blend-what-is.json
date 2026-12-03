@@ -2,11 +2,9 @@
   "id": "q-defi-blend-what-is",
   "question": "What is Blend on Stellar and who builds it?",
   "surface": [
-    "lumenloop.find_av_passages",
-    "lumenloop.find_content_by_entity",
-    "lumenloop.get_project",
-    "lumenloop.list_research",
-    "lumenloop.search_directory"
+    "lumenloop.documents_search",
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Blend is a Soroban lending protocol where anyone can deploy permissionless, isolated pools to supply assets and take over-collateralized loans. It was developed by Script3, not SDF. The base protocol is immutable with no DAO or central operator, but each pool's creator sets its assets, oracle, backstop take and risk parameters, so pools can still have owners.",

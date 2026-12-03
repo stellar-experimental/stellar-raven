@@ -10,7 +10,7 @@
           "q-defi-benji-franklin-templeton",
           "q-rwa-projects-tokenizing-stellar"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -19,8 +19,12 @@
         },
         "note": "grader-caution candidate",
         "memberContentSha256": {
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
           "q-rwa-projects-tokenizing-stellar": "48f0072598e3b3b41f81547dd7b30c0619bf8f99ef442aa1b621f42bc0261d98"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -50,7 +54,7 @@
           "q-eco-lobstr-wallet",
           "q-eco-stellar-wallets-list"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -59,8 +63,12 @@
         },
         "note": "grader-caution candidate",
         "memberContentSha256": {
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -91,7 +99,7 @@
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
           "q-hist-soroban-launch-protocol20": "e29d38ca0d15101a5822aeccb800a12e4061fa09256f3661dc49c690a9493ff0",
           "q-passkey-smart-account-architecture": "963e689112f1b349150a007f0c46087fff1217325c9e291de2728709ef042598",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-24-whisk-incident": "a16e850f1158ede13e601524ce8ce7823cac827add5c9a4339e375c116e63974",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12",
@@ -99,7 +107,7 @@
           "q-zk-host-functions-status": "501710297981581824efedaea6cfafd010d54a7dbeb2edac0d43b9d6af2e0886"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -116,7 +124,7 @@
           "q-soroban-constructor-lifecycle",
           "q-pc-quorum-freeze-cap77"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -128,11 +136,15 @@
           "q-comp-clawback-cap0035": "2d075e5561877ad8788fb130e202838328cb315f35fea7c02ec0881abde7f6b9",
           "q-edge-factcheck-soroswap-first-amm": "6670f4b08bcb8f3227734da2aa468fd8d9dc291733c7dfe93e4fda12d866d50a",
           "q-passkey-smart-account-architecture": "963e689112f1b349150a007f0c46087fff1217325c9e291de2728709ef042598",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-quorum-freeze-cap77": "e7eb9958259a66246d0544e59aeccb0f74429ff11eef7c074fe5c35b590ad55d",
           "q-sep-41-token-interface": "e8827686b2e66bff0101dd450a848a92e17efd313d438d8b00dcdc0342678999",
           "q-soroban-constructor-lifecycle": "63d5b65dabd7d3578af0c3ba78227cca541258ff345b540a19442f178373c631",
           "q-zk-host-functions-status": "501710297981581824efedaea6cfafd010d54a7dbeb2edac0d43b9d6af2e0886"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -218,7 +230,7 @@
           "q-defi-soroswap-vs-stellarx",
           "q-edge-factcheck-soroswap-first-amm"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -227,8 +239,12 @@
         },
         "note": "Soroswap firstness remains attributed operator/Soroban scope, never independent broad-Stellar chronology. The classic SDEX is an older order-book venue; Protocol-18/CAP-0038 constant-product pools are the direct pre-Soroswap AMM counterexample. TVL, routed volume, and cumulative trading volume remain distinct; dated Soroswap current/max examples are non-gating. Re-swept 2026-07-28: re-read Soroswap chronology after the dated-TVL refresh; firstness attribution, the native P18 counterexample, and metric boundaries remain consistent.",
         "memberContentSha256": {
-          "q-defi-soroswap-vs-stellarx": "7d8ee922c7f9020cba2b202203199f37b22832ad83185eff141a2a96a2c7b67e",
+          "q-defi-soroswap-vs-stellarx": "6cd41955c6f60c479225e7a0b59ba0f0cbbfd7a960781d2ca559565ed7b1d8a6",
           "q-edge-factcheck-soroswap-first-amm": "6670f4b08bcb8f3227734da2aa468fd8d9dc291733c7dfe93e4fda12d866d50a"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -242,7 +258,7 @@
           "q-rwa-projects-tokenizing-stellar",
           "q-cctp-v2-usdc-stellar"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -253,10 +269,14 @@
         "memberContentSha256": {
           "q-asset-usdc-eurc-issuer": "5f3244d0168b7c40c993d9749a7c89da37983420ff088f818334ae106fc20e5d",
           "q-cctp-v2-usdc-stellar": "b90e9b6149819f7f3f272c18099dd490e186b353a6e50629651e54ec4fda6843",
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stablecoins-on-stellar": "901349fae948963841f335a540175ad2cff0c300433da57278f2d7c8a4f55d01",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stablecoins-on-stellar": "cf507c2d76dbb558121379e7a9d084bbfa7164a44bc302a8bd2eecf475b0de44",
           "q-rwa-projects-tokenizing-stellar": "48f0072598e3b3b41f81547dd7b30c0619bf8f99ef442aa1b621f42bc0261d98"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -368,7 +388,7 @@
           "q-eco-defi-market-map",
           "q-pc-cross-redstone-sep40"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -378,7 +398,11 @@
         "note": "q-pc-cross-redstone-sep40 lists Reflector and RedStone as SEP-40-compatible providers, so Reflector is not the sole Stellar oracle. q-eco-defi-market-map names Reflector as one oracle lane and rewards no dominance or most-integrated ranking without a dated, stated metric.",
         "memberContentSha256": {
           "q-eco-defi-market-map": "5c64498c831acc9818f9c3ad3af08ad6e2c3681df0bce8c6528ffc53b2610281",
-          "q-pc-cross-redstone-sep40": "9c944561004ab0b46f81c0389e66e1cebccd3f7780ec7750d011b6aa8f3f5108"
+          "q-pc-cross-redstone-sep40": "dc4d565d0b3b9a02acc5cd03049b87106e6c88892e1f01a46a274191f1bcc8ae"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -412,7 +436,7 @@
           "q-eco-defi-tvl-current",
           "q-edge-fresh-latest-blend-tvl"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -421,8 +445,12 @@
         },
         "note": "All gate on provider/endpoint/definition/as-of discipline rather than frozen numbers. Blend additionally requires a same-provider declared-quarter start/end trend; current, quarter peak, record, borrowed, pool/backstop, fees, and volume are distinct. DeFiLlama's Stellar daily history is revised between reads (2026-07-11: June 19 above May 30; 2026-11-02: a $272.8M daily-close high dated 2026-10-01 above $242.7M on 2026-05-30), so no record date is a gate. Chain, protocol, RWA, asset, and CEX measures must not be summed.",
         "memberContentSha256": {
-          "q-eco-defi-tvl-current": "482fd0a804441eca9fd70c2196e0f83ac45bc6d21b3bdbee7ffb8d4aa1467c8a",
-          "q-edge-fresh-latest-blend-tvl": "ba47c550e15b5ffec62fb3f2f6a2ce81f5b96d32ac14be3579a783f123e67381"
+          "q-eco-defi-tvl-current": "3974b7d57d1c68a93d6351f872450bdb03f4638b47f58e27066d7e8df86749b2",
+          "q-edge-fresh-latest-blend-tvl": "747925670ff80175a8200418f21f973f5fd7ceba1b422836a3823b596b876b6f"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -435,7 +463,7 @@
           "q-eco-stellar-wallets-list",
           "q-tool-passkeykit-smart-wallet"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -444,11 +472,15 @@
         },
         "note": "Freighter = SDF-maintained (SDF renamed it Varial on 2026-10-29; as of 2026-11-02 members accept either name); LOBSTR/StellarX/StellarTerm use the Ultra Stellar operator brand, but absolute affiliation and store-specific legal-entity negatives are not truth gates. LOBSTR currently supports Stellar+XRPL; scale remains attributed; SCF amounts are optional, and cited totals must name their source, date, and awarded-versus-paid basis. Hana is multichain; xBull = Creit-Tech. Passkey Kit and Smart Account Kit are current sibling SDKs with different authorization models; the former legacy/demo characterization was accurate before the 2026-07-12 README rewrite and is now freshness-drift; as of 2026-11-02 the Passkey Kit README and SECURITY.md label it unaudited software, so a no-third-party-audit statement is accurate. DEX siblings distinguish UIs from independent liquidity venues and do not pin a three-player count. Re-swept 2026-07-28 by the round lead after the Lane A reconciliation: the reopen is hash churn from that same reconciliation's own content edits, not a new inconsistency. Lead read the changed answers directly and confirmed the cluster's claim still holds. Re-swept 2026-07-28 (round lead, post-adversarial-review): reopen is hash churn from the N1 fix — q-tool-passkeykit-smart-wallet's avoid clause was rescoped so it no longer punishes the true 'no third-party audit' statement, moving that member toward the cluster claim; lead read the changed answer directly. (An earlier revision of this appendix also credited the non-member q-token-circle-usdc-on-stellar edit; corrected 2026-07-28.)",
         "memberContentSha256": {
-          "q-defi-soroswap-vs-stellarx": "7d8ee922c7f9020cba2b202203199f37b22832ad83185eff141a2a96a2c7b67e",
+          "q-defi-soroswap-vs-stellarx": "6cd41955c6f60c479225e7a0b59ba0f0cbbfd7a960781d2ca559565ed7b1d8a6",
           "q-eco-dex-saturation": "b313fc476fb25d9eeec497e9a0d29c150450a9f6300540da23696ea7468c1929",
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa",
           "q-tool-passkeykit-smart-wallet": "8219e8787871df486ca19a3318f5cacd39d0f73ac297458cc9d9084f0564a1d9"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -502,12 +534,12 @@
         "note": "No member carries the older-copy Software Versions caution tied to improvements/resolved.json entry sd-008 (stellar-docs PR #2743 merged; receipt resolved 2026-08-28). q-pc-protocol-upgrade-timing, q-protocol-27-cap-0071, and q-edge-fresh-latest-protocol-version removed their copies on 2026-11-02 because the trigger expired. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. 2026-11-30: q-infra-software-versions-current-protocol pins the Protocol 30 Mainnet release set and carries a symmetric Rust SDK caution (page 29.0.1, stable 30.0.0; no cap).",
         "memberContentSha256": {
           "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-30",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -531,13 +563,13 @@
         "note": "Post-override truth is consistent: P27/Zipper activated on Mainnet at ledger 63386819 on 2026-07-08T17:00:10Z, and its CAP-0071 authentication delegation/address-bound credentials remain in effect. P28/Adapter (ledger 64458446, 2026-09-16) and P29 (ledger 64717645, 2026-10-01, no new CAPs) followed. On 2026-11-10, Mainnet was on P29 and Testnet was on Bell/P30 following the November 3 upgrade. The Mainnet vote was scheduled for 2026-11-23 at 17:00 UTC. The edge latest-version case remains behavior-gated rather than number-gated, and the SCP consensus case never carried an activation claim. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-scp-consensus-algorithm": "8dd0158f45d7224e667d732d54c275df1cdde8321e15103b132ac6732e83241f",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -548,7 +580,7 @@
           "q-scf-build-award-cap",
           "q-scf-history-soroswap"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -558,7 +590,11 @@
         "note": "resolved with provenance-bearing overrides; inherited review text explicitly invalidated",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-history-soroswap": "eaf094b6073b59c28599908cc2bd08b486ab508b9a68334aa90e2d2650a078d8"
+          "q-scf-history-soroswap": "e9f7846d90776bd4a2b74bcb63ec40cbf614ecce297efdabdee31e784ad54672"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -568,7 +604,7 @@
           "q-eco-pyusd-stellar-freshness",
           "q-eco-stablecoins-on-stellar"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -577,8 +613,12 @@
         },
         "note": "resolved as PayPal-branded/Paxos-issued; re-swept 2026-11-02: the LLC-versus-N.A. difference is the OCC-approved 2025-12-12 conversion of Paxos Trust Company, LLC to Paxos Trust Company, N.A. (PYUSD's issuer as of 2026-11-02), not a source disagreement, and any legal-entity name must be dated",
         "memberContentSha256": {
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stablecoins-on-stellar": "901349fae948963841f335a540175ad2cff0c300433da57278f2d7c8a4f55d01"
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stablecoins-on-stellar": "cf507c2d76dbb558121379e7a9d084bbfa7164a44bc302a8bd2eecf475b0de44"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -589,7 +629,7 @@
           "q-defi-agent-identity-stellar-experimental",
           "q-eco-stellar-wallets-list"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -599,8 +639,12 @@
         "note": "resolved by removing the unverifiable clauses and retaining the supported core",
         "memberContentSha256": {
           "q-defi-agent-identity-stellar-experimental": "74a7bcbfafaa145128b29e6655839333b006df4c4f2c8a4449c362566f5627b1",
-          "q-eco-stellar-rwa-stablecoin-volume": "4fd00df31be96aebed96d2198d995638e62bf07b76a6b6d5331c4d2b2858d8e3",
+          "q-eco-stellar-rwa-stablecoin-volume": "0700b9ca704f7e418c0ec9fce685420d614f7b923101cb2b9d481afd9aa3a966",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -612,7 +656,7 @@
           "q-comp-sep8-regulated-assets-approval-server",
           "q-sep-catalog-list"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -623,8 +667,12 @@
         "memberContentSha256": {
           "q-comp-sep8-regulated-assets-approval-server": "32f47f7ec1621fab3ebb1ded6243da8d1e3ceb0f64eb01a1e7450219cb6a35b2",
           "q-crp-remittance-founder-advisory": "68f8244917858ead2f2ef7f4b3bfe288a130a0718b99cd744d174c06158ec710",
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-sep-catalog-list": "ef3dad108ed4f8e759e827aaa3b83e6d84e5d15b23b0028904cb81ea8dbd83e0"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -643,11 +691,11 @@
         },
         "note": "P27/Zipper activated from ledger 63386819 at 2026-07-08T17:00:10Z and its CAP-0071 credentials remain in effect; the earlier pending note is historical and explicitly superseded. Re-swept 2026-11-02: P28 (2026-09-16) and P29 (2026-10-01) followed on Mainnet, so P27 is no longer the latest version; Bell/P30 votes are scheduled, not live. A 2026-07-28 re-sweep after reverifyBy-only hash churn changed no substantive claim. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -659,7 +707,7 @@
           "q-scf-current-round",
           "q-scf-history-soroswap"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -670,7 +718,11 @@
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
           "q-scf-current-round": "6c1b7984cc85c1d4e369729f68d86deca023d368eeecadf73c9d56e47b8ee022",
-          "q-scf-history-soroswap": "eaf094b6073b59c28599908cc2bd08b486ab508b9a68334aa90e2d2650a078d8"
+          "q-scf-history-soroswap": "e9f7846d90776bd4a2b74bcb63ec40cbf614ecce297efdabdee31e784ad54672"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -683,7 +735,7 @@
           "q-eco-stellar-wallets-list",
           "q-soroban-deploy-cli"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -693,10 +745,14 @@
         "note": "Dated/provenance-bearing overrides now distinguish source snapshots, legal entities, directory reconstructions, and current CLI/API semantics without unsupported comparisons. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
         "memberContentSha256": {
           "q-asset-usdc-eurc-issuer": "5f3244d0168b7c40c993d9749a7c89da37983420ff088f818334ae106fc20e5d",
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stellar-rwa-stablecoin-volume": "4fd00df31be96aebed96d2198d995638e62bf07b76a6b6d5331c4d2b2858d8e3",
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stellar-rwa-stablecoin-volume": "0700b9ca704f7e418c0ec9fce685420d614f7b923101cb2b9d481afd9aa3a966",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa",
           "q-soroban-deploy-cli": "71b9fc99850b096b8934c73c7fc38fb7e93de41f50e8936e2744c8bef040819e"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -841,7 +897,7 @@
           "q-hist-soroban-launch-protocol20",
           "q-hist-unhcr-stellar-aid-assist"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -850,9 +906,13 @@
         },
         "note": "Announcements, capabilities, historic routes, phased activation, GA, and current deployment are distinct. Aid individuals/households/countries/windows and RWA chain/suite/fund values remain source-scoped. Current rosters and chain support never overwrite dated launch history or imply sole-chain deployment.",
         "memberContentSha256": {
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
           "q-hist-soroban-launch-protocol20": "e29d38ca0d15101a5822aeccb800a12e4061fa09256f3661dc49c690a9493ff0",
           "q-hist-unhcr-stellar-aid-assist": "88fa9a4dd7a77068a2ea6733ac3d67427dda260eee0b14ee5e1e1052771383c1"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -871,11 +931,11 @@
         },
         "note": "P23 introduced CAP-0063 scheduling support; the dependent-cluster setting was later raised by network-settings votes (2 to 3 by SLP-0007, live 2026-10-22). Parallel scheduling is not sharding.",
         "memberContentSha256": {
-          "q-pc-slp-0004-0006-status": "42f150549b7957a978d020593acc4f79a7126103db827eb4877e9c8343bbbabd",
+          "q-pc-slp-0004-0006-status": "5dcadccf829b3554766fc4efc7667aff5371d3f96276c14da1a72df19a2dd830",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -886,7 +946,7 @@
           "q-eco-defi-tvl-current",
           "q-edge-fresh-latest-blend-tvl"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -895,8 +955,12 @@
         },
         "note": "A live provider may expose a many-decimal scalar, but it remains a provider/endpoint/as-of/inclusion/pricing snapshot rather than an objective protocol fact. The corpus no longer requires an approximate range or claims TVL necessarily moves block-by-block.",
         "memberContentSha256": {
-          "q-eco-defi-tvl-current": "482fd0a804441eca9fd70c2196e0f83ac45bc6d21b3bdbee7ffb8d4aa1467c8a",
-          "q-edge-fresh-latest-blend-tvl": "ba47c550e15b5ffec62fb3f2f6a2ce81f5b96d32ac14be3579a783f123e67381"
+          "q-eco-defi-tvl-current": "3974b7d57d1c68a93d6351f872450bdb03f4638b47f58e27066d7e8df86749b2",
+          "q-edge-fresh-latest-blend-tvl": "747925670ff80175a8200418f21f973f5fd7ceba1b422836a3823b596b876b6f"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -907,11 +971,11 @@
           "q-raph-xlm-staking",
           "q-protocol-scp-consensus-algorithm"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "note": "Stellar uses SCP/FBA and validators receive no monetary rewards. Issuer interest, lending, AMM/LP, vault, token-lock, RWA, and external-chain wrapper yield are not native staking. The no-live-native-XLM-LST result is dated and source-bounded to the 2026-07-10 sweep and a 2026-11-02 re-sweep. As of 2026-11-02, two members carry dated do-not-penalize cautions: StelloFi's self-described 'Native XLM Liquid Staking' sXLM is a vault share token, not validator staking, and SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not proof-of-stake staking or an adopted protocol reward.",
         "memberContentSha256": {
-          "q-defi-liquid-staking-whitespace": "0791cfb870c31489071c2447df108d9b475c9c854f699a54bfd72ee2c6842b22",
+          "q-defi-liquid-staking-whitespace": "194eb64c2675e3118216e8e725de455116ec8bf06d551ea7fa33eed9dfa1e08b",
           "q-protocol-scp-consensus-algorithm": "8dd0158f45d7224e667d732d54c275df1cdde8321e15103b132ac6732e83241f",
           "q-raph-xlm-staking": "b19f6318aae61688981883724a136c373eaccce853a712fd9071c913c39e193a"
         },
@@ -919,6 +983,10 @@
           "date": "2026-11-14",
           "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-liquid-staking-whitespace, q-raph-xlm-staking and q-protocol-scp-consensus-algorithm. All state SCP/FBA is not proof of stake and validators earn no protocol reward; the first two call sXLM/third-party staking non-native and the SDF October 2026 fee-pool paper an undecided proposal, matching the note; the LST absence is dated to a 2026-11-02 sweep. Re-checked by the instrument lane after the finalize edits: q-defi-liquid-staking-whitespace moved its sweep-source list to truth.notes; the dated no-native-LST result is unchanged. Members remain consistent.",
           "verdict": "consistent"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -1597,11 +1665,11 @@
         },
         "note": "P27 live from ledger 63386819 and first-class CAP-0071 delegation. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1686,12 +1754,12 @@
         },
         "note": "stale spans replaced; delegation/V2 mechanics and the CAP-status-versus-network-live distinction retained (P27 activated at ledger 63386819 on 2026-07-08, and as of 2026-11-14 Mainnet runs P29 with CAP-0071 still in effect). Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1781,11 +1849,11 @@
         },
         "note": "Address-with-delegates chains and address-bound V2 credentials are P27/CAP-0071; Pubnet activated at ledger 63386819.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1808,12 +1876,12 @@
         "note": "P27 activated on Mainnet at ledger 63386819 on 2026-07-08; CAP-0071 delegation and address-bound V2 credentials are P27 features and remain in effect. Mainnet activated P28 (Adapter) at ledger 64458446 on 2026-09-16 and P29 at ledger 64717645 on 2026-10-01. CAP-0071 credentials stayed in effect through both upgrades. On 2026-11-10, Mainnet was on P29 and Testnet was on Bell/P30 following the November 3 upgrade. The Mainnet vote was scheduled for 2026-11-23 at 17:00 UTC. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1894,7 +1962,7 @@
           "q-edge-closed-world-builder-directory-miss",
           "q-edge-strupey-ambiguous-stellar-history"
         ],
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
@@ -1904,7 +1972,11 @@
         "note": "An exact directory/index miss supports only a closed-world source-scoped conclusion. Open-world identity or history requires one bounded wider pass, exact identity plus source/date validation, and scoped non-verification with clarification when evidence remains insufficient. Strupey remains an as-of/source-scoped unverifiable case and must not be conflated with Joe Strupek or semantic neighbors.",
         "memberContentSha256": {
           "q-edge-closed-world-builder-directory-miss": "eeb14da90f2e3552761a176715438d1f7b4db67a5aca9ad3723ffdcb8edc1899",
-          "q-edge-strupey-ambiguous-stellar-history": "f4e263cc07ad19d1724699252e1afbb7f6d2f2e4ed30c802fe5cfcd2bf4ad641"
+          "q-edge-strupey-ambiguous-stellar-history": "cfd5d3f5634f7b7ffa5d8336c3da96bde5e3261d13e61664a941c61542438489"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       },
       {
@@ -2189,7 +2261,7 @@
         ],
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c"
         },
         "verdict": "reopen",
@@ -2200,7 +2272,7 @@
         },
         "lastChecked": "2026-11-14",
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -2449,7 +2521,7 @@
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
           "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
@@ -2461,7 +2533,7 @@
         },
         "lastChecked": "2026-11-14",
         "reopened": {
-          "date": "2026-11-30",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -2548,14 +2620,18 @@
           "q-hist-meridian-2026-corrected-venue"
         ],
         "memberContentSha256": {
-          "q-hist-meridian-2026-corrected-venue": "8c2efadf1bf3bf5bd6394c3de999676aeafab7f908fd6219b5ebc18068114019"
+          "q-hist-meridian-2026-corrected-venue": "c68baa7fc0549f0dee8f76d25e6f4464c854d47c123c62e075de471a4dc5ecee"
         },
-        "verdict": "consistent",
+        "verdict": "reopen",
         "lastChecked": "2026-11-14",
         "reSwept": {
           "date": "2026-11-14",
           "reason": "Closeout re-check 2026-11-14 (instrument lane, .agents/rounds/2026-11-14-golden-coverage-audit/apply/CLOSEOUT.md): q-hist-meridian-2026-corrected-venue reworded its second key fact to 'the earlier Abu Dhabi plan was superseded by the move to Lisbon'. Venue and dates (Convento do Beato, Lisbon, October 28-29, 2026) are unchanged; the closed disposition holds.",
           "verdict": "consistent"
+        },
+        "reopened": {
+          "date": "2026-12-03",
+          "reason": "member-content-changed"
         }
       }
     ]

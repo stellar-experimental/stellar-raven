@@ -2,9 +2,9 @@
   "id": "q-eco-stablecoins-on-stellar",
   "question": "Which stablecoins are issued or live on Stellar?",
   "surface": [
-    "lumenloop.get_project",
-    "lumenloop.search_content_semantic",
-    "lumenloop.search_directory",
+    "lumenloop.projects_get",
+    "lumenloop.documents_search",
+    "lumenloop.projects_search",
     "scout.getStablecoins"
   ],
   "golden": {

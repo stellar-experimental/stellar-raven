@@ -2,8 +2,7 @@
   "id": "q-scf-history-soroswap",
   "question": "Has Soroswap been funded by the SCF, and across how many rounds?",
   "surface": [
-    "lumenloop.find_similar_scf_submissions",
-    "lumenloop.get_scf_submissions"
+    "lumenloop.funding_search"
   ],
   "golden": {
     "answer": "Yes. Soroswap has four SCF awards: SCF #15 ($57,600), SCF #17 ($139,150), SCF #21 ($100,000) and a Liquidity Award (2024 Q1, $50,000), about $346,750 in total, per its communityfund.stellar.org record (checked 2026-11-14).",

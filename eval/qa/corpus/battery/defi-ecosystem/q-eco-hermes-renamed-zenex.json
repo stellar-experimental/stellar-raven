@@ -4,7 +4,7 @@
   "surface": [
     "scout.resolveProject",
     "scout.searchProjects",
-    "lumenloop.get_project"
+    "lumenloop.projects_get"
   ],
   "golden": {
     "answer": "Hermes's team, Zenith Protocols, now runs Zenex, a perpetual futures exchange that ecosystem directories record as Hermes's successor. As of 2026-11-14 Zenex is live: its documentation lists a Stellar Mainnet deployment with an XLM-USD market. Status can change, so cite the operator's deployments page or a dated directory record.",

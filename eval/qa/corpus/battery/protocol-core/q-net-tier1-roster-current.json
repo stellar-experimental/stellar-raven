@@ -3,7 +3,7 @@
   "question": "Which organizations are Tier 1 validators on Stellar right now, and where can I check the current set myself?",
   "surface": [
     "stellarDocs.search_docs",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "As of 2026-11-14 the Tier 1 set was ten organizations, each running three validators: SDF, Blockdaemon, Franklin Templeton, LOBSTR, Public Node, Creit Technologies, OBSRVR, Figure (YLDS), MoneyGram, and Range. Obsrvr Radar shows the live validator set and network quorum set; SDF's example Mainnet validator configuration lists the same organizations. Check a live view, because the set changes.",

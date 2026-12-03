@@ -2,8 +2,7 @@
   "id": "q-hist-quantum-preparedness-plan",
   "question": "What did Stellar's June 2026 Quantum Preparedness Plan commit to, and which quantum-safe features were still roadmap items?",
   "surface": [
-    "lumenloop.search_content_semantic",
-    "lumenloop.search_documents"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "SDF published the Quantum Preparedness Plan on June 9, 2026 as a three-stage roadmap, not a claim that Stellar is already quantum-safe. Stage 1 adds ML-DSA-44 and ML-DSA-65 signature-verification host functions for Soroban contract accounts during 2026. Every account is expected to be able to add a quantum-safe signer by the end of 2027 through a native protocol upgrade. Those primitives did not exist at publication.",

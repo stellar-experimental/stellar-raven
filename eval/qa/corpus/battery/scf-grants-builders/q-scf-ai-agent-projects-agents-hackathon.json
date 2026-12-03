@@ -4,7 +4,7 @@
   "surface": [
     "scout.getHackathons",
     "scout.searchProjects",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "AI work on Stellar centers on agent payments with the x402 and MPP protocols. SDF's Stellar Hacks: Agents hackathon on DoraHacks (March 30 to April 13, 2026) drew about 600 hackers and over 260 projects. As of 2026-11-14, listed projects included Stellar 8004 for agent identity, TollPay for paid MCP tools, and A-Identity, a spend-policy vault.",

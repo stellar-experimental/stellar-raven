@@ -2,7 +2,7 @@
   "id": "q-eco-defi-tvl-current",
   "question": "What's the current total value locked (TVL) in Stellar DeFi?",
   "surface": [
-    "lumenloop.search_directory"
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Take current chain DeFi TVL from a named provider such as DeFiLlama's Stellar chain endpoint and state its definition and observation date. DeFiLlama showed about $204.9M on 2026-11-14 (about $227M on 2026-11-02), so the figure moves. Keep chain TVL separate from protocol, RWA and asset measures, and do not mix provider snapshots.",

@@ -1000,7 +1000,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-comp-issuer-institutional-custody.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "5cab39070b90cddf42f0c63839121592fa157e16cd9c41cd355c55718706266b"
+      "caseContentSha256": "45a49f21de607295ffd2b2e502a436f87ac0294bd7f6e8f254c40927bca43712"
     },
     {
       "id": "q-comp-sac-inherits-flags",
@@ -1054,7 +1054,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-comp-xlm-us-classification.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "917685387938d86e205d435b8f0ba1630a709e3d5640401f62a9f9834dea14f7"
+      "caseContentSha256": "9c9d05d3849dc92928d186911795960d4d9c1369ca694cfab53e47125131480d"
     },
     {
       "id": "q-comp-yieldblox-oracle-incident",
@@ -1068,7 +1068,7 @@
       "path": "eval/qa/corpus/battery/retail-consumer/q-consumer-apps-spend-save-send.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "de1d5d3fa2f1434b1d78eea0f7657f2ed550cd912afd1617bd8f706c02e4afb2"
+      "caseContentSha256": "7143778309539814d0df65bc17f25d074a136028ac2693201c23ac3a0c7f806c"
     },
     {
       "id": "q-crp-anchors-by-corridor",
@@ -1151,14 +1151,14 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-crp-public-sector-cbdc-pilots-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "31b6bc61f7d189c5353fbe0bb9d418220ca314dcc1eb74f6da7c22bff80ef5fd"
+      "caseContentSha256": "5d99f2408d78d5913d55d1564347abca4f0772853a404aab2bda83f6d6d50bc9"
     },
     {
       "id": "q-crp-regional-offramp-mobilemoney",
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-crp-regional-offramp-mobilemoney.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "f3cdf9657713d4482b7c188144fe4d9332170e5c140c5e7f933bb2909acc9b63"
+      "caseContentSha256": "b6793f54949a9a21dd287edb933cf534117bfb390b2a41ae3f2284db8e20b4c4"
     },
     {
       "id": "q-crp-remittance-founder-advisory",
@@ -1220,7 +1220,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-aquarius-what-is.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "32eecb2b00a95bf8b40e7935b7ae0480c44703542d40ba1b0dca0dd13963c6d1"
+      "caseContentSha256": "370a74c5798ea1be861faf6737224199d75409f8f4bd56aa8738e88ffc24b60d"
     },
     {
       "id": "q-defi-arbitrage-pathpayment-bots",
@@ -1249,14 +1249,14 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-benji-franklin-templeton.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "4059c32bf11b355fbe8c7a0e518cacd4318a53e418d390d8d57f4b7e16aea49a"
+      "caseContentSha256": "943267a2d7d2ccd7fdf7cc29aec6fd0c0d50fb5057dfa18796812feffc35ab17"
     },
     {
       "id": "q-defi-blend-alternatives",
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-blend-alternatives.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "62e11f782714f04b3c0b7533879265781be7cf935655cc8df8ffdd591e48d5d7"
+      "caseContentSha256": "0cf18ff699cfae7a4fe24cac2ea3f99a3149164308f86328006a8a3af5003462"
     },
     {
       "id": "q-defi-blend-audit-record",
@@ -1270,7 +1270,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-blend-what-is.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "0a929336693fa512bbe26b9a7ce68e80a8a4f937e05c75ecb1897ad74cae14a2"
+      "caseContentSha256": "5183ec0649667867744f8cf09a0f789f486e702da42e40101ebe31c571f518c1"
     },
     {
       "id": "q-defi-bridge-evm-to-stellar-axelar",
@@ -1374,7 +1374,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-liquid-staking-whitespace.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "2ce2760ea6adda6f580db4a8d4004311ac49e72cd359f2275c0e42ca469578bc"
+      "caseContentSha256": "b1ff5ff29faf42fb1c1a4444df4d9c57cfea058c5a10d4e9193d453f7b92ec67"
     },
     {
       "id": "q-defi-lumenloop-categories-vocab",
@@ -1507,7 +1507,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-soroswap-vs-stellarx.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "44a3a94241c7acbdeb39ecd83282ea3e4c359b224698783a5b29213fd212a304"
+      "caseContentSha256": "9505f9b5ee35319bb90519b1acb2a16d8e73f61623d28d061d8d91e3522b4620"
     },
     {
       "id": "q-defi-soroswap-what-is",
@@ -1579,7 +1579,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-defi-tvl-current.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "dc3b37abc31155aea1d69bb06b116fab2945795822e94859f12956a9adcc2cb9"
+      "caseContentSha256": "ece8abb1d84d52b6d31dda0769d4a3f8ea5ff2fedfca44e861b9f64f6a55258d"
     },
     {
       "id": "q-eco-dex-saturation",
@@ -1613,21 +1613,21 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-hermes-renamed-zenex.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "daafe49095bd6b8bbaac803f8005fffdaf23fae7668556cc91ac361b80782334"
+      "caseContentSha256": "bbb14765fe863e4c453febb2eec5289bcd23df8e57df0ae7eb96e9162630a24c"
     },
     {
       "id": "q-eco-institutions-payment-networks-banks",
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-institutions-payment-networks-banks.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "cc90fef024b09107b0ad7935662c9f152e685ed1f572fbc1966093aa6ac877ec"
+      "caseContentSha256": "23e93c5c700fc2a108080132f3f124f1bf5429ab68b142106af60f8e175b96e3"
     },
     {
       "id": "q-eco-lobstr-wallet",
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-lobstr-wallet.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "f2265ccfdf58fe51957236c2688668b9948254ccee220f779302990abb09f82a"
+      "caseContentSha256": "881c570dd7be07027fc26d6177e6e9aa87e4899dd7432f35a91e26627ea730c3"
     },
     {
       "id": "q-eco-most-active-defi-projects",
@@ -1650,21 +1650,21 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-pyusd-stellar-freshness.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "42a76d3a5b1ac58292633a435bc1879bd9605aa0ce533aefdf8c21948ec0f2f9"
+      "caseContentSha256": "dded6eec03883879ab3eaae1c719301f162a2a96ea70c33c0f732c20ef6b1c0c"
     },
     {
       "id": "q-eco-stablecoins-on-stellar",
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-stablecoins-on-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "70db47cf5b2d6bcfe7420a2df7ff0c0959cda120a7601cdba9c87e44bc13b4ae"
+      "caseContentSha256": "ca436b04c0c52b61a55a4bf787f16cc66af8ed4814583027096b18a20ddea2bb"
     },
     {
       "id": "q-eco-stellar-rwa-stablecoin-volume",
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-stellar-rwa-stablecoin-volume.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "8661bd41f28c69c2f18293e0220a5c97a1b8b43373cacc200ee4c6d9431541da"
+      "caseContentSha256": "95a13feae479142704c2d763f9aab2bda2c7872ba0bc2eaa0bd28ba6261842a0"
     },
     {
       "id": "q-eco-stellar-wallets-list",
@@ -1789,7 +1789,7 @@
       "path": "eval/qa/corpus/battery/edge-behavior/q-edge-fresh-latest-blend-tvl.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "3b1ffb8cd92c3db1d6b3d767b2d07d3499785fc8bc6b7b767a88551d54354945"
+      "caseContentSha256": "8cb0f475d1b3981b5d2c1425263de4569b4a855f7fd05e5543093cf7af244375"
     },
     {
       "id": "q-edge-fresh-latest-protocol-version",
@@ -1948,7 +1948,7 @@
       "path": "eval/qa/corpus/battery/edge-behavior/q-edge-strupey-ambiguous-stellar-history.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "001b229cfa7fb0ecf9e873bfac4eea6b5590f32cb4cd834b2f1966e6d9a91dde"
+      "caseContentSha256": "876b41acf30e3e39c7ef324c754dd6a29cd6f07f98da87383cf2d07b7c741697"
     },
     {
       "id": "q-edge-validators-reverse-tx-fork-detection",
@@ -2207,14 +2207,14 @@
       "path": "eval/qa/corpus/battery/history-org-tokenomics/q-hist-meridian-2026-corrected-venue.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "1ccc8f275b206e5d9e7539740e9c219a7a5615f37bccebe138fc0e9e5a337d9f"
+      "caseContentSha256": "170aadd567f6ac9e1344c75acf01db2fb98a87e981401c7b357b4a2f764466ec"
     },
     {
       "id": "q-hist-quantum-preparedness-plan",
       "path": "eval/qa/corpus/battery/history-org-tokenomics/q-hist-quantum-preparedness-plan.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "2ed150992c93b6a410d9da467bc74c90a7333a49ac27b1c93d4093bc15111b97"
+      "caseContentSha256": "82bc7ee78137b6da8f736111e6436b6ab091185d927a38af8aadf2eeb54cfa23"
     },
     {
       "id": "q-hist-remittance-corridors",
@@ -2557,14 +2557,14 @@
       "path": "eval/qa/corpus/battery/protocol-core/q-net-tier1-roster-current.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "dfb22b9e16217f898c1f7eeecf789aa459906e9089a8bfedee91cd1a35d45cf5"
+      "caseContentSha256": "d4b98e0ae99ad6d2f18157bc6a15f15a9480cda6d47e87a0e5b0edddbe79296a"
     },
     {
       "id": "q-network-halt-history",
       "path": "eval/qa/corpus/battery/protocol-core/q-network-halt-history.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "2dc517677b113900f7776ff18b67d0e9fad8f0e2ae7fbcfcf597efb518a88514"
+      "caseContentSha256": "cabbf87055e0598dd833d8757b93434835d28a2be82114ea2dfb69cc05829127"
     },
     {
       "id": "q-network-status-where-to-check",
@@ -2736,7 +2736,7 @@
       "path": "eval/qa/corpus/battery/protocol-core/q-pc-cross-redstone-sep40.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "429e4b6693b72ecf2035a03b2e2e9cf8f99155bb0960a7b7d2b61a8caba0e26f"
+      "caseContentSha256": "0b448158c7f56dc34097c136d538829d7de04789d48bf863928cc57d2828e3e9"
     },
     {
       "id": "q-pc-doc-category-validator-search",
@@ -2805,7 +2805,7 @@
       "path": "eval/qa/corpus/battery/protocol-core/q-pc-protocol-27-zipper.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "9d565161dce38eddaf6b6d363d28761b60e2f93388605b5fc3e91366d3fe98d6"
+      "caseContentSha256": "6703167d7152240f10351afb1c34e53abde1b3ad4e4bbc2c13f8817f81e1e821"
     },
     {
       "id": "q-pc-protocol-upgrade-timing",
@@ -2840,7 +2840,7 @@
       "path": "eval/qa/corpus/battery/protocol-core/q-pc-slp-0004-0006-status.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "afd4720e5452a00f35bee9db30c519b17ba717b5ec61e75b68dfcc5e064ccae5"
+      "caseContentSha256": "9a02698e5b56089595bc0bc9daa1bcb612cd021d347a65ef83f1e757cfb58e1d"
     },
     {
       "id": "q-pc-sponsored-reserves",
@@ -3336,7 +3336,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-ai-agent-projects-agents-hackathon.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "69561a8852047dd5e3dc0e1e7cdd3e0afb3debd01834ec5cbe408f2c02d4fd6c"
+      "caseContentSha256": "8dc07d76f027dfe5a65b536dc8e8102d8a0ef48102aa5fd5bcb83fb144191b6d"
     },
     {
       "id": "q-scf-ambassador-program",
@@ -3479,7 +3479,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-history-soroswap.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "144c91df94330b99b5dbaf61589192afb5b6fc7ac3a15d11b17ec32c9c9fb350"
+      "caseContentSha256": "e56007a5ffffef8cea70f4b36d1a905c4f390bb6973dcd43b1d4f240afd3fa4d"
     },
     {
       "id": "q-scf-how-to-apply",
@@ -3735,7 +3735,7 @@
       "path": "eval/qa/corpus/battery/history-org-tokenomics/q-sdf-2026-strategy-priorities.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "daa4d3f354276bc4266fccfef9b6ec73a18769aa08f7f8a6c14038befe2ad152"
+      "caseContentSha256": "eb33851c2a4f25f99b3d7f0616462e20587bdf4328c7a4a885292cef0a48cccf"
     },
     {
       "id": "q-sep-1-toml",
@@ -4214,7 +4214,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-av-passkeys-talk.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "d767b52694143a9073f49d9343fe3eade4586d445ca3a5e3d797037e94198f23"
+      "caseContentSha256": "27d2466aebc2e3e2dd3f40430ec7e216177f229ddf87536704f5c9ec3cef45c6"
     },
     {
       "id": "q-soroban-check-auth-custom-account",

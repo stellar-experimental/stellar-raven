@@ -1,7 +1,7 @@
 {
   "$comment": "Deterministic stratified sample (N=30, by service) of the owned QA battery.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "654c66e7613ae5636294097a1093bfae4ac83243f3cd94632957341edca9ed99",
+  "corpusContentSha256": "6cdd726853366478b5155ea813e016099d633e05de84dfe462ad7558d018b1e8",
   "counts": {
     "total": 30,
     "byCategory": {
@@ -1193,7 +1193,7 @@
       "id": "q-comp-xlm-us-classification",
       "question": "Is XLM a security in the United States?",
       "surface": [
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ],
       "golden": {
@@ -1602,11 +1602,9 @@
       "id": "q-defi-blend-what-is",
       "question": "What is Blend on Stellar and who builds it?",
       "surface": [
-        "lumenloop.find_av_passages",
-        "lumenloop.find_content_by_entity",
-        "lumenloop.get_project",
-        "lumenloop.list_research",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Blend is a Soroban lending protocol where anyone can deploy permissionless, isolated pools to supply assets and take over-collateralized loans. It was developed by Script3, not SDF. The base protocol is immutable with no DAO or central operator, but each pool's creator sets its assets, oracle, backstop take and risk parameters, so pools can still have owners.",
@@ -1726,9 +1724,9 @@
       "id": "q-eco-stablecoins-on-stellar",
       "question": "Which stablecoins are issued or live on Stellar?",
       "surface": [
-        "lumenloop.get_project",
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory",
+        "lumenloop.projects_get",
+        "lumenloop.documents_search",
+        "lumenloop.projects_search",
         "scout.getStablecoins"
       ],
       "golden": {
@@ -3283,7 +3281,7 @@
       "question": "What are Stellar Limits Proposals (SLPs), how do they differ from CAPs and SEPs, and how does an approved one take effect?",
       "surface": [
         "stellarDocs.search_protocol_concepts_docs",
-        "lumenloop.search_documents"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "A Stellar Limits Proposal (SLP) proposes changes to network-configuration limits and fees, such as Soroban ledger caps; it is neither a CAP nor a SEP and lives under limits/ in stellar-protocol. An approved SLP takes effect through a validator-voted configuration upgrade, not a protocol-version change. SLP-0007, for example, raised dependent clusters from 2 to 3 and halved Soroban resource fees, live on Mainnet from 2026-10-22.",
