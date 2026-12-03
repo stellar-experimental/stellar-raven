@@ -35,7 +35,7 @@ export const PAIRED_CAPACITY_CONTRACT = Object.freeze({
 export function classifyService(url) {
   const hostname = new URL(url).hostname;
   if (hostname === "stellarlight.xyz") return "scout";
-  if (hostname === "api.lumenloop.com") return "lumenloop";
+  if (hostname === "api.lumenloop.com" || hostname === "api.lumenloop.dev") return "lumenloop";
   if (hostname === "developers.stellar.org") return "stellarDocs";
   throw new Error(`unrecognized public capacity-check host: ${hostname}`);
 }

@@ -27,6 +27,7 @@ import {
   normalizeLumenloopInventory,
   parseRetryAfterMs,
   probeRemoteIdentities,
+  resolveLumenloopProbeBase,
   stellarDocsFileIdentity
 } from "../eval/qa/probe-remote-identities.mjs";
 
@@ -111,6 +112,74 @@ describe("production remote identity canonicalization", () => {
     expect(normalizeLumenloopInventory(openapi, tools, skills)).toEqual(
       normalizeLumenloopInventory(openapi, reversed, reversedSkills)
     );
+  });
+
+  it("accepts NG keyless Lumenloop tools responses that omit data.scope", () => {
+    const openapi = { info: { version: "1.0.0" }, paths: { "/tools/projects_search": {} } };
+    const tools = {
+      success: true,
+      data: {
+        count: 1,
+        hint: "public",
+        tools: [{ name: "projects_search" }],
+        workflows: []
+      }
+    };
+    const skills = {
+      success: true,
+      data: {
+        count: 1,
+        archives: {},
+        note: "public skills",
+        versions: {},
+        skills: [{ name: "stellar-project-dossier" }]
+      }
+    };
+    const result = normalizeLumenloopInventory(openapi, tools, skills);
+    expect(result.advertisedContractIdentity).toBe("openapi-1.0.0");
+    expect(result.canonicalInventorySha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(() =>
+      normalizeLumenloopInventory(openapi, { ...tools, data: { ...tools.data, scope: "" } }, skills)
+    ).toThrow("Lumenloop tools scope must be a non-empty string");
+  });
+
+  it("validates optional Lumenloop probe base against approved origins without echoing rejected input", () => {
+    expect(resolveLumenloopProbeBase(undefined)).toBe("https://api.lumenloop.com");
+    expect(resolveLumenloopProbeBase("https://api.lumenloop.dev/")).toBe("https://api.lumenloop.dev");
+    for (const bad of [
+      "   ",
+      "https://evil.example.com",
+      "http://api.lumenloop.dev",
+      "https://user:secret-token@api.lumenloop.dev"
+    ]) {
+      let caught = "";
+      try {
+        resolveLumenloopProbeBase(bad);
+      } catch (err) {
+        caught = String(err.message);
+      }
+      expect(caught).toBe("unapproved Lumenloop probe base");
+      expect(caught).not.toContain("secret-token");
+    }
+  });
+
+  it("refuses HTTP redirects on Lumenloop remote identity probes", async () => {
+    const observed = [];
+    const fetchImpl = async (url, init) => {
+      observed.push({ url, redirect: init?.redirect });
+      if (url.startsWith("https://api.lumenloop.dev/")) {
+        return new Response("", { status: 308, headers: { location: "https://evil.example/v1/tools" } });
+      }
+      if (url.endsWith("/api/openapi.json")) return Response.json({ info: { version: "1.9.30" }, paths: {} });
+      if (url.endsWith("/llms.txt")) return new Response(LLMS_TXT, { status: 200 });
+      return new Response(LLMS_FULL_TXT, { status: 200 });
+    };
+    await expect(
+      probeRemoteIdentities({ lumenloopBase: "https://api.lumenloop.dev", fetchImpl, retryDelaysMs: [] })
+    ).rejects.toThrow("unexpected redirect (HTTP 308)");
+    const lumenloopCalls = observed.filter((c) => c.url.startsWith("https://api.lumenloop.dev/"));
+    expect(lumenloopCalls.length).toBeGreaterThan(0);
+    expect(lumenloopCalls.every((c) => c.redirect === "manual")).toBe(true);
   });
 
   it("identifies a Stellar Docs file by the SHA-256 and length of its exact bytes", () => {

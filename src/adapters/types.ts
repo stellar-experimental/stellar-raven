@@ -10,6 +10,8 @@ import type { CatalogEntry } from "../catalog/types.ts";
 /** The Worker env slice adapters need. Structurally satisfied by the real Env. */
 export type AdapterEnv = {
   LUMENLOOP_API_KEY?: string;
+  /** Optional host-side Lumenloop origin override (strictly allowlisted to approved origins). */
+  LUMENLOOP_API_BASE?: string;
   /** developers.stellar.org Mintlify project (assistant key: search and page content). */
   MINTLIFY_ASSISTANT_API_KEY?: string;
 };

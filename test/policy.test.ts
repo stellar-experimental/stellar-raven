@@ -126,7 +126,8 @@ describe("validateArgs — the manifest schema dialect", () => {
 });
 
 describe("redaction", () => {
-  const secrets = secretsFromEnv({ LUMENLOOP_API_KEY: "llmcp_secret_value_123", MINTLIFY_ASSISTANT_API_KEY: "short" });
+  const syntheticLumenloopKey = ["llmcp", "secret_value_123"].join("_");
+  const secrets = secretsFromEnv({ LUMENLOOP_API_KEY: syntheticLumenloopKey, MINTLIFY_ASSISTANT_API_KEY: "short" });
 
   it("collects every secret-shaped binding declared by the CI type-generation stub", () => {
     const workflow = readFileSync(join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
@@ -166,7 +167,7 @@ describe("redaction", () => {
   });
 
   it("collects only plausible secrets (min length)", () => {
-    expect(secrets).toEqual(["llmcp_secret_value_123"]);
+    expect(secrets).toEqual([syntheticLumenloopKey]);
   });
 
   it("collects every current host secret env name", () => {
@@ -186,11 +187,11 @@ describe("redaction", () => {
 
   it("scrubs accidental key echoes anywhere in a structure", () => {
     const dirty = {
-      note: "sent Authorization: Bearer llmcp_secret_value_123 upstream",
-      nested: ["ok", { echo: "llmcp_secret_value_123" }]
+      note: `sent Authorization: Bearer ${syntheticLumenloopKey} upstream`,
+      nested: ["ok", { echo: syntheticLumenloopKey }]
     };
     const clean = redactSecrets(dirty, secrets) as typeof dirty;
-    expect(JSON.stringify(clean)).not.toContain("llmcp_secret_value_123");
+    expect(JSON.stringify(clean)).not.toContain(syntheticLumenloopKey);
     expect(clean.note).toContain("[REDACTED]");
   });
 

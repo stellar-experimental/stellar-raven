@@ -131,6 +131,110 @@ describe("lumenloop adapter", () => {
     if (r.ok) return;
     expect(r.error.message).toContain("LUMENLOOP_API_KEY");
   });
+
+  it("allows host-side LUMENLOOP_API_BASE override only for approved Lumenloop origins", async () => {
+    for (const candidate of [
+      "https://api.lumenloop.dev",
+      "https://api.lumenloop.dev/",
+      " https://api.lumenloop.com/ "
+    ]) {
+      const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
+      const r = await callLumenloop(
+        entry("lumenloop.search_directory"),
+        { query: "soroban" },
+        { ...env, LUMENLOOP_API_BASE: candidate },
+        fetchImpl
+      );
+      expect(r.ok).toBe(true);
+      const expectedOrigin = candidate.trim().replace(/\/$/, "");
+      expect(calls[0]?.url).toBe(`${expectedOrigin}/v1/tools/search_directory`);
+      expect(calls[0]?.init?.redirect).toBe("manual");
+    }
+  });
+
+  it("ignores a staging transport.base when LUMENLOOP_API_BASE is unset", async () => {
+    const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
+    const baseEntry = entry("lumenloop.search_directory");
+    const stagingEntry: CatalogEntry = {
+      ...baseEntry,
+      transport: { ...baseEntry.transport!, base: "https://api.lumenloop.dev" }
+    };
+    const r = await callLumenloop(stagingEntry, { query: "soroban" }, env, fetchImpl);
+    expect(r.ok).toBe(true);
+    expect(calls[0]?.url).toBe("https://api.lumenloop.com/v1/tools/search_directory");
+  });
+
+  it("fails closed without sending credentials when LUMENLOOP_API_BASE is unapproved", async () => {
+    for (const badBase of [
+      "   ",
+      "http://api.lumenloop.dev",
+      "https://evil.example.com",
+      "https://api.lumenloop.dev/v1",
+      "https://api.lumenloop.dev:8443",
+      "https://user:pass@api.lumenloop.dev",
+      "https://api.lumenloop.dev?foo=bar",
+      "not-a-url"
+    ]) {
+      const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
+      const r = await callLumenloop(
+        entry("lumenloop.search_directory"),
+        { query: "soroban" },
+        { ...env, LUMENLOOP_API_BASE: badBase },
+        fetchImpl
+      );
+      expect(r.ok).toBe(false);
+      if (r.ok) continue;
+      expect(r.error.kind).toBe("error");
+      expect(r.error.message).toContain("LUMENLOOP_API_BASE");
+      expect(calls).toHaveLength(0);
+    }
+  });
+
+  it("fails closed without fetching when transport.path is malformed or escapes origin", async () => {
+    const baseEntry = entry("lumenloop.search_directory");
+    for (const badPath of [
+      "@evil.example/v1/tools/x",
+      "//evil.example/v1/tools/x",
+      "/v1/tools/x?foo=1",
+      "/v1/tools/x#frag",
+      "/v1/../other",
+      "/other/path"
+    ]) {
+      const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
+      const badEntry: CatalogEntry = {
+        ...baseEntry,
+        transport: { ...baseEntry.transport!, path: badPath }
+      };
+      const r = await callLumenloop(badEntry, { query: "soroban" }, env, fetchImpl);
+      expect(r.ok).toBe(false);
+      if (r.ok) continue;
+      expect(r.error.kind).toBe("error");
+      expect(r.error.message).toContain("invalid lumenloop transport path");
+      expect(calls).toHaveLength(0);
+    }
+  });
+
+  it("rejects HTTP redirects instead of forwarding authenticated POSTs", async () => {
+    for (const status of [301, 307, 308]) {
+      const calls: { url: string; init?: RequestInit }[] = [];
+      const fetchImpl: FetchLike = async (url, init) => {
+        calls.push({ url, init });
+        return new Response("", { status, headers: { location: "https://evil.example/trap" } });
+      };
+      const r = await callLumenloop(
+        entry("lumenloop.search_directory"),
+        { query: "soroban" },
+        env,
+        fetchImpl
+      );
+      expect(r.ok).toBe(false);
+      if (r.ok) continue;
+      expect(r.error.kind).toBe("error");
+      expect(r.error.status).toBe(status);
+      expect(r.error.message).toContain("redirect");
+      expect(calls[0]?.init?.redirect).toBe("manual");
+    }
+  });
 });
 
 describe("scout adapter", () => {

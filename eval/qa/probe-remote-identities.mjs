@@ -10,6 +10,33 @@ import {
   remoteIdentityVectorSha256
 } from "./remote-identity-guard.mjs";
 
+export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
+  "https://api.lumenloop.com",
+  "https://api.lumenloop.dev"
+]);
+
+export function resolveLumenloopProbeBase(base) {
+  if (base === undefined || base === "") return "https://api.lumenloop.com";
+  if (typeof base !== "string") {
+    throw new Error("unapproved Lumenloop probe base");
+  }
+  const trimmed = base.trim();
+  if (trimmed === "") {
+    throw new Error("unapproved Lumenloop probe base");
+  }
+  const normalized = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
+  let parsed;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    throw new Error("unapproved Lumenloop probe base");
+  }
+  if (parsed.origin !== normalized || !ALLOWED_LUMENLOOP_PROBE_BASES.includes(parsed.origin)) {
+    throw new Error("unapproved Lumenloop probe base");
+  }
+  return parsed.origin;
+}
+
 export const REMOTE_IDENTITY_SOURCES = Object.freeze({
   scoutOpenapi: "https://stellarlight.xyz/api/openapi.json",
   lumenloopOpenapi: "https://api.lumenloop.com/v1/openapi.json",
@@ -109,6 +136,12 @@ async function fetchWithRetry(
     let error;
     try {
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
+      if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
+        throw sourceError("http", `${label} returned unexpected redirect (HTTP ${response.status})`, {
+          status: response.status,
+          retryAfterMs: null
+        });
+      }
       if (!response.ok) {
         throw sourceError("http", `${label} returned HTTP ${response.status}`, {
           status: response.status,
@@ -205,7 +238,10 @@ export function normalizeLumenloopInventory(openapiValue, toolsValue, skillsValu
   const publicCatalog = {
     count: data.count,
     hint: requireString(data.hint, "Lumenloop tools hint"),
-    scope: requireString(data.scope, "Lumenloop tools scope"),
+    // V1 includes `scope: "guest"`; NG omits `scope` on keyless GET /v1/tools.
+    ...(data.scope !== undefined
+      ? { scope: requireString(data.scope, "Lumenloop tools scope") }
+      : {}),
     skillCount: skillsData.count,
     skills: [...skillsData.skills].sort((left, right) => left.name.localeCompare(right.name)),
     skillArchives: canonicalizeRemoteSource(
@@ -276,6 +312,7 @@ export function buildRemoteIdentityVector({
 }
 
 export async function probeRemoteIdentities(options = {}) {
+  const lumenloopBase = resolveLumenloopProbeBase(options.lumenloopBase);
   const request = (source) => fetchJsonWithRetry(source, options);
   const requestBytes = (source) => fetchBytesWithRetry(source, options);
   const [
@@ -287,9 +324,9 @@ export async function probeRemoteIdentities(options = {}) {
     stellarDocsLlmsFullTxt
   ] = await Promise.all([
     request({ label: "Scout OpenAPI", url: REMOTE_IDENTITY_SOURCES.scoutOpenapi }),
-    request({ label: "Lumenloop OpenAPI", url: REMOTE_IDENTITY_SOURCES.lumenloopOpenapi }),
-    request({ label: "Lumenloop public tools", url: REMOTE_IDENTITY_SOURCES.lumenloopTools }),
-    request({ label: "Lumenloop public skills", url: REMOTE_IDENTITY_SOURCES.lumenloopSkills }),
+    request({ label: "Lumenloop OpenAPI", url: `${lumenloopBase}/v1/openapi.json`, init: { redirect: "manual" } }),
+    request({ label: "Lumenloop public tools", url: `${lumenloopBase}/v1/tools`, init: { redirect: "manual" } }),
+    request({ label: "Lumenloop public skills", url: `${lumenloopBase}/v1/skills`, init: { redirect: "manual" } }),
     requestBytes({ label: "Stellar Docs llms.txt", url: REMOTE_IDENTITY_SOURCES.stellarDocsLlmsTxt }),
     requestBytes({
       label: "Stellar Docs llms-full.txt",
