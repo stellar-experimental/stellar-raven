@@ -775,9 +775,10 @@ cleared the `.dev` launch and queued these for after it. None blocks the launch.
 - **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
   Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
   `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope (including the
-  dead `match.passage.startOffset` fallback to drop) and the rollback invariant: since the
-  2026-12-04 rotation to the NG-only `service:raven` key, a V1 rollback also needs a V1-valid
-  `LUMENLOOP_API_KEY` restored.
+  dead `match.passage.startOffset` fallback to drop) and the rollback invariant: active prod now
+  uses the NG-only `service:raven` key, so `wrangler rollback e20098b0-7598-4455-8abd-ea22cd92abe6`
+  stays viable while that pre-rotation version's bound V1 key remains valid upstream (only restore
+  a V1 key manually if that version lacks a usable key).
 - **`improvements/` filings:** four Lumenloop NG bugs are verified fixed live on
   `api.lumenloop.dev` and need no filing (`documents_search` `match: "meaning"` `limit`-dependence,
   the `software-wallet` alias, `terms_list` `topics` with `knowledge_search.topic` absorbed in #611,
