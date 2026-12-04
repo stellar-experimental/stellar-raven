@@ -44,6 +44,7 @@ Forward-only migration of `stellar-raven-codemode` from LumenLoop V1 (18 operati
 | Rung 2 transcript audit — Instrument C | Codex frontier | `gpt-6.2-astra` | high | No isolated NG service regression; documented 2 judge-consistency errors & latency drop (`22.4s -> 19.0s`) |
 | Fittedness & bloat audit + dual critics | Claude Fable + Codex frontier; dual Gemini Neon critics | `claude-fable-5-2`, `gpt-6.2-astra`, `gemini-4-neon` | high | Scoped surgical cleanup shortlist; rejected premature alias/prompt churn |
 | Surgical cleanup pass | Gemini Neon (author) / Claude Opus (reviewer) | `gemini-4-neon` / `claude-opus-5-5` | high | `REQUEST CHANGES` → all findings reconciled (recursive `mine` stripping, fail-closed section `.next`, explicit `Cite occurredAt, not date` caveat & reference note, record accuracy) |
+| Whole-system simplification study & Playground NG parity fix | Claude Fable + Codex frontier; dual Gemini Neon critics + 3 pass-2 Gemini Neon verifications; Gemini Neon (author) / Codex frontier (reviewer) | `claude-fable-5-2`, `gpt-6.2-astra`, `gemini-4-neon` | high | `REQUEST CHANGES` → all findings reconciled (`r.data.<outputKey>` multi-service examples, accurate `scrub.ts` caller wording, PR attribution); landed Playground `/playground` NG parity (`compactCardDescription`, `serviceFilterExcludedSkills` compaction, `prepareCatalogSearch`), removed zero-caller leftovers, and recorded post-cutover TODO hygiene items |
 
 ## Routing Re-Baseline Summary (Pending Owner Acceptance)
 
@@ -62,7 +63,7 @@ Track each Raven-side follow-up against live inventory/changelog drift and produ
 - [ ] **Upstream `documents_search` kinds prose:** Trim Raven's catalog note vocabulary once upstream `documents_search` description spells out its kinds, verified against the routing gate.
 - [ ] **Production DNS flip on `api.lumenloop.com`:**
   - Merge PR #604 and deploy in lockstep with upstream cutover (note: `wrangler rollback` is two-way only pre-flip or with coordinated upstream DNS revert).
-  - Drop `api.lumenloop.dev` origin allowlist/canonicalization and V1 `p10` detection once V1 is retired.
+  - Drop `api.lumenloop.dev` origin allowlist/canonicalization once V1 is retired (keep V1 A/V detection inside `p10` so stored V1 transcripts, including Rung 2's V1 arm, stay deterministically re-judgable under `re-judge.mjs` `tupleGuard`; retire V1 A/V detection only opportunistically on a future `p11` pack bump once stored V1 re-judging is no longer needed).
   - Repoint `improvements/intake.json` to `lumenloop/lumenloop-ng` (keeping `#5627` as the active thread).
   - Run an `improvements-pipeline` sweep to live-verify and close the 16 fixed `ll-*` findings (`ll-003`..`007`, `013`, `018`, `019`, `028`, `029`, `031`, `032`, `034`..`037`), re-check the 4 partial (`ll-008`, `011`, `012`, `014`) and 4 obsolete (`ll-001`, `009`, `010`, `015`) items, and keep the 14 still-applicable findings (`ll-002`, `ll-016`, `ll-017`, `ll-020`, `ll-022`–`ll-027`, `ll-030`, `ll-033`, `ll-038`, `ll-039`, plus `ll-008`'s MoneyGram remainder) active until verified fixed.
 - [ ] **Production API key rotation:** Rotate `LUMENLOOP_API_KEY` when a dedicated read-only production credential is provisioned.

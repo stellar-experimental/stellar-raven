@@ -77,7 +77,8 @@ measured on 2026-11-14 in [`research/audits/2026-11-14-client-text-limits.md`](.
 plus marker and 20k-byte result clip; Codex ~230-char catalogue line + full instructions appended;
 OpenCode 120-char listing; claude.ai/Desktop drops server instructions per `anthropics/claude-ai-mcp#93`).
 `test/mcp-instructions.test.ts` pins instructions and both tool descriptions under Grok's 2,033 cut
-(1,899, 1,960, and 1,964 chars today, with self-contained first lines).
+(1,813, 2,021, and 2,028 chars at `6d58f047`, with self-contained first lines — leaving 12 chars of
+headroom on `SEARCH_DESCRIPTION` and 5 chars on `EXECUTE_DESCRIPTION`).
 
 State on 2026-11-18: agentpc runs newer client versions (Claude Code 2.1.327, Codex 0.169.0, Grok
 1.0.88), but re-verification waits on the trigger below.
@@ -631,9 +632,15 @@ Done when: for both questions, the top-ranked operation can return the canonical
 calls use `{ ok: true, data }`. One 2026-11-09 Playground check hit and recovered from reading
 `spec.data.signature` ([record](../research/audits/2026-11-09-playground-product-decision.md)).
 
-Held: single recovered failure does not justify a standalone model-facing eval. Trigger: repeated
-`spec.data.*` shape errors in Playground/QA transcripts or production logs, or the next measured
-change to `src/mcp/tools.ts`, `src/demo/tools.ts`, or `src/executor/providers.ts`.
+Held: single recovered failure does not justify a standalone model-facing eval. Verified NG-era
+measurements (2026-12-03): returning `await codemode.describe(id)` whole clips 10/53 ops
+(including 6/8 NG reads) past the 24,000-char model boundary because `signature` duplicates the
+JSON `inputSchema`/`outputSchema`; omitting the duplicate JSON schemas brings 53/53 ops under
+24,000 chars. Fold in `codemode.search` inside `execute` (`src/executor/providers.ts:1031-1040`),
+which currently omits `cardCaveat` for the 3 NG search ops, if touching `providers.ts`. Trigger:
+repeated `spec.data.*` shape errors or `codemode.describe` truncation spills in Playground/QA
+transcripts or production logs, or the next measured change to `src/mcp/tools.ts`,
+`src/demo/tools.ts`, or `src/executor/providers.ts`.
 
 Done when: one reviewed, measured change (docs or forward-only shape change) clarifies the shape.
 
@@ -719,6 +726,36 @@ R35).
 
 Done when: the trap is fixed via a gated general change, and either the four probes pass or Owner
 decision 2 leaves release data upstream and the request is filed in `improvements/`.
+
+### Add a `projects_get` `cardCaveat` projection hint if coverage spills recur post-cutover
+
+Live staging probes (2026-12-03) showed bare `lumenloop.projects_get.item` is 1.5K–2.7K chars
+(well under the 24,000-char model boundary), whereas `include: ["coverage"]` alone is ~29.6K chars
+and spills past the boundary.
+
+Held: post-cutover, telemetry-triggered; no observed truncation failures yet. Trigger: post-cutover
+production logs or QA runs showing repeated `projects_get` truncation spills from
+`include: ["coverage"]`. Add a concise, routing-neutral `cardCaveat` advising projection and
+revisit the `scripts/catalog-data/card-caveats.mjs` scope note.
+
+Done when: a routing-neutral `cardCaveat` ships after a confirmed trigger, or post-cutover
+telemetry shows no spill problem and this item is retired.
+
+### Decide whether to replace the `src/skills/scrub.ts` Scout Markdown rewriter
+
+Post-ADR-0012, the ~310-line Scout Markdown surgical rewriter in `src/skills/scrub.ts` (lines
+76–385) is still invoked at skill-read (`src/skills/source.ts:154,175`) and build time via
+`scrubNonExposedRefs`, but matches 0 of the 24 current pinned SDF files since `stellar-light` was
+unpinned, while lines 18–74 (`RETIRED_SKILL_SOURCES`) remain permanently load-bearing.
+
+Candidate post-cutover hygiene PR: replace the 310-line surgical rewriter plus `diff-pins.mjs`
+`onNarrow` plumbing with a ~5-line fail-closed check (owner policy choice: auto-scrub vs
+fail-closed).
+
+Trigger: dedicated post-cutover hygiene pass once owner decides auto-scrub vs fail-closed.
+
+Done when: owner chooses fail-closed and the rewriter + `onNarrow` plumbing are replaced, or owner
+keeps auto-scrub and deletes this item.
 
 ## Observability and retention
 

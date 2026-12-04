@@ -5,7 +5,7 @@ import { createDemoToolBudget, type DemoToolBudget } from "../../src/demo/budget
 import { prepareDemoStep } from "../../src/demo/steps";
 import type { DemoFrame } from "../../src/demo/frames";
 import type { ExecuteRunner } from "../../src/executor/run";
-import { EXECUTE_DESCRIPTION } from "../../src/mcp/tools";
+import { EXECUTE_DESCRIPTION, SEARCH_CARD_DESCRIPTION_CHARS } from "../../src/mcp/tools";
 import { CORROBORATION_GUARD } from "../../src/policy/corroboration";
 
 type ToolWithExecute = {
@@ -566,6 +566,68 @@ describe("demo tools at the worker boundary", () => {
       "total"
     ]);
     expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
+  });
+
+  it("preserves NG cardCaveat guidance within 220 chars on Playground search cards", async () => {
+    const { search } = makeTools();
+    const cases: Array<{ id: string; snippets: string[] }> = [
+      {
+        id: "lumenloop.documents_search",
+        snippets: [
+          "Cite occurredAt, not date.",
+          "documents_get({document: row.id})",
+          "terms_list({vocabulary})"
+        ]
+      },
+      {
+        id: "lumenloop.knowledge_search",
+        snippets: ["knowledge_get({note: row.id})"]
+      },
+      {
+        id: "lumenloop.projects_search",
+        snippets: ["projects_get({project: row.slug})", "terms_list({vocabulary})"]
+      }
+    ];
+
+    for (const { id, snippets } of cases) {
+      const result = (await search.execute({
+        query: id,
+        kind: "operation",
+        limit: 5
+      })) as {
+        hits: Array<{ id: string; description: string }>;
+        nextSteps: string;
+      };
+      const hit = result.hits.find((candidate) => candidate.id === id);
+      expect(hit).toBeDefined();
+      expect(hit!.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+      for (const snippet of snippets) {
+        expect(hit!.description).toContain(snippet);
+      }
+      if (id === "lumenloop.documents_search") {
+        expect(result.nextSteps).toContain("outputKeys");
+        expect(result.nextSteps).toContain("r.data.<outputKey>");
+      }
+    }
+  });
+
+  it("compacts serviceFilterExcludedSkills descriptions to 220 chars when a service filter excludes skills", async () => {
+    const { search } = makeTools();
+    const result = (await search.execute({
+      query: "soroban smart contract storage",
+      service: "stellarDocs",
+      limit: 5
+    })) as {
+      recoveryMetadata: {
+        serviceFilterExcludedSkills: Array<{ id: string; description: string }>;
+      };
+    };
+
+    const excluded = result.recoveryMetadata.serviceFilterExcludedSkills;
+    expect(excluded.length).toBeGreaterThan(0);
+    for (const skill of excluded) {
+      expect(skill.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+    }
   });
 
   it("enables the main MCP's in-execute codemode discovery path", async () => {

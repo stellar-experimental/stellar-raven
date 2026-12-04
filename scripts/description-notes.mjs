@@ -195,9 +195,6 @@ export function assertSkillDescriptionOverrideIdsResolve(skillIds, consumer) {
 
 const SCOUT_HTTP_METHODS = ["get", "post", "put", "patch", "delete"];
 
-// Extra non-path shorthands targeting exposed ops only (excluded ops are scrubbed instead).
-const SCOUT_REF_ALIASES = [];
-
 /** snake_case form of a camelCase operationId (searchProjects -> search_projects). */
 function snakeCase(opId) {
   return opId.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
@@ -226,7 +223,6 @@ export function scoutRefRewrites(openapi) {
     }
   }
   for (const [path, callable] of bareByPath) pairs.push([path, callable]);
-  pairs.push(...SCOUT_REF_ALIASES);
   pairs.sort((a, b) => b[0].length - a[0].length);
   return pairs;
 }

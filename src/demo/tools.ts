@@ -8,9 +8,6 @@ import { tool } from "ai";
 import { z } from "zod";
 import { parseExpressionAt } from "acorn";
 import {
-  searchCatalogPage,
-  catalogServices,
-  recoveryCandidates,
   type RecoveryCandidate,
   type SearchConfidence,
   type SearchHit,
@@ -18,11 +15,13 @@ import {
   type SearchRecoveryMetadata,
   type WiderCandidate
 } from "../catalog/search.ts";
-import type { RetrievalReason } from "../catalog/types.ts";
+import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
+import type { Catalog } from "../catalog/types.ts";
 import { getCatalog } from "../catalog/load.ts";
 import {
   SEARCH_DESCRIPTION,
   EXECUTE_DESCRIPTION,
+  compactCardDescription,
   rankedSearchInputSchema,
   searchLimitSchema,
   executeInputSchema
@@ -146,7 +145,6 @@ function hostEvidenceSummary(
 // within the same total budget. The head cut can fall inside the input type
 // block, so the clip marker names the entry's required top-level input fields.
 const DEMO_SEARCH_DEFAULT_LIMIT = 5;
-const DEMO_HIT_DESCRIPTION_CHARS = 220;
 const DEMO_HIT_SIGNATURE_CHARS = 400;
 
 // Both tools opt out of provider strict mode on purpose. The Playground sends
@@ -162,8 +160,8 @@ function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max)}… [clipped for the demo]`;
 }
 
-function requiredInputFields(id: string): readonly string[] {
-  const entry = getCatalog().entries.find((candidate) => candidate.id === id);
+function requiredInputFields(catalog: Catalog, id: string): readonly string[] {
+  const entry = catalog.entries.find((candidate) => candidate.id === id);
   const required = (entry?.inputSchema as { required?: unknown } | null | undefined)?.required;
   return Array.isArray(required) ? required.filter((key): key is string => typeof key === "string") : [];
 }
@@ -179,32 +177,15 @@ function clipSignature(text: string, max: number, required: readonly string[]): 
   return `${text.slice(0, headChars)}${marker}${callableLine}`;
 }
 
-function compactHitForDemo(hit: SearchHit): SearchHit {
+function compactCardForDemo<T extends { id: string; description: string; signature?: string }>(
+  catalog: Catalog,
+  card: T
+): T {
   return {
-    ...hit,
-    description: clip(hit.description, DEMO_HIT_DESCRIPTION_CHARS),
-    ...(hit.signature !== undefined
-      ? { signature: clipSignature(hit.signature, DEMO_HIT_SIGNATURE_CHARS, requiredInputFields(hit.id)) }
-      : {})
-  };
-}
-
-function compactWiderCandidateForDemo(candidate: WiderCandidate): WiderCandidate {
-  return {
-    ...candidate,
-    description: clip(candidate.description, DEMO_HIT_DESCRIPTION_CHARS),
-    ...(candidate.signature !== undefined
-      ? { signature: clipSignature(candidate.signature, DEMO_HIT_SIGNATURE_CHARS, requiredInputFields(candidate.id)) }
-      : {})
-  };
-}
-
-function compactRecoveryCandidateForDemo(candidate: RecoveryCandidate): RecoveryCandidate {
-  return {
-    ...candidate,
-    description: clip(candidate.description, DEMO_HIT_DESCRIPTION_CHARS),
-    ...(candidate.signature !== undefined
-      ? { signature: clipSignature(candidate.signature, DEMO_HIT_SIGNATURE_CHARS, requiredInputFields(candidate.id)) }
+    ...card,
+    description: compactCardDescription(catalog, card.id, card.description),
+    ...(card.signature !== undefined
+      ? { signature: clipSignature(card.signature, DEMO_HIT_SIGNATURE_CHARS, requiredInputFields(catalog, card.id)) }
       : {})
   };
 }
@@ -293,7 +274,6 @@ export function buildDemoTools(opts: {
       // Mirror the MCP handler: a near-miss
       // `service` keeps the zero-hit response SHAPE with the diagnosis in
       // nextSteps. Same event fields under a demo-distinguishable evt name.
-      const services = catalogServices(catalog);
       const respond = (structured: SearchStructured, page: SearchPage | null) => {
         logEvent("demo-search", {
           ...searchEventFields({
@@ -337,7 +317,8 @@ export function buildDemoTools(opts: {
       }
       budget.searchCalls += 1;
 
-      if (args.service !== undefined && !services.includes(args.service)) {
+      const prepared = prepareCatalogSearch(catalog, args.service);
+      if (!prepared.ok) {
         budget.unknownServiceSearches += 1;
         return respond({
           hits: [],
@@ -347,15 +328,12 @@ export function buildDemoTools(opts: {
           widerCandidates: [],
           confidence: { hitCount: 0, topScoreGap: null, topScoreTiers: null },
           recoveryMetadata: { serviceFilterExcludedSkills: [] },
-          nextSteps: `Unknown service "${args.service}" — service filter values are exact-match. Valid services: ${services.join(", ")}. Retry with one of those exact values, or drop the \`service\` filter.`
+          nextSteps: `Unknown service "${prepared.issue.service}" — service filter values are exact-match. Valid services: ${prepared.issue.validServices.join(", ")}. Retry with one of those exact values, or drop the \`service\` filter.`
         }, null);
       }
 
-      const operationIds = new Set(
-        catalog.entries.filter((entry) => entry.kind === "operation").map((entry) => entry.id)
-      );
-      const unknownRecoveryIds = (args.recoverFrom ?? []).filter((id) => !operationIds.has(id));
-      if (unknownRecoveryIds.length > 0) {
+      const recoveryStage = prepared.checkRecoveryIds(args.recoverFrom);
+      if (!recoveryStage.ok) {
         return respond({
           hits: [],
           total: 0,
@@ -364,29 +342,24 @@ export function buildDemoTools(opts: {
           widerCandidates: [],
           confidence: { hitCount: 0, topScoreGap: null, topScoreTiers: null },
           recoveryMetadata: { serviceFilterExcludedSkills: [] },
-          nextSteps: `Unknown recoverFrom operation id(s): ${unknownRecoveryIds.map((id) => JSON.stringify(id)).join(", ")}. Recovery ids are exact-match; discover valid operations with search first.`
+          nextSteps: `Unknown recoverFrom operation id(s): ${recoveryStage.issue.ids.map((id) => JSON.stringify(id)).join(", ")}. Recovery ids are exact-match; discover valid operations with search first.`
         }, null);
       }
 
-      const page = searchCatalogPage(catalog, {
+      const { page, recovery: rawRecovery } = recoveryStage.resolve({
         query: args.query,
         kind: args.kind,
-        service: args.service,
         // Demo delta: page size clamped (the schema still advertises the
         // production max so the tool contract text stays verbatim).
-        limit: Math.min(args.limit ?? DEMO_SEARCH_DEFAULT_LIMIT, DEMO_CAPS.maxSearchLimit)
+        limit: Math.min(args.limit ?? DEMO_SEARCH_DEFAULT_LIMIT, DEMO_CAPS.maxSearchLimit),
+        reason: args.reason
       });
       const { total, truncated } = page;
-      const hits = page.hits.map(compactHitForDemo);
-      const widerCandidates = page.widerCandidates.map(compactWiderCandidateForDemo);
-      const recoverFrom = args.recoverFrom ?? [];
-      const recovery = recoverFrom.length > 0
-        ? recoveryCandidates(
-            catalog,
-            recoverFrom,
-            args.reason as RetrievalReason | undefined
-          ).map(compactRecoveryCandidateForDemo)
-        : [];
+      const compact = <T extends { id: string; description: string; signature?: string }>(card: T): T =>
+        compactCardForDemo(catalog, card);
+      const hits = page.hits.map(compact);
+      const widerCandidates = page.widerCandidates.map(compact);
+      const recovery = rawRecovery.map(compact);
       if (truncated) budget.searchTruncatedCalls += 1;
       const remainingSearches = Math.max(0, DEMO_CAPS.maxSearchCallsPerTurn - budget.searchCalls);
       const searchAgain =
@@ -395,7 +368,7 @@ export function buildDemoTools(opts: {
           : " No search calls remain; do not conclude capability absence from mismatched hits alone, and use the best available exact ids.";
       const baseNextSteps =
         hits.length > 0
-          ? `Navigation only: these hits identify composable operations and skills, but they are not factual evidence for the user's answer. Write ONE \`execute\` script that calls several relevant operations (Promise.all across services for independent calls), then follow up with deeper calls parameterized by returned rows. Every call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } } — payload fields live under \`.data\` (\`r.data.projects\`, never \`r.projects\`); check \`r.ok\` first. Errors are failed evidence and \`soft-empty\` is inconclusive. An ok \`caveat\` ("no-rows" or "unverified-match") grounds no open-world negative and no identity; an exact closed-world empty still holds at that source's scope. Otherwise recover with remaining budget or qualify/abstain. Skill hits are operational playbooks — read needed sections via \`codemode.skill.read(id, { sections })\`. Scores share one scale; gated hits lead except a backfill hit may be promoted when it decisively dominates (>=1.6x), so hit order is authoritative. The same production discovery helpers are enabled in-script: \`codemode.search\`, \`codemode.describe\`, \`codemode.catalog\`, and \`codemode.spec\`. Avoid lossy projection false negatives: inspect row keys or filter raw rows before selecting fields.${truncated ? " More entries matched than shown (truncated)." : ""}${searchAgain}`
+          ? `Navigation only: these hits identify composable operations and skills, but they are not factual evidence for the user's answer. Write ONE \`execute\` script that calls several relevant operations (Promise.all across services for independent calls), then follow up with deeper calls parameterized by returned rows. Every call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } } — payload fields live under \`.data\` (read the selected hit's \`outputKeys\` and access \`r.data.<outputKey>\`, e.g. \`r.data.items\`, \`r.data.documents\`, \`r.data.hits\`, or \`r.data.projects\`, never \`r.<outputKey>\`); check \`r.ok\` first. Errors are failed evidence and \`soft-empty\` is inconclusive. An ok \`caveat\` ("no-rows" or "unverified-match") grounds no open-world negative and no identity; an exact closed-world empty still holds at that source's scope. Otherwise recover with remaining budget or qualify/abstain. Skill hits are operational playbooks — read needed sections via \`codemode.skill.read(id, { sections })\`. Scores share one scale; gated hits lead except a backfill hit may be promoted when it decisively dominates (>=1.6x), so hit order is authoritative. The same production discovery helpers are enabled in-script: \`codemode.search\`, \`codemode.describe\`, \`codemode.catalog\`, and \`codemode.spec\`. Avoid lossy projection false negatives: inspect row keys or filter raw rows before selecting fields.${truncated ? " More entries matched than shown (truncated)." : ""}${searchAgain}`
           : remainingSearches > 0
             ? `No navigation hits. Use another candidate family or varied vocabulary (${remainingSearches} searches remain), or use codemode.search inside execute; do not conclude the capability or fact is absent from one empty catalog search.`
             : "No navigation hits and no top-level search calls remain. You may use codemode.search inside execute; do not conclude the capability or fact is absent from an empty catalog search, and qualify if factual evidence cannot be recovered.";
@@ -414,7 +387,9 @@ export function buildDemoTools(opts: {
         recovery,
         widerCandidates,
         confidence: page.confidence,
-        recoveryMetadata: page.recoveryMetadata,
+        recoveryMetadata: {
+          serviceFilterExcludedSkills: page.recoveryMetadata.serviceFilterExcludedSkills.map(compact)
+        },
         nextSteps
       }, page);
     }

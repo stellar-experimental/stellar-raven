@@ -313,11 +313,3 @@ export function formatCompletenessNotice(completeness, { label = "lane" } = {}) 
     `  Per-row and paired per-case reads stay valid. Any percentage over this run does not.`
   ].join("\n");
 }
-
-/** Throw instead of reporting. For callers with nothing paid left to lose. */
-export function assertRunComplete(completeness, { label = "lane" } = {}) {
-  if (!completeness.aggregatesAllowed) {
-    throw new Error(formatCompletenessNotice(completeness, { label }));
-  }
-  return completeness;
-}

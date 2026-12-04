@@ -39,8 +39,7 @@ const PREFIX_CLASSES = {
  * Per-op overrides where the prefix misleads. Grouped by reason:
  * - plural/collection `get*` endpoints return row arrays, not one thing
  *   (research/services/stellar-light.md endpoint inventory: hackathons[],
- *   partners[], rfps[], builders[], clusters[], leaderboard projects[];
- *   lumenloop get_related_projects returns a related-project collection)
+ *   partners[], rfps[], builders[], clusters[], leaderboard projects[])
  * - analytics rollups are ecosystem-wide entry points, i.e. broad
  * - multi-source composites return collection blocks and are broad entry points
  * - vocab/enum/schema discovery and status/changelog are meta
