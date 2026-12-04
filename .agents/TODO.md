@@ -784,6 +784,40 @@ Keep live `resolveSpecRefs` (`src/executor/spec-sandbox.ts:70-104`, used by `cod
 Done when: the unregistered runner is removed, ADR-0001 is amended, and `npm test` + `npm run
 test:smoke` + `npm run build` pass.
 
+### Lumenloop NG post-launch follow-ups from the PR #604 cutover audit
+
+The 2026-12-04 four-agent cutover audit (ledger `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`)
+cleared the `.dev` launch and queued these for after it. None blocks the launch.
+
+- **Lazy catalog views and one `fitOutputSchema()` per entry (`src/executor/providers.ts`):** build
+  `catalogView` and `compactCatalogView` only inside `codemode.catalog()` (both run eagerly today,
+  fitting every operation's output schema twice on first execute even with discovery off); build
+  `compactCatalogView` without `describeOutputSchema()`; share one fitted schema between
+  `renderSignature` and `describeOutputSchema` in `describeCatalogEntry`. No manifest change.
+- **Forward validated `didYouMean` (`src/adapters/lumenloop.ts`, `src/executor/providers.ts`):** pass
+  at most 3 entries, each passing `machineLabel`, as bounded untrusted identifiers (never executed,
+  never logged), plus a fixed host-written `terms_list` hint. `data.detail` stays dropped.
+- **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
+  Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
+  `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope and the
+  `LUMENLOOP_API_KEY` dual-validity rollback invariant.
+- **`improvements/` filings:** Lumenloop: `documents_search` `match: "meaning"` ranking depends on
+  `limit` (`limit: 1` returns off-topic first hits); `projects_search {terms: ["software-wallet"]}`
+  returns 200 `filtered_out` instead of refusing an unknown tag; `knowledge_search.topic` is
+  documented as `knowledge_aspect` values that `terms_list` rejects (`counts.topic` empty);
+  cross-field near misses (`category: ["wallets"]`) carry no structured `didYouMean`; E1 media
+  meaning matches return only `passage.startOffset` (no `atSeconds` or deep link). Scout:
+  `explainRepo` answers the Horizon protocol ceiling differently by phrasing (code scan 30 vs dated
+  note 29). Cross-source: SCF #46 submission deadline differs by one day (Scout `2026-11-09`,
+  Lumenloop machine note November 8). Reserve an id range and merge `origin/main` first.
+- **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
+  still says "Freighter wallet"; SDF renamed it Varial. Fix with a routing gate run.
+- **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live open application
+  form (HTTP 200, 2026-12-04); re-check any golden that treats it otherwise (`golden-truth` skill).
+
+Done when: each item ships in its own reviewed change, is filed, or is retired with a recorded
+reason.
+
 ## Observability and retention
 
 ### Monitor cold-isolate memory terminations on `usage-health` alerts
