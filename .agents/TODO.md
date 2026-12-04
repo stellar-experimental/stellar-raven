@@ -237,18 +237,18 @@ Related QA hygiene items:
   to register entry indexes on the next edit to that file.
 
 Folded corpus-guide audit (deferred from item 8.2, which could not open `.ignore`d corpus paths):
-also audit `eval/qa/corpus/README.md` and `eval/corpus/PROVENANCE.md` against the code and fix
-what is stale (neither file is QA case text, and no other lane has read them). Because the
+also audit `eval/corpus/PROVENANCE.md` against the code and fix what is stale (`eval/qa/corpus/README.md`
+was deleted in #619; `PROVENANCE.md` is not QA case text, and no other lane has read it). Because the
 maintenance exception restricts its own session to work made necessary by the qualifying trigger
-(`eval/qa/README.md`, "Held-out split": "its sessions do no other work"), run this two-guide audit
+(`eval/qa/README.md`, "Held-out split": "its sessions do no other work"), run this guide audit
 as a separate post-2.2c session and PR (not inside a maintenance-exception session, and even if the
-dated runs leave zero open register entries), with a brief authorizing only those two guide paths,
-or have the owner accept both guides as unaudited.
+dated runs leave zero open register entries), with a brief authorizing only that guide path,
+or have the owner accept it as unaudited.
 
 Done when: the left-open register count is zero (or the owner accepts the entries still open), the
 four retired-finding golden checks (`sls-117`, `sls-118`, `sls-119`, `sk-027`) are reconciled, the
-Run 2.1 exposure split amendment is recorded, and both corpus guides are checked and corrected in
-that separate post-2.2c pass (or the owner accepts them as unaudited).
+Run 2.1 exposure split amendment is recorded, and `eval/corpus/PROVENANCE.md` is checked and corrected in
+that separate post-2.2c pass (or the owner accepts it as unaudited).
 
 ### Golden follow-ups from the sls-024 and sls-029 cap review
 
