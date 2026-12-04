@@ -167,9 +167,14 @@ evidence. Keep both operations. The diagnostic measured source use on the shippe
 `npm run eval:qa:lint -- --stale --enforce-floors` fails every pull request once a `reverifyBy`
 date passes. Two cases still keep dates before 2027 (Run 2.1 moved four Bell/quantum cases into 2027):
 
-- **SCF.** `q-scf-current-round` is due 2026-12-04. The RFP Scout-lag check is done: the audit
-  retired five of the six RFP cases, and the survivor (due 2027-01-28) records that Scout and the
-  official page both listed the two Q4 briefs on 2026-11-14.
+- **SCF.** Run 2.2c (2026-12-04, outcome X) extended `q-scf-current-round` to 2026-12-11 with no
+  judge-facing change: at 2026-12-04T19:24Z the official awards page contradicted itself (the SCF
+  #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
+  mirrors that page, and no second independent class pinned a clean phase. The post-2.2c
+  maintenance lane (due 2026-12-11) re-probes and pins the observed phase; the orchestrator or owner
+  owns that follow-up (no timer was scheduled). The RFP Scout-lag check is done: the audit retired
+  five of the six RFP cases, and the survivor (due 2027-01-28) records that Scout and the official
+  page both listed the two Q4 briefs on 2026-11-14.
 - **Bell/P30 Mainnet vote, 2026-11-23 17:00 UTC.** Run 2.1 (#553, `bdf810ef`) recorded the activation: Mainnet
   moved to Protocol 30 at ledger 65633432 (closed 2026-11-23T17:00:06Z). `q-edge-fresh-latest-protocol-version`
   is now due 2027-02-15, `q-pc-protocol-upgrade-timing` 2027-02-22, `q-protocol-version-history-list`
@@ -198,10 +203,10 @@ The owner adopted the maintenance exception (2026-11-17; rule in
 dated runs keep their narrow scope: a run closes its reopened register entries all or none, and
 closes none when it could not read every member (orchestrator's answer 2 (1) in
 [`QUESTION.md`](rounds/2026-11-16-next-phase/items/1.4/QUESTION.md)). Such an entry stays at
-`reopen`. Count left open so far: 20 (17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
+`reopen`. Count left open so far: 26 (before run 2.2c, 20: 17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
 `cluster-066` reopened 2026-11-27 when `sd-105`/`sd-109` partial caps were lifted; all at `reopen`
 with no `reSwept` written). Run 2.2a adds 0 (it closed none; its reopened entries were already
-counted). Each dated run adds its count here.
+counted). Run 2.2c adds 6 (it closed none). Each dated run adds its count here.
 
 Next, after round item 2.2c (starts with the 2.2c close-out, no later than 2026-12-11): one
 maintenance lane under the exception reads every member of each left-open entry and closes or

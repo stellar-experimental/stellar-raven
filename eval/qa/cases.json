@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "6cdd726853366478b5155ea813e016099d633e05de84dfe462ad7558d018b1e8",
+  "corpusContentSha256": "b2324cf7b9c0dff908324b4c82d96e5408919d418bc4e86e153ebd29a213dbb6",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -29935,7 +29935,7 @@
         "domain": "real-world",
         "status": "confirmed",
         "asOf": "2026-11-14",
-        "reverifyBy": "2026-12-04",
+        "reverifyBy": "2026-12-11",
         "sources": [
           {
             "class": "A",
