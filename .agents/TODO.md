@@ -741,21 +741,32 @@ revisit the `scripts/catalog-data/card-caveats.mjs` scope note.
 Done when: a routing-neutral `cardCaveat` ships after a confirmed trigger, or post-cutover
 telemetry shows no spill problem and this item is retired.
 
-### Decide whether to replace the `src/skills/scrub.ts` Scout Markdown rewriter
+### Replace the `src/skills/scrub.ts` Scout Markdown rewriter with a fail-closed check
 
-Post-ADR-0012, the ~310-line Scout Markdown surgical rewriter in `src/skills/scrub.ts` (lines
-76–385) is still invoked at skill-read (`src/skills/source.ts:154,175`) and build time via
-`scrubNonExposedRefs`, but matches 0 of the 24 current pinned SDF files since `stellar-light` was
-unpinned, while lines 18–74 (`RETIRED_SKILL_SOURCES`) remain permanently load-bearing.
+Owner decision (2026-12-03): replace the ~310-line Scout Markdown surgical rewriter in
+`src/skills/scrub.ts` (lines 76–385) plus `scripts/diff-pins.mjs` `onNarrow` plumbing with a
+~5-line fail-closed check in a dedicated post-cutover PR. Keep lines 18–74
+(`RETIRED_SKILL_SOURCES` / `scrubRetiredSkillRefs`) intact — permanently load-bearing.
 
-Candidate post-cutover hygiene PR: replace the 310-line surgical rewriter plus `diff-pins.mjs`
-`onNarrow` plumbing with a ~5-line fail-closed check (owner policy choice: auto-scrub vs
-fail-closed).
+Context: post-ADR-0012, `scrubExcludedScoutOperationRefs` is still invoked at skill-read
+(`src/skills/source.ts:154,175`) and build time via `scrubNonExposedRefs`, but matches 0 of the 24
+current pinned SDF files since `stellar-light` was unpinned.
 
-Trigger: dedicated post-cutover hygiene pass once owner decides auto-scrub vs fail-closed.
+Done when: the 310-line rewriter + `onNarrow` plumbing are replaced with a fail-closed check in a
+reviewed post-cutover PR and `test/skill-scrub.test.ts` + `npm test` + `npm run test:smoke` pass.
 
-Done when: owner chooses fail-closed and the rewriter + `onNarrow` plumbing are replaced, or owner
-keeps auto-scrub and deletes this item.
+### Retire the unregistered spec-search runner (ADR-0001 amendment)
+
+Owner decision (2026-12-03): retire the ~113-line unregistered experimental spec-search runner
+(`src/executor/spec-sandbox.ts:12-64` `serializeSpecForSandbox` / `createSpecSandboxCode` and
+`src/executor/run.ts:644-703` `createSpecSearchRunner` / `getSerializedSpec` / `specResponseText`,
+plus their runner-only tests) in a dedicated post-cutover PR with a 1-line ADR-0001 amendment.
+
+Keep live `resolveSpecRefs` (`src/executor/spec-sandbox.ts:70-104`, used by `codemode.spec()` in
+`src/executor/providers.ts:45,853,856`) and `specs/super-spec.json` intact.
+
+Done when: the unregistered runner is removed, ADR-0001 is amended, and `npm test` + `npm run
+test:smoke` + `npm run build` pass.
 
 ## Observability and retention
 
