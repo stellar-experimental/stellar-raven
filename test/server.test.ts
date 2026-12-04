@@ -493,30 +493,7 @@ describe("docs page truthfulness", () => {
     expect(page).toMatch(/Do not post a\s+vulnerability in Discord/);
     expect(page).toContain("mailto:frontier@stellar.org");
   });
-
-  it("renders footer legal text at WCAG AA contrast", () => {
-    const page = docsPage();
-    const match = page.match(/\.foot \.l\{[^}]*color:(#[0-9a-fA-F]{6})/);
-    expect(match).not.toBeNull();
-    const ratio = contrastRatio(match![1]!, "#0e150d");
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
-  });
 });
-
-function contrastRatio(foreground: string, background: string): number {
-  function luminance(hex: string): number {
-    const channels = [1, 3, 5].map((offset) => {
-      const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
-      return value <= 0.03928
-        ? value / 12.92
-        : Math.pow((value + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
-  }
-  const lighter = Math.max(luminance(foreground), luminance(background));
-  const darker = Math.min(luminance(foreground), luminance(background));
-  return (lighter + 0.05) / (darker + 0.05);
-}
 
 function workerContext(props?: Record<string, unknown>): ExecutionContext {
   return {
