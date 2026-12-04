@@ -246,7 +246,7 @@ export function hasServiceData(value: unknown, operationId?: string): boolean {
 }
 
 const METADATA_KEYS = new Set(["meta", "metadata", "counts", "pagination", "pageInfo"]);
-const ENVELOPE_KEYS = new Set(["total", "nextCursor", "prevCursor", "empty", "notice", "dataAsOf"]);
+const ENVELOPE_KEYS = new Set(["total", "nextCursor", "prevCursor", "empty", "notice"]);
 
 /** Catalog retrieval lanes whose rows are similarity or research matches by contract. */
 const CANDIDATE_LANES = new Set(["semantic", "research"]);
@@ -624,7 +624,7 @@ export function buildOpsFns(
         attempts,
         finalStatus,
         hasServiceData: caveat !== "no-rows",
-        ...(observation ? { untrustedData: observation.untrustedPaths.length > 0, wordsOnlyFallback: observation.wordsOnlyFallback } : {}),
+        ...(observation ? { untrustedData: observation.untrustedData === true, wordsOnlyFallback: observation.wordsOnlyFallback } : {}),
         ...detailReadyOf(catalog, entry, data),
         sourceMetadata,
         ...(caveat ? { caveat } : {}),
@@ -636,7 +636,7 @@ export function buildOpsFns(
         ok: true,
         data,
         ...asOfSignal(
-          entry.service === "lumenloop" ? sourceMetadata?.filter((f) => f.path === "data.dataAsOf") : sourceMetadata,
+          entry.service === "lumenloop" ? undefined : sourceMetadata,
           observedAt
         ),
         ...(caveat ? { caveat } : {}),

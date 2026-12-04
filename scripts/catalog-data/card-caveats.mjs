@@ -21,7 +21,7 @@ export const CARD_CAVEAT_MAX_CHARS = 135;
 
 export const CARD_CAVEATS = Object.freeze({
   "lumenloop.documents_search":
-    'Words sort newest: pass sort "relevance". Check match.via. Detail: documents_get({document: row.id}); vocab: terms_list({vocabulary}).',
+    'Words sort newest (pass "relevance"). Cite occurredAt, not date. documents_get({document: row.id}); terms_list({vocabulary}).',
   "lumenloop.knowledge_search":
     "Cite sourceUrl and check provenance: machine notes are agent-written. Empty proves nothing. Detail: knowledge_get({note: row.id}).",
   "lumenloop.projects_search":

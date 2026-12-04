@@ -1,12 +1,4 @@
 /** NG publishes its native schemas and returns flat rows. Catalog builders use these same projections. */
-export function lumenloopInputSchema(_operationId: string, upstream: unknown): unknown {
-  return upstream;
-}
-
-export function lumenloopOutputSchema(_operationId: string, upstream: unknown): unknown {
-  return upstream;
-}
-
 function record(value: unknown): Record<string, unknown> | undefined {
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
     return value as Record<string, unknown>;
@@ -14,38 +6,129 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return undefined;
 }
 
-function publicRow(row: unknown): unknown {
-  const object = record(row);
-  if (!object || !Object.hasOwn(object, "mine")) return row;
-  const { mine: _mine, ...publicFields } = object;
-  return publicFields;
+function stripOutputSchema(value: unknown, stripRootCandidates: boolean, atRoot: boolean): unknown {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map((item) => {
+      const updated = stripOutputSchema(item, stripRootCandidates, atRoot);
+      if (updated !== item) changed = true;
+      return updated;
+    });
+    return changed ? next : value;
+  }
+  const node = record(value);
+  if (!node) return value;
+  const drop = (key: string) => key === "mine" || (atRoot && stripRootCandidates && key === "candidates");
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(node)) {
+    if (key === "properties") {
+      const props = record(item);
+      if (props) {
+        let propsChanged = false;
+        const nextProps: Record<string, unknown> = {};
+        for (const [propKey, propSchema] of Object.entries(props)) {
+          if (drop(propKey)) {
+            propsChanged = true;
+            continue;
+          }
+          const nextSchema = stripOutputSchema(propSchema, stripRootCandidates, false);
+          if (nextSchema !== propSchema) propsChanged = true;
+          nextProps[propKey] = nextSchema;
+        }
+        if (propsChanged) {
+          changed = true;
+          out[key] = nextProps;
+        } else {
+          out[key] = item;
+        }
+        continue;
+      }
+    }
+    if (key === "required" && Array.isArray(item)) {
+      const nextReq = item.filter((req) => !(typeof req === "string" && drop(req)));
+      if (nextReq.length !== item.length) {
+        changed = true;
+        if (nextReq.length > 0) out[key] = nextReq;
+        continue;
+      }
+    }
+    const childAtRoot = atRoot && (key === "anyOf" || key === "oneOf");
+    const nextItem = stripOutputSchema(item, stripRootCandidates, childAtRoot);
+    if (nextItem !== item) changed = true;
+    out[key] = nextItem;
+  }
+  return changed ? out : value;
+}
+
+export function lumenloopOutputSchema(operationId: string, upstream: unknown): unknown {
+  return stripOutputSchema(upstream, operationId === "lumenloop.projects_search", true);
+}
+
+function stripMine(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map((item) => {
+      const updated = stripMine(item);
+      if (updated !== item) changed = true;
+      return updated;
+    });
+    return changed ? next : value;
+  }
+  const object = record(value);
+  if (!object) return value;
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(object)) {
+    if (key === "mine") {
+      changed = true;
+      continue;
+    }
+    const nextItem = stripMine(item);
+    if (nextItem !== item) changed = true;
+    out[key] = nextItem;
+  }
+  return changed ? out : value;
 }
 
 export function normalizeLumenloopOutput(operationId: string, data: unknown): unknown {
-  const payload = record(data);
-  if (!payload) return data;
-  const result = { ...payload };
-  for (const key of ["items", "documents"]) {
-    if (Array.isArray(payload[key])) result[key] = payload[key].map(publicRow);
+  const cleaned = stripMine(data);
+  const payload = record(cleaned);
+  if (!payload) return cleaned;
+  if (operationId === "lumenloop.projects_search" && Object.hasOwn(payload, "candidates")) {
+    const { candidates: _candidates, ...rest } = payload;
+    return rest;
   }
-  for (const key of ["item", "document"]) {
-    if (Object.hasOwn(payload, key)) result[key] = publicRow(payload[key]);
-  }
-  const similar = record(payload.similar);
-  if (Array.isArray(similar?.items)) result.similar = { ...similar, items: similar.items.map(publicRow) };
-  if (operationId === "lumenloop.projects_search") delete result.candidates;
-  return result;
+  return payload;
 }
 
 export function filterLumenloopNextTools(data: unknown, allowed: ReadonlySet<string>): unknown {
   const payload = record(data);
-  const empty = record(payload?.empty);
-  if (!Array.isArray(empty?.next)) return data;
-  const next = empty.next.filter((suggestion) => {
-    const tool = record(suggestion)?.tool;
-    return typeof tool === "string" && allowed.has(tool);
-  });
-  return { ...payload, empty: { ...empty, next } };
+  if (!payload) return data;
+  let result: Record<string, unknown> | undefined;
+  for (const [key, value] of Object.entries(payload)) {
+    const section = record(value);
+    if (!section) continue;
+    if (key === "empty" && Array.isArray(section.next)) {
+      const next = section.next.filter((suggestion) => {
+        const tool = record(suggestion)?.tool;
+        return typeof tool === "string" && allowed.has(tool);
+      });
+      if (next.length !== section.next.length) {
+        result ??= { ...payload };
+        result[key] = { ...section, next };
+      }
+      continue;
+    }
+    if (section.next !== undefined && section.next !== null) {
+      const next = record(section.next);
+      if (!next || typeof next.tool !== "string" || !allowed.has(next.tool)) {
+        result ??= { ...payload };
+        result[key] = { ...section, next: null };
+      }
+    }
+  }
+  return result ?? data;
 }
 
 export function hasUnverifiedLumenloopMatch(operationId: string, data: unknown, requireVia: boolean): boolean {

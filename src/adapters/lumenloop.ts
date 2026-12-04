@@ -85,14 +85,8 @@ function machineLabel(value: unknown): value is string {
   return typeof value === "string" && value.length <= 64 && /^[A-Za-z][A-Za-z0-9_-]*$/u.test(value);
 }
 
-function untrustedPaths(paths: unknown): readonly string[] {
-  if (paths === undefined) return [];
-  // Never keep a partial list. A lost or unrecognizable label covers the whole payload.
-  if (!Array.isArray(paths)) return ["."];
-  const pathPattern = /^(?:\.(?:[A-Za-z0-9_*-]+)(?:\[(?:\d+|\*)?\])*)+$/u;
-  return paths.every((path) =>
-    typeof path === "string" && path.length <= 128 && (path === "." || pathPattern.test(path))
-  ) ? paths : ["."];
+function hasUntrustedData(paths: unknown): boolean {
+  return paths !== undefined && (!Array.isArray(paths) || paths.length > 0);
 }
 
 function retryDelay(res: Response, bodyDelay?: unknown): { retryAfter?: number } {
@@ -208,7 +202,7 @@ export async function callLumenloop(
       ok: true,
       data: normalizeLumenloopOutput(entry.id, body.data),
       [lumenloopObservation]: {
-        untrustedPaths: untrustedPaths(body.meta?.untrusted),
+        ...(hasUntrustedData(body.meta?.untrusted) ? { untrustedData: true } : {}),
         wordsOnlyFallback: extractLumenloopNotice(body.data)?.code === "words_only"
       }
     };

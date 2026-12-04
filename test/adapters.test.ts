@@ -67,7 +67,7 @@ describe("lumenloop adapter", () => {
     if (!r.ok) return;
     expect(r.data).toEqual(JSON.parse(fixture("lumenloop-success.json")).data);
     expect(r[lumenloopObservation]).toEqual({
-      untrustedPaths: [".documents[].title"], wordsOnlyFallback: false
+      untrustedData: true, wordsOnlyFallback: false
     });
     // the envelope is exactly { ok, data } — upstream meta is not forwarded
     expect(Object.keys(r).sort()).toEqual(["data", "ok"]);
@@ -82,21 +82,22 @@ describe("lumenloop adapter", () => {
 
   it.each([
     null, ".items", [".items[].name", 3], [".items["], [".items..."],
-    [".items[] | expression"], ["." + "a".repeat(128)]
-  ].map((paths) => ({ paths })))("marks the whole payload when a label is incomplete or malformed", async ({ paths }) => {
+    [".items[] | expression"], ["." + "a".repeat(128)],
+    Array.from({ length: 65 }, (_, i) => `.items[${i}].title`)
+  ].map((paths) => ({ paths })))("flags untrustedData when meta.untrusted is non-empty or malformed", async ({ paths }) => {
     const data = { document: null };
     const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
     const r = await callLumenloop(documentsSearch, {}, env, fetchImpl);
     expect(r.ok && r.data).toEqual(data);
-    expect(r.ok && r[lumenloopObservation]?.untrustedPaths).toEqual(["."]);
+    expect(r.ok && r[lumenloopObservation]).toEqual({ untrustedData: true, wordsOnlyFallback: false });
   });
 
-  it("accepts absent, empty, and complete untrusted path lists", async () => {
-    for (const paths of [undefined, [], Array.from({ length: 65 }, (_, i) => `.items[${i}].title`)]) {
+  it("omits untrustedData when meta.untrusted is absent or empty", async () => {
+    for (const paths of [undefined, []]) {
       const data = { items: [] };
       const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
       const r = await callLumenloop(documentsSearch, {}, env, fetchImpl);
-      expect(r.ok && r[lumenloopObservation]?.untrustedPaths).toEqual(paths ?? []);
+      expect(r.ok && r[lumenloopObservation]).toEqual({ wordsOnlyFallback: false });
     }
   });
 

@@ -28,7 +28,6 @@ import { loadSkillTexts } from "./lib/skill-mirror.mjs";
 import { compactResponseSchema } from "./lib/super-spec-compaction.ts";
 import { scrubNonExposedRefs } from "./exposure.mjs";
 import { assertNoNonExposedRefsInText } from "./emitted-text-guard.mjs";
-import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
 import {
   isOversizedOutputBlock,
   outputSchemaProperties,
@@ -283,10 +282,7 @@ function buildScout(inv, exposed, manifest) {
       if (!exposed.has(id)) continue;
       // pathItem-level parameters are merged into the op so nothing is lost
       // when re-keying the path to the callable name.
-      const correctedContract = applyModelContractCorrection(id, {
-        parameters: [...(pathItem.parameters ?? []), ...(upstream.parameters ?? [])]
-      });
-      const parameters = correctedContract.parameters;
+      const parameters = [...(pathItem.parameters ?? []), ...(upstream.parameters ?? [])];
       // Same boundary guidance the catalog manifest carries (shared data map
       // in description-notes.mjs) so codemode.spec() readers see it too.
       const note = SCOUT_DESCRIPTION_NOTES[opName];

@@ -64,7 +64,7 @@ export type AdapterResult =
   | {
       ok: true;
       data: unknown;
-      [lumenloopObservation]?: { untrustedPaths: readonly string[]; wordsOnlyFallback: boolean };
+      [lumenloopObservation]?: { untrustedData?: boolean; wordsOnlyFallback: boolean };
       /** Upstream-stated data date, else the host observation time (ISO-8601). */
       asOf?: string;
       /** The allowlisted payload path that supplied `asOf`, or "observed". */

@@ -3,7 +3,6 @@
 // sync with the exported surface of exposure.mjs.
 import type { ScrubOptions } from "../src/skills/scrub.ts";
 
-export const LUMENLOOP_ACCOUNT_OP_RE: RegExp;
 export const ADMITTED_LUMENLOOP_OPS: Set<string>;
 export const SEARCHABLE_FALSE_LUMENLOOP_OPS: Set<string>;
 export const LUMENLOOP_METERED_READ_OPS: Set<string>;

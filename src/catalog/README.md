@@ -31,11 +31,11 @@ Candidates sort by descending score, then ascending ID, with per-service diversi
 
 ## Ordering and counts
 
-Membership is fixed before final ordering; callers must use returned order, not sort by score. Tier interleaving lets a backfill hit pass an adjacent gated hit at ≥1.6× margin. A freshness exception (≥2 freshness tokens) promotes a selected semantic op with `date_start`/`date_end` ahead of adjacent exact-lane ops without changing membership or counts.
+Membership is fixed before final ordering; callers must use returned order, not sort by score. Tier interleaving lets a backfill hit pass an adjacent gated hit at ≥1.6× margin. A freshness exception (≥2 freshness tokens) promotes a selected semantic op with `from`/`to` ahead of adjacent exact-lane ops without changing membership or counts.
 
 Each hit has `tier: "gated" | "backfill"`. For full gated pages, `total` is the filtered gated count (replacements do not increase it); for short pages, `total` adds novel ungated candidates. `truncated` equals `total > hits.length` and reflects catalog pagination, not upstream completeness.
 
-[output-compaction.ts](output-compaction.ts) compacts rendered outputs over 2,000 characters in catalog entries and sandbox `codemode.search` to a stub plus exact `codemode.describe` pointer; public MCP search cards omit output types; detail helpers and the manifest keep full schemas.
+[output-compaction.ts](output-compaction.ts) compacts rendered outputs over 2,000 characters in catalog entries and sandbox `codemode.search` to a stub plus exact `codemode.describe` pointer; public MCP search cards omit output types; the manifest keeps full schemas, and `codemode.describe` emits bounded/fitted schemas within its size cap.
 
 ## Advisory recovery
 

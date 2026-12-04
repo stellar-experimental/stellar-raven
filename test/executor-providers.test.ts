@@ -475,19 +475,21 @@ describe("host structural service evidence", () => {
 
     it.each([
       [undefined, false],
+      [{ untrusted: [] }, false],
       [{ untrusted: [".documents[].title"] }, true],
-      [{ untrusted: [".documents[].title", false] }, true]
-    ] as const)("propagates path labels from %j with the data date and row caveat", async (meta, untrustedData) => {
+      [{ untrusted: [".documents[].title", false] }, true],
+      [{ untrusted: ".documents" }, true]
+    ] as const)("propagates untrustedData from %j with observed asOf and row caveat", async (meta, untrustedData) => {
       const calls: OpLedgerCall[] = [];
       const data = {
-        dataAsOf: "2026-03-01", documents: [{ match: { via: "words" } }, { match: { via: "like" } }]
+        documents: [{ match: { via: "words" } }, { match: { via: "like" } }]
       };
       const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
         fetchImpl: async () => Response.json({ success: true, data, meta }),
         onOpCall: (call) => calls.push(call)
       });
       const result = await fnsOf(providers, "lumenloop").documents_search!({});
-      expect(result).toEqual({ ok: true, data, asOf: data.dataAsOf, asOfBasis: "data.dataAsOf",
+      expect(result).toEqual({ ok: true, data, asOf: expect.any(String), asOfBasis: "observed",
         caveat: "unverified-match" });
       expect(calls[0]).toMatchObject({ hasServiceData: true, untrustedData, wordsOnlyFallback: false });
     });

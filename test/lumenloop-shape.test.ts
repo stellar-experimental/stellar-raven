@@ -1,34 +1,187 @@
 import { describe, expect, it } from "vitest";
 import {
-  hasUnverifiedLumenloopMatch,
   extractLumenloopNotice,
-  lumenloopInputSchema,
+  filterLumenloopNextTools,
+  hasUnverifiedLumenloopMatch,
   lumenloopOutputSchema,
   normalizeLumenloopOutput
 } from "../src/adapters/lumenloop-shape.ts";
 
 describe("native Lumenloop schemas and results", () => {
-  it("preserves schemas, including upstream tuple declarations, and row order", () => {
+  it("preserves unaffected schemas, including upstream tuple declarations, and row order", () => {
     const schema = { anyOf: [{ type: "array", prefixItems: [] }, { type: "null" }] };
     const data = { documents: [{ id: "a" }, { id: "b" }], total: 2 };
-    expect(lumenloopInputSchema("lumenloop.documents_search", schema)).toBe(schema);
     expect(lumenloopOutputSchema("lumenloop.documents_search", schema)).toBe(schema);
     expect(normalizeLumenloopOutput("lumenloop.documents_search", data)).toEqual(data);
   });
 
-  it("removes caller fields from each row shape and keeps the input intact", () => {
+  it("strips mine recursively and removes projects_search candidates while keeping projects_get candidates", () => {
+    const searchSchema = {
+      anyOf: [
+        {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" }, mine: { type: "object" } },
+                required: ["id", "mine"]
+              }
+            },
+            candidates: { type: "array" }
+          },
+          required: ["items", "candidates"]
+        },
+        {
+          type: "object",
+          properties: { items: { type: "array" }, candidates: { type: "array" } },
+          required: ["candidates"]
+        }
+      ]
+    };
+    const searchBefore = structuredClone(searchSchema);
+    expect(lumenloopOutputSchema("lumenloop.projects_search", searchSchema)).toEqual({
+      anyOf: [
+        {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" } },
+                required: ["id"]
+              }
+            }
+          },
+          required: ["items"]
+        },
+        {
+          type: "object",
+          properties: { items: { type: "array" } }
+        }
+      ]
+    });
+    expect(searchSchema).toEqual(searchBefore);
+
+    const getSchema = {
+      type: "object",
+      properties: {
+        candidates: { type: "array" },
+        coverage: {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" }, mine: { type: "object" } },
+                required: ["id", "mine"]
+              }
+            }
+          }
+        }
+      },
+      required: ["candidates"]
+    };
+    expect(lumenloopOutputSchema("lumenloop.projects_get", getSchema)).toEqual({
+      type: "object",
+      properties: {
+        candidates: { type: "array" },
+        coverage: {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" } },
+                required: ["id"]
+              }
+            }
+          }
+        }
+      },
+      required: ["candidates"]
+    });
+  });
+
+  it("removes caller fields from each row shape, including coverage.items, and keeps the input intact", () => {
     const row = { id: "a", mine: { owner: true } };
     const rows = [row, null, "b", 0, ["c"]];
-    const data = { items: rows, documents: rows, item: row, document: row,
-      similar: { items: rows, total: 5 }, candidates: [{ slug: "public-handle" }] };
+    const data = {
+      items: rows,
+      documents: rows,
+      item: row,
+      document: row,
+      similar: { items: rows, total: 5 },
+      coverage: { items: rows, total: 2 },
+      events: { items: [{ id: "e", mine: { rsvp: true } }], total: 1 },
+      candidates: [{ slug: "public-handle" }]
+    };
     const before = structuredClone(data);
     const publicRow = { id: "a" };
     const publicRows = [publicRow, null, "b", 0, ["c"]];
-    const publicData = { items: publicRows, documents: publicRows, item: publicRow, document: publicRow,
-      similar: { items: publicRows, total: 5 } };
+    const publicData = {
+      items: publicRows,
+      documents: publicRows,
+      item: publicRow,
+      document: publicRow,
+      similar: { items: publicRows, total: 5 },
+      coverage: { items: publicRows, total: 2 },
+      events: { items: [{ id: "e" }], total: 1 }
+    };
     expect(normalizeLumenloopOutput("lumenloop.projects_search", data)).toEqual(publicData);
-    expect(normalizeLumenloopOutput("lumenloop.projects_get", data)).toEqual({ ...publicData, candidates: data.candidates });
+    expect(normalizeLumenloopOutput("lumenloop.projects_get", data)).toEqual({
+      ...publicData,
+      candidates: data.candidates
+    });
     expect(data).toEqual(before);
+  });
+
+  it("filters empty.next arrays and nulls disallowed dossier section .next pointers", () => {
+    const allowed = new Set(["documents_search", "projects_search", "funding_search"]);
+    const data = {
+      empty: {
+        why: "no_match",
+        next: [
+          { tool: "documents_search", args: { query: "soroban" } },
+          { tool: "projects_readings_list", args: { project: "blend" } },
+          { tool: "toString", args: {} },
+          null
+        ]
+      },
+      coverage: { items: [], next: { tool: "documents_search", args: { project: "blend" } } },
+      fundingRecords: { items: [], next: { tool: "funding_search", args: { project: "blend" } } },
+      audits: { items: [], next: { tool: "projects_readings_list", args: { project: "blend" } } },
+      repos: { items: [], next: { tool: "toString", args: {} } },
+      jobs: { items: [], next: "projects_readings_list" },
+      events: { items: [], next: [{ tool: "projects_readings_list", args: {} }] },
+      tokens: { items: [], next: null }
+    };
+    const before = structuredClone(data);
+    expect(filterLumenloopNextTools(data, allowed)).toEqual({
+      empty: {
+        why: "no_match",
+        next: [{ tool: "documents_search", args: { query: "soroban" } }]
+      },
+      coverage: { items: [], next: { tool: "documents_search", args: { project: "blend" } } },
+      fundingRecords: { items: [], next: { tool: "funding_search", args: { project: "blend" } } },
+      audits: { items: [], next: null },
+      repos: { items: [], next: null },
+      jobs: { items: [], next: null },
+      events: { items: [], next: null },
+      tokens: { items: [], next: null }
+    });
+    expect(data).toEqual(before);
+
+    const alreadyClean = {
+      empty: { why: "no_match", next: [{ tool: "documents_search", args: {} }] },
+      coverage: { items: [], next: { tool: "documents_search", args: {} } },
+      tokens: { items: [], next: null }
+    };
+    expect(filterLumenloopNextTools(alreadyClean, allowed)).toBe(alreadyClean);
   });
 
   it("ignores nested row lookalikes when classifying a match", () => {

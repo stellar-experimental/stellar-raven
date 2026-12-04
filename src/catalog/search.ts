@@ -1103,7 +1103,7 @@ const FRESHNESS_INTENT_TOKENS = new Set([
 ]);
 
 /** The input pairs that bound a search by date. An operation needs both fields of one pair. */
-const DATE_RANGE_INPUT_PAIRS = [["date_start", "date_end"], ["from", "to"]] as const;
+const DATE_RANGE_INPUT_PAIRS = [["from", "to"]] as const;
 
 function supportsDatedSemanticSearch(entry: CatalogEntry): boolean {
   if (entry.retrievalProfile?.lane !== "semantic") return false;

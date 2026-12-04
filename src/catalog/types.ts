@@ -87,7 +87,6 @@ export const RETRIEVAL_REASONS = ["empty", "weak", "adjacent", "ambiguous", "par
 export const RETRIEVAL_RELATIONS = [
   "broader-semantic",
   "cited-research",
-  "different-medium",
   "cross-family",
   "corpus-wide",
   "structured-identity",

@@ -28,7 +28,6 @@ import { loadSkillTexts, skillFileUrl } from "./lib/skill-mirror.mjs";
 import { RETRIEVAL_PROFILES } from "./catalog-data/retrieval-profiles.mjs";
 import { KNOWN_ALIAS_PACKS } from "./catalog-data/known-aliases.mjs";
 import { CARD_CAVEATS, CARD_CAVEAT_MAX_CHARS } from "./catalog-data/card-caveats.mjs";
-import { applyModelContractCorrection } from "./catalog-data/model-contract-corrections.mjs";
 
 function guardedTokens(text) {
   assertNoNonExposedRefsInText(text, "operation keyword source");
@@ -745,10 +744,6 @@ export function buildScout(inv) {
         }
       }
       const id = `scout.${opId}`;
-      const contract = applyModelContractCorrection(id, {
-        inputSchema: scrubNonExposedScoutSchemaRefs(scoutInputSchema(op, pathItem, openapi)),
-        outputSchema: scrubNonExposedScoutSchemaRefs(scoutOutputSchema(op, openapi))
-      });
       entries.push({
         id,
         service: "scout",
@@ -756,8 +751,8 @@ export function buildScout(inv) {
         // The same two texts as a Lumenloop operation: a long upstream description is scored by
         // its opening sentence and note, and kept whole for `codemode.describe(id)`.
         ...operationDescriptions({ description: description || opId, note: note ? plainText(note) : undefined }),
-        inputSchema: contract.inputSchema,
-        outputSchema: contract.outputSchema,
+        inputSchema: scrubNonExposedScoutSchemaRefs(scoutInputSchema(op, pathItem, openapi)),
+        outputSchema: scrubNonExposedScoutSchemaRefs(scoutOutputSchema(op, openapi)),
         transport: { type: "http", method: httpMethod, path, base },
         provenance: {
           source: `${base}/api/openapi.json`,

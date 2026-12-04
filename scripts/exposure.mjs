@@ -105,16 +105,13 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "research_result"
 ]);
 
-export const LUMENLOOP_ACCOUNT_OP_RE = /(^|_)(account|asks|assistant|budget|confirm|consent|hide|key|keys|ownership|propose|report|sessions|suggest|team|topup|top_?up|unhide|update|uploads|vote|webhook|webhooks|withdraw)(_|$)/;
-
 export function lumenloopOpExcluded(tool) {
   return !(
     ADMITTED_LUMENLOOP_OPS.has(tool.name) &&
     tool.partner_stub !== true &&
     tool.listed_in_public_catalog === true &&
     tool.annotations?.readOnlyHint === true &&
-    tool.async_flow == null &&
-    !LUMENLOOP_ACCOUNT_OP_RE.test(tool.name)
+    tool.async_flow == null
   );
 }
 
