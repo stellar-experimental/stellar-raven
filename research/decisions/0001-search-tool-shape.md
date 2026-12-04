@@ -3,6 +3,9 @@
 - Status: accepted (2026-07-02)
 - Decision rule (user, 2026-07-02): mirror Cloudflare's shipped codemode pattern unless an A/B on
   golden question→answer accuracy shows a clear win for the deviation.
+- Amendment (2026-12-04): the unregistered experimental spec-search runner (`createSpecSearchRunner`) is
+  retired; reviving variant B would mean rebuilding a code-shaped runner, while live `codemode.spec()`
+  (`resolveSpecRefs`) stays.
 
 ## Context
 
