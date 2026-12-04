@@ -1393,7 +1393,7 @@ const DOCS_CSS = `
 .docs a:hover{color:var(--orange)}
 .docs-jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;font-size:14px}
 .docs-jump a{display:inline-flex;align-items:center;min-height:32px}
-.docs h2[id]{scroll-margin-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .docs .lead{font-size:17px;color:var(--fog);opacity:.94}
 .docs ul{margin:16px 0 0;padding-left:22px;color:var(--dim);font-size:15.5px;line-height:1.7}
 .docs li{margin-top:10px}
@@ -1459,8 +1459,8 @@ function docsBody(): string {
 <nav class="docs-jump" aria-label="On this page">
   <a href="#connect">Connect your agent</a>
   <a href="#first-question">Ask your first question</a>
-  <a href="#tools">How the tools work</a>
-  <a href="#sources">Sources</a>
+  <a href="#tools">The two tools</a>
+  <a href="#sources">The five source families</a>
   <a href="#troubleshooting">Troubleshooting</a>
   <a href="#help">Get help</a>
 </nav>
