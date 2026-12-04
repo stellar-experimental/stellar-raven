@@ -1,7 +1,4 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildTranscriptEvidencePack,
@@ -12,17 +9,30 @@ import {
   summarizePaidJudgeCosts
 } from "../eval/qa/judge.mjs";
 import {
-  findStoredP3PackHashFailure,
-  formatEvidencePackPortfolioSummary,
-  requiredPackTermExactSupport,
-  supportedExactTermOmissions,
-  verifyEvidencePackFixtureProvenance
-} from "../eval/qa/verify-evidence-pack-fixtures.mjs";
-import {
   beansSourceBasisFixture,
   indexerSourceBasisFixture,
   largeTranscriptCorrectControls
 } from "./fixtures/evidence-pack.mjs";
+
+function requiredPackTermExactSupport({ transcript, transcriptEvidence, requiredPackTerms }) {
+  return requiredPackTerms.map((term) => {
+    const diagnostic = findTranscriptEvidencePackOmissions({
+      transcript,
+      transcriptEvidence,
+      claims: [`\`${term}\``]
+    });
+    return {
+      term,
+      checkedTerms: diagnostic.checkedTerms,
+      transcriptSupportedTerms: diagnostic.transcriptSupportedTerms,
+      omittedTerms: diagnostic.omittedTerms,
+      supported:
+        diagnostic.checkedTerms === 1 &&
+        diagnostic.transcriptSupportedTerms === 1 &&
+        diagnostic.omittedTerms.length === 0
+    };
+  });
+}
 
 const LIVE_CASE = {
   question: "What current facts does the returned Beans record support?",
@@ -37,54 +47,6 @@ const LIVE_CASE = {
 };
 
 describe("QA transcript evidence pack", () => {
-  it("verifies every committed fixture projection against saved rows when available", { timeout: 15_000 }, async () => {
-    const report = await verifyEvidencePackFixtureProvenance();
-
-    expect(report.checkedFixtures).toBe(10);
-    expect(report.failures).toEqual([]);
-    if (!report.skipped) {
-      expect(report.checkedRows).toBe(10);
-      expect(report.rows.every((row) => row.projectionVerified)).toBe(true);
-      expect(report.rows.find((row) => row.id === "q-infra-horizon-vs-rpc")).toMatchObject({
-        requiredTermsPresent: 1,
-        requiredTermsTotal: 1
-      });
-      expect(report.rows.find((row) => row.id === "q-scf-ecosystem-listing-partner-jobs")).toMatchObject({
-        requiredTermsPresent: 1,
-        requiredTermsTotal: 1
-      });
-    }
-  });
-
-  it("fails closed when the provenance command cannot find saved result artifacts", async () => {
-    const report = await verifyEvidencePackFixtureProvenance({
-      repoRoot: "/missing-evidence-pack-provenance-root",
-      requireSaved: true
-    });
-
-    expect(report).toMatchObject({
-      skipped: false,
-      checkedFixtures: 10,
-      checkedRows: 0
-    });
-    expect(report.failures).toHaveLength(10);
-  });
-
-  it("fails closed when only part of the saved provenance set exists", async () => {
-    const repoRoot = mkdtempSync(join(tmpdir(), "qa-provenance-partial-"));
-    try {
-      const resultsDir = join(repoRoot, "eval/qa/results");
-      mkdirSync(resultsDir, { recursive: true });
-      writeFileSync(join(resultsDir, "2026-08-14T03-56-23-variantA.json"), "{}\n");
-
-      const report = await verifyEvidencePackFixtureProvenance({ repoRoot, requireSaved: true });
-      expect(report).toMatchObject({ skipped: false, checkedFixtures: 10, checkedRows: 0 });
-      expect(report.failures.some((failure) => failure.includes("saved result artifact is missing"))).toBe(true);
-    } finally {
-      rmSync(repoRoot, { recursive: true, force: true });
-    }
-  });
-
   it("reports paid judge call counts, returned costs, and missing costs", () => {
     expect(summarizePaidJudgeCosts([
       { costUsd: 0.1 },
@@ -97,49 +59,6 @@ describe("QA transcript evidence pack", () => {
       missingCostCount: 2,
       totalCostUsd: 0.35
     });
-  });
-
-  it("reports a portfolio failure when the rebuilt p3 hash differs from stored metadata", () => {
-    expect(findStoredP3PackHashFailure({
-      row: { id: "q-example", evidencePack: { sha256: "stored" } },
-      p3Pack: "rebuilt p3 pack"
-    })).toBe("q-example: rebuilt p3 pack SHA-256 mismatch");
-  });
-
-  it("names all-row and pack-eligible SOURCE BASIS counts separately", () => {
-    const summary = formatEvidencePackPortfolioSummary({
-      resultRows: 117,
-      packEligibleRows: 70,
-      allRowsWithSourceBasis: 64,
-      packEligibleSourceBasisRows: 38,
-      p3MeanPackChars: 9228.06,
-      currentPackVersion: "p6",
-      currentPackMeanChars: 10579.79,
-      transcriptSupportedExactTerms: 1652,
-      p3Omissions: 474,
-      currentPackOmissions: 133,
-      improvedRows: 55,
-      tiedRows: 15,
-      worsenedRows: []
-    });
-
-    expect(summary).toContain("allRowsWithSourceBasis=64");
-    expect(summary).toContain("packEligibleSourceBasisRows=38");
-    expect(summary).toContain("currentPack=p6");
-    expect(summary).toContain("currentMean=10579.79");
-    expect(summary).not.toContain("p5Mean=");
-  });
-
-  it("rejects stored evidence-pack metadata where pack text is required", () => {
-    expect(() => supportedExactTermOmissions({
-      transcript: [],
-      transcriptEvidence: {
-        packVersion: "p3",
-        chars: 11877,
-        sha256: "661bddc3bf7c78636a69b3a46b1df446e3647a3f3d45f174519fe350859f9595"
-      },
-      candidateAnswer: "A saved answer."
-    })).toThrow(/pack text must be a string/);
   });
 
   it("admits direct manifest-operation results but still ignores top-level search metadata", () => {

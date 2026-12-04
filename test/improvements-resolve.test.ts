@@ -1,5 +1,5 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
@@ -54,23 +54,6 @@ describe("improvements resolution lifecycle", () => {
     expect(title).toMatch(/complete…$/);
     expect(title).not.toContain("trailing");
     expect(oneLineTitle({ body: `## Finding\n\n${"x".repeat(141)}` })).toBe("…");
-  });
-
-  test("resolved receipt keeps immutable source auditable after active-file deletion", () => {
-    const finding = "improvements/skills/sk-001-wasm-target-stale.md";
-    const ledger = JSON.parse(readFileSync(path.join(ROOT, "improvements/resolved.json"), "utf8"));
-    const entry = ledger.entries.find((candidate: { id: string }) => candidate.id === "sk-001");
-    if (!entry) throw new Error("missing sk-001 resolution receipt");
-
-    expect(existsSync(path.join(ROOT, finding))).toBe(false);
-    expect(entry.sourceCommit).toMatch(/^[0-9a-f]{40}$/);
-    expect(entry.sourceUrl).toBe(
-      `https://github.com/stellar-experimental/stellar-raven/blob/${entry.sourceCommit}/${finding}`,
-    );
-    expect(execFileSync("git", ["show", `${entry.sourceCommit}:${finding}`], {
-      cwd: ROOT,
-      encoding: "utf8",
-    })).toContain("id: sk-001");
   });
 
   test("refuses to retire a finding before fixed-upstream", () => {

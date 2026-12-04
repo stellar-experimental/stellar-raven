@@ -19,7 +19,7 @@ The table names groups, not every file; unlisted tests belong to the nearest gro
 
 | Test group | Main coverage |
 | --- | --- |
-| `catalog*`, `search*`, `scoring*`, `routing*`, `drift-*`, `extract-*`, `family-text*`, `super-spec*`, `argument-aliases*`, `identifier-token*`, `title-keywords*`, `description-notes*`, `replay-*` | Catalog validation, ranking, exact identities, admission rules, replayed searches, and generated specifications |
+| `catalog*`, `search*`, `scoring*`, `routing*`, `drift-*`, `extract-*`, `family-text*`, `super-spec*`, `argument-aliases*`, `identifier-token*`, `title-keywords*`, `description-notes*` | Catalog validation, ranking, exact identities, admission rules, and generated specifications |
 | [adapters.test.ts](adapters.test.ts), [lumenloop-shape.test.ts](lumenloop-shape.test.ts) | Service contracts, response shapes, and error handling |
 | `executor*`, `spec-sandbox*`, `artifacts*`, `shape-logs*`, `source-basis*`, `evidence-checkpoint*`, `exact-evidence*`, `script-hints*` | Execution limits, spec access, artifact storage, and evidence boundaries |
 | `auth*`, `policy*`, `retention*`, `consent-page*`, `html*` | Authentication, request controls, retention, escaping, and secret removal |
@@ -30,8 +30,8 @@ The table names groups, not every file; unlisted tests belong to the nearest gro
 | `model-family*` | The launch-line model resolver, with hand-written catalog fixtures (no host cache is read) |
 | `model-call-billing*` | The subscriptions-first guard: no code file, skill document or workflow outside the listed exceptions names a provider endpoint, AI Gateway token, Workers AI call, Playground chat route or AI SDK import (`eval/EVALS.md`, "Model-call billing") |
 | `qa-*`, `re-judge*`, `gate-evidence*`, `diagnostic-rejudge-source*` | Evaluation evidence, grading, lifecycle, budgets, identity checks, and saved-answer grading |
-| `corroboration-*`, `claim-read-packets*` | Corroboration rubric, guard, build, and scan; claim-read packets |
-| `case-search-*`, `case-text-scan*`, `heldout-read*`, `source-sentinels*`, `split-amend*`, `tuning-*`, `step2-roles-scan*`, `find-uncited-golden-round-json*` | Case-text guards: the agent search hook, `.ignore` layout, held-out reads, split amendments, tuning scans, and uncited golden round JSON |
+| `corroboration-*`, `claim-read-packets*` | Corroboration rubric, guard, and build; claim-read packets |
+| `case-search-*`, `case-text-scan*`, `heldout-read*`, `source-sentinels*`, `split-amend*`, `tuning-*`, `find-uncited-golden-round-json*` | Case-text guards: the agent search hook, `.ignore` layout, held-out reads, split amendments, tuning row selection and exposure, and uncited golden round JSON |
 | `playground-*`, `quarantine-reader-rejection*` | Playground evaluation artifacts and quarantine controls |
 | `improvements*` | Finding lifecycle, issue body construction, and write recovery |
 | `eval*`, `evidence-pack*`, `golden*`, `plan-grade*`, `temporal-scorer*`, `protocol-history-report*`, `run-routing-manifest-evidence*`, `runner-error-text*` | Evaluation data, evidence extraction, scoring, and compilation |
