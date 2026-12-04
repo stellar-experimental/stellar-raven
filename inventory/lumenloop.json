@@ -1,15 +1,15 @@
 {
   "access": {
     "lane": "external",
-    "tier": "partner"
+    "tier": "guest"
   },
   "changelogCursor": {
     "breaking": true,
     "date": "2026-12-04",
     "title": "A document's date is the day it is about"
   },
-  "changelogEntryCount": 331,
-  "fetchedAt": "2026-12-04T19:26:25.665Z",
+  "changelogEntryCount": 334,
+  "fetchedAt": "2026-12-04T20:40:50.131Z",
   "openapi": {
     "components": {
       "headers": {
@@ -6833,22 +6833,6 @@
                                 "match": {
                                   "additionalProperties": false,
                                   "properties": {
-                                    "passage": {
-                                      "additionalProperties": false,
-                                      "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                                      "properties": {
-                                        "startOffset": {
-                                          "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                                          "maximum": 9007199254740991,
-                                          "minimum": 0,
-                                          "type": "integer"
-                                        }
-                                      },
-                                      "required": [
-                                        "startOffset"
-                                      ],
-                                      "type": "object"
-                                    },
                                     "score": {
                                       "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                                       "type": "number"
@@ -10340,22 +10324,6 @@
                                 "match": {
                                   "additionalProperties": false,
                                   "properties": {
-                                    "passage": {
-                                      "additionalProperties": false,
-                                      "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                                      "properties": {
-                                        "startOffset": {
-                                          "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                                          "maximum": 9007199254740991,
-                                          "minimum": 0,
-                                          "type": "integer"
-                                        }
-                                      },
-                                      "required": [
-                                        "startOffset"
-                                      ],
-                                      "type": "object"
-                                    },
                                     "score": {
                                       "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                                       "type": "number"
@@ -26467,22 +26435,6 @@
                                     "match": {
                                       "additionalProperties": false,
                                       "properties": {
-                                        "passage": {
-                                          "additionalProperties": false,
-                                          "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                                          "properties": {
-                                            "startOffset": {
-                                              "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                                              "maximum": 9007199254740991,
-                                              "minimum": 0,
-                                              "type": "integer"
-                                            }
-                                          },
-                                          "required": [
-                                            "startOffset"
-                                          ],
-                                          "type": "object"
-                                        },
                                         "score": {
                                           "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                                           "type": "number"
@@ -31479,22 +31431,6 @@
                                     "match": {
                                       "additionalProperties": false,
                                       "properties": {
-                                        "passage": {
-                                          "additionalProperties": false,
-                                          "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                                          "properties": {
-                                            "startOffset": {
-                                              "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                                              "maximum": 9007199254740991,
-                                              "minimum": 0,
-                                              "type": "integer"
-                                            }
-                                          },
-                                          "required": [
-                                            "startOffset"
-                                          ],
-                                          "type": "object"
-                                        },
                                         "score": {
                                           "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                                           "type": "number"
@@ -52934,7 +52870,7 @@
   "openapiVersion": "1.0.0",
   "publicToolCount": 9,
   "service": "lumenloop",
-  "skillCount": 9,
+  "skillCount": 7,
   "skills": [
     {
       "description": "Position a funding application against prior submissions and awards before applying, using Lumen Loop's funding data; the Stellar Community Fund (SCF) is the main programme, with every submission on record. Use when the user is preparing a funding application (an SCF one first), wants to find similar past proposals, check what's been funded in an area, or sharpen their positioning.",
@@ -52945,18 +52881,6 @@
       "name": "funding-application-radar",
       "set": "public",
       "tier": "guest"
-    },
-    {
-      "name": "lumenloop-api-quickstart",
-      "partner_stub": true,
-      "set": "partner",
-      "tier": "partner"
-    },
-    {
-      "name": "lumenloop-api-research",
-      "partner_stub": true,
-      "set": "partner",
-      "tier": "partner"
     },
     {
       "description": "Connect your AI assistant (Claude, ChatGPT, Gemini, Cursor, or any MCP client) to Lumen Loop's Stellar ecosystem MCP at https://mcp.lumenloop.com, learn which tools it offers before and after signing in, and pick the right Lumen Loop skill. Use when the user wants to set up or troubleshoot the lumenloop connector, asks what Stellar ecosystem data is available, or needs to know which lumenloop skill fits a task.",
@@ -53031,49 +52955,9 @@
     "toolDetail": "https://api.lumenloop.com/v1/tools/{name}",
     "tools": "https://api.lumenloop.com/v1/tools"
   },
-  "stubToolCount": 10,
-  "toolCount": 19,
+  "stubToolCount": 0,
+  "toolCount": 9,
   "tools": [
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_budget_request",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_keys_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_keys_revoke",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_sessions_list",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_sessions_revoke",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_usage_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_webhook_get",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "account_webhook_unset",
-      "partner_stub": true
-    },
     {
       "annotations": {
         "destructiveHint": false,
@@ -56142,22 +56026,6 @@
                 "match": {
                   "additionalProperties": false,
                   "properties": {
-                    "passage": {
-                      "additionalProperties": false,
-                      "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                      "properties": {
-                        "startOffset": {
-                          "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                          "maximum": 9007199254740991,
-                          "minimum": 0,
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "startOffset"
-                      ],
-                      "type": "object"
-                    },
                     "score": {
                       "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                       "type": "number"
@@ -60758,22 +60626,6 @@
                     "match": {
                       "additionalProperties": false,
                       "properties": {
-                        "passage": {
-                          "additionalProperties": false,
-                          "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                          "properties": {
-                            "startOffset": {
-                              "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                              "maximum": 9007199254740991,
-                              "minimum": 0,
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "startOffset"
-                          ],
-                          "type": "object"
-                        },
                         "score": {
                           "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                           "type": "number"
@@ -64102,16 +63954,6 @@
       "spend": "none",
       "tier": "guest",
       "when_to_use": "One project's full public profile, or one of its parts: call it AFTER projects_search gives you a slug."
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_ownership_request",
-      "partner_stub": true
-    },
-    {
-      "listed_in_public_catalog": false,
-      "name": "projects_propose",
-      "partner_stub": true
     },
     {
       "annotations": {

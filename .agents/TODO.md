@@ -774,12 +774,15 @@ cleared the `.dev` launch and queued these for after it. None blocks the launch.
   future reviewed PR covers bounded untrusted `didYouMean` and `data.next` together.
 - **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
   Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
-  `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope and the
-  `LUMENLOOP_API_KEY` dual-validity rollback invariant.
+  `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope (including the
+  dead `match.passage.startOffset` fallback to drop) and the rollback invariant: since the
+  2026-12-04 rotation to the NG-only `service:raven` key, a V1 rollback also needs a V1-valid
+  `LUMENLOOP_API_KEY` restored.
 - **`improvements/` filings:** four Lumenloop NG bugs are verified fixed live on
   `api.lumenloop.dev` and need no filing (`documents_search` `match: "meaning"` `limit`-dependence,
   the `software-wallet` alias, `terms_list` `topics` with `knowledge_search.topic` absorbed in #611,
-  and cross-field `data.next`); upstream declined E1 media timestamps. Still to file: Scout
+  and cross-field `data.next`); upstream declined E1 media timestamps and has since
+  removed `match.passage.startOffset` (changelog `334`, absorbed in #618). Still to file: Scout
   `explainRepo` gives a phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on
   `stellar/stellar-horizon`), and the SCF #46 one-day deadline delta (Scout `2026-11-09`, Lumenloop
   machine note November 8; deferred until the `.com` cutover or Trigger 2). The `[upstream-ready]`

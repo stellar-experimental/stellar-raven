@@ -1286,7 +1286,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -2979,22 +2979,6 @@
                 "match": {
                   "additionalProperties": false,
                   "properties": {
-                    "passage": {
-                      "additionalProperties": false,
-                      "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                      "properties": {
-                        "startOffset": {
-                          "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                          "maximum": 9007199254740991,
-                          "minimum": 0,
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "startOffset"
-                      ],
-                      "type": "object"
-                    },
                     "score": {
                       "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                       "type": "number"
@@ -3884,7 +3868,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5089,7 +5073,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5501,7 +5485,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -6711,7 +6695,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -7598,22 +7582,6 @@
                     "match": {
                       "additionalProperties": false,
                       "properties": {
-                        "passage": {
-                          "additionalProperties": false,
-                          "description": "On a recording a meaning search found through its transcript: where the passage that matched starts.",
-                          "properties": {
-                            "startOffset": {
-                              "description": "Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.",
-                              "maximum": 9007199254740991,
-                              "minimum": 0,
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "startOffset"
-                          ],
-                          "type": "object"
-                        },
                         "score": {
                           "description": "How close it is in meaning, on a meaning or like hit; absent otherwise. A ranking signal, not a calibrated confidence: rows come in their final order, which need not follow it.",
                           "type": "number"
@@ -10818,7 +10786,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -13453,7 +13421,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -13866,7 +13834,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T19:26:25.665Z",
+        "fetchedAt": "2026-12-04T20:40:50.131Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -43662,6 +43630,6 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T19:26:26.081Z",
+  "generatedAt": "2026-12-04T20:40:50.131Z",
   "version": 1
 }
