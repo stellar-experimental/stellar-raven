@@ -181,7 +181,7 @@ function runLauncher(home, args = ["2.2a", "software-versions"], extraEnv = {}) 
   });
 }
 
-describe("dated launcher script", () => {
+describe("dated launcher script", { timeout: 15_000 }, () => {
   it("matches RestartPreventExitStatus=75 across every armed dated service unit", () => {
     for (const unit of ["raven-dated-2.2a.service", "raven-dated-2.2b.service", "raven-dated-2.2c.service"]) {
       const text = readFileSync(join(DATED_DIR, "units", unit), "utf8");

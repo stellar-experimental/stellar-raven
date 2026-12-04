@@ -16,6 +16,7 @@ import {
   readResolved,
   renderIndex,
   resolveIntake,
+  section,
   upstreamTitleError,
 } from "./improvements-lib.mjs";
 
@@ -31,6 +32,11 @@ const statusRank = {
   "declined-upstream": 3,
   "fixed-upstream": 4,
 };
+
+const REQUIRED_SECTIONS = ["Finding", "Evidence", "Recommendation"];
+// Findings filed before the body-section rule that carry their evidence only in frontmatter. Add
+// a `## Evidence` section to one and drop its ID here; the lint fails an ID that no longer needs it.
+const LEGACY_NO_EVIDENCE_SECTION = new Set(["ll-015", "ll-016", "ll-018", "ll-019", "sls-039"]);
 
 const errors = [];
 const dateRe = /^\d{4}-\d{2}-\d{2}$/;
@@ -101,6 +107,7 @@ for (const file of listFindingFiles()) {
     }
   }
   if (fm.probe !== undefined) validateProbe(label, fm.probe);
+  validateSections(label, fm.id, finding.body);
 }
 
 validateIndexFreshness(findings);
@@ -115,6 +122,24 @@ if (errors.length) {
   console.error(`improvements lint failed (${errors.length}):`);
   for (const error of errors) console.error(`- ${error}`);
   process.exit(1);
+}
+
+function validateSections(label, id, body) {
+  for (const heading of REQUIRED_SECTIONS) {
+    const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const matches = [...body.matchAll(new RegExp(`^## ${escaped}[ \\t]*$`, "gm"))];
+    if (matches.length > 1) {
+      errors.push(`${label}: duplicate '## ${heading}' section`);
+      continue;
+    }
+    const text = section(body, heading);
+    if (text) continue;
+    if (heading === "Evidence" && LEGACY_NO_EVIDENCE_SECTION.has(id)) continue;
+    errors.push(`${label}: body needs a non-empty '## ${heading}' section`);
+  }
+  if (LEGACY_NO_EVIDENCE_SECTION.has(id) && section(body, "Evidence")) {
+    errors.push(`${label}: '${id}' now has '## Evidence'; remove it from LEGACY_NO_EVIDENCE_SECTION`);
+  }
 }
 
 function validateResolvedLedger(findings) {
@@ -279,6 +304,16 @@ function validateIntake(findings) {
       errors.push(
         `${finding.relPath}: intake unresolved (${resolution.source}: ${resolution.reason}); add a repo, service rule, or intake: unclear`,
       );
+    }
+    // reported-upstream implies a filed issue or PR, unless intake records that the owner has no
+    // public tracker (kind "unclear"), where the report is private and the evidence says so.
+    const evidence = Array.isArray(finding.frontmatter.evidence) ? finding.frontmatter.evidence : [];
+    if (
+      finding.frontmatter.status === "reported-upstream" &&
+      resolution.kind !== "unclear" &&
+      !evidence.some((entry) => GITHUB_EVIDENCE_REF_RE.test(String(entry)))
+    ) {
+      errors.push(`${finding.relPath}: reported-upstream requires a GitHub issue/PR URL in evidence`);
     }
   }
 

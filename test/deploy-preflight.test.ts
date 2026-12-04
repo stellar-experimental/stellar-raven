@@ -29,6 +29,12 @@ describe("deploy preflight", () => {
     expect(failures[0]).toContain("origin");
   });
 
+  test("refuses when git status fails with empty output", () => {
+    expect(preflightFailures({ ...CLEAN, dirty: "", statusFailed: true })).toEqual([
+      expect.stringContaining("git status failed")
+    ]);
+  });
+
   test("fails closed when a ref cannot be resolved", () => {
     // git rev-parse failing returns "" from the runner's git() helper. Treating
     // that as "nothing to compare" skipped the only check that proves the tree

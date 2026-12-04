@@ -47,6 +47,7 @@
     "eval:temporal:selftest": "node eval/temporal/score-temporal.mjs --self-test",
     "eval:playground": "node scripts/run-playground-semantic-eval.mjs",
     "eval:partner-docs": "node scripts/eval-partner-docs.mjs",
+    "docs:lint": "node scripts/check-agent-docs.mjs",
     "improvements:lint": "node scripts/improvements-lint.mjs",
     "improvements:file": "node scripts/improvements-file-issue.mjs",
     "improvements:resolve": "node scripts/improvements-resolve.mjs",

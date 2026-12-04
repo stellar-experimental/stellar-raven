@@ -211,11 +211,11 @@ export function unquote(value) {
 }
 
 export function section(body, heading) {
-  const marker = `## ${heading}`;
-  const start = body.indexOf(marker);
-  if (start === -1) return "";
-  const after = body.slice(start + marker.length).replace(/^\s+/, "");
-  const end = after.search(/\n##\s+/);
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`^## ${escaped}[ \\t]*$`, "m").exec(body);
+  if (!match) return "";
+  const after = body.slice(match.index + match[0].length).replace(/^\r?\n/, "");
+  const end = after.search(/^##\s+/m);
   return (end === -1 ? after : after.slice(0, end)).trim();
 }
 

@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+/**
+ * Lint for agent-facing docs and project skills (AGENTS.md "Hard rules": skills are timeless).
+ *
+ * - checkSkillHygiene: `.claude/skills` symlink, SKILL.md frontmatter, and no dated state in skill
+ *   text (finding IDs, case IDs, PR/issue numbers, code line numbers, bare ISO dates).
+ * - checkDocLinksAndScripts: relative Markdown links resolve, `npm run <script>` names exist in
+ *   package.json, and no private machine paths.
+ *
+ * Each check returns findings `{ file, line, rule, message }`; the CLI prints them and exits 1.
+ */
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const SKILLS_DIR = ".agents/skills";
+const SKILLS_LINK = ".claude/skills";
+const SKILLS_LINK_TARGET = "../.agents/skills";
+const MAX_DESCRIPTION = 1024;
+
+const DOC_FILES = [
+  "AGENTS.md",
+  "README.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "ARCHITECTURE.md",
+  "PLAN.md",
+  "ecosystem-skills/README.md",
+  "plugins/openai/README.md",
+  "improvements/README.md",
+  "usage/README.md",
+  "eval/EVALS.md",
+  "eval/qa/README.md",
+  ".agents/README.md",
+  ".agents/model-roster.md"
+];
+
+const TIMELESS_RULES = [
+  ["finding-id", /\b(?:ll|sls|sd|sk|cs|wai)-\d{3}\b/g, "improvements finding ID"],
+  ["case-id", /\bq-[a-z0-9-]+/g, "golden case ID"],
+  ["pr-ref", /(?:^|[\s(])#\d{3,}\b/g, "PR or issue number"],
+  ["line-ref", /\b(?:src|scripts|eval|test|usage)\/[\w./-]+\.(?:ts|mts|js|mjs):\d+\b/g, "code line-number reference"]
+];
+const ISO_DATE = /\b20\d{2}-\d{2}-\d{2}\b/g;
+// Spans where a date is a stable name, not dated state: research/ paths, and protocol or schema
+// version examples.
+const DATED_PATH = /[\w./-]*\bresearch\/[\w./%-]*/g;
+const VERSION_EXAMPLE_LINE = /protocolVersion|["'`]?\$?schema["'`]?\s*[:=]/;
+
+const PRIVATE_PATHS = [/\/Users\//, /\/home\/tyler\//, /~\/backups\//];
+// Gitignored output folders a doc may name as a link target before they exist.
+const IGNORED_SEGMENTS = new Set(["tmp", "results", "node_modules", "dist", ".wrangler"]);
+
+function finding(file, line, rule, message) {
+  return { file, line, rule, message };
+}
+
+function lineAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++;
+  return line;
+}
+
+function walkMarkdown(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkMarkdown(full));
+    else if (entry.isFile() && entry.name.endsWith(".md")) out.push(full);
+  }
+  return out;
+}
+
+function skillDirectories(rootDir) {
+  const dir = path.join(rootDir, SKILLS_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** Top-level `key: value` pairs, with folded (`>`) and literal (`|`) block scalars and quotes. */
+export function parseFrontmatter(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return null;
+  const fields = {};
+  const lines = match[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const pair = lines[i].match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (!pair) continue;
+    let value = pair[2].trim();
+    if (/^[>|][+-]?$/.test(value)) {
+      const block = [];
+      while (i + 1 < lines.length && (/^\s/.test(lines[i + 1]) || lines[i + 1] === "")) block.push(lines[++i].trim());
+      value = block.join(value.startsWith(">") ? " " : "\n").trim();
+    } else if (/^(["']).*\1$/.test(value)) {
+      value = value.slice(1, -1);
+    }
+    fields[pair[1]] = value;
+  }
+  return fields;
+}
+
+/** Replace fenced blocks and inline code with spaces, keeping offsets and line numbers. */
+function maskCode(text) {
+  const blank = (span) => span.replace(/[^\n]/g, " ");
+  return text
+    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, blank)
+    .replace(/`[^`\n]*`/g, blank);
+}
+
+/** Code spans and fenced blocks only, as `{ text, index }`. */
+function codeSpans(text) {
+  const spans = [];
+  for (const match of text.matchAll(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm)) spans.push({ text: match[0], index: match.index });
+  const fenceless = text.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (span) => span.replace(/[^\n]/g, " "));
+  for (const match of fenceless.matchAll(/`[^`\n]*`/g)) spans.push({ text: match[0], index: match.index });
+  return spans;
+}
+
+function timelessFindings(rel, text) {
+  const findings = [];
+  for (const [rule, pattern, label] of TIMELESS_RULES) {
+    for (const match of text.matchAll(pattern)) {
+      findings.push(finding(rel, lineAt(text, match.index), rule, `${label} '${match[0].trim()}' in skill text; skills are timeless`));
+    }
+  }
+  const lines = text.split("\n");
+  let offset = 0;
+  for (const line of lines) {
+    if (!VERSION_EXAMPLE_LINE.test(line)) {
+      const masked = line.replace(DATED_PATH, (span) => " ".repeat(span.length));
+      for (const match of masked.matchAll(ISO_DATE)) {
+        findings.push(finding(rel, lineAt(text, offset + match.index), "iso-date", `dated state '${match[0]}' in skill text; link the research/ record instead`));
+      }
+    }
+    offset += line.length + 1;
+  }
+  return findings;
+}
+
+export function checkSkillHygiene(rootDir) {
+  const skills = skillDirectories(rootDir);
+  if (skills.length === 0) return [];
+  const findings = [];
+
+  const link = path.join(rootDir, SKILLS_LINK);
+  let linkStat;
+  try { linkStat = lstatSync(link); } catch { /* reported below */ }
+  if (!linkStat?.isSymbolicLink()) {
+    findings.push(finding(SKILLS_LINK, 0, "skills-link", `must be a symlink to ${SKILLS_LINK_TARGET}`));
+  } else if (readlinkSync(link) !== SKILLS_LINK_TARGET) {
+    findings.push(finding(SKILLS_LINK, 0, "skills-link", `points to '${readlinkSync(link)}', expected ${SKILLS_LINK_TARGET}`));
+  }
+
+  for (const name of skills) {
+    const rel = `${SKILLS_DIR}/${name}/SKILL.md`;
+    const file = path.join(rootDir, rel);
+    if (!existsSync(file)) {
+      findings.push(finding(rel, 0, "skill-frontmatter", "skill directory has no SKILL.md"));
+      continue;
+    }
+    const fields = parseFrontmatter(readFileSync(file, "utf8"));
+    if (!fields) {
+      findings.push(finding(rel, 1, "skill-frontmatter", "missing YAML frontmatter"));
+      continue;
+    }
+    if (fields.name !== name) {
+      findings.push(finding(rel, 1, "skill-frontmatter", `name '${fields.name ?? ""}' must equal the directory name '${name}'`));
+    }
+    const description = fields.description ?? "";
+    if (!description) findings.push(finding(rel, 1, "skill-frontmatter", "description must be non-empty"));
+    else if (description.length > MAX_DESCRIPTION) {
+      findings.push(finding(rel, 1, "skill-frontmatter", `description is ${description.length} characters; the limit is ${MAX_DESCRIPTION}`));
+    }
+  }
+
+  for (const file of walkMarkdown(path.join(rootDir, SKILLS_DIR))) {
+    const rel = path.relative(rootDir, file).split(path.sep).join("/");
+    findings.push(...timelessFindings(rel, readFileSync(file, "utf8")));
+  }
+  return findings;
+}
+
+/** The default agent-facing doc set, skipping files that do not exist. */
+export function agentDocFiles(rootDir) {
+  const files = [
+    ...DOC_FILES,
+    ...walkMarkdown(path.join(rootDir, "docs")).filter((file) => path.dirname(file) === path.join(rootDir, "docs")),
+    ...walkMarkdown(path.join(rootDir, SKILLS_DIR))
+  ].map((file) => (path.isAbsolute(file) ? path.relative(rootDir, file).split(path.sep).join("/") : file));
+  return files.filter((file) => existsSync(path.join(rootDir, file)));
+}
+
+function linkTargets(text) {
+  const masked = maskCode(text);
+  const targets = [];
+  // Inline links and images: [text](target "title") or [text](<target>).
+  for (const match of masked.matchAll(/!?\[[^\]\n]*\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+["'(][^)\n]*)?\)/g)) {
+    targets.push({ target: match[1].replace(/^<|>$/g, ""), index: match.index });
+  }
+  // Reference definitions: [label]: target
+  for (const match of masked.matchAll(/^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]*>|\S+)/gm)) {
+    targets.push({ target: match[1].replace(/^<|>$/g, ""), index: match.index });
+  }
+  return targets;
+}
+
+function ignoredTarget(repoRelative) {
+  return repoRelative.split("/").some((segment) => IGNORED_SEGMENTS.has(segment));
+}
+
+export function checkDocLinksAndScripts(rootDir, files = agentDocFiles(rootDir)) {
+  const findings = [];
+  let scripts = {};
+  try {
+    scripts = JSON.parse(readFileSync(path.join(rootDir, "package.json"), "utf8")).scripts ?? {};
+  } catch {
+    findings.push(finding("package.json", 0, "npm-script", "package.json is missing or invalid"));
+  }
+
+  for (const rel of files) {
+    const file = path.join(rootDir, rel);
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+
+    for (const { target, index } of linkTargets(text)) {
+      if (!target || target.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+      let clean = target.replace(/[?#].*$/, "");
+      try { clean = decodeURIComponent(clean); } catch { /* keep the raw target */ }
+      const resolved = clean.startsWith("/")
+        ? path.join(rootDir, clean)
+        : path.resolve(path.dirname(file), clean);
+      const repoRelative = path.relative(rootDir, resolved).split(path.sep).join("/");
+      if (ignoredTarget(repoRelative)) continue;
+      if (!existsSync(resolved)) {
+        findings.push(finding(rel, lineAt(text, index), "broken-link", `link target '${target}' does not exist`));
+      }
+    }
+
+    for (const span of codeSpans(text)) {
+      for (const match of span.text.matchAll(/\bnpm run ([A-Za-z0-9][\w:.-]*)/g)) {
+        const name = match[1].replace(/[.:]+$/, "");
+        if (!Object.hasOwn(scripts, name)) {
+          findings.push(finding(rel, lineAt(text, span.index + match.index), "npm-script", `'npm run ${name}' is not a package.json script`));
+        }
+      }
+    }
+
+    const lines = text.split("\n");
+    lines.forEach((line, i) => {
+      for (const pattern of PRIVATE_PATHS) {
+        if (pattern.test(line)) findings.push(finding(rel, i + 1, "private-path", `private machine path matching ${pattern.source.replace(/\\/g, "")}`));
+      }
+    });
+  }
+  return findings;
+}
+
+export function checkAgentDocs(rootDir) {
+  return [...checkSkillHygiene(rootDir), ...checkDocLinksAndScripts(rootDir)];
+}
+
+function main() {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  if (!statSync(rootDir).isDirectory()) throw new Error(`not a directory: ${rootDir}`);
+  const findings = checkAgentDocs(rootDir);
+  for (const item of findings) console.error(`${item.file}:${item.line}: [${item.rule}] ${item.message}`);
+  if (findings.length) {
+    console.error(`docs lint failed (${findings.length})`);
+    process.exitCode = 1;
+  } else {
+    console.log("docs lint ok");
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

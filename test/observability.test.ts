@@ -29,12 +29,37 @@ describe("logEvent", () => {
     });
   });
 
+  it.each([
+    ["search", { source: "tool", queryChars: 11, top: ["a"], responseChars: 20 }],
+    ["execute", { ok: true, codeChars: 9, operationSummary: { total: 2 }, sourceBasis: null }],
+    ["op", { id: "a", attempts: 2, finalStatus: "200", wordsOnly: true }],
+    ["mcp_request", { accessMode: "api-key", apiKeyName: "unit", requestId: "a", status: 200 }],
+    ["demo-chat", { attemptedModels: ["a"], providerErrorTerminal: false, answerChars: 3 }],
+    ["execute_logs_shaped", { clipped: 1, dropped: 0, totalLines: 2 }]
+  ] as const)("keeps %s metadata and drops extra fields before logging", (evt, metadata) => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    logEvent(evt, {
+      ...metadata, evt: "replacement", preview: "private", query: "private", code: "private", answer: "private",
+      authorization: "private", token: "private", secret: "private"
+    });
+    expect(JSON.parse(spy.mock.calls[0]![0])).toEqual({ evt, ...metadata });
+  });
+
+  it.each(["execute", "new_event", "constructor"])("removes sensitive keys from nested %s fields", (evt) => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const sensitive = Object.fromEntries([
+      "query", "code", "answer", "payload", "secret", "token", "Authorization", "cookie", "headers",
+      "body", "prompt", "apiKey", "accessToken", "refreshToken", "password"
+    ].map(key => [key, "private"]));
+    logEvent(evt, { ...sensitive, sourceBasis: { ...sensitive, calls: [{ ...sensitive, attempts: 1 }] } });
+    expect(JSON.parse(spy.mock.calls[0]![0])).toEqual({ evt, sourceBasis: { calls: [{ attempts: 1 }] } });
+  });
+
   it("never throws when a field is non-serializable (telemetry must not break the request path)", () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const circular: Record<string, unknown> = {};
-    circular.self = circular; // JSON.stringify throws on this
+    circular.self = circular;
     expect(() => logEvent("weird", circular)).not.toThrow();
-    // The stringify failure is swallowed — nothing is logged.
     expect(spy).not.toHaveBeenCalled();
   });
 
