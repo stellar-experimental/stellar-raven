@@ -1286,7 +1286,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -3884,7 +3884,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5089,7 +5089,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5501,7 +5501,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5517,7 +5517,7 @@
     {
       "cardCaveat": "Cite sourceUrl and check provenance: machine notes are agent-written. Empty proves nothing. Detail: knowledge_get({note: row.id}).",
       "description": "The one search over public knowledge notes and summaries.\n\nWhen to use: The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\nCatalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic.",
-      "fullDescription": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (content-tag values from terms_list, vocabulary content_tags; all must match; a value no content tag holds is refused, naming the nearest). A words or browse search also narrows by `topic` (knowledge_aspect values, the topics notes are filed under; a value no topic holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.topic` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\nWhen to use: The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\nCatalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic.\n\nFollow-up call: lumenloop.knowledge_get({ note: row.id }) reads one note whole.",
+      "fullDescription": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (content-tag values from terms_list, vocabulary content_tags; all must match; a value no content tag holds is refused, naming the nearest). A words or browse search also narrows by `topic` (topic values from terms_list, vocabulary topics: what notes are filed under; a value no topic holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.topic` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\nWhen to use: The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\nCatalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic.\n\nFollow-up call: lumenloop.knowledge_get({ note: row.id }) reads one note whole.",
       "id": "lumenloop.knowledge_search",
       "inputSchema": {
         "additionalProperties": false,
@@ -5669,7 +5669,7 @@
                     "type": "array"
                   },
                   "topic": {
-                    "description": "The topics the matching notes are filed under, most first, plus every one asked for even at zero; under every filter but topic.",
+                    "description": "Every public topic: those the matching notes are filed under, most first, then the rest at zero; under every filter but topic.",
                     "items": {
                       "additionalProperties": false,
                       "properties": {
@@ -6509,7 +6509,7 @@
                     "type": "array"
                   },
                   "topic": {
-                    "description": "The topics the matching notes are filed under, most first, plus every one asked for even at zero; under every filter but topic.",
+                    "description": "Every public topic: those the matching notes are filed under, most first, then the rest at zero; under every filter but topic.",
                     "items": {
                       "additionalProperties": false,
                       "properties": {
@@ -6711,7 +6711,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -10818,7 +10818,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -13453,7 +13453,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -13501,7 +13501,7 @@
     },
     {
       "description": "One vocabulary, each value with the text a filter takes (`value`) and the text to show (`name`).\n\nWhen to use: Load the values a filter takes, one vocabulary at a time: project categories, project tags, content tags (articles and media, not projects), countries, regions (the regions projects_search's and documents_search's region take), Reddit flairs (those on public documents), funding programs, event formats, media formats, or a proposal's statuses, types and DAOs (proposal_statuses, proposal_types, proposal_daos: the values documents_search's proposal filters take). Pass each value back exactly as returned.",
-      "fullDescription": "One vocabulary, each value with the text a filter takes (`value`) and the text to show (`name`). `categories`, `project_tags` and `content_tags` are the curated taxonomies, and `value` is the slug (`{\"value\": \"defi\", \"name\": \"DeFi\"}`); content tags are for articles and media, not projects. `countries` is the ISO list, and `value` is the code (`{\"value\": \"MX\", \"name\": \"Mexico\"}`). `regions` are the regions a project search and a documents search narrow by (`region`), and `value` is the slug (`{\"value\": \"latam\", \"name\": \"LATAM\"}`). `flairs` are the Reddit flairs public documents carry, and `value` is the flair itself. `funding_programs` are the funding programs a project search filters by (`{\"value\": \"scf\", \"name\": \"Stellar Community Fund\"}`), `event_formats` the formats a documents search narrows events by (`{\"value\": \"virtual\", \"name\": \"Online\"}`), `media_formats` the formats a documents search of recordings filters by (`{\"value\": \"podcast\", \"name\": \"Podcast\"}`), and `proposal_statuses`, `proposal_types` and `proposal_daos` the values documents_search's proposalStatus, proposalType and proposalDao take (`{\"value\": \"ended\", \"name\": \"Voting ended\"}`); the types and DAOs are those public proposals carry. A vocabulary outside these is refused as `invalid_input` on `vocabulary`. A page holds up to 500 values (`limit`, 500 by default), which every vocabulary fits today; `nextCursor` reads on when one grows past it, and `prevCursor` back.\n\nWhen to use: Load the values a filter takes, one vocabulary at a time: project categories, project tags, content tags (articles and media, not projects), countries, regions (the regions projects_search's and documents_search's region take), Reddit flairs (those on public documents), funding programs, event formats, media formats, or a proposal's statuses, types and DAOs (proposal_statuses, proposal_types, proposal_daos: the values documents_search's proposal filters take). Pass each value back exactly as returned.\n\nReturns: Values in display order. A vocabulary outside the list is invalid_input on vocabulary.",
+      "fullDescription": "One vocabulary, each value with the text a filter takes (`value`) and the text to show (`name`). `categories`, `project_tags` and `content_tags` are the curated taxonomies, and `value` is the slug (`{\"value\": \"defi\", \"name\": \"DeFi\"}`); content tags are for articles and media, not projects. `topics` are the topics knowledge notes are filed under, which knowledge_search narrows by (`topic`), and `value` is the slug (`{\"value\": \"technical\", \"name\": \"Technical\"}`). `countries` is the ISO list, and `value` is the code (`{\"value\": \"MX\", \"name\": \"Mexico\"}`). `regions` are the regions a project search and a documents search narrow by (`region`), and `value` is the slug (`{\"value\": \"latam\", \"name\": \"LATAM\"}`). `flairs` are the Reddit flairs public documents carry, and `value` is the flair itself. `funding_programs` are the funding programs a project search filters by (`{\"value\": \"scf\", \"name\": \"Stellar Community Fund\"}`), `event_formats` the formats a documents search narrows events by (`{\"value\": \"virtual\", \"name\": \"Online\"}`), `media_formats` the formats a documents search of recordings filters by (`{\"value\": \"podcast\", \"name\": \"Podcast\"}`), and `proposal_statuses`, `proposal_types` and `proposal_daos` the values documents_search's proposalStatus, proposalType and proposalDao take (`{\"value\": \"ended\", \"name\": \"Voting ended\"}`); the types and DAOs are those public proposals carry. A vocabulary outside these is refused as `invalid_input` on `vocabulary`. A page holds up to 500 values (`limit`, 500 by default), which every vocabulary fits today; `nextCursor` reads on when one grows past it, and `prevCursor` back.\n\nWhen to use: Load the values a filter takes, one vocabulary at a time: project categories, project tags, content tags (articles and media, not projects), countries, regions (the regions projects_search's and documents_search's region take), Reddit flairs (those on public documents), funding programs, event formats, media formats, or a proposal's statuses, types and DAOs (proposal_statuses, proposal_types, proposal_daos: the values documents_search's proposal filters take). Pass each value back exactly as returned.\n\nReturns: Values in display order. A vocabulary outside the list is invalid_input on vocabulary.",
       "id": "lumenloop.terms_list",
       "inputSchema": {
         "additionalProperties": false,
@@ -13524,6 +13524,7 @@
               "categories",
               "project_tags",
               "content_tags",
+              "topics",
               "countries",
               "regions",
               "flairs",
@@ -13557,7 +13558,7 @@
                       "x-lumenloop-content": "untrusted_source_data"
                     },
                     "value": {
-                      "description": "What a filter takes: the slug for categories, tags and regions, the ISO code for countries, the flair itself for flairs, the program for funding programs, and the stored value for event formats, media formats and a proposal's status, type or DAO.",
+                      "description": "What a filter takes: the slug for categories, tags, topics and regions, the ISO code for countries, the flair itself for flairs, the program for funding programs, and the stored value for event formats, media formats and a proposal's status, type or DAO.",
                       "type": "string",
                       "x-lumenloop-content": "untrusted_source_data"
                     }
@@ -13577,7 +13578,7 @@
                         "x-lumenloop-content": "untrusted_source_data"
                       },
                       "value": {
-                        "description": "What a filter takes: the slug for categories, tags and regions, the ISO code for countries, the flair itself for flairs, the program for funding programs, and the stored value for event formats, media formats and a proposal's status, type or DAO.",
+                        "description": "What a filter takes: the slug for categories, tags, topics and regions, the ISO code for countries, the flair itself for flairs, the program for funding programs, and the stored value for event formats, media formats and a proposal's status, type or DAO.",
                         "type": "string",
                         "x-lumenloop-content": "untrusted_source_data"
                       }
@@ -13651,6 +13652,7 @@
                   "categories",
                   "project_tags",
                   "content_tags",
+                  "topics",
                   "countries",
                   "regions",
                   "flairs",
@@ -13837,6 +13839,7 @@
                   "categories",
                   "project_tags",
                   "content_tags",
+                  "topics",
                   "countries",
                   "regions",
                   "flairs",
@@ -13863,7 +13866,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-04T18:10:15.737Z",
+        "fetchedAt": "2026-12-04T19:26:25.665Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -38877,16 +38880,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38896,9 +38899,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -38906,7 +38909,7 @@
         "sha": "7fb2c00dc078e41a46462c509c4110205697f96e",
         "sha256": "10278dd0153e2e70ca883e6a67b16c96192c6d3ef4e1e818b0d6c38083bbee11",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/mpp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/mpp.md"
       }
     },
     {
@@ -38916,9 +38919,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -38926,7 +38929,7 @@
         "sha": "50c4976a15da527a7a73ace65d6fa2bf8056f842",
         "sha256": "74e5203ca58dcd24712ab82b8c1badef893e2dec9cddc2dea6e2c0903658499b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/x402.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/x402.md"
       }
     },
     {
@@ -38936,9 +38939,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -38947,7 +38950,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38957,9 +38960,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -38968,7 +38971,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38978,9 +38981,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -38989,7 +38992,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38999,9 +39002,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39010,7 +39013,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39020,9 +39023,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39031,7 +39034,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39041,16 +39044,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39060,9 +39063,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39071,7 +39074,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39081,9 +39084,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39092,7 +39095,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39102,9 +39105,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39112,7 +39115,7 @@
         "sha": "3c2d4d5eea1e21df8b66b68bd04d0b6a8292a09f",
         "sha256": "db38238c113adfdecf7260f31b47ff91cb0bcf3ae160fd2f14118174d9776650",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/regulated-assets.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/regulated-assets.md"
       }
     },
     {
@@ -39122,9 +39125,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39133,7 +39136,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39143,9 +39146,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39154,7 +39157,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39164,9 +39167,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39175,7 +39178,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39185,9 +39188,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39196,7 +39199,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39206,9 +39209,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39217,7 +39220,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39227,9 +39230,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39238,7 +39241,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39248,9 +39251,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39259,7 +39262,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39269,9 +39272,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39280,7 +39283,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39290,9 +39293,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39301,7 +39304,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39311,9 +39314,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39322,7 +39325,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/assets/SKILL.md"
       }
     },
     {
@@ -39332,16 +39335,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39351,9 +39354,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39361,7 +39364,7 @@
         "sha": "d166c48d41081eee0a0da6925cf7fc199e76bde6",
         "sha256": "71fc3d0cc217fa7218798f9d3bace35698ae3dda8f21e50ea9379ded3425d9b5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/axelar.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/axelar.md"
       }
     },
     {
@@ -39371,9 +39374,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39381,7 +39384,7 @@
         "sha": "65a57802d2d2315c527a5f06e678eb31a5a100ac",
         "sha256": "a2978ef6893b67ece8ab6efec52e3506ce0801eab6c95f53a54cfc163c916c6d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/cctp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/cctp.md"
       }
     },
     {
@@ -39391,9 +39394,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39401,7 +39404,7 @@
         "sha": "a7905630f4ae3ebfb6e49bb3ace822a1d7bfdd19",
         "sha256": "47fb851f9df9c10cd816d4ced5127fbd3c4b4d8225977e4164b93acdcc3a5526",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/layerzero.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/layerzero.md"
       }
     },
     {
@@ -39411,9 +39414,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39422,7 +39425,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39432,9 +39435,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39443,7 +39446,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39453,9 +39456,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39464,7 +39467,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39474,9 +39477,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39485,7 +39488,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39499,16 +39502,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39518,17 +39521,17 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "6f9fa6c9a321b1756a95731edd508d43d16d3d2e",
-        "sha256": "6feb7e64bc53223cd4270dca94b4209f6e2bcdace1e4570e47119dfb0f6252c1",
+        "sha": "90bf855d8e4b312054e0267a700a8b57456d8981",
+        "sha256": "7f9d4752d1a30f31b1a24763d4c29e08077da8c0d68448a05ef212f5ed28cdca",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/data-fetching.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/data-fetching.md"
       }
     },
     {
@@ -39538,9 +39541,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39548,7 +39551,7 @@
         "sha": "98c3423a8477dd38a7d088a89291ccabb39e1b32",
         "sha256": "36728540402ee94baa5e0418928db75fcb49c66bf5e80791f23d548a772f2fc6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/react.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/react.md"
       }
     },
     {
@@ -39558,9 +39561,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39568,7 +39571,7 @@
         "sha": "d3e815f8d0be06d76948568d336e8c4f55413b8c",
         "sha256": "12dbeea25786a7d16b48c40560dcfa148e01786bf89b8f9927f60780c7cd0047",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/smart-accounts.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/smart-accounts.md"
       }
     },
     {
@@ -39578,9 +39581,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39588,7 +39591,7 @@
         "sha": "51495be50e77220f95896189d5bd55af0db72285",
         "sha256": "29fd13d17bc084a59f14337855cac4c324c58aa133123a5bb9365ae25aaa7322",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/walletconnect.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/walletconnect.md"
       }
     },
     {
@@ -39598,9 +39601,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39609,7 +39612,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39619,9 +39622,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39630,7 +39633,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39640,9 +39643,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39651,7 +39654,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39661,9 +39664,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39672,7 +39675,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39682,9 +39685,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39693,7 +39696,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39703,9 +39706,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39714,7 +39717,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39724,9 +39727,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39735,7 +39738,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39745,9 +39748,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39756,7 +39759,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39766,9 +39769,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39777,7 +39780,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39787,9 +39790,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39798,7 +39801,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39811,16 +39814,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39830,9 +39833,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39841,7 +39844,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39851,9 +39854,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39861,7 +39864,7 @@
         "sha": "b991365d3acccd4e3a1f309249f2786cb6f8c3ae",
         "sha256": "448dcc6dd9752c28a879b06cdbfcae12f8224c11c5f7f2459a43516cf91b6deb",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/horizon.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/horizon.md"
       }
     },
     {
@@ -39871,9 +39874,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39882,7 +39885,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39892,9 +39895,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39903,7 +39906,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39913,9 +39916,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39924,7 +39927,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39934,9 +39937,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39945,7 +39948,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39955,9 +39958,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39966,7 +39969,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39976,9 +39979,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -39987,7 +39990,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -39997,9 +40000,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40008,7 +40011,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -40018,9 +40021,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40029,7 +40032,7 @@
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/data/SKILL.md"
       }
     },
     {
@@ -40042,16 +40045,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40061,9 +40064,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40072,7 +40075,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40082,9 +40085,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40093,7 +40096,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40103,9 +40106,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40114,7 +40117,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40124,9 +40127,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40135,7 +40138,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40145,9 +40148,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40155,7 +40158,7 @@
         "sha": "6c2a1e7245eb35a527c974736a0d6af2f58a4002",
         "sha256": "0bc4067401f64c516710d59a34255d7c0765551d79314ae66b51d3c0deca67fc",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/development.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/development.md"
       }
     },
     {
@@ -40165,9 +40168,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40175,7 +40178,7 @@
         "sha": "43f5d4083555e6263e1eb34aaef93d54cf638a85",
         "sha256": "30f445aa003332d7220d09fa013bf35e6234ff5af36af570077c711373b72c7d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/security.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/security.md"
       }
     },
     {
@@ -40185,9 +40188,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40195,7 +40198,7 @@
         "sha": "b658a86a19676b82335514d3aeaa35409acd8b91",
         "sha256": "ca5d6db8de5e84b2bb75beed95486ba316713dbf366665c5d2274ded5e50f1e7",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/testing.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/testing.md"
       }
     },
     {
@@ -40205,9 +40208,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40216,7 +40219,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40226,9 +40229,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40237,7 +40240,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40247,9 +40250,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40258,7 +40261,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40268,9 +40271,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40279,7 +40282,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40289,9 +40292,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40300,7 +40303,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40310,9 +40313,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40321,7 +40324,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40331,9 +40334,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40342,7 +40345,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40355,16 +40358,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40374,9 +40377,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40384,7 +40387,7 @@
         "sha": "0defe7ebdce20dbecd59b38408c2c40331a2376e",
         "sha256": "43fc57840cc805dee2dc44c415a1d3d71e548ec96216a0eb489afa5615083a44",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/ecosystem.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/ecosystem.md"
       }
     },
     {
@@ -40394,9 +40397,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40404,7 +40407,7 @@
         "sha": "5a9b7d262c24306fa9166744d73292edb064e229",
         "sha256": "9e73a24b9cb320882731da7448f96020dbcf1007876fee0c369814102c476133",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/resources.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/resources.md"
       }
     },
     {
@@ -40414,9 +40417,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40425,7 +40428,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40435,9 +40438,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40446,7 +40449,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40456,9 +40459,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40467,7 +40470,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40477,9 +40480,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40488,7 +40491,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40498,9 +40501,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40509,7 +40512,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40519,9 +40522,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40530,7 +40533,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40540,9 +40543,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40551,7 +40554,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40561,9 +40564,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40572,7 +40575,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40582,9 +40585,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40593,7 +40596,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/standards/SKILL.md"
       }
     },
     {
@@ -40603,16 +40606,16 @@
       "kind": "skill",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "service": "skills",
       "transport": {
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40622,9 +40625,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40633,7 +40636,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40643,9 +40646,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40654,7 +40657,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40664,9 +40667,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40675,7 +40678,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40685,9 +40688,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40696,7 +40699,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40706,9 +40709,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40717,7 +40720,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40727,9 +40730,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40738,7 +40741,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40748,9 +40751,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40759,7 +40762,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40769,9 +40772,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40780,7 +40783,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40790,9 +40793,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40801,7 +40804,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40811,9 +40814,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40822,7 +40825,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40832,9 +40835,9 @@
       "kind": "skill-section",
       "outputSchema": null,
       "provenance": {
-        "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-        "fetchedAt": "2026-11-30T18:30:31Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills"
+        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+        "fetchedAt": "2026-12-04T19:24:56Z",
+        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
       },
       "searchable": false,
       "service": "skills",
@@ -40843,7 +40846,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -43659,6 +43662,6 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T18:10:15.737Z",
+  "generatedAt": "2026-12-04T19:26:26.081Z",
   "version": 1
 }
