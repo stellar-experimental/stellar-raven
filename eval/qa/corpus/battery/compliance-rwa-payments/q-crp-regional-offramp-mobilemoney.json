@@ -2,8 +2,8 @@
   "id": "q-crp-regional-offramp-mobilemoney",
   "question": "Which wallets or anchors let users cash Stellar USDC or XLM out to local bank, card, or mobile-money rails, and how should a builder integrate last-mile cash-out?",
   "surface": [
-    "lumenloop.get_project",
-    "lumenloop.search_directory"
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Stellar itself has no bank, card or mobile-money payout rail. Anchors, wallets, payment processors and local partners provide them, usually behind a SEP-24 or SEP-6 withdrawal (SEP-31 for cross-border). A directory listing is a candidate, not proof of a supported corridor, so check each provider's assets, countries, KYC, fees, limits and settlement times from dated sources.",

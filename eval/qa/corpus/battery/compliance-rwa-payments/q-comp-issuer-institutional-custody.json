@@ -4,7 +4,7 @@
   "surface": [
     "stellarDocs.search_asset_token_docs",
     "scout.searchProjects",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "Keep the issuing account's keys offline in cold storage, such as a hardware wallet, or require several signers through Stellar multisig. Depending on jurisdiction and investor type, an issuer may self-custody, use institutional wallet infrastructure such as MPC or HSM, or appoint a regulated custodian. Custodians with documented Stellar support include Anchorage, BitGo and Taurus. Confirm that a custodian supports your exact asset or contract token: support for the network does not imply it.",

@@ -2,8 +2,8 @@
   "id": "q-defi-liquid-staking-whitespace",
   "question": "What liquid staking / LST protocols are live on Stellar?",
   "surface": [
-    "lumenloop.get_project",
-    "lumenloop.search_directory"
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-11-02 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",

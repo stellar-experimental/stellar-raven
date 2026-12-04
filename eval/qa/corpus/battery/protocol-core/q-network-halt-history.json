@@ -3,7 +3,7 @@
   "question": "Has the Stellar mainnet ever halted? What happened, and how was it resolved?",
   "surface": [
     "scout.searchResearch",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "Yes. On May 15, 2019 the network stopped closing ledgers for about an hour because too many validators were offline to reach consensus. Nothing forked and no funds were lost; validators restarted it by coordinating a quorum-set change. On April 6, 2021 SDF's validators and Horizon stalled, but the network kept closing ledgers; the Protocol 16 upgrade fixed that bug.",

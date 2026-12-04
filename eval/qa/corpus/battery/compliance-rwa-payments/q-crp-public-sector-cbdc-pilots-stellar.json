@@ -2,8 +2,7 @@
   "id": "q-crp-public-sector-cbdc-pilots-stellar",
   "question": "Has any government or central bank issued a CBDC or other public-sector asset on Stellar?",
   "surface": [
-    "lumenloop.search_content_semantic",
-    "lumenloop.list_documents",
+    "lumenloop.documents_search",
     "scout.searchResearch"
   ],
   "golden": {

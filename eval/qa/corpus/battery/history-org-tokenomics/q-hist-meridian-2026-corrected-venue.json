@@ -2,8 +2,7 @@
   "id": "q-hist-meridian-2026-corrected-venue",
   "question": "Where and when was Meridian 2026 held, given that older announcements named Abu Dhabi?",
   "surface": [
-    "lumenloop.search_content_semantic",
-    "lumenloop.search_documents"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "Meridian 2026 was held October 28–29, 2026 at Convento do Beato in Lisbon, Portugal. Earlier announcements of Abu Dhabi (Yas Marina, October 21–22) were superseded when SDF announced the move to Lisbon on April 1, 2026.",

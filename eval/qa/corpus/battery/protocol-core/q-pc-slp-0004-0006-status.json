@@ -3,7 +3,7 @@
   "question": "What are Stellar Limits Proposals (SLPs), how do they differ from CAPs and SEPs, and how does an approved one take effect?",
   "surface": [
     "stellarDocs.search_protocol_concepts_docs",
-    "lumenloop.search_documents"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "A Stellar Limits Proposal (SLP) proposes changes to network-configuration limits and fees, such as Soroban ledger caps; it is neither a CAP nor a SEP and lives under limits/ in stellar-protocol. An approved SLP takes effect through a validator-voted configuration upgrade, not a protocol-version change. SLP-0007, for example, raised dependent clusters from 2 to 3 and halved Soroban resource fees, live on Mainnet from 2026-10-22.",

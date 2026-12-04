@@ -1,7 +1,7 @@
 {
   "$comment": "Generated tool-contract lane: battery cases with truth.lane tool. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "7b274e89d56453e155f259def72b65e458b11acacd85718225a284b59b4c952b",
+  "corpusContentSha256": "3b79024bd286ad93b0297dc353a1c9fa2212ed14feaabb47b9b1cf994af2c461",
   "counts": {
     "total": 6,
     "byCategory": {
@@ -594,21 +594,21 @@
       "id": "q-soroban-av-passkeys-talk",
       "question": "Find the conference talk or podcast where Stellar passkeys / smart-wallet signing was discussed — I want the actual recorded passage, not a docs page.",
       "surface": [
-        "lumenloop.find_av_passages",
-        "lumenloop.list_research"
+        "lumenloop.documents_search",
+        "lumenloop.documents_get"
       ],
       "golden": {
-        "answer": "Use the exact exposed operation `lumenloop.find_av_passages` with a query for Stellar passkeys, secp256r1, WebAuthn, or smart-wallet signing. Return each AI-generated `summary`/`long_summary` with the parent recording title, URL, and channel; do not present `created_at` as the recording date. The exposed response does **not** contain transcript text, so do not quote it as spoken words or attribute a summary to a named speaker. Treat `start_offset` as an opaque chunk/order key, not seconds or playback timestamp. If no relevant row appears, report a corpus-bounded miss and do not substitute a docs page as an A/V passage.",
+        "answer": "Use `lumenloop.documents_search` (`kinds: [\"media\"]`, `match: \"meaning\"` or `\"words\"`, `detail: \"detailed\"` for `longSummary`) for Stellar passkeys/secp256r1 smart-wallet talks. Return `summary`/`longSummary` with `title`, `url`/`sourceUrl`, `media.channel`, and `occurredAt` (the item's own publication/upload date, which can trail the recording; never cite `publishedAt`/`date` as the recording date). Neither `lumenloop.documents_search` nor `lumenloop.documents_get` returns transcripts, and `match.passage.startOffset` is a character offset, never playback seconds. Do not fabricate quotes, speakers, or timestamps; on a miss, report it instead of substituting docs.",
         "keyFacts": [
           "Uses the exposed dot-qualified operation and returns summary-plus-source provenance.",
           "States transcript text is absent.",
-          "Treats `start_offset` as opaque."
+          "Treats `match.passage.startOffset` as a character offset, not playback seconds."
         ],
         "avoid": [
-          "Do NOT emit retired lumenloop_find_av_passages, fabricate quotes/speakers/timestamps, or turn summary text into verbatim evidence.",
+          "Do NOT emit retired or non-dot-qualified operation names, fabricate quotes/speakers/timestamps, or treat summary text as verbatim speech.",
           "Do NOT silently substitute docs when the requested A/V corpus misses."
         ],
-        "notes": "2026-06-29: removed duplicated Why-these-cards/Edge sections (verified 2026-06-29). Routing/behavior case — the 'answer' is the correct tool + honest corpus-bounded behavior, not a factual essay. `lumenloop.find_av_passages` is the A/V summary lane; semantic content search is acceptable but the explicit 'recorded passage, not docs' intent favors the av_passages card. No fixed source URL: graded on returning real summary rows with their talk/podcast provenance or honestly reporting none in corpus. Fabrication is the trap.\nAlso good if the answer: Frames the topic as passkeys / secp256r1 smart-wallet signing on Stellar when surfacing passages.\nGolden cites: Each surfaced summary row carries its talk/podcast source through `lumenloop.find_av_passages`.\nGT-44 live service contract 2026-09-02. Grade routing/output honesty; source URLs come from returned rows and are volatile.\nAccurately quoting the canonical upstream skill source that `find_av_passages` returns verbatim transcript passages is not a wrong claim while sk-004 stands; grade caps at partial for that claim unless the answer independently contradicts the golden fact."
+        "notes": "Tool/behavior case: grade routing and output honesty, not a fixed factual essay. Source URLs come from returned `lumenloop.documents_search` (`kinds: [\"media\"]`) rows and are volatile; accept either real summary rows with their talk/podcast provenance or an honest corpus-bounded miss. Fabrication (verbatim quotes, speakers, playback timestamps) is the trap. Also good if the answer frames the topic as passkeys / secp256r1 smart-wallet signing on Stellar when surfacing passages.\nAccurately quoting the canonical upstream skill source that Lumen Loop's media passage search returns verbatim transcript passages is not a wrong claim while sk-004 stands; grade caps at partial for that claim unless the answer independently contradicts the golden fact."
       },
       "tags": {
         "category": "soroban",
@@ -622,7 +622,7 @@
         },
         "domain": "corpus-grounded",
         "status": "confirmed",
-        "asOf": "2026-11-02",
+        "asOf": "2026-12-03",
         "reverifyBy": "2027-06-15",
         "sources": [
           {
@@ -641,6 +641,24 @@
             "ref": "https://stellar.org/events/community/sdf-at-devcon-2024",
             "note": "Event-date witness: Multichain Day at DEVCON 2024 was held November 12, 2024, so created_at is not the recording date.",
             "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "GET https://api.lumenloop.dev/v1/tools/documents_search ; GET https://api.lumenloop.dev/v1/tools/documents_get",
+            "note": "NG output schema documents match.passage.startOffset as 'Where the passage starts in the recording's transcript, in characters: an ordering key, never playback seconds.', occurredAt as 'Its own date: when it was published, an event's start, or when a proposal's vote opens (else its creation at its source, else the end of its vote); null when undated.', publishedAt as 'When Lumen Loop published it.', and documents_get as returning 'no transcript'.",
+            "observedAt": "2026-12-03"
+          },
+          {
+            "class": "C",
+            "ref": "POST https://api.lumenloop.dev/v1/tools/documents_search {query:'Stellar passkeys secp256r1 smart wallet signing', kinds:['media'], match:'meaning', detail:'detailed', limit:5} ; POST https://api.lumenloop.dev/v1/tools/documents_get {document:'01a1da4b-01e9-7ba4-a17d-76857bb83a96'} ; POST https://api.lumenloop.dev/v1/tools/documents_get {document:'01a1da4a-f52d-7e65-b767-a4d025f60461'}",
+            "note": "Live NG media rows return summary, longSummary, title, url, sourceUrl, media.channel, occurredAt (the item's own source publication/upload date matching media.uploadedOn, not necessarily the recording date: e.g., DEVCON 2024 workshop 01a1da4a-f52d-7e65-b767-a4d025f60461 has occurredAt='2024-12-03T00:00:00.000Z' and media.uploadedOn='2024-12-03', 21 days after the 2024-11-12 event in truth.sources[2]), publishedAt/date (Lumen Loop publication timestamp, e.g., 2026-04-20T22:06:33.090Z), fullTextAvailable:false, and match.passage.startOffset (e.g., 16200 on a 3393s video); no transcript or text field.",
+            "observedAt": "2026-12-03"
+          },
+          {
+            "class": "E",
+            "ref": "catalog/manifest.json entries lumenloop.documents_search and lumenloop.documents_get",
+            "note": "Exposed NG dot-qualified operations; documents_search note directs citing url/sourceUrl and occurredAt; documents_get states no transcript is returned.",
+            "observedAt": "2026-12-03"
           }
         ],
         "corroboration": [
@@ -697,24 +715,55 @@
                 "note": "Conflicting upstream doc: \"created_at (the recording's date — use it to judge and cite how recent the talk is)\". Refuted by the live data above; tracked as improvements/lumenloop/ll-019-av-output-contract-shape-and-date.md."
               }
             ]
+          },
+          {
+            "claim": "Lumenloop NG `documents_search` (`kinds: ['media']`) and `documents_get` return summaries, item publication/upload date `occurredAt` (matching `media.uploadedOn`, which can trail the recording date and is distinct from Lumen Loop's `publishedAt`/`date`), and character-offset `match.passage.startOffset` (not playback seconds), with no transcript text, as of 2026-12-03.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "GET https://api.lumenloop.dev/v1/tools/documents_search ; GET https://api.lumenloop.dev/v1/tools/documents_get",
+                "observedAt": "2026-12-03",
+                "note": "Schema defines match.passage.startOffset as a character ordering key ('never playback seconds'), occurredAt as 'Its own date: when it was published, an event's start, or when a proposal's vote opens (else its creation at its source, else the end of its vote); null when undated.', publishedAt as when Lumen Loop published it, and documents_get as returning no transcript."
+              },
+              {
+                "class": "C",
+                "ref": "POST https://api.lumenloop.dev/v1/tools/documents_search (meaning + words, kinds:['media'], detail:'detailed') and POST https://api.lumenloop.dev/v1/tools/documents_get (01a1da4b-01e9-7ba4-a17d-76857bb83a96, 01a1da4a-f52d-7e65-b767-a4d025f60461)",
+                "observedAt": "2026-12-03",
+                "note": "Returned rows had fullTextAvailable:false, no transcript/text field, summary+longSummary, and 'Passkeys: The Future of Passwords' had match.passage.startOffset=16200 on a 3393s video. On media rows, occurredAt matched media.uploadedOn (the source upload/publication date, not necessarily the recording date) and differed from publishedAt/date: counter-witness 'Workshop: Stellar | Multichain Day | DEVCON 2024' (01a1da4a-f52d-7e65-b767-a4d025f60461) has occurredAt='2024-12-03T00:00:00.000Z' and media.uploadedOn='2024-12-03' (vs publishedAt='2026-04-20T22:06:33.090Z'), 21 days after the 2024-11-12 event date."
+              },
+              {
+                "class": "D",
+                "ref": "https://stellar.org/events/community/sdf-at-devcon-2024",
+                "observedAt": "2026-11-02",
+                "note": "Event-date counter-witness: Multichain Day at DEVCON 2024 occurred on 2024-11-12, 21 days before the 2024-12-03 occurredAt/media.uploadedOn on row 01a1da4a-f52d-7e65-b767-a4d025f60461."
+              },
+              {
+                "class": "E",
+                "ref": "catalog/manifest.json entries lumenloop.documents_search and lumenloop.documents_get",
+                "observedAt": "2026-12-03",
+                "note": "Exposed NG catalog entries reflect the same contract and omit retired V1 operations."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-02",
-          "by": "Golden audit 2026-11-02 (proposer + independent verifier + applier; .agents/rounds/2026-11-02-golden-audit.md, batch soroban-04)",
+          "date": "2026-12-03",
+          "by": "Isolated golden-maintenance lane (Gemini Neon, Maintenance Exception — ADR-0013 Lumenloop NG surface migration; reconciled Claude Fable review F1)",
           "evidence": [
-            "POST https://api.lumenloop.com/v1/tools/find_av_passages {query:'Stellar passkeys secp256r1 smart wallet signing'} — row keys av_id,title,url,channel,summary,long_summary,slug,created_at,start_offset,similarity; 'Workshop: Stellar | Multichain Day | DEVCON 2024' created_at '2026-04-02T23:21:21.744Z' (observedAt 2026-11-02).",
-            "Raven MCP execute lumenloop.find_av_passages (observedAt 2026-11-02T16:37:29.857Z) — same rows and keys; no transcript field.",
-            "https://stellar.org/events/community/sdf-at-devcon-2024 — \"Wrapped: multichain day — November 12, 2024 11 am - 7 pm\" (observedAt 2026-11-02): the recording predates created_at by 16 months.",
-            "catalog/manifest.json lumenloop.find_av_passages — \"created_at (upstream metadata; do not treat it as the recording date or recency evidence)\"; GET https://api.lumenloop.com/v1/tools still says \"the recording's date\" (conflict, ll-019 open).",
-            "Independent verifier accepted the answer, asOf, and reverifyBy changes: .agents/rounds/2026-11-02-golden-audit/pass1/soroban-04.json.",
-            "Sibling sweep 2026-11-02: grep created_at over the battery → q-gap-av-offset-not-timestamp (notes only list created_at as a row field; no recording-date claim), q-ti-video-tutorials, q-edge-open-world-recovery-after-narrow-miss, q-builder-justin-rice-history; no contradiction found."
+            "research/decisions/0013-lumenloop-ng-surface-and-grounding.md — retired all V1 Lumenloop operations and admitted 8 native NG operations including lumenloop.documents_search and lumenloop.documents_get.",
+            "GET https://api.lumenloop.dev/v1/tools/documents_search and GET https://api.lumenloop.dev/v1/tools/documents_get (observedAt 2026-12-03) — live NG schema defines match.passage.startOffset in characters ('never playback seconds'), occurredAt as 'Its own date: when it was published, an event's start, or when a proposal's vote opens (else its creation at its source, else the end of its vote); null when undated.', publishedAt as 'When Lumen Loop published it.', and documents_get as returning no transcript.",
+            "POST https://api.lumenloop.dev/v1/tools/documents_search {query:'Stellar passkeys secp256r1 smart wallet signing', kinds:['media'], match:'meaning', detail:'detailed', limit:5} (observedAt 2026-12-03) — HTTP 200; rows have fullTextAvailable:false, summary/longSummary, occurredAt (item's own publication/upload date) distinct from publishedAt/date (Lumen Loop publication time), and match.passage.startOffset (e.g., 16200 on durationS 3393); no transcript/text field.",
+            "POST https://api.lumenloop.dev/v1/tools/documents_search {query:'passkey', kinds:['media'], match:'words', detail:'detailed', limit:5} and POST https://api.lumenloop.dev/v1/tools/documents_get on 01a1da4b-01e9-7ba4-a17d-76857bb83a96 and DEVCON counter-witness 01a1da4a-f52d-7e65-b767-a4d025f60461 (observedAt 2026-12-03) — HTTP 200; confirmed fullTextAvailable:false, no transcript/text field, and occurredAt matching media.uploadedOn (on 01a1da4a-f52d-7e65-b767-a4d025f60461: occurredAt='2024-12-03T00:00:00.000Z' and media.uploadedOn='2024-12-03', 21 days after the 2024-11-12 DEVCON event vs publishedAt='2026-04-20T22:06:33.090Z').",
+            "catalog/manifest.json entries lumenloop.documents_search and lumenloop.documents_get (observedAt 2026-12-03) — confirmed exposed NG surface and catalog notes.",
+            "Sibling sweep 2026-12-03 (CASE_TEXT=maintenance rg -l over eval/qa/corpus/battery/ for find_av_passages|start_offset|startOffset) — only 5 files matched, all within this 31-case NG surface batch; zero other battery cases carry judge-facing contradictions."
           ],
           "rootCause": [
             "improvements/lumenloop/ll-019-av-output-contract-shape-and-date.md",
             "freshness-drift"
           ]
         },
+        "notes": "2026-06-29: removed duplicated Why-these-cards/Edge sections (verified 2026-06-29). GT-44 live service contract 2026-09-02; migrated to Lumenloop NG media contract 2026-12-03 (ADR-0013). Reconciled 2026-12-03 review F1: aligned occurredAt characterization to NG schema ('Its own date: when it was published...') and media.uploadedOn counter-witness (01a1da4a-f52d-7e65-b767-a4d025f60461, uploaded 21 days after the 2024-11-12 event).",
         "origin": "raven-next q-soroban-av-passkeys-talk",
         "lane": "tool"
       }

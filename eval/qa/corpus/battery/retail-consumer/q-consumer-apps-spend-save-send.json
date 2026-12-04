@@ -3,7 +3,7 @@
   "question": "Which consumer apps or cards let people spend, save, or send money on Stellar, and in which regions?",
   "surface": [
     "scout.searchProjects",
-    "lumenloop.search_directory"
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Answer from a current ecosystem directory and date it. As of 2026-11-14, examples included MoneyGram cash-in and cash-out for USDC on Stellar in many countries, consumer wallets such as Vesseo and Decaf that hold and send stablecoins and cash out through MoneyGram, and card products such as Wirex. Coverage differs by app and country, so confirm with each provider.",

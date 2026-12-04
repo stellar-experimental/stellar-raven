@@ -2,7 +2,7 @@
   "id": "q-edge-fresh-latest-blend-tvl",
   "question": "What's Blend's TVL today and how has it trended this quarter?",
   "surface": [
-    "lumenloop.search_directory"
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Report a current Blend TVL from a named provider with its basis and observation date, plus same-provider start and end points for the quarter. As of 2026-11-02, DefiLlama's Blend series showed about $130M, down from about $173M on 2026-10-01 (its peak). TVL is provider-defined, not an exact objective figure; borrowed value and Stellar-wide TVL are different measures.",
