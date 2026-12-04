@@ -6,7 +6,7 @@
     "inputs": [
       {
         "path": "catalog/manifest.json",
-        "sha256": "9d7e30edf402792c8b639d2c6667b3c5660d6e5b2d663e0c5e6c6544608743fd"
+        "sha256": "a966e791de704967bc880712bcdb317bdcb6f2113216776b4c20c5f1759bf205"
       },
       {
         "path": "eval/routing-cases.json",
