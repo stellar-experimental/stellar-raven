@@ -18,9 +18,9 @@ Raven forwards upstream skill content and does not store it:
 3. **Provenance and exposure scrub.** Whole-skill and companion-file reads preserve upstream YAML
    frontmatter; heading-section reads return only the requested `##` section. `data.url` names the
    pinned `SKILL.md`, and each returned section names its exact pinned source in `url`. At build and
-   read time, `scrubNonExposedRefs` (`src/skills/scrub.ts`) removes retired-skill references and
-   strips or narrows excluded Scout operation references (complete sections, table rows,
-   blockquotes, and affected sentences or list items).
+   read time, `scrubNonExposedRefs` (`src/skills/scrub.ts`) removes `-`/`*` bullet items that reference a
+   retired skill and changes nothing else. A file that still names a retired skill or an excluded
+   Scout path fails the build and the read; it is never served rewritten.
 
 | Source | Upstream | License |
 | --- | --- | --- |

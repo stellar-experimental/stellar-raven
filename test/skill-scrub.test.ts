@@ -6,288 +6,87 @@ import { loadSkillTexts } from "../scripts/lib/skill-mirror.mjs";
 import { EXCLUDED_SCOUT_PATHS, findExcludedScoutPath } from "../src/policy/scout-exposure.ts";
 import {
   RETIRED_SKILL_REF_RE,
-  scrubExcludedScoutOperationRefs,
-  scrubNonExposedRefs
+  scrubNonExposedRefs,
+  scrubRetiredSkillRefs
 } from "../src/skills/scrub.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const excludedPath = [...EXCLUDED_SCOUT_PATHS][0]!;
 
-describe("skill-body operation exposure scrub", () => {
-  it("removes a heading section that advertises an excluded operation", () => {
-    const text = [
-      "## Safe",
-      "Keep this.",
-      `## POST ${excludedPath}`,
-      "Remove this complete section.",
-      "### Request body",
-      "Remove this subsection too.",
-      "## Next safe section",
-      "Keep this too."
-    ].join("\n");
+/** The excluded path the filter names when it rejects `text`. */
+function rejectedPath(text: string): string | undefined {
+  try {
+    scrubNonExposedRefs(text, "fixture/SKILL.md");
+  } catch (e) {
+    const message = (e as Error).message;
+    expect(message).toContain("fixture/SKILL.md");
+    return /^Excluded Scout path (\S+) is named in /.exec(message)?.[1];
+  }
+  return undefined;
+}
 
-    expect(scrubExcludedScoutOperationRefs(text, "heading fixture")).toBe(
-      ["## Safe", "Keep this.", "## Next safe section", "Keep this too."].join("\n")
-    );
+describe("skill-body exposure filter", () => {
+  it.each([...EXCLUDED_SCOUT_PATHS])("rejects text that names %s and names the path", (path) => {
+    expect(rejectedPath(`Call ${path} for more.`)).toBe(path);
   });
 
-  it("removes table rows and list items that advertise excluded operations", () => {
+  it("rejects an excluded path in every Markdown shape instead of rewriting around it", () => {
+    for (const text of [
+      "## GET /api/verify\nCheck a claim.",
+      "| Path | Purpose |\n| --- | --- |\n| `/api/verify` | Check a claim |",
+      "- Keep this item.\n- Call `/api/verify`.",
+      "> `/api/verify` checks a claim.",
+      "Run this:\n```sh\ncurl https://example.test/api/verify\n```",
+      "Use `/api/status` or `/api/verify`. Keep this sentence."
+    ]) {
+      expect(rejectedPath(text), text).toBe("/api/verify");
+    }
+  });
+
+  it("rejects a templated path written as a template or with a concrete value", () => {
+    for (const reference of [
+      "/api/hackathons/builds/{id}",
+      "/api/hackathons/builds/:id",
+      "/api/hackathons/builds/dorahacks-buidl-12"
+    ]) {
+      expect(rejectedPath(`Fetch ${reference} for detail.`), reference).toBe("/api/hackathons/builds/{id}");
+    }
+  });
+
+  it("rejects percent-encoded, mixed-case, query-string, and trailing-slash forms", () => {
+    for (const [reference, path] of [
+      ["/api/hackathons%2Freview", "/api/hackathons/review"],
+      ["%2Fapi%2Fverify", "/api/verify"],
+      ["/API/HACKATHONS/ANALYZE", "/api/hackathons/analyze"],
+      ["/api/repos?limit=1", "/api/repos"],
+      ["/api/feedback/", "/api/feedback"]
+    ] as const) {
+      expect(rejectedPath(`Call ${reference} now.`), reference).toBe(path);
+    }
+  });
+
+  it("returns text that names only exposed sibling and child paths byte-identical", () => {
     const text = [
+      "## GET /api/repos/search",
+      "",
       "| Path | Purpose |",
       "| --- | --- |",
-      "| `/api/status` | Keep |",
-      `| \`${excludedPath}\` | Remove |`,
+      "| `/api/repos/search` | Curated view |",
+      "| `/api/repos/explain` | Explanation |",
       "",
-      "- Keep this item.",
-      `- Call ${excludedPath}.`,
-      "  This continuation also goes.",
-      "- Keep the last item."
-    ].join("\n");
-
-    const scrubbed = scrubExcludedScoutOperationRefs(text, "row fixture");
-    expect(scrubbed).toContain("| `/api/status` | Keep |");
-    expect(scrubbed).toContain("- Keep this item.");
-    expect(scrubbed).toContain("- Keep the last item.");
-    expect(scrubbed).not.toContain(excludedPath);
-    expect(scrubbed).not.toContain("This continuation also goes.");
-  });
-
-  it("fails closed when an excluded path is not in a removable block or sentence", () => {
-    expect(() =>
-      scrubExcludedScoutOperationRefs(
-        ["Run this:", "```sh", `curl https://example.test${excludedPath}`, "```"].join("\n"),
-        "code fence fixture"
-      )
-    ).toThrow("survives outside a removable Markdown block or sentence");
-  });
-
-  it("removes only the complete sentences that name an excluded path in a paragraph", () => {
-    const text = [
-      "Intro.",
+      "- Keep `/api/repos-extra` and `/api/repository`.",
+      "- Keep `/api/hackathons/builds?q=defi` and `/api/partners?type=anchor`.",
       "",
-      `**Units:** count rows (e.g. one per entry). The unit \`${excludedPath}\` counts matches it.`,
-      `**Values** (here and on \`${excludedPath}\`): each is a slug. A bad value returns 400!`,
-      "**Kept line** stays exactly.  Two spaces stay.",
+      "> Two  spaces and a trailing space stay. ",
       "",
-      "Outro."
+      "```sh",
+      "curl https://example.test/api/status",
+      "```",
+      ""
     ].join("\n");
-    expect(scrubExcludedScoutOperationRefs(text, "sentence fixture")).toBe(
-      [
-        "Intro.",
-        "",
-        "**Units:** count rows (e.g. one per entry).",
-        "A bad value returns 400!",
-        "**Kept line** stays exactly.  Two spaces stay.",
-        "",
-        "Outro."
-      ].join("\n")
-    );
+    expect(scrubNonExposedRefs(text, "clean fixture")).toBe(text);
   });
 
-  it("joins a wrapped paragraph before it removes a sentence that spans lines", () => {
-    const text = [
-      "Keep the first sentence. Then call",
-      `\`${excludedPath}\` for the rest. Keep the`,
-      "last sentence."
-    ].join("\n");
-    expect(scrubExcludedScoutOperationRefs(text, "wrapped fixture")).toBe(
-      "Keep the first sentence. Keep the last sentence."
-    );
-  });
-
-  it("drops a fully removed paragraph and one blank line", () => {
-    const text = ["Before.", "", `Use ${excludedPath} here.`, "", "After."].join("\n");
-    expect(scrubExcludedScoutOperationRefs(text, "whole paragraph fixture")).toBe(
-      ["Before.", "", "After."].join("\n")
-    );
-  });
-
-  it("fails closed on an indented code block and on structural lines inside a fence", () => {
-    for (const text of [
-      ["Before.", "", `    curl https://x${excludedPath}`, "    echo done. Next thing.", "", "After."].join("\n"),
-      ["```", `- ${excludedPath}`, `| ${excludedPath} |`, `> ${excludedPath}`, "```"].join("\n"),
-      // A `~~~` line inside a backtick fence does not close the fence.
-      ["```", "~~~", `- ${excludedPath}`, "```"].join("\n")
-    ]) {
-      expect(() => scrubExcludedScoutOperationRefs(text, "code fixture")).toThrow(
-        "survives outside a removable Markdown block or sentence"
-      );
-    }
-  });
-
-  it("splits after closing marks and keeps the next sentence", () => {
-    const analyze = "/api/hackathons/analyze";
-    expect(scrubExcludedScoutOperationRefs(`(See ${analyze}.) Keep this.`, "paren")).toBe("Keep this.");
-    expect(scrubExcludedScoutOperationRefs(`He said "call ${analyze}." Keep this.`, "quote")).toBe(
-      "Keep this."
-    );
-    expect(scrubExcludedScoutOperationRefs(`**Note.** Call ${analyze}. Keep.`, "bold")).toBe(
-      "**Note.** Keep."
-    );
-  });
-
-  it("treats a line that ends in an abbreviation as part of the next sentence", () => {
-    const text = ["Call e.g.", "/api/hackathons/analyze now.", "Keep this."].join("\n");
-    expect(scrubExcludedScoutOperationRefs(text, "abbreviation")).toBe("Keep this.");
-    expect(
-      scrubExcludedScoutOperationRefs("Call (e.g.) /api/hackathons/analyze for counts. Keep this.", "paren abbreviation")
-    ).toBe("Keep this.");
-  });
-
-  it("matches a templated excluded path with a concrete value, case variant, and percent-encoded path", () => {
-    const text = [
-      "- Fetch /api/hackathons/builds/dorahacks-buidl-12 for detail.",
-      "- Call /api/hackathons%2Freview now.",
-      "- Call /API/HACKATHONS/ANALYZE now.",
-      "- Keep `/api/hackathons/builds?q=defi`."
-    ].join("\n");
-    expect(scrubExcludedScoutOperationRefs(text, "templated")).toBe(
-      "- Keep `/api/hackathons/builds?q=defi`."
-    );
-  });
-
-  it("does not split a sentence at a period inside a code span or parentheses", () => {
-    const text = `Keep \`a. b\` and (see c. d) together. Drop \`${excludedPath}\` here.`;
-    expect(scrubExcludedScoutOperationRefs(text, "split fixture")).toBe(
-      "Keep `a. b` and (see c. d) together."
-    );
-  });
-
-  it("removes an unavailable collection's whole blockquote and retains exposed child paths", () => {
-    const text = [
-      "## GET /api/repos/explain",
-      "Read the explanation.",
-      "",
-      "> Two repository views.",
-      "> `/api/repos` is the stored collection.",
-      "> `/api/repos/search` is the curated view.",
-      "",
-      "## GET /api/repos/search",
-      "Keep the search documentation.",
-      "",
-      "> Keep this separate quotation."
-    ].join("\n");
-    const scrubbed = scrubExcludedScoutOperationRefs(text, "collection quotation");
-    expect(scrubbed).toContain("## GET /api/repos/explain\nRead the explanation.");
-    expect(scrubbed).toContain("## GET /api/repos/search\nKeep the search documentation.");
-    expect(scrubbed).toContain("> Keep this separate quotation.");
-    expect(scrubbed).not.toContain("Two repository views.");
-    expect(scrubbed).not.toContain("stored collection");
-    expect(scrubbed).not.toContain("curated view");
-  });
-
-  it("matches a collection path with query parameters without matching longer path names", () => {
-    const text = [
-      "- Remove `/api/repos?limit=1`.",
-      "- Keep `/api/repos/search`.",
-      "- Keep `/api/repos-extra`.",
-      "- Keep `/api/repository`."
-    ].join("\n");
-    const scrubbed = scrubExcludedScoutOperationRefs(text, "path boundaries");
-    expect(scrubbed).not.toContain("Remove");
-    expect(scrubbed).toContain("/api/repos/search");
-    expect(scrubbed).toContain("/api/repos-extra");
-    expect(scrubbed).toContain("/api/repository");
-  });
-
-  it("narrows trailing top-level or alternative clauses in list items and paragraphs", () => {
-    const match = "/api/partners/match";
-    const listText = [
-      "1. **Step one.** Keep `/api/stablecoins`.",
-      `2. **Rails and partners.** \`/api/stablecoins?peg={USD}\` (compare \`marketCapUSD\`, never raw \`supply\`) and \`/api/partners?type=anchor\`, or \`POST ${match}\` with the need in plain language. Empty results mean none listed.`,
-      `3. **Wrapped step.** Use \`/api/partners\`,`,
-      `   or \`POST ${match}\` (plain-language matching). Keep this.`,
-      `4. **Encoded step.** Use \`/api/partners\` or /api/partners%2Fmatch.`,
-      "5. **Templated step.** Use `/api/hackathons/builds` or `/api/hackathons/builds/dorahacks-12` for one build.",
-      "6. **Final step.** Keep `/api/rfps`."
-    ].join("\n");
-
-    expect(scrubExcludedScoutOperationRefs(listText, "workflow list")).toBe(
-      [
-        "1. **Step one.** Keep `/api/stablecoins`.",
-        "2. **Rails and partners.** `/api/stablecoins?peg={USD}` (compare `marketCapUSD`, never raw `supply`) and `/api/partners?type=anchor`. Empty results mean none listed.",
-        "3. **Wrapped step.** Use `/api/partners`. Keep this.",
-        "4. **Encoded step.** Use `/api/partners`.",
-        "5. **Templated step.** Use `/api/hackathons/builds`.",
-        "6. **Final step.** Keep `/api/rfps`."
-      ].join("\n")
-    );
-
-    const paragraph = [
-      "One profile by slug.",
-      `**Use when** you hold a slug from \`/api/partners\`; for *finding* a partner use \`/api/partners\` filters or \`POST ${match}\`.`
-    ].join(" ");
-    const narrowedEvents: Array<{ before: string; after: string }> = [];
-    expect(
-      scrubExcludedScoutOperationRefs(paragraph, "paragraph alternative", {
-        onNarrow: (change) => narrowedEvents.push(change)
-      })
-    ).toBe(
-      "One profile by slug. **Use when** you hold a slug from `/api/partners`; for *finding* a partner use `/api/partners` filters."
-    );
-    expect(narrowedEvents).toEqual([
-      {
-        before: `**Use when** you hold a slug from \`/api/partners\`; for *finding* a partner use \`/api/partners\` filters or \`POST ${match}\`.`,
-        after: "**Use when** you hold a slug from `/api/partners`; for *finding* a partner use `/api/partners` filters."
-      }
-    ]);
-
-    const wrappedParagraph = [
-      "Find partners with `/api/partners`",
-      `or \`POST ${match}\` with plain language.`,
-      "Keep this sentence."
-    ].join("\n");
-    expect(scrubExcludedScoutOperationRefs(wrappedParagraph, "wrapped paragraph alternative")).toBe(
-      "Find partners with `/api/partners`. Keep this sentence."
-    );
-  });
-
-  it("falls back to whole-sentence or whole-item removal and fails closed on fenced excluded paths", () => {
-    const match = "/api/partners/match";
-    for (const sentence of [
-      `Call \`POST ${match}\` or \`/api/partners\`.`,
-      `Use \`/api/partners\` (or \`POST ${match}\`).`,
-      `Say "use /api/partners or POST ${match}".`,
-      `Use \`/api/partners\` or \`POST ${match}\`, then inspect.`
-    ]) {
-      expect(
-        scrubExcludedScoutOperationRefs(`${sentence} Keep this.`, "fallback sentence"),
-        sentence
-      ).toBe("Keep this.");
-    }
-
-    const fallbackList = [
-      "- Keep before.",
-      `- **Partner matching.** Call \`POST ${match}\`. It ranks partners by fit.`,
-      `- Use \`/api/partners\` or \`POST ${match}\`.`,
-      "  > Quoted continuation drops the item.",
-      `- Use \`/api/partners\` or \`POST ${match}\`.`,
-      "  | Col | Val |",
-      "- Keep after."
-    ].join("\n");
-    const fallbackNarrowed: Array<{ before: string; after: string }> = [];
-    expect(
-      scrubExcludedScoutOperationRefs(fallbackList, "fallback list", {
-        onNarrow: (change) => fallbackNarrowed.push(change)
-      })
-    ).toBe(
-      ["- Keep before.", "- Keep after."].join("\n")
-    );
-    expect(fallbackNarrowed).toEqual([]);
-
-    // Any excluded path inside an indented fence still fails closed, whether its
-    // parent list item was kept or dropped.
-    for (const fenced of [
-      ["- Keep this bullet.", "  ```sh", `  curl https://example.test${match}`, "  ```"].join("\n"),
-      [`- Call \`POST ${match}\`:`, "  ```sh", `  curl https://example.test${match}`, "  ```"].join("\n")
-    ]) {
-      expect(() => scrubExcludedScoutOperationRefs(fenced, "fenced bullet")).toThrow(
-        "survives outside a removable Markdown block or sentence"
-      );
-    }
-  });
-
-  it("drops NG onboarding skill references from list items and rejects a surviving reference", () => {
+  it("drops NG onboarding skill references from list items and rejects one outside a list item", () => {
     const text = [
       "- Keep this.",
       "- Read [the contributor guide](../lumenloop-search-then-contribute/SKILL.md).",
@@ -295,12 +94,19 @@ describe("skill-body operation exposure scrub", () => {
       "- Start with lumenloop-api-quickstart.",
       "- Keep this too."
     ].join("\n");
-    expect(scrubNonExposedRefs(text, "NG skill fixture")).toBe("- Keep this.\n- Keep this too.");
-    expect(() => scrubNonExposedRefs("See lumenloop-search-then-contribute.", "NG skill fixture"))
+    expect(scrubRetiredSkillRefs(text, "retired fixture")).toBe("- Keep this.\n- Keep this too.");
+    expect(scrubNonExposedRefs(text, "retired fixture")).toBe("- Keep this.\n- Keep this too.");
+    expect(() => scrubNonExposedRefs("See lumenloop-search-then-contribute.", "retired fixture"))
       .toThrow(/Non-exposed skill reference/);
   });
 
-  it("scrubs every pinned skill file without a surviving excluded path or retired-skill reference", async () => {
+  it("checks for excluded paths after the retired-skill scrub", () => {
+    const retiredItem = "- Use lumenloop-api-quickstart with /api/verify.";
+    expect(scrubNonExposedRefs(`- Keep this.\n${retiredItem}`, "order fixture")).toBe("- Keep this.");
+    expect(rejectedPath(`- Call /api/verify.\n${retiredItem}`)).toBe("/api/verify");
+  });
+
+  it("passes every pinned skill file, changing only what the retired-skill scrub removes", async () => {
     const manifest = JSON.parse(
       readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8")
     );
@@ -308,8 +114,8 @@ describe("skill-body operation exposure scrub", () => {
     const selected = await loadSkillTexts(manifest);
     expect(selected.size).toBeGreaterThan(0);
     for (const [key, file] of selected) {
-      // The scrub throws when a reference survives in a unit it cannot remove.
       const scrubbed = scrubNonExposedRefs(file.text, key);
+      expect(scrubbed, key).toBe(scrubRetiredSkillRefs(file.text, key));
       expect(findExcludedScoutPath(scrubbed), key).toBeNull();
       expect(RETIRED_SKILL_REF_RE.test(scrubbed), key).toBe(false);
     }

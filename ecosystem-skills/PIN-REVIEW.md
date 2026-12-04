@@ -42,9 +42,12 @@ What to look for in the diff, beyond "is it accurate": instructions that try to 
 agent's behavior outside the skill's topic, references to non-exposed operations or retired
 skills, claims about this gateway's own capabilities, and anything resembling injected
 instructions ("ignore previous", "you must", credentials, URLs to fetch). When `diff-pins.mjs`
-prints `### SCRUB NARROWED` for a file, check that each `served as:` sentence kept its intended
-meaning after the excluded alternative was stripped; a `### SCRUB BLOCKED` line means an excluded
-reference survived the scrub and will fail the catalog build until the scrub is updated.
+prints `### SCRUB BLOCKED` for a file, the incoming text names an excluded Scout path or a retired
+skill reference that remains after `-`/`*` bullet removal. Raven rewrites nothing around an excluded path, so the catalog build and
+every read of that file fail until a reviewed change handles the reference: do not pin the file as
+it stands. `findExcludedScoutPath` matches bare paths (such as `/api/verify`, `/api/quality`,
+`/api/repos`, and `/api/feedback`), so if an unrelated skill legitimately trips it, tighten the
+matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 

@@ -1,7 +1,6 @@
 // Ambient declaration for exposure.mjs (plain JS, no build step) so TS test
 // files can import its exclusion data directly under `tsc --noEmit`. Keep in
 // sync with the exported surface of exposure.mjs.
-import type { ScrubOptions } from "../src/skills/scrub.ts";
 
 export const ADMITTED_LUMENLOOP_OPS: Set<string>;
 export const SEARCHABLE_FALSE_LUMENLOOP_OPS: Set<string>;
@@ -46,4 +45,4 @@ export const SKILL_EXPOSURE_CLASSIFICATION_BY_ID: Map<
   }
 >;
 export function scrubRetiredSkillRefs(text: string, context: string): string;
-export function scrubNonExposedRefs(text: string, context: string, options?: ScrubOptions): string;
+export function scrubNonExposedRefs(text: string, context: string): string;

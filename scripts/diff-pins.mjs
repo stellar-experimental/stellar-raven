@@ -62,31 +62,12 @@ function unified(a, b, label) {
   return lines;
 }
 
-/** Surface any new or changed sentence narrowed by the exposure scrub so the reviewer reads the served wording. */
-function reportScrubNarrowings(newText, key, oldText = null) {
-  const narrowed = [];
+/** Report an incoming file the exposure filter rejects, so the reviewer sees it beside the diff. */
+function reportScrubBlocked(text, key) {
   try {
-    scrubNonExposedRefs(newText, key, { onNarrow: (change) => narrowed.push(change) });
+    scrubNonExposedRefs(text, key);
   } catch (e) {
     console.log(`### SCRUB BLOCKED ${key}: ${e.message}`);
-    return;
-  }
-  const previous = new Set();
-  if (oldText !== null) {
-    try {
-      scrubNonExposedRefs(oldText, key, {
-        onNarrow: ({ before, after }) => previous.add(`${before}\0${after}`)
-      });
-    } catch {
-      // Old pin failed to scrub; treat every narrowing in the incoming text as new.
-    }
-  }
-  const fresh = narrowed.filter(({ before, after }) => !previous.has(`${before}\0${after}`));
-  if (fresh.length === 0) return;
-  console.log(`### SCRUB NARROWED ${fresh.length} sentence(s) in ${key} (review the served wording):`);
-  for (const { before, after } of fresh) {
-    console.log(`  narrowed from: ${before}`);
-    console.log(`  served as:     ${after}`);
   }
 }
 
@@ -103,7 +84,7 @@ for (const [key, next] of after) {
     for (const line of unified("", newText, key)) {
       console.log(line);
     }
-    reportScrubNarrowings(newText, key);
+    reportScrubBlocked(newText, key);
     continue;
   }
   // New bytes are required; old bytes are best-effort so a GC'd upstream pin can still be replaced.
@@ -117,13 +98,13 @@ for (const [key, next] of after) {
     console.log(`### OLD SIDE UNAVAILABLE (${e.message})`);
     console.log("### Showing the incoming file in full — review it as if new.");
     for (const line of unified("", newText, key)) console.log(line);
-    reportScrubNarrowings(newText, key);
+    reportScrubBlocked(newText, key);
     continue;
   }
   console.log(`\n### CHANGED ${key}`);
   console.log(`### ${prev.file.sha.slice(0, 12)} -> ${next.file.sha.slice(0, 12)}`);
   for (const line of unified(oldText, newText, key)) console.log(line);
-  reportScrubNarrowings(newText, key, oldText);
+  reportScrubBlocked(newText, key);
 }
 for (const key of before.keys()) {
   if (!after.has(key)) {
