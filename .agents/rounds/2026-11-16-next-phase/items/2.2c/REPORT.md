@@ -4,7 +4,7 @@
 - **Lead:** Claude Opus 5.5 (`claude-opus-5-5`), Mac lane `m1`, started by the orchestrator in
   worktree `/private/tmp/raven-worktrees/m1-2.2c`, branch `np/2.2c-scf-current-round-mac`. It ran
   under PRESTAGE.md with the Mac overrides: no subagents, no children, no timer, USD 0 API.
-- **PR:** see the round ledger row (opened from this branch; the lead session `t4b6` merges).
+- **PR:** [#610](https://github.com/stellar-experimental/stellar-raven/pull/610), left open; the lead session `t4b6` squash-merges once CI is green.
 - **Id edited:** `q-scf-current-round`: only `truth.reverifyBy`, from 2026-12-04 to 2026-12-11.
 - **Exposure:** 0.
 
