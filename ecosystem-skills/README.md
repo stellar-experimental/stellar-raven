@@ -110,7 +110,7 @@ Adding a source is an exposure decision, not a re-pin, and it reverses the stand
 - Public repo with a `LICENSE` or `NOTICE` file.
 - Stellar-specific and non-duplicative of an exposed skill (`research/skill-exposure-inventory.json`).
 - Reference content for the reader's own environment; serving it gives the sandbox no network access or authority. Record any residual credential/supply-chain prompt as accepted risk in `PIN-REVIEW.md`.
-- Every selected body read by a reviewer: no instruction override, literal credential, or reference to a non-exposed operation or retired skill that `src/skills/scrub.ts` does not remove.
+- Every selected body read by a reviewer: no instruction override or literal credential, and no reference that `src/skills/scrub.ts` rejects (an excluded Scout path, or a retired skill outside a list item).
 
 **Steps** (pin, catalog, fingerprint, and QA activation land in one PR):
 
