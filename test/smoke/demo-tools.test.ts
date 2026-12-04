@@ -12,10 +12,9 @@ type ToolWithExecute = {
   execute: (args: Record<string, unknown>) => Promise<unknown>;
 };
 
-it("gives the Playground the complete description with the contradictory clause removed", () => {
+it("gives the Playground the published execute description", () => {
   const built = buildDemoTools({ env: env as unknown as Env, emit: () => {} });
   expect(built.tools.execute).toMatchObject({ description: EXECUTE_DESCRIPTION });
-  expect(EXECUTE_DESCRIPTION).not.toContain("purely factual questions use docs first");
 });
 
 it("tells the Playground model its own search default, not the public one", () => {
@@ -206,6 +205,7 @@ describe("demo tools at the worker boundary", () => {
         "lumenloop.search_content_semantic"
       );
 
+      expect(result.recovery.length).toBeGreaterThan(0);
       const event = logSpy.mock.calls
         .map(([line]) => {
           try {
@@ -214,10 +214,10 @@ describe("demo tools at the worker boundary", () => {
             return null;
           }
         })
-        .find((entry) => entry?.evt === "demo-search" && entry.recovery === 2);
+        .find((entry) => entry?.evt === "demo-search" && entry.recovery === result.recovery.length);
       expect(event).toMatchObject({
-        recovery: 2,
-        recoveryTop: ["lumenloop.search_content_semantic", "scout.searchResearch"]
+        recovery: result.recovery.length,
+        recoveryTop: result.recovery.slice(0, 3).map((c) => c.id)
       });
       expect(event).not.toHaveProperty("query");
     } finally {
@@ -570,6 +570,9 @@ describe("demo tools at the worker boundary", () => {
         return {
           searchOk: search.ok,
           described: described.id,
+          describedOk: described.ok,
+          hasOutputSchema: !!described.outputSchema,
+          describedUsage: described.usage,
           catalogEntries: catalog.entries.length,
           specTitle: spec.info.title
         };
@@ -578,6 +581,9 @@ describe("demo tools at the worker boundary", () => {
 
     expect(result).toContain('"searchOk":true');
     expect(result).toContain('"described":"scout.searchProjects"');
+    expect(result).toContain('"describedOk":true');
+    expect(result).toContain('"hasOutputSchema":true');
+    expect(result).toContain("call it exactly as the signature");
     expect(result).toContain('"catalogEntries":');
     expect(result).toContain('"specTitle":');
     expect(result).toContain("--- host evidence summary ---");
@@ -671,21 +677,6 @@ describe("demo tools at the worker boundary", () => {
     expect(result.error).toContain("Promise.all({ ... })");
     expect(result.error).toContain("requires an array/iterable");
     expect(budgetReport()).toMatchObject({ executeCalls: 0, executeFailures: 0, executeRefusals: 1 });
-  });
-
-  it("allows exact-id codemode.describe in demo execute", async () => {
-    const { execute, budgetReport } = makeTools();
-    const result = (await execute.execute({
-      code: `async () => {
-        const d = await codemode.describe("scout.searchProjects");
-        return { ok: d.ok, id: d.id, hasOutputSchema: !!d.outputSchema, usage: d.usage };
-      }`
-    })) as string;
-
-    expect(result).toContain("scout.searchProjects");
-    expect(result).toContain("hasOutputSchema");
-    expect(result).toContain("call it exactly as the signature");
-    expect(budgetReport()).toMatchObject({ executeCalls: 1 });
   });
 
   it("shares candidate guidance with MCP but suppresses it for build-stage prior art", async () => {

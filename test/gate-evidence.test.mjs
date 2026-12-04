@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { GATE_EVIDENCE_INPUTS, REBASELINE_POINTER, gateEvidenceFailures } from "../eval/lib/gate-evidence.mjs";
+import { GATE_EVIDENCE_INPUTS, gateEvidenceFailures } from "../eval/lib/gate-evidence.mjs";
 
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 const dir = mkdtempSync(join(tmpdir(), "gate-evidence-"));
@@ -33,10 +33,13 @@ describe("gateEvidenceFailures", () => {
     const wrong = "eval/holdout-cases.json";
     const { repo, gateConfig } = fixture("mismatch", wrong);
     const failures = gateEvidenceFailures(gateConfig, { repo, manifestPath: join(repo, "catalog/manifest.json") });
-    expect(failures).toEqual([
-      `${wrong} SHA-256 ${sha(`content of ${wrong}`).slice(0, 12)} does not match the committed ${sha("stale").slice(0, 12)} in eval/gates.json — ${REBASELINE_POINTER}`,
-    ]);
-    expect(failures.join("\n")).not.toMatch(/[│┌]/);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain(wrong);
+    expect(failures[0]).toContain(sha(`content of ${wrong}`).slice(0, 12));
+    expect(failures[0]).toContain(sha("stale").slice(0, 12));
+    expect(failures[0]).toContain("npm run eval:routing -- --gate >");
+    expect(failures[0]).toContain("eval/gates.json");
+    expect(failures[0]).not.toMatch(/[│┌]/);
   });
 
   it("keeps the variant-manifest message and gives it no re-baseline pointer", () => {
@@ -45,7 +48,10 @@ describe("gateEvidenceFailures", () => {
     writeFileSync(variant, "a different manifest");
     const failures = gateEvidenceFailures(gateConfig, { repo, manifestPath: variant });
     expect(failures).toHaveLength(1);
-    expect(failures[0]).toMatch(/selected manifest .*variant-manifest\.json SHA-256 does not match the committed catalog\/manifest\.json gate evidence — a variant manifest cannot pass --gate$/);
+    expect(failures[0]).toContain("variant-manifest.json");
+    expect(failures[0]).toContain("catalog/manifest.json");
+    expect(failures[0]).toContain("--gate");
     expect(failures[0]).not.toContain("re-baseline");
+    expect(failures[0]).not.toContain("eval/gates.json");
   });
 });

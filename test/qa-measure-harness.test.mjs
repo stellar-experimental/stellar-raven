@@ -296,10 +296,6 @@ describe("QA denominator-scaled panel limit", () => {
     });
   });
 
-  it("preserves the 10-panel default for a 30-case denominator", () => {
-    expect(resolvePanelCaseLimit(30)).toMatchObject({ maxPanelCases: 10 });
-  });
-
   it("raises the default to 34 for a 100-case denominator", () => {
     expect(resolvePanelCaseLimit(100)).toMatchObject({ maxPanelCases: 34 });
   });

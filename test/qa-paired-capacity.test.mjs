@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { REMOTE_IDENTITY_VECTOR_SCHEMA } from "../eval/qa/remote-identity-guard.mjs";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   PAIRED_CAPACITY_CONTRACT,
   PAIRED_CAPACITY_SCHEMA,
@@ -9,28 +8,6 @@ import {
   summarizeLatency,
   summarizeTelemetry
 } from "../eval/qa/check-paired-capacity.mjs";
-
-function vector() {
-  return {
-    schema: REMOTE_IDENTITY_VECTOR_SCHEMA,
-    services: {
-      scout: {
-        openapiVersion: "1.9.30",
-        canonicalOpenapiSha256: "1".repeat(64)
-      },
-      lumenloop: {
-        advertisedContractIdentity: "openapi-1.0.0",
-        canonicalInventorySha256: "2".repeat(64)
-      },
-      stellarDocs: {
-        llmsTxtSha256: "3".repeat(64),
-        llmsTxtBytes: 55_668,
-        llmsFullTxtSha256: "4".repeat(64),
-        llmsFullTxtBytes: 5_810_884
-      }
-    }
-  };
-}
 
 // Serves the public sources that the committed probe reads.
 function upstreamResponse(url) {
@@ -135,34 +112,38 @@ describe("paired capacity check", () => {
     expect(report.agents.map((agent) => agent.status)).toEqual(["success", "success"]);
   });
 
-  it.each([
-    ["request count", (report) => { report.observed.requests = 11; }, /requests must equal 12/],
-    ["response count", (report) => { report.observed.responses = 11; }, /responses must equal 12/],
-    ["successful response count", (report) => { report.observed.successfulResponses = 11; }, /successfulResponses must equal 12/],
-    ["service response count", (report) => { report.observed.responsesByService.scout = 1; }, /service response counts mismatch/],
-    ["agent result count", (report) => { report.agents.pop(); }, /agent result count mismatch/],
-    ["HTTP errors", (report) => { report.observed.httpErrors = 1; }, /httpErrors must equal 0/],
-    ["transport errors", (report) => { report.observed.transportErrors = 1; }, /transportErrors must equal 0/],
-    ["retries", (report) => { report.observed.retries = 1; }, /retries must equal 0/],
-    ["Retry-After", (report) => { report.observed.retryAfterObserved = 1; }, /retryAfterObserved must equal 0/],
-    ["vector mismatch", (report) => { report.observed.vectorsMatch = false; }, /capture vectors differ/],
-    ["no request concurrency", (report) => { report.observed.maximumActiveFetches = 1; }, /real request concurrency/],
-    ["no capture overlap", (report) => { report.observed.captureWindowsOverlap = false; }, /capture windows did not overlap/],
-    ["slow duration", (report) => { report.durationMs = 120_001; }, /duration exceeds/],
-    ["slow capture", (report) => { report.observed.captureLatency.maxMs = 120_001; }, /capture latency exceeds/]
-  ])("rejects a capacity report with %s", async (_label, mutate, expected) => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
-    const probe = async ({ fetchImpl }) => {
-      await Promise.all([
-        fetchImpl("https://stellarlight.xyz/api/openapi.json"),
-        ...Array.from({ length: 3 }, () => fetchImpl("https://api.lumenloop.com/v1/tools")),
-        fetchImpl("https://developers.stellar.org/llms.txt"),
-        fetchImpl("https://developers.stellar.org/llms-full.txt")
-      ]);
-      return vector();
-    };
-    const report = await runPairedCapacityCheck({ probe });
-    mutate(report);
-    expect(capacityRejectionReasons(report)).toEqual(expect.arrayContaining([expect.stringMatching(expected)]));
+  describe("capacityRejectionReasons", () => {
+    let baseReport;
+
+    beforeAll(async () => {
+      vi.stubGlobal("fetch", vi.fn(async (url) => upstreamFetch(url)));
+      try {
+        baseReport = await runPairedCapacityCheck();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      expect(baseReport.rejectionReasons).toEqual([]);
+    });
+
+    it.each([
+      ["request count", (report) => { report.observed.requests = 11; }, /requests must equal 12/],
+      ["response count", (report) => { report.observed.responses = 11; }, /responses must equal 12/],
+      ["successful response count", (report) => { report.observed.successfulResponses = 11; }, /successfulResponses must equal 12/],
+      ["service response count", (report) => { report.observed.responsesByService.scout = 1; }, /service response counts mismatch/],
+      ["agent result count", (report) => { report.agents.pop(); }, /agent result count mismatch/],
+      ["HTTP errors", (report) => { report.observed.httpErrors = 1; }, /httpErrors must equal 0/],
+      ["transport errors", (report) => { report.observed.transportErrors = 1; }, /transportErrors must equal 0/],
+      ["retries", (report) => { report.observed.retries = 1; }, /retries must equal 0/],
+      ["Retry-After", (report) => { report.observed.retryAfterObserved = 1; }, /retryAfterObserved must equal 0/],
+      ["vector mismatch", (report) => { report.observed.vectorsMatch = false; }, /capture vectors differ/],
+      ["no request concurrency", (report) => { report.observed.maximumActiveFetches = 1; }, /real request concurrency/],
+      ["no capture overlap", (report) => { report.observed.captureWindowsOverlap = false; }, /capture windows did not overlap/],
+      ["slow duration", (report) => { report.durationMs = 120_001; }, /duration exceeds/],
+      ["slow capture", (report) => { report.observed.captureLatency.maxMs = 120_001; }, /capture latency exceeds/]
+    ])("rejects a capacity report with %s", (_label, mutate, expected) => {
+      const report = structuredClone(baseReport);
+      mutate(report);
+      expect(capacityRejectionReasons(report)).toEqual(expect.arrayContaining([expect.stringMatching(expected)]));
+    });
   });
 });

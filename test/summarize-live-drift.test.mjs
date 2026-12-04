@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { classifyDocsBackend, classifyOpenapiOperations, diffDocsTitles, readHeadJson, summarizeDocsAnchors } from "../scripts/summarize-live-drift.mjs";
 
@@ -91,6 +93,13 @@ describe("live drift Stellar Docs classification", () => {
 
 describe("live drift HEAD snapshot reads", () => {
   it("reads an inventory larger than the 1 MiB exec buffer default", () => {
+    const bytes = Number(
+      execFileSync("git", ["cat-file", "-s", "HEAD:inventory/stellar-light.json"], {
+        cwd: resolve(import.meta.dirname, ".."),
+        encoding: "utf8"
+      }).trim()
+    );
+    expect(bytes).toBeGreaterThan(1024 * 1024);
     const inv = readHeadJson("inventory/stellar-light.json");
     expect(inv?.openapi?.paths).toBeTruthy();
   });

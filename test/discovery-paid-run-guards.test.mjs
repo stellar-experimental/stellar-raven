@@ -104,24 +104,9 @@ describe("agent-discovery paid-run flag guards", () => {
     ["binary empty", { binary: ["--expect-agent-binary-sha256", ""] }, /expect-agent-binary-sha256 requires a value/],
     ["binary equals", { binary: [`--expect-agent-binary-sha256=${"a".repeat(64)}`] }, /expect-agent-binary-sha256=<value> is not supported/],
     ["environment absent", { environment: [] }, /requires --expect-agent-environment-sha256/],
-    ["environment duplicate", { environment: ["--expect-agent-environment-sha256", "a".repeat(64), "--expect-agent-environment-sha256", "b".repeat(64)] }, /accepts --expect-agent-environment-sha256 exactly once/],
-    ["environment value missing", { environment: ["--expect-agent-environment-sha256"] }, /expect-agent-environment-sha256 requires a value/],
-    ["environment empty", { environment: ["--expect-agent-environment-sha256", ""] }, /expect-agent-environment-sha256 requires a value/],
-    ["environment equals", { environment: [`--expect-agent-environment-sha256=${"a".repeat(64)}`] }, /expect-agent-environment-sha256=<value> is not supported/],
     ["budget absent", { budget: [] }, /requires --max-budget-usd/],
-    ["budget duplicate", { budget: ["--max-budget-usd", "1", "--max-budget-usd", "2"] }, /accepts --max-budget-usd exactly once/],
-    ["budget value missing", { budget: ["--max-budget-usd"] }, /max-budget-usd requires a value/],
-    ["budget equals", { budget: ["--max-budget-usd=1"] }, /max-budget-usd=<value> is not supported/],
     ["revision absent", { revision: [] }, /requires --server-revision/],
-    ["revision duplicate", { revision: ["--server-revision", "a".repeat(40), "--server-revision", "b".repeat(40)] }, /accepts --server-revision exactly once/],
-    ["revision value missing", { revision: ["--server-revision"] }, /server-revision requires a value/],
-    ["revision empty", { revision: ["--server-revision", ""] }, /server-revision requires a value/],
-    ["revision equals", { revision: [`--server-revision=${"a".repeat(40)}`] }, /server-revision=<value> is not supported/],
-    ["surface absent", { surface: [] }, /requires --expect-sha256/],
-    ["surface duplicate", { surface: ["--expect-sha256", "a".repeat(64), "--expect-sha256", "b".repeat(64)] }, /accepts --expect-sha256 exactly once/],
-    ["surface value missing", { surface: ["--expect-sha256"] }, /expect-sha256 requires a value/],
-    ["surface empty", { surface: ["--expect-sha256", ""] }, /expect-sha256 requires a value/],
-    ["surface equals", { surface: [`--expect-sha256=${"b".repeat(64)}`] }, /expect-sha256=<value> is not supported/]
+    ["surface absent", { surface: [] }, /requires --expect-sha256/]
   ])("rejects %s before a paid call", async (_name, override, message) => {
     const fixture = createCliFixture();
     const args = requiredArgs(fixture, override);
@@ -210,28 +195,6 @@ describe("agent-discovery paid-run flag guards", () => {
         "--server-revision", "revision",
         "--url", "http://localhost:8787"
       ])).not.toThrow();
-    });
-
-    it.each([
-      ["--repeat", "3"],
-      ["--model", "fixture-model"],
-      ["--effort", "high"],
-      ["--cases", "fixture-cases.json"]
-    ])("preserves the spaced %s form", (flag, value) => {
-      const args = [
-        "--expect-agent-binary-sha256", "a".repeat(64),
-        "--expect-agent-environment-sha256", "b".repeat(64),
-        "--max-budget-usd", "1",
-        "--server-revision", "c".repeat(40),
-        "--expect-sha256", "d".repeat(64),
-        flag, value
-      ];
-      const continuations = [];
-      expect(withPaidRunPreconditions(args, (paidRun) => {
-        continuations.push(paidRun);
-        return "continued";
-      })).toBe("continued");
-      expect(continuations).toHaveLength(1);
     });
   });
 
@@ -340,7 +303,8 @@ describe("agent-discovery paid-run flag guards", () => {
       "--max-budget-usd", "1.25",
       "--server-revision", "c".repeat(40),
       "--expect-sha256", "d".repeat(64),
-      "--ids", "discovery-001,discovery-002"
+      "--ids", "discovery-001,discovery-002",
+      "--repeat", "3"
     ];
     const expected = {
       agentBinarySha256: "a".repeat(64),

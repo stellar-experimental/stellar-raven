@@ -4,7 +4,6 @@ import { parseAgentResult } from "../eval/qa/agent-result.mjs";
 import {
   createModelPin,
   isAliasRequest,
-  resolvedModelFromStream,
   resolvedModelFromUsage
 } from "../eval/qa/model-identity.mjs";
 
@@ -110,10 +109,6 @@ describe("answering capture from the stream", () => {
     const run = parse([initLine(undefined), resultLine({})], "sonnet");
     expect(run.resolvedModel).toBeNull();
   });
-
-  it("keeps the schema string: an optional field no reader requires is not a shape move", () => {
-    expect(parse([initLine("claude-sonnet-5-5"), resultLine({})], "sonnet").schema).toBe("qa-agent-result-v4");
-  });
 });
 
 describe("pin after the first response", () => {
@@ -148,14 +143,6 @@ describe("pin after the first response", () => {
   it("resumes from a recorded ID", () => {
     const pin = createModelPin("claude-sonnet-5", { resolved: "claude-sonnet-5" });
     expect(pin.argument()).toBe("claude-sonnet-5");
-  });
-});
-
-describe("stream fixtures keep recording", () => {
-  it("resolves the recorded stream fixtures' init.model, which were run with an exact ID", () => {
-    expect(resolvedModelFromStream({ requested: "claude-sonnet-5", initModel: "claude-sonnet-5", modelUsage: undefined })).toBe(
-      "claude-sonnet-5"
-    );
   });
 });
 

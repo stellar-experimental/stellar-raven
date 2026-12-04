@@ -46,32 +46,58 @@ const successWithoutPayload: SkillReadResult = {
 };
 
 describe("skill transports", () => {
-  it("pin every readable entry to an immutable upstream url + blob sha in MANIFEST.json", async () => {
+  it("pin every readable entry to its exact upstream url + blob sha in MANIFEST.json", () => {
     const manifest = JSON.parse(
       readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8")
-    ) as { sources: { commit: string; skills: { files: { sha: string }[] }[] }[] };
-    const pinnedShas = new Set(
-      manifest.sources.flatMap((s) => s.skills.flatMap((sk) => sk.files.map((f) => f.sha)))
-    );
-    const commits = manifest.sources.map((s) => s.commit);
+    ) as {
+      sources: {
+        id: string;
+        owner: string;
+        repo: string;
+        path?: string;
+        commit: string;
+        skills: { name: string; files: { path: string; sha: string }[] }[];
+      }[];
+    };
+    const expectedByKey = new Map<string, { url: string; sha: string }>();
+    for (const src of manifest.sources) {
+      const basePath = (src.path ?? "").replace(/^\/+|\/+$/g, "");
+      for (const skill of src.skills) {
+        for (const file of skill.files) {
+          const upstreamPath = [basePath, skill.name, file.path].filter(Boolean).join("/");
+          expectedByKey.set(`${src.id}/${skill.name}/${file.path}`, {
+            url: `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.commit}/${upstreamPath}`,
+            sha: file.sha
+          });
+        }
+      }
+    }
 
+    const skillEntries = catalog.entries.filter((e) => e.service === "skills");
+    const seen = new Set<string>();
     let checked = 0;
-    for (const e of catalog.entries) {
-      if (e.service !== "skills") continue;
+    for (const e of skillEntries) {
+      const [baseId, fragment] = e.id.split("#");
+      const parts = baseId!.split(".");
+      expect(parts[0], e.id).toBe("skills");
+      const sourceId = parts[1]!;
+      const skillName = parts.slice(2).join(".");
+      const filePath = fragment?.startsWith("file:") ? fragment.slice("file:".length) : "SKILL.md";
+      const key = `${sourceId}/${skillName}/${filePath}`;
+      const expected = expectedByKey.get(key);
+      expect(expected, `missing MANIFEST.json entry for ${e.id} (${key})`).toBeDefined();
+
       const t = e.transport as { type?: string; url?: unknown; sha?: unknown; path?: unknown };
       expect(t?.type, e.id).toBe("file");
-      expect(typeof t.url, e.id).toBe("string");
-      expect(typeof t.sha, e.id).toBe("string");
-      // No local path survives: the body is not in this repo.
       expect(t.path, e.id).toBeUndefined();
-      const url = t.url as string;
-      expect(url.startsWith("https://raw.githubusercontent.com/"), e.id).toBe(true);
-      // Commit-pinned, never a branch — upstream edits cannot change what is served.
-      expect(commits.some((c) => url.includes(`/${c}/`)), `${e.id} is not commit-pinned`).toBe(true);
-      expect(pinnedShas.has(t.sha as string), `${e.id} sha is not in MANIFEST.json`).toBe(true);
+      expect(t.url, e.id).toBe(expected!.url);
+      expect(t.sha, e.id).toBe(expected!.sha);
+      seen.add(key);
       checked += 1;
     }
-    expect(checked).toBe(95);
+    expect(checked).toBeGreaterThan(0);
+    expect(checked).toBe(skillEntries.length);
+    expect([...seen].sort()).toEqual([...expectedByKey.keys()].sort());
   });
 });
 

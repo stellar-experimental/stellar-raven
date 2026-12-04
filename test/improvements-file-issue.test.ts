@@ -67,17 +67,7 @@ Use the upstreamTitle, never the bare finding id.
 
 // Spawns git + the filer per case; 30s avoids parallel-load timeouts while still catching hangs.
 describe("improvements issue filing template", { timeout: 30_000 }, () => {
-  test.concurrent("uses an explicit reader-first upstream title for an unreported finding", async () => {
-    const result = await withFixtureFinding((finding) =>
-      runFiler(["--file", finding, "--repo", "stellar/stellar-docs", "--dry-run"]),
-    );
-
-    expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toMatch(/^# Correct multi-entry ExtendFootprintTTLOp guidance$/m);
-    expect(result.stdout).not.toMatch(/^# sd-998:/m);
-  });
-
-  test.concurrent("opens with a visible automation disclaimer and durable marker", async () => {
+  test.concurrent("renders a reader-first title and visible automation notice with marker", async () => {
     const result = await withFixtureFinding((finding) =>
       runFiler(["--file", finding, "--repo", "stellar/stellar-docs", "--dry-run"]),
     );
@@ -85,12 +75,11 @@ describe("improvements issue filing template", { timeout: 30_000 }, () => {
     expect(result.status, result.stderr).toBe(0);
     const output = result.stdout;
     const marker = "<!-- generated-by-stellar-raven -->";
-    const notice =
-      "[Stellar Raven](https://github.com/stellar-experimental/stellar-raven) filed this issue from its automated evaluation pipeline. The issue includes evidence and a public source record. Please verify the live surface before you act.";
-    expect(output).toContain(`> **Automated notice:** ${notice}`);
+    expect(output).toMatch(/^# Correct multi-entry ExtendFootprintTTLOp guidance$/m);
+    expect(output).not.toMatch(/^# sd-998:/m);
     // The disclosure is the first thing in the body, above every substantive section.
     expect(output).toMatch(
-      new RegExp(`^# [^\\n]+\\n\\n${marker}\\n\\n> \\[!NOTE\\]\\n> \\*\\*Automated notice:\\*\\* `),
+      /^# [^\n]+\n\n<!-- generated-by-stellar-raven -->\n\n> \[!NOTE\]\n> \*\*Automated notice:\*\* [^\n]*https:\/\/github\.com\/stellar-experimental\/stellar-raven/,
     );
     expect(output.indexOf(marker)).toBeLessThan(output.indexOf("## Finding"));
   });
@@ -419,8 +408,6 @@ Keep the main link and omit the immutable snapshot.
     expect(output).toMatch(new RegExp(`https://github\\.com/stellar-experimental/stellar-raven/blob/[0-9a-f]{40}/${finding}`));
     expect(output).toContain("## Resolution Handoff");
     expect(output).toContain("template=upstream-improvement-ready.yml");
-    expect(output).toContain("Raven verifies the live surface");
-    expect(output).toContain("Raven retires the active finding");
   });
   // path.relative walks up with `../` on out-of-tree paths, which would produce a broken blob URL.
   test.concurrent("refuses to file a finding that resolves outside the repository", async () => {

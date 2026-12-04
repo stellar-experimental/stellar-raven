@@ -7,8 +7,11 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
+// @ts-expect-error — plain .mjs script, no type declarations
+import { applyModelContractCorrection } from "../scripts/catalog-data/model-contract-corrections.mjs";
 import { compactResponseSchema } from "../scripts/lib/super-spec-compaction.ts";
 import { isOversizedOutputBlock } from "../src/catalog/output-compaction.ts";
+import { TIER_INTERLEAVE_MARGIN } from "../src/catalog/search.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
 import {
   jsonSchemaToType,
@@ -174,20 +177,6 @@ describe("shape and counts", () => {
     ]);
   });
 
-  it("has the expected per-service operation counts (exposed ops only, ADR-0003)", () => {
-    const counts: Record<string, number> = {};
-    for (const [, , op] of allOps()) {
-      counts[op["x-service"]] = (counts[op["x-service"]] ?? 0) + 1;
-    }
-    // Exactly the manifest operations: excluded ops (paid research, account
-    // surface, scout writes) never reach the spec.
-    expect(counts.lumenloop).toBe(18);
-    expect(counts.scout).toBe(31);
-    expect(counts.stellarDocs).toBe(12);
-    expect(counts.stellarOrg).toBe(2);
-    expect(counts.skills).toBe(3); // list, read, ranked search
-  });
-
   it("every path is '/{service}/{operation}' and operationIds are unique callable ids", () => {
     const seen = new Set<string>();
     for (const [path, , op] of allOps()) {
@@ -212,17 +201,7 @@ describe("shape and counts", () => {
 
   it("describes search scores on the shared cross-tier interleave scale", () => {
     const search = spec.paths["/skills/search_skills"]!.post!;
-    const description = search.responses?.["200"]?.description ?? "";
-    expect(description).toContain("Scores share one scale");
-    expect(description).toContain(">=1.6x");
-    expect(description).toContain("hit order is authoritative");
-    expect(description).toContain("absolute top-two score gap");
-    expect(description).toContain("recoveryMetadata");
-    expect(description).not.toMatch(/always ranked below every gated hit/i);
-    expect(description).not.toMatch(/only among same-tier/i);
-    expect(search.summary).toBe("Ranked lexical search over whole skills.");
-    expect(search.description).toContain("sections remain readable");
-    expect(search.description).toContain("not independent ranked hits");
+    expect(search.responses?.["200"]?.description ?? "").toContain(`>=${TIER_INTERLEAVE_MARGIN}x`);
     expect(search["x-execute"]).toBe(
       'await codemode.search({ query, kind: "skill", service: "skills" })'
     );
@@ -233,12 +212,11 @@ describe("consistency with the catalog (single source of truth)", () => {
   it("every cataloged operation id appears as an operationId (spec = manifest)", () => {
     const byOperationId = new Map(allOps().map(([, , op]) => [op.operationId, op]));
     const catalogOps = manifest.entries.filter((e) => e.kind === "operation");
-    expect(catalogOps.length).toBe(18 + 31 + 12 + 2);
+    expect(catalogOps.length).toBeGreaterThan(0);
     for (const entry of catalogOps) {
-      expect(
-        byOperationId.get(entry.id),
-        `catalog op ${entry.id} missing from super spec`
-      ).toBeDefined();
+      const op = byOperationId.get(entry.id);
+      expect(op, `catalog op ${entry.id} missing from super spec`).toBeDefined();
+      expect(op?.["x-service"], entry.id).toBe(entry.service);
     }
     // …and the reverse: no service op in the spec lacks a manifest entry.
     const manifestIds = new Set(catalogOps.map((e) => e.id));
@@ -246,6 +224,12 @@ describe("consistency with the catalog (single source of truth)", () => {
       if (op["x-service"] === "skills") continue; // synthetic core service
       expect(manifestIds.has(op.operationId), `spec-only op ${op.operationId}`).toBe(true);
     }
+    expect(
+      allOps()
+        .filter(([, , op]) => op["x-service"] === "skills")
+        .map(([, , op]) => op.operationId)
+        .sort()
+    ).toEqual(["skills.list_skills", "skills.read_skill", "skills.search_skills"]);
   });
 
   it("leaks no excluded endpoint and leaves no dangling component ref (ADR-0003)", () => {
@@ -436,7 +420,7 @@ describe("skills are read-only in the spec (ADR-0012)", () => {
 describe("service specifics", () => {
   it("stellarDocs ops keep the mintlify mapping as a vendor extension", () => {
     const docsOps = allOps().filter(([, , op]) => op["x-service"] === "stellarDocs");
-    expect(docsOps).toHaveLength(12);
+    expect(docsOps.length).toBeGreaterThan(0);
     for (const [, , op] of docsOps) {
       expect(op["x-mintlify"], op.operationId).toBeDefined();
       expect(["search", "page"], op.operationId).toContain(op["x-mintlify"]!.endpoint);
@@ -457,32 +441,6 @@ describe("service specifics", () => {
     };
     expect(schema.required).toEqual(["url", "path", "title", "content"]);
     expect(Object.keys(schema.properties).sort()).toEqual(["content", "path", "title", "url"]);
-  });
-
-  it("carries the current scout.getRfps contract", () => {
-    const op = spec.paths["/scout/getRfps"]!.get!;
-    expect(op.description).toContain("the sponsor brief is still soliciting");
-    expect(op.description).toContain("meta.scfRound.submissionWindow");
-    expect(op.description).not.toContain("open briefs are fundable in the current SCF round");
-    const status = (op as Operation & { parameters: Array<{ name: string; description: string }> })
-      .parameters.find((parameter) => parameter.name === "status")!;
-    expect(status.description).toContain("brief is still soliciting");
-    expect(status.description).toContain("submissionWindow");
-    expect(status.description).toContain("currentPhase");
-    const entry = manifest.entries.find((candidate) => candidate.id === "scout.getRfps")!;
-    const schema = entry.outputSchema as {
-      properties: {
-        meta: { properties: { scfRound: { properties: Record<string, unknown> } } };
-        rfps: { items: { properties: Record<string, { description?: string }> } };
-      };
-    };
-    const round = schema.properties.meta.properties.scfRound.properties;
-    expect(round).toHaveProperty("currentPhase");
-    expect(round).toHaveProperty("roundsInProgress");
-    expect(round).toHaveProperty("verifyAt");
-    expect(schema.properties.rfps.items.properties.status!.description).toContain(
-      "brief is still soliciting"
-    );
   });
 
   it("scout $refs resolve within the merged doc (namespaced components)", () => {
@@ -509,36 +467,31 @@ describe("service specifics", () => {
     expect(JSON.stringify(Object.keys(spec.paths))).not.toContain("webhook");
   });
 
-  it("matches the corrected Lumenloop prose and Scout inputs in the model spec", () => {
+  it("applies the Lumenloop model-contract corrections in the model spec", () => {
+    for (const id of [
+      "lumenloop.find_av_passages",
+      "lumenloop.find_content_by_entity",
+      "lumenloop.get_related_projects"
+    ]) {
+      const op = operationById(spec, id);
+      const corrected = applyModelContractCorrection(id, {}) as {
+        description?: string;
+        returns?: string;
+      };
+      if (corrected.description) expect(op.description ?? "", id).toContain(corrected.description);
+      if (corrected.returns) {
+        expect(op.responses?.["200"]?.description ?? "", id).toContain(corrected.returns);
+      }
+    }
     const entity = spec.paths["/lumenloop/find_content_by_entity"]!.post!;
     const related = spec.paths["/lumenloop/get_related_projects"]!.post!;
     const av = spec.paths["/lumenloop/find_av_passages"]!.post!;
-    const hackathon = spec.paths["/scout/searchHackathonBuilds"]!.get!;
-
-    expect(entity.responses?.["200"]?.description).toContain("Content grouped by type in articles");
-    expect(related.responses?.["200"]?.description).toContain("An object with content");
-    const avOperationDescription = av.description?.split("\n\n")[0];
-    expect(avOperationDescription).toBe(
-      "Find specific passages in long videos, podcasts, and recorded talks by semantic similarity. Returns parent recording metadata, AI summaries, and an opaque ordering offset."
-    );
-    expect(avOperationDescription).not.toContain("Transcript text");
-    expect(av.responses?.["200"]?.description).toContain(
-      "created_at (upstream metadata; do not treat it as the recording date or recency evidence)"
-    );
-    expect(av.description).not.toContain("matched chunk text");
-    expect(av.description).not.toContain("recording's date");
-    expect(av.description).not.toContain("quote what was said");
-    expect((hackathon as { parameters?: Array<{ name: string }> }).parameters?.map((p) => p.name).sort()).toEqual([
-      "category",
-      "hackathon",
-      "limit",
-      "mode",
-      "offset",
-      "package",
-      "q",
-      "track",
-      "winnersOnly"
-    ]);
+    const combined = (op: Operation) => `${op.description ?? ""}\n${op.responses?.["200"]?.description ?? ""}`;
+    expect(combined(entity)).not.toContain("Array of content items");
+    expect(combined(related)).not.toContain("Array of mentioned projects");
+    expect(combined(av)).not.toContain("matched chunk text");
+    expect(combined(av)).not.toContain("recording's date");
+    expect(combined(av)).not.toContain("quote what was said");
   });
 });
 

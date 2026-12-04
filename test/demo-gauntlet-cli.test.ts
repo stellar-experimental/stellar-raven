@@ -65,10 +65,6 @@ describe("demo model gauntlet CLI safety", () => {
     expect(existsSync(outDir)).toBe(false);
   });
 
-  it("rejects the removed --confirm-paid flag as unknown", () => {
-    expect(() => parseGauntletArgs(["--confirm-paid"])).toThrow("Unknown argument: --confirm-paid");
-  });
-
   it("rejects an invalid invocation before creating its requested output", async () => {
     const outDir = await scratchOutDir();
     const result = await runCli(["--models", "openai/test", "--prompts", "not-a-prompt", "--out-dir", outDir]);
@@ -79,7 +75,7 @@ describe("demo model gauntlet CLI safety", () => {
   });
 
   it("strictly rejects unknown flags and flags missing a value", () => {
-    expect(() => parseGauntletArgs(["--frobnicate"])).toThrow("Unknown argument: --frobnicate");
+    expect(() => parseGauntletArgs(["--confirm-paid"])).toThrow("Unknown argument: --confirm-paid");
     expect(() => parseGauntletArgs(["--models", "--prompts", "rpc-simulate"])).toThrow("--models requires a value.");
   });
 

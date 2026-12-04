@@ -1,5 +1,6 @@
 /** MCP tool registration and /docs page tests in Node via an in-memory MCP client. */
 import { describe, expect, it, beforeAll, vi } from "vitest";
+import { Window } from "happy-dom";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -218,15 +219,14 @@ describe("artifact owner resolution", () => {
 
 describe("public page metadata", () => {
   it("renders the shared navigation links on each public page", () => {
-    expect(landingPage()).toContain(
-      '<nav class="top-nav"><a class="btn btn-ghost" href="/docs">Docs</a>' +
-        '<a class="btn btn-ghost" href="/playground">Playground</a></nav>'
-    );
+    const navOf = (page: string) => page.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const landingNav = navOf(landingPage());
+    expect(landingNav).toContain('href="/docs"');
+    expect(landingNav).toContain('href="/playground"');
     for (const page of [termsPage(), docsPage()]) {
-      expect(page).toContain(
-        '<nav class="top-nav"><a class="btn btn-ghost" href="/">Home</a>' +
-          '<a class="btn btn-ghost" href="/playground">Playground</a></nav>'
-      );
+      const nav = navOf(page);
+      expect(nav).toContain('href="/"');
+      expect(nav).toContain('href="/playground"');
     }
   });
 
@@ -284,15 +284,6 @@ function assertDocsExposureClean(pageText: string): void {
 }
 
 describe("docs page truthfulness", () => {
-  it("describes the search contract: operations and whole skills, not sections", () => {
-    const page = docsPage();
-
-    expect(page).toContain("exposed operations and whole skills");
-    expect(page).toContain("availableSections");
-    expect(page).toMatch(/skill sections are not searchable/);
-    expect(page).toContain("codemode.artifact.read");
-  });
-
   it("keeps the search-to-execute trace example in sync with the current scorer", async () => {
     const { getCatalog } = await import("../src/catalog/load");
     const { searchCatalogPage } = await import("../src/catalog/search");
@@ -308,43 +299,7 @@ describe("docs page truthfulness", () => {
     }
   });
 
-  it("renders an execute block that composes the shortlisted operations", () => {
-    const html = docsPage();
-    const pres = [...html.matchAll(/<pre class="code" tabindex="0">([\s\S]*?)<\/pre>/g)].map(
-      (match) => match[1]!
-    );
-    expect(pres.length).toBe(2);
-    const script = pres[1]!.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
-    const called = [...script.matchAll(/([A-Za-z][\w]*)\.(\w+)\(/g)].map(
-      ([, service, op]) => `${service}.${op}`
-    );
-    expect(called.length).toBeGreaterThan(0);
-    for (const id of called) {
-      expect(DOC_TRACE_EXAMPLE.executeOperationIds).toContain(id);
-      expect(DOC_TRACE_EXAMPLE.hitIds).toContain(id);
-    }
-    for (const id of DOC_TRACE_EXAMPLE.executeOperationIds) {
-      expect(called).toContain(id);
-    }
-
-    const secondId = DOC_TRACE_EXAMPLE.executeOperationIds[1]!;
-    const secondCallStart = script.indexOf(`${secondId}(`);
-    expect(secondCallStart).toBeGreaterThan(-1);
-    const secondCallEnd = script.indexOf(");", secondCallStart);
-    expect(secondCallEnd).toBeGreaterThan(secondCallStart);
-    const secondCallArgs = script.slice(
-      secondCallStart + secondId.length + 1,
-      secondCallEnd
-    );
-    expect(secondCallArgs).toMatch(/\$\{top\.name\}/);
-
-    const emptyGuardIndex = script.indexOf("projects.length === 0");
-    const topReadIndex = script.indexOf("top.name");
-    expect(emptyGuardIndex).toBeGreaterThan(-1);
-    expect(topReadIndex).toBeGreaterThan(emptyGuardIndex);
-  });
-
-  it("binds the trace's argument and field names to the manifest schemas", () => {
+  it("renders a runnable execute trace that composes the shortlisted operations against manifest schemas", async () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const manifest = JSON.parse(
       readFileSync(join(root, "catalog", "manifest.json"), "utf8")
@@ -367,39 +322,82 @@ describe("docs page truthfulness", () => {
       return entry!;
     };
 
-    const html = docsPage();
-    const pres = [...html.matchAll(/<pre class="code" tabindex="0">([\s\S]*?)<\/pre>/g)].map(
-      (match) => match[1]!
-    );
-    const script = pres[1]!.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+    const win = new Window();
+    win.document.write(docsPage());
+    const pres = [...win.document.querySelectorAll("pre")];
+    expect(pres.length).toBe(2);
+    const script = pres[1]!.textContent ?? "";
+    win.close();
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
+      ...args: string[]
+    ) => (...values: unknown[]) => Promise<unknown>;
+    const runTrace = new AsyncFunction("scout", "lumenloop", "stellarDocs", "stellarOrg", script);
 
-    for (const id of DOC_TRACE_EXAMPLE.executeOperationIds) {
-      const literal = script.match(new RegExp(`${id.replace(".", "\\.")}\\(\\{([^}]*)\\}`));
-      expect(literal, `no argument object rendered for ${id}`).not.toBeNull();
-      const keys = [...literal![1]!.matchAll(/(\w+)\s*:/g)].map(([, key]) => key!);
-      expect(keys.length, `${id} is called with no arguments`).toBeGreaterThan(0);
-      const inputProperties = Object.keys(entryFor(id).inputSchema?.properties ?? {});
-      for (const key of keys) {
-        expect(inputProperties, `${id} has no input field "${key}"`).toContain(key);
+    const [firstId] = DOC_TRACE_EXAMPLE.executeOperationIds;
+    const firstSchema = entryFor(firstId!).outputSchema?.properties ?? {};
+
+    const executeWith = async (firstResponse: unknown, secondResponse: unknown) => {
+      const calls: Array<{ id: string; args: Record<string, unknown> }> = [];
+      const services: Record<string, Record<string, (args: Record<string, unknown>) => Promise<unknown>>> = {
+        scout: {},
+        lumenloop: {},
+        stellarDocs: {},
+        stellarOrg: {}
+      };
+      for (const entry of manifest.entries) {
+        if (entry.kind !== "operation") continue;
+        const [svc, op] = entry.id.split(".");
+        if (!svc || !op || !(svc in services)) continue;
+        services[svc]![op] = async (args: Record<string, unknown>) => {
+          expect(DOC_TRACE_EXAMPLE.hitIds, `called op ${entry.id} not in shortlist`).toContain(entry.id);
+          const inputKeys = Object.keys(entry.inputSchema?.properties ?? {});
+          for (const key of Object.keys(args ?? {})) {
+            expect(inputKeys, `${entry.id} has no input field "${key}"`).toContain(key);
+          }
+          calls.push({ id: entry.id, args });
+          return entry.id === firstId ? firstResponse : secondResponse;
+        };
       }
-    }
+      const result = await runTrace(services.scout, services.lumenloop, services.stellarDocs, services.stellarOrg);
+      return { calls, result };
+    };
 
-    const rowRead = script.match(/const (\w+) = \w+\.data\.(\w+)\[0\]/);
-    expect(rowRead, "the trace no longer reads a row out of the payload").not.toBeNull();
-    const [, rowVar, payloadField] = rowRead!;
-    const firstOp = entryFor(DOC_TRACE_EXAMPLE.executeOperationIds[0]!);
-    const payload = firstOp.outputSchema?.properties?.[payloadField!];
-    expect(payload, `output schema has no field "${payloadField}"`).toBeDefined();
-    expect(payload!.type).toBe("array");
-
-    const rowFields = [...script.matchAll(new RegExp(`${rowVar}\\.(\\w+)`, "g"))].map(
-      ([, field]) => field!
+    const rowProxy = (field: string, row: Record<string, unknown>) =>
+      new Proxy(row, {
+        get(target, prop, receiver) {
+          if (typeof prop === "string") {
+            const itemKeys = Object.keys(firstSchema[field]?.items?.properties ?? {});
+            expect(itemKeys, `${field} row has no field "${prop}"`).toContain(prop);
+          }
+          return Reflect.get(target, prop, receiver);
+        }
+      });
+    const dataProxy = new Proxy(
+      { projects: [rowProxy("projects", { name: "ProbeProject" })] } as Record<string, unknown>,
+      {
+        get(target, prop, receiver) {
+          if (typeof prop === "string") {
+            expect(firstSchema[prop]?.type, `${firstId} output "${prop}" must be array`).toBe("array");
+          }
+          return Reflect.get(target, prop, receiver);
+        }
+      }
     );
-    expect(rowFields.length).toBeGreaterThan(0);
-    const itemProperties = Object.keys(payload!.items?.properties ?? {});
-    for (const field of rowFields) {
-      expect(itemProperties, `a ${payloadField} row has no field "${field}"`).toContain(field);
-    }
+
+    const secondResult = { ok: true, data: { results: [{ id: "res-1" }] } };
+    const happy = await executeWith({ ok: true, data: dataProxy }, secondResult);
+    expect(happy.calls.map((c) => c.id)).toEqual(DOC_TRACE_EXAMPLE.executeOperationIds);
+    expect(JSON.stringify(happy.calls[1]!.args)).toContain("ProbeProject");
+    expect(happy.result).toEqual(secondResult);
+
+    const empty = await executeWith({ ok: true, data: { projects: [] } }, secondResult);
+    expect(empty.calls.map((c) => c.id)).toEqual([firstId]);
+    expect(empty.result).toBeDefined();
+
+    const err = { kind: "error", message: "boom" };
+    const failed = await executeWith({ ok: false, error: err }, secondResult);
+    expect(failed.calls.map((c) => c.id)).toEqual([firstId]);
+    expect(failed.result).toEqual(err);
   });
 
   it("renders the search block limit from DOC_TRACE_EXAMPLE.limit", () => {
@@ -431,11 +429,9 @@ describe("docs page truthfulness", () => {
     const counts = getDocCatalogCounts();
     const total = counts.operations + counts.skills + counts.sections;
 
-    expect(page).toContain(`<b>${counts.operations}</b> live operations`);
-    expect(page).toContain(`<b>${total}</b> catalog entries`);
-    expect(page).toContain(`<b>${counts.skills}</b> playbooks`);
-    expect(page).not.toContain("<b>54</b> live operations");
+    expect([...page.matchAll(/<b>(\d+)<\/b> live operations/g)].map((m) => Number(m[1]))).toEqual([counts.operations]);
     expect([...page.matchAll(/<b>(\d+)<\/b> catalog entries/g)].map((m) => Number(m[1]))).toEqual([total]);
+    expect([...page.matchAll(/<b>(\d+)<\/b> playbooks/g)].map((m) => Number(m[1]))).toEqual([counts.skills]);
   });
 
   it("binds the docs-page counts to the verified catalog constants", () => {
@@ -488,60 +484,6 @@ describe("docs page truthfulness", () => {
     }
   );
 
-  it("qualifies artifact reads and scopes credential claims", () => {
-    const page = docsPage();
-
-    expect(page).toMatch(/When a\s+truncated response reports an available artifact/);
-    expect(page).toMatch(/inspect\s+the operation's signature before using/);
-    expect(page).toMatch(/project\s+the\s+result\s+in\s+JavaScript/);
-    expect(page).toMatch(/smaller\s+calls/);
-    expect(page).toMatch(/signed-in MCP clients/);
-    expect(page).toMatch(/2 MiB/);
-    expect(page).toContain("upstream service credentials");
-  });
-
-  it("splits service adapters from the one codemode host provider", () => {
-    const page = docsPage();
-    expect(page).toMatch(
-      /Service\s+operations\s+run\s+through\s+host-side\s+adapters\s+that\s+hold\s+the\s+upstream\s+credentials/
-    );
-    expect(page).toMatch(/functions on one host provider/);
-    expect(page).not.toMatch(/codemode helpers[^.]*host-side adapters/s);
-  });
-
-  it("scopes the .data envelope rule to service calls", () => {
-    const page = docsPage();
-
-    expect(page).not.toMatch(/Every call resolves to/);
-    expect(page.match(/Every service call resolves to/g)?.length).toBe(2);
-
-    // Match each helper and its return field in one regex so independent checks cannot cross-match.
-    const mappings: ReadonlyArray<readonly [string, RegExp]> = [
-      ["codemode.search → r.hits", /<code>codemode\.search<\/code>\s+gives\s+<code>r\.hits<\/code>/],
-      [
-        "codemode.describe → r.signature + r.inputSchema",
-        /<code>codemode\.describe<\/code>\s+gives\s+entry\s+fields\s+such\s+as\s+<code>r\.signature<\/code>\s+and\s+<code>r\.inputSchema<\/code>/
-      ],
-      [
-        "whole codemode.skill.read → r.data.content",
-        /<code>codemode\.skill\.read\(id\)<\/code>\s+gives\s+<code>r\.data\.content<\/code>/
-      ],
-      [
-        "sectional codemode.skill.read → r.data.sections",
-        /<code>codemode\.skill\.read\(id, \{ sections \}\)<\/code>\s+gives\s+<code>r\.data\.sections<\/code>/
-      ],
-      [
-        "artifact.info + artifact.read → r.data envelope",
-        /<code>codemode\.artifact\.info<\/code>\s+and\s+<code>codemode\.artifact\.read<\/code>\s+use\s+the\s+same\s+envelope\s+without\s+the\s+<code>asOf<\/code>\s+and\s+<code>caveat<\/code>\s+signals/
-      ]
-    ];
-    for (const [label, pattern] of mappings) {
-      expect(page, label).toMatch(pattern);
-    }
-
-    expect(page).toMatch(/<code>r\.data\.projects<\/code>/);
-  });
-
   it("names the Discord support channel and keeps vulnerability reports private", () => {
     const page = docsPage();
     // Directory review requires a named user support channel distinct from the
@@ -558,12 +500,6 @@ describe("docs page truthfulness", () => {
     expect(match).not.toBeNull();
     const ratio = contrastRatio(match![1]!, "#0e150d");
     expect(ratio).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("makes horizontally scrollable trace blocks keyboard focusable", () => {
-    const page = docsPage();
-    expect(page.match(/<pre class="code" tabindex="0">/g)?.length).toBe(2);
-    expect(page).not.toMatch(/<pre class="code">/);
   });
 });
 
@@ -767,7 +703,6 @@ describe("search behavior (host-side ranked)", () => {
   });
 
   it("a search with no limit returns the default page of seven cards, and the schema says so", async () => {
-    expect(SEARCH_DEFAULT_LIMIT).toBe(7);
     const { tools } = await client.listTools();
     const limit = (tools.find((t) => t.name === "search")!.inputSchema as JsonSchema).properties!.limit as { description?: string };
     expect(limit.description).toContain("default 7, max 50");
@@ -775,7 +710,7 @@ describe("search behavior (host-side ranked)", () => {
       (await client.callTool({ name: "search", arguments: args })).structuredContent as { hits: unknown[]; total: number };
     const unlimited = await page({ query: "stellar soroban contract documentation" });
     expect(unlimited.total).toBeGreaterThan(SEARCH_DEFAULT_LIMIT);
-    expect(unlimited.hits).toHaveLength(SEARCH_DEFAULT_LIMIT);
+    expect(unlimited.hits).toHaveLength(7);
     // An explicit limit still governs, and raises or lowers the page.
     expect((await page({ query: "stellar soroban contract documentation", limit: 3 })).hits).toHaveLength(3);
     expect((await page({ query: "stellar soroban contract documentation", limit: 10 })).hits).toHaveLength(10);
@@ -1134,7 +1069,7 @@ describe("search behavior (host-side ranked)", () => {
   it("logs privacy-bounded search page facts and honest invalid-filter semantics", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
-      await client.callTool({
+      const validRes = await client.callTool({
         name: "search",
         arguments: {
           query: "Tomer Weller",
@@ -1145,6 +1080,12 @@ describe("search behavior (host-side ranked)", () => {
           reason: "empty"
         }
       });
+      const structured = validRes.structuredContent as {
+        recovery: Array<{ id: string }>;
+        widerCandidates: Array<{ id: string }>;
+      };
+      expect(structured.recovery.length).toBeGreaterThan(0);
+      expect(structured.widerCandidates.length).toBeGreaterThan(0);
       await client.callTool({
         name: "search",
         arguments: { query: "docs search", service: "stellardocs", limit: 3 }
@@ -1167,10 +1108,10 @@ describe("search behavior (host-side ranked)", () => {
         requestedLimit: 5,
         effectiveLimit: 5,
         truncated: true,
-        recovery: 2,
-        recoveryTop: ["lumenloop.search_content_semantic", "scout.searchResearch"],
-        widerCandidates: 2,
-        widerCandidateTop: ["lumenloop.find_av_passages", "lumenloop.search_content_semantic"]
+        recovery: structured.recovery.length,
+        recoveryTop: structured.recovery.slice(0, 3).map((c) => c.id),
+        widerCandidates: structured.widerCandidates.length,
+        widerCandidateTop: structured.widerCandidates.slice(0, 3).map((c) => c.id)
       });
       expect(valid).not.toHaveProperty("query");
       expect(valid).not.toHaveProperty("queryPreview");

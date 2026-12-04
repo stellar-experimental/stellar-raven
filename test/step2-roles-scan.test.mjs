@@ -1,15 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_LIMIT_AFTER,
-  DEFAULT_LIMIT_BEFORE,
   exposureOf,
   operationsCalledIn,
   searchCallsOf,
   seriesIdentifiersIn,
   seriesOf
 } from "../eval/qa/scan-step2-roles.mjs";
-import { loadManifest } from "../src/catalog/search.ts";
+import { loadManifest, searchCatalogPage } from "../src/catalog/search.ts";
 
 const manifestJson = JSON.parse(readFileSync("catalog/manifest.json", "utf8"));
 const withSource = loadManifest(manifestJson);
@@ -62,8 +60,6 @@ describe("transcript reads", () => {
 
 describe("exposure", () => {
   it("marks a default-limit search seven-exposed and a script that names the source source-exposed", () => {
-    expect(DEFAULT_LIMIT_BEFORE).toBe(5);
-    expect(DEFAULT_LIMIT_AFTER).toBe(7);
     const none = exposureOf([search({ query: "soroban storage", limit: 5 })], { without, withSource });
     expect(none).toMatchObject({ sevenExposed: false, sevenUsed: false, both: false });
     const plain = exposureOf([search({ query: "soroban storage" })], { without, withSource });
@@ -73,17 +69,14 @@ describe("exposure", () => {
     expect(named).toMatchObject({ sourceExposed: true, sevenExposed: true, both: true });
   });
 
-  it("marks a called operation at rank 6 or 7 of a default-limit page seven-used", () => {
-    const page = exposureOf([search({ query: "stellar soroban contract documentation" })], { without, withSource });
-    const onlySeven = page.sevenCalls[0].ranks6to7;
-    expect(onlySeven).toHaveLength(2);
-    const [id] = onlySeven;
-    const [service, name] = id.split(".");
-    const used = exposureOf(
-      [search({ query: "stellar soroban contract documentation" }), execute(`await ${service}.${name}({});`)],
-      { without, withSource }
-    );
-    // A skill hit is not a callable operation; an operation at rank 6 or 7 is.
-    expect(used.sevenUsed).toBe(withSource.entries.some((e) => e.id === id && e.kind === "operation"));
+  it("marks a called operation at rank 6 or 7 of a default-limit page seven-used, and not a rank 1–5 operation", () => {
+    const query = "stellar soroban contract documentation";
+    const hits = searchCatalogPage(withSource, { query, limit: 7 }).hits;
+    const topFiveOp = hits.slice(0, 5).find((h) => h.kind === "operation");
+    const rank6or7Op = hits.slice(5, 7).find((h) => h.kind === "operation");
+    expect(topFiveOp).toBeDefined();
+    expect(rank6or7Op).toBeDefined();
+    expect(exposureOf([search({ query }), execute(`await ${topFiveOp.id}({});`)], { without, withSource }).sevenUsed).toBe(false);
+    expect(exposureOf([search({ query }), execute(`await ${rank6or7Op.id}({});`)], { without, withSource }).sevenUsed).toBe(true);
   });
 });

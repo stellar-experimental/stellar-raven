@@ -59,9 +59,16 @@ describe("discovery measurement extensions", () => {
   it("keeps the committed replay lane PII-safe and provenance-bearing", () => {
     const lane = JSON.parse(readFileSync(path.join(ROOT, "eval/discovery/mined-lumenloop-queries.json"), "utf8"));
     expect(lane.summary.occurrenceCount).toBe(lane.occurrences.length);
-    expect(lane.summary.caseCount).toBe(8);
-    expect(lane.provenance).toHaveLength(3);
+    expect(lane.summary.caseCount).toBe(new Set(lane.occurrences.map((row) => row.caseId)).size);
+    expect(lane.provenance.length).toBeGreaterThan(0);
+    const provenanceFiles = new Set(lane.provenance.map((entry) => entry.file));
+    expect(provenanceFiles.size).toBe(lane.provenance.length);
+    for (const entry of lane.provenance) {
+      expect(entry.file).toMatch(/\.json$/);
+      expect(entry.sha256).toMatch(/^[a-f0-9]{64}$/);
+    }
     for (const row of lane.occurrences) {
+      expect(provenanceFiles.has(row.source)).toBe(true);
       expect(row.query).not.toMatch(/[A-Z2-7]{56}/);
       expect(row.query).not.toMatch(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/);
     }

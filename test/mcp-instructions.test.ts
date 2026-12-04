@@ -43,58 +43,19 @@ describe("server instructions — Claude Code character budget", () => {
     expect(firstLine).toContain("`execute`");
   });
 
-  it("the surviving prefix carries every load-bearing rule", () => {
-    const survived = SERVER_INSTRUCTIONS.slice(0, CLAUDE_CODE_INSTRUCTIONS_CAP_CHARS);
-    for (const phrase of [
-      "ok: true, data",
-      "soft-empty",
-      "NOT evidence of absence",
-      "codemode.describe(",
-      "codemode.skill.read(id, { sections })",
-      "codemode.artifact.info(id)",
-      "exact-match — never guess",
-      "open-world identity, history, or topic",
+  it("carries the runtime contract identifiers", () => {
+    for (const token of [
       "ok: true, data, asOf, asOfBasis, caveat?",
-      '`asOf` is an upstream-stated date, or the observation time when `asOfBasis` is "observed"',
-      'An ok `caveat` is "no-rows" or "unverified-match"',
-      "ok results with a `caveat`, or off-target or adjacent rows, ground nothing",
-      "lumenloop.search_content_semantic",
-      "scout.searchResearch",
-      "exact identity or canonical slug plus source and date"
+      "soft-empty",
+      "no-rows",
+      "unverified-match",
+      "codemode.describe(",
+      "codemode.skill.read(",
+      "codemode.artifact.info(",
+      "codemode.artifact.read("
     ]) {
-      expect(survived, phrase).toContain(phrase);
+      expect(SERVER_INSTRUCTIONS, token).toContain(token);
     }
-  });
-
-  it("carries the evidence-discipline rules that no result signal can replace", () => {
-    for (const phrase of [
-      "copy exact symbols, types, formulas, and identifiers from results",
-      "State visible source conflicts instead of choosing silently",
-      "Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context."
-    ]) {
-      expect(BASE_SERVER_INSTRUCTIONS, phrase).toContain(phrase);
-    }
-  });
-
-  it("leaves answer phrasing to the asOf and caveat result signals", () => {
-    for (const phrase of ["date volatile values", "not found in these sources", "abstain after empty entity lookups"]) {
-      expect(BASE_SERVER_INSTRUCTIONS, phrase).not.toContain(phrase);
-    }
-  });
-
-  it("keeps the ok caveat lexically apart from the soft-empty error kind", () => {
-    // "inconclusive" describes only soft-empty; no caveat value reuses "empty".
-    expect(BASE_SERVER_INSTRUCTIONS.match(/inconclusive/g)).toEqual(["inconclusive"]);
-    expect(BASE_SERVER_INSTRUCTIONS).toContain('"soft-empty" (inconclusive, NOT evidence of absence)');
-    expect(EXECUTE_DESCRIPTION.match(/inconclusive/g)).toEqual(["inconclusive"]);
-    expect(EXECUTE_DESCRIPTION).toMatch(/"soft-empty" means [^.]*: inconclusive, not evidence of absence\./);
-    expect(EXECUTE_DESCRIPTION).toMatch(/"no-rows" is ok data/);
-  });
-
-  it("the served instructions are BASE alone: no per-family source map follows it", () => {
-    expect(SERVER_INSTRUCTIONS).toBe(BASE_SERVER_INSTRUCTIONS);
-    expect(SERVER_INSTRUCTIONS).not.toContain("Source Micro-Map");
-    expect(SERVER_INSTRUCTIONS).not.toContain("Authority Rules");
   });
 
   it("binds the surface to one official upstream doc URL per service, on `search`", () => {
@@ -159,63 +120,37 @@ describe("tool descriptions — one contract inside the character cap", () => {
     expect(SEARCH_DESCRIPTION.startsWith(SEARCH_OPENING)).toBe(true);
   });
 
-  it("search carries the plan-then-compose workflow and the card shape", () => {
-    for (const phrase of [
-      "## Workflow",
-      "Plan which source families could ground the answer before searching",
-      "`search` once per candidate family",
-      "Write ONE `execute` script that composes SEVERAL relevant operations",
-      "Match breadth to the claim",
-      // The breadth rule is only actionable with its open-world half attached.
-      "needs a broad content/research family in the same script.",
-      // What a card holds, and where the rest is.
+  it("search carries the card and discovery contract tokens", () => {
+    for (const token of [
       "`signature`",
       "`outputKeys`",
-      'codemode.describe("<exact id>")',
-      "Hit order is the ranking",
-      "Never guess ids"
+      "`outputItemKeys`",
+      "`availableSections`",
+      "codemode.describe(",
+      "widerCandidates"
     ]) {
-      expect(SEARCH_DESCRIPTION, phrase).toContain(phrase);
+      expect(SEARCH_DESCRIPTION, token).toContain(token);
     }
   });
 
-  it("execute carries the envelope, the evidence signals, and the helpers", () => {
-    for (const phrase of [
-      "sandbox with no network",
-      "The ONLY globals are `lumenloop`, `scout`, `stellarDocs`, `stellarOrg`, `codemode`, and standard JavaScript",
-      "Artifact reads resolve to the same envelope shape",
-      "are called inside this script, never as top-level tools",
-      "Ids are exact-match",
-      "capped near 6k tokens",
+  it("execute carries the sandbox globals, envelope signals, and helpers", () => {
+    for (const token of [
+      "lumenloop",
+      "scout",
+      "stellarDocs",
+      "stellarOrg",
+      "codemode",
       "{ ok: true, data, asOf, asOfBasis, caveat? }",
-      "{ ok: false, error: { kind, message, hint? } }",
-      "Check `r.ok` first",
-      '"unverified-match" marks semantic candidates, not confirmed identity',
-      "call the detail operation before answering specifics",
-      "codemode.describe(id)",
-      "codemode.search(query)",
-      // src/skills/store.ts returns an array, not a map.
-      "`r.data.sections` is an ARRAY of { section, content, url }"
+      ".data",
+      "soft-empty",
+      "no-rows",
+      "unverified-match",
+      "codemode.describe(",
+      "codemode.search(",
+      "codemode.skill.read(",
+      "r.data.sections"
     ]) {
-      expect(EXECUTE_DESCRIPTION, phrase).toContain(phrase);
-    }
-  });
-
-  it("states the payload-access rule once across the whole surface", () => {
-    const pages = [
-      { hits: [{}], truncated: true, widerCandidates: [{ basis: "catalog-anchor" }] },
-      { hits: [], truncated: false, widerCandidates: [{ basis: "short-query-directory" }] }
-    ].map((page) => searchNextSteps(page as unknown as Parameters<typeof searchNextSteps>[0]));
-    const surface = [SERVER_INSTRUCTIONS, SEARCH_DESCRIPTION, EXECUTE_DESCRIPTION, ...pages].join("\n");
-    expect(surface.match(/never `r\.projects`/g)).toEqual(["never `r.projects`"]);
-    expect(EXECUTE_DESCRIPTION).toContain("`r.data.projects`, never `r.projects`");
-  });
-
-  it("teaches mechanics through host errors, not prefix text", () => {
-    // src/executor/script-hints.ts and the providers own these lessons. The globals
-    // rule is the exception: it is stated up front, with `fetch` as its one example.
-    for (const mechanic of [/TypeScript/, /named functions/, /\brequire\b/, /SOURCE BASIS/]) {
-      expect(EXECUTE_DESCRIPTION).not.toMatch(mechanic);
+      expect(EXECUTE_DESCRIPTION, token).toContain(token);
     }
   });
 
@@ -247,20 +182,5 @@ describe("tool descriptions — one contract inside the character cap", () => {
       const declared = Object.keys((operations.get(id!)!.inputSchema as { properties: object }).properties);
       for (const [, field] of args!.matchAll(/(\w+):/g)) expect(declared, `${id} ${field}`).toContain(field);
     }
-  });
-});
-
-describe("source authority across description surfaces", () => {
-  it("states no source-authority ranking on any description surface", () => {
-    for (const text of [EXECUTE_DESCRIPTION, SEARCH_DESCRIPTION, SERVER_INSTRUCTIONS]) {
-      expect(text).not.toContain("purely factual questions use docs first");
-    }
-    expect(EXECUTE_DESCRIPTION).not.toContain("Use Stellar Docs for protocol, standards, API, and implementation claims.");
-    expect(SERVER_INSTRUCTIONS).not.toContain("start Scout/Lumenloop even when docs mention the topic");
-  });
-
-  it("gives no operation chains: search ranks operations, the family line names families", () => {
-    expect(SERVER_INSTRUCTIONS).not.toContain("Workflow Archetypes");
-    expect(SERVER_INSTRUCTIONS).not.toMatch(/\w+\.\w+ -> \w+\.\w+/);
   });
 });

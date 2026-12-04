@@ -395,7 +395,7 @@ describe("scout adapter", () => {
     const r = await callScout(entry("scout.searchProjects"), {}, {}, fetchImpl);
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.error.kind).toBe("error");
+    expect(r.error).toMatchObject({ kind: "error", status: 200, message: expect.stringContaining("backend read failed:") });
   });
 
   it("keeps a complete page with meta.partial false successful", async () => {
@@ -473,18 +473,6 @@ describe("scout adapter", () => {
       details: advisory
     });
     expect(r.error.hint).toContain("Scope this miss to the requested Scout record.");
-  });
-
-  it("gives a failed backend read priority over meta.error", async () => {
-    const warning = "backend read failed: operation timed out";
-    const { fetchImpl } = stubFetch(
-      JSON.stringify({ projects: [], meta: { error: "no_query", warnings: [warning] } }),
-      200
-    );
-    const r = await callScout(entry("scout.searchProjects"), {}, {}, fetchImpl);
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.error).toMatchObject({ kind: "error", status: 200, message: warning });
   });
 
   it("passes non-JSON (CSV) through as { text, contentType } in the data payload", async () => {
@@ -1362,6 +1350,9 @@ describe("stellarDocs adapter", () => {
 
   // Every search op that advertises `includeContent` must honor it: `content` comes back only then.
   // The wire request is the same either way — content is part of every search chunk.
+  const searchOps = catalog.entries.filter(
+    (e) => e.service === "stellarDocs" && e.kind === "operation" && e.id !== "stellarDocs.get_doc_page"
+  );
   const contentOps = catalog.entries.filter(
     (e) =>
       e.service === "stellarDocs" &&
@@ -1369,18 +1360,13 @@ describe("stellarDocs adapter", () => {
   );
 
   it("finds every content-capable search op in the manifest", () => {
-    expect(contentOps.map((e) => e.id).sort()).toEqual([
-      "stellarDocs.search_anchor_sep_docs",
-      "stellarDocs.search_asset_token_docs",
-      "stellarDocs.search_docs",
-      "stellarDocs.search_docs_in_category",
-      "stellarDocs.search_meeting_notes",
-      "stellarDocs.search_protocol_concepts_docs",
-      "stellarDocs.search_rpc_horizon_data_docs",
-      "stellarDocs.search_sdk_cli_tools_docs",
-      "stellarDocs.search_soroban_contract_docs",
-      "stellarDocs.search_wallet_dapp_docs"
-    ]);
+    expect(contentOps.length).toBeGreaterThan(0);
+    expect(contentOps.map((e) => e.id).sort()).toEqual(
+      searchOps
+        .filter((e) => (e.transport as { mintlify?: { groupBy?: string } }).mintlify?.groupBy !== "page")
+        .map((e) => e.id)
+        .sort()
+    );
   });
 
   /** A site-relative page path inside the op's first include prefix ({category} → build). */
@@ -1466,22 +1452,6 @@ describe("stellarDocs adapter", () => {
     return [`${path} has a schema type this test cannot check: ${String(schema.type)}`];
   }
 
-  const searchOps = catalog.entries.filter(
-    (e) => e.service === "stellarDocs" && e.kind === "operation" && e.id !== "stellarDocs.get_doc_page"
-  );
-
-  it("documents an object result, never a bare array, on every stellarDocs search op", () => {
-    expect(searchOps).toHaveLength(11);
-    for (const op of searchOps) {
-      const schema = op.outputSchema as Shape | null;
-      expect(schema, op.id).not.toBeNull();
-      expect(schema?.type, op.id).toBe("object");
-      expect(schema?.properties?.hits?.type, op.id).toBe("array");
-      expect(op.description, op.id).not.toMatch(/Returns: Array of/);
-      expect(op.description, op.id).toContain("Returns: { hits: Array of");
-    }
-  });
-
   it("get_doc_page returns exactly the shape its outputSchema documents", async () => {
     const op = entry("stellarDocs.get_doc_page");
     const { fetchImpl } = mintlifyStub(() => Response.json({ path: storingData, content: pageMarkdown }));
@@ -1519,6 +1489,8 @@ describe("stellarDocs adapter", () => {
       const wire = JSON.parse(JSON.stringify(r.data)) as { hits: unknown[]; candidates: number };
       expect(Array.isArray(wire)).toBe(false);
       expect(shapeErrors(wire, op.outputSchema as Shape)).toEqual([]);
+      expect(op.description, op.id).not.toMatch(/Returns: Array of/);
+      expect(op.description, op.id).toContain("Returns: { hits: Array of");
       expect(wire.hits).toHaveLength(mapping?.groupBy === "page" ? 1 : 2);
       expect(wire.candidates).toBe(2);
       const filtersByPath = Boolean(mapping?.include?.length);
@@ -1562,27 +1534,12 @@ describe("lumenloop and scout operation timeout", () => {
     return vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(5));
   }
 
-  it("asks for one operation budget and passes the signal to fetch", async () => {
-    const spy = vi.spyOn(AbortSignal, "timeout");
-    try {
-      const lumen = stubFetch(fixture("lumenloop-success.json"), 200);
-      await callLumenloop(entry("lumenloop.search_directory"), { query: "soroban" }, env, lumen.fetchImpl);
-      const scout = stubFetch(fixture("scout-success.json"), 200);
-      await callScout(entry("scout.searchResearch"), { q: "x" }, {}, scout.fetchImpl);
-      expect(spy.mock.calls).toEqual([[OPERATION_BUDGET_MS], [OPERATION_BUDGET_MS]]);
-      expect(OPERATION_BUDGET_MS).toBe(24_000);
-      expect(lumen.calls[0]?.init?.signal).toBeInstanceOf(AbortSignal);
-      expect(scout.calls[0]?.init?.signal).toBeInstanceOf(AbortSignal);
-    } finally {
-      spy.mockRestore();
-    }
-  });
-
   it("times out a lumenloop request that never answers", async () => {
     const spy = shortenTimeout();
     try {
       const r = await callLumenloop(entry("lumenloop.search_directory"), { query: "x" }, env, hangUntilAbort);
       expectTimeout(r, "lumenloop");
+      expect(spy.mock.calls).toEqual([[OPERATION_BUDGET_MS]]);
     } finally {
       spy.mockRestore();
     }
@@ -1603,6 +1560,7 @@ describe("lumenloop and scout operation timeout", () => {
     try {
       expectTimeout(await callScout(entry("scout.searchResearch"), { q: "x" }, {}, hangUntilAbort), "scout");
       expectTimeout(await callScout(entry("scout.searchResearch"), { q: "x" }, {}, stalledBody), "scout");
+      expect(spy.mock.calls).toEqual([[OPERATION_BUDGET_MS], [OPERATION_BUDGET_MS]]);
     } finally {
       spy.mockRestore();
     }

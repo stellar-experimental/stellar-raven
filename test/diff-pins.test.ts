@@ -4,29 +4,27 @@
  */
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSkillFile } from "../scripts/lib/skill-mirror.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(ROOT, "ecosystem-skills/MANIFEST.json");
 
-/** A real, small pinned file — the diff has to fetch it from its pinned commit. */
-const TARGET = {
-  source: "stellar-dev",
-  skill: "assets",
-  path: "regulated-assets.md",
-};
-
 function runDiff(oldManifest: unknown): string {
   const dir = mkdtempSync(join(tmpdir(), "diff-pins-"));
-  const oldPath = join(dir, "old.json");
-  writeFileSync(oldPath, JSON.stringify(oldManifest));
-  return execFileSync(process.execPath, [join(ROOT, "scripts/diff-pins.mjs"), oldPath, MANIFEST], {
-    encoding: "utf8",
-    timeout: 60_000,
-  });
+  try {
+    const oldPath = join(dir, "old.json");
+    writeFileSync(oldPath, JSON.stringify(oldManifest));
+    return execFileSync(process.execPath, [join(ROOT, "scripts/diff-pins.mjs"), oldPath, MANIFEST], {
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 describe("diff-pins.mjs — the re-pin review gate", () => {
@@ -34,17 +32,32 @@ describe("diff-pins.mjs — the re-pin review gate", () => {
     const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
     // "Old" manifest = today's, minus one file. That file is then NEW, exactly
     // as it would be after an upstream addition or a rename's incoming half.
-    const source = manifest.sources.find((s: { id: string }) => s.id === TARGET.source);
-    const skill = source.skills.find((s: { name: string }) => s.name === TARGET.skill);
-    skill.files = skill.files.filter((f: { path: string }) => f.path !== TARGET.path);
+    let chosen: { source: any; skill: any; file: { path: string; size: number; sha: string } } | undefined;
+    for (const source of manifest.sources) {
+      for (const skill of source.skills) {
+        const file = (skill.files ?? []).find((f: { path: string }) => f.path.endsWith(".md"));
+        if (file) {
+          chosen = { source, skill, file };
+          break;
+        }
+      }
+      if (chosen) break;
+    }
+    expect(chosen).toBeDefined();
+    const { source, skill, file } = chosen!;
+    const expectedText = await readSkillFile(source, skill.name, file);
+    skill.files = skill.files.filter((f: { path: string }) => f.path !== file.path);
 
     const out = runDiff(manifest);
-    const key = `${TARGET.source}/${TARGET.skill}/${TARGET.path}`;
+    const key = `${source.id}/${skill.name}/${file.path}`;
     expect(out).toContain(`### NEW ${key}`);
-    // The body itself, not just the header: every line of a new file is
-    // incoming prompt input and arrives as an addition.
+    // The body itself, not just the header: every non-empty line of a new file is
+    // incoming prompt input and arrives as an addition in order.
     expect(out).toMatch(new RegExp(`^\\+\\+\\+ b/${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
-    expect(out.split("\n").filter((line) => line.startsWith("+ ")).length).toBeGreaterThan(5);
+    const expectedNonEmpty = expectedText.split("\n").filter(Boolean).map((line: string) => `+ ${line}`);
+    expect(expectedNonEmpty.length).toBeGreaterThan(0);
+    const emittedNonEmpty = out.split("\n").filter((line) => line.startsWith("+ ") && line !== "+ ");
+    expect(emittedNonEmpty).toEqual(expectedNonEmpty);
   }, 60_000);
 
   it("reports no change when both sides are the same pin", () => {

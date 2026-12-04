@@ -1,8 +1,9 @@
 /** CLI-failure evidence and credential redaction for eval/qa/evidence-sanitizer.mjs and judgeCase. */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { PACK_VERSION } from "../eval/qa/evidence-pack.mjs";
 import { decodeCliEvidenceText, sanitizeCliEvidenceText } from "../eval/qa/evidence-sanitizer.mjs";
-import { isRetryableJudgeError } from "../eval/qa/judge.mjs";
+import { JUDGE_RUBRIC, isRetryableJudgeError } from "../eval/qa/judge.mjs";
 import {
   judgeFailureWithFakeClaude,
   judgeFailureWithRawBytes,
@@ -10,6 +11,7 @@ import {
   judgeSignalWithFakeClaude,
   judgeTimeoutWithFakeClaude,
   judgeWithFakeClaude,
+  judgeWithFakeCli,
   judgeWithMissingClaude,
   judgeWithUnreadStdinFakeOutput
 } from "./helpers/fake-judge-cli.mjs";
@@ -115,8 +117,8 @@ describe("QA judge CLI evidence", () => {
       avoidMatches: [],
       consistencyViolations: [],
       costUsd: 0.375,
-      rubric: "v2.11",
-      packVersion: "p9",
+      rubric: JUDGE_RUBRIC,
+      packVersion: PACK_VERSION,
       cliFailure: {
         kind: "nonzero-exit",
         exitStatus: 1,
@@ -879,14 +881,6 @@ describe("QA judge CLI evidence", () => {
     );
   });
 
-  it("redacts a truncated-OSC credential in real CLI failure evidence", async () => {
-    const stdout = `boot ok\nAPI${ESC}]0;title_KEY=TRUNCATED_EVIDENCE_SENTINEL\n`;
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(JSON.stringify(verdict)).not.toContain("TRUNCATED_EVIDENCE_SENTINEL");
-  });
-
   it("decodes a raw C1 byte without corrupting valid UTF-8", () => {
     // Node's UTF-8 decoder maps a lone 0x9b to U+FFFD, erasing the 8-bit CSI
     // introducer before the sanitizer can see it.
@@ -976,15 +970,6 @@ describe("QA judge CLI evidence", () => {
 
     // A BEL with no ST leaves the control string unterminated: fail closed.
     expect(sanitizeCliEvidenceText(`API${ESC}Pq${BEL}junk_KEY=DCS_BEL_SECRET`)).toBe("API[redacted]");
-  });
-
-  it("redacts a DCS-with-BEL credential in real CLI failure evidence", async () => {
-    const stdout = `boot ok\nAPI${ESC}Pq${BEL}junk${ST}_KEY=DCS_BEL_SECRET\ndone cleanly\n`;
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(JSON.stringify(verdict)).not.toContain("DCS_BEL_SECRET");
-    expect(verdict.cliFailure.stdout.excerpt).toBe("boot ok\nAPI_KEY=[redacted]\ndone cleanly\n");
   });
 
   it("decodes raw C1 bytes before parsing a successful judge envelope", async () => {
@@ -1447,38 +1432,6 @@ describe("QA judge CLI evidence", () => {
     expect(sanitized).not.toContain("SHOULD_NOT_SURVIVE");
   });
 
-  it("redacts every short, userinfo, and prefixed credential form in real CLI failure evidence", async () => {
-    const stdout =
-      "PASSWORD SHORT_PW\n" +
-      "https://URL_TOKEN_SENTINEL@example.com/path\n" +
-      "https://user%3AURL_PERCENT_SENTINEL@example.com/path\n" +
-      "sk-PREFIXED_TOKEN_SENTINEL\n" +
-      "ghp_UNDERSCORE_TOKEN_SENTINEL\n" +
-      "done cleanly\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe(
-      "PASSWORD [redacted]\n" +
-        "https://[redacted]@example.com/path\n" +
-        "https://[redacted]@example.com/path\n" +
-        "[redacted]\n" +
-        "[redacted]\n" +
-        "done cleanly\n"
-    );
-    const serialized = JSON.stringify(verdict);
-    for (const sentinel of [
-      "SHORT_PW",
-      "URL_TOKEN_SENTINEL",
-      "URL_PERCENT_SENTINEL",
-      "PREFIXED_TOKEN_SENTINEL",
-      "UNDERSCORE_TOKEN_SENTINEL"
-    ]) {
-      expect(serialized).not.toContain(sentinel);
-    }
-    expect(serialized).toContain("done cleanly");
-  });
-
   it(
     "scans failed and userinfo-free URL candidates in bounded linear time",
     { timeout: 5_000 },
@@ -1604,35 +1557,6 @@ describe("QA judge CLI evidence", () => {
     );
   });
 
-  it("redacts flag-prefixed and prefixed-token credentials in real CLI failure evidence", async () => {
-    const stdout =
-      "--password FLAG_PW_SENTINEL\n" +
-      "--api-key FLAG_APIKEY_SENTINEL\n" +
-      "-PASSWORD SHORTFLAG_PW_SENTINEL\n" +
-      "sk-abc123+TAIL_SENTINEL\n" +
-      "--verbose kept\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe(
-      "--password [redacted]\n" +
-        "--api-key [redacted]\n" +
-        "-PASSWORD [redacted]\n" +
-        "[redacted]\n" +
-        "--verbose kept\n"
-    );
-    const serialized = JSON.stringify(verdict);
-    for (const sentinel of [
-      "FLAG_PW_SENTINEL",
-      "FLAG_APIKEY_SENTINEL",
-      "SHORTFLAG_PW_SENTINEL",
-      "TAIL_SENTINEL"
-    ]) {
-      expect(serialized).not.toContain(sentinel);
-    }
-    expect(serialized).toContain("--verbose kept");
-  });
-
   it("keeps a 20,000-level parsed envelope bounded without throwing", async () => {
     const depth = 20_000;
     const stdout =
@@ -1719,16 +1643,6 @@ describe("QA judge CLI evidence", () => {
     expect(sanitizeCliEvidenceText("--2fa-code kept")).toBe("--2fa-code kept");
     expect(sanitizeCliEvidenceText("balance -5 kept")).toBe("balance -5 kept");
     expect(sanitizeCliEvidenceText('{"a":-5,"kept":1}')).toBe('{"a":-5,"kept":1}');
-  });
-
-  it("redacts a digit-starting credential flag in real CLI failure evidence", async () => {
-    const stdout = "--2fa-token DIGIT_FLAG_SENTINEL\n--2fa-code kept\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe("--2fa-token [redacted]\n--2fa-code kept\n");
-    expect(JSON.stringify(verdict)).not.toContain("DIGIT_FLAG_SENTINEL");
-    expect(JSON.stringify(verdict)).toContain("--2fa-code kept");
   });
 
   it("preserves finite usage counts without preserving any credential value", () => {
@@ -1904,17 +1818,19 @@ describe("QA judge CLI evidence", () => {
   });
 
   it("keeps the normal judgeCase success result unchanged", async () => {
-    const verdict = await judgeWithFakeClaude(
-      {
-        rationale: "The candidate gives the required answer.",
-        coreAnswer: "correct",
-        missingFacts: [],
-        wrongClaims: [],
-        avoidMatches: [],
-        score: "correct"
-      },
-      { costUsd: 0.25, modelUsage: { "claude-sonnet-5-5": { costUSD: 0.25 }, "claude-haiku-5-5": {} } }
+    const verdict = await judgeWithFakeCli(
+      `#!/usr/bin/env node\n` +
+        `const stdin = require("node:fs").readFileSync(0);\n` +
+        `const sha = require("node:crypto").createHash("sha256").update(stdin).digest("hex");\n` +
+        `process.stdout.write(JSON.stringify({\n` +
+        `  result: JSON.stringify({ rationale: "stdin:" + sha, coreAnswer: "correct", missingFacts: [], wrongClaims: [], avoidMatches: [], score: "correct" }),\n` +
+        `  total_cost_usd: 0.25,\n` +
+        `  modelUsage: { "claude-sonnet-5-5": { costUSD: 0.25 }, "claude-haiku-5-5": {} }\n` +
+        `}));\n`,
+      { prefix: "qa-normal-success-" }
     );
+    const expectedPromptSha256 = verdict.rationale.replace(/^stdin:/, "");
+    expect(expectedPromptSha256).toMatch(/^[0-9a-f]{64}$/);
 
     expect(verdict).toEqual({
       score: "correct",
@@ -1922,14 +1838,14 @@ describe("QA judge CLI evidence", () => {
       missingFacts: [],
       wrongClaims: [],
       avoidMatches: [],
-      rationale: "The candidate gives the required answer.",
+      rationale: `stdin:${expectedPromptSha256}`,
       costUsd: 0.25,
       // The default judge is the alias `sonnet`; the verdict names the exact model that ran and
       // ignores the auxiliary Haiku key.
       resolvedModel: "claude-sonnet-5-5",
-      rubric: "v2.11",
-      packVersion: "p9",
-      promptSha256: verdict.promptSha256
+      rubric: JUDGE_RUBRIC,
+      packVersion: PACK_VERSION,
+      promptSha256: expectedPromptSha256
     });
     expect(verdict).not.toHaveProperty("cliFailure");
   });

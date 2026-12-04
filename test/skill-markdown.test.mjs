@@ -30,9 +30,6 @@ describe("skill Markdown frontmatter", () => {
     for (const row of index.split("\n").filter((line) => line.includes("| `stellar-dev` |"))) {
       expect(row).not.toMatch(/\|\s*>\s*\|$/);
     }
-    expect(index).toContain("host-owned discovery text");
-    expect(index).toContain("do not modify pinned source bytes");
-    expect(index).toContain("exposure scrub");
   });
 
   it("keeps non-overridden descriptions and rejects stale override IDs", () => {
@@ -52,7 +49,6 @@ describe("skill Markdown frontmatter", () => {
   it("serves the held dApp search description without the upstream short-token sentence", () => {
     const id = "skills.stellar-dev.dapp";
     const expected = SKILL_DESCRIPTION_OVERRIDES[id];
-    expect(expected).not.toContain("also an option");
     const manifest = JSON.parse(readFileSync(path.join(ROOT, "catalog/manifest.json"), "utf8"));
     expect(manifest.entries.find((item) => item.id === id).description).toBe(expected);
     const spec = JSON.parse(readFileSync(path.join(ROOT, "specs/super-spec.json"), "utf8"));

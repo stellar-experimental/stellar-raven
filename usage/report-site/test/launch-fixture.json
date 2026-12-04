@@ -47,13 +47,22 @@
       "accountsLowerBound": 2
     },
     {
+      "label": "Synthetic archive MCP",
+      "kind": "archive",
+      "from": "2026-09-11T14:00:00Z",
+      "toExclusive": "2026-09-11T15:00:00Z",
+      "search": 4,
+      "execute": 5,
+      "accountsLowerBound": 3
+    },
+    {
       "label": "Synthetic playground",
       "kind": "estimate",
       "from": "2026-09-04T15:00:00Z",
       "toExclusive": "2026-09-11T14:00:00Z",
       "search": 1,
       "execute": 1,
-      "accountsLowerBound": 1
+      "accountsLowerBound": 5
     }
   ],
   "notes": [

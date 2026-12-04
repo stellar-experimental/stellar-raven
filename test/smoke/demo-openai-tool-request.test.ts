@@ -1,33 +1,31 @@
 import { env } from "cloudflare:test";
-import { streamText, type ToolSet } from "ai";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEMO_CAPS } from "../../src/demo/budget";
-import {
-  DEMO_PRIMARY_MODEL,
-  demoOpenAiProviderOptions,
-  demoTemperatureFor,
-  openAiResponses
-} from "../../src/demo/model-config";
+import { handleDemoChat } from "../../src/demo/chat";
+import { DEMO_PRIMARY_MODEL } from "../../src/demo/model-config";
 import { DEMO_SYSTEM_PROMPT } from "../../src/demo/prompt";
-import { prepareDemoStep } from "../../src/demo/steps";
-import { buildDemoTools } from "../../src/demo/tools";
 
-// Captures OpenAI Responses API requests built from the production Playground tool builder and
-// model factory to detect silent wire-shape changes (`strict`, parameter schemas, follow-up steps)
-// across provider SDK updates. The tool-loop test reconstructs `streamText` directly without
-// running `src/demo/chat.ts`; descriptions are tested elsewhere, and server.test.ts stops pre-model.
+// Captures OpenAI Responses API requests built by the real `handleDemoChat` pipeline through an
+// intercepted `env.AI.gateway(id).run` binding to detect silent wire-shape changes (`strict`,
+// parameter schemas, step replay, `prepareDemoStep` advice, and final-step tool removal).
 
 type FunctionTool = { type: string; name: string; strict?: unknown; parameters: unknown };
 type RequestBody = {
+  model?: unknown;
   tools?: FunctionTool[];
   tool_choice?: unknown;
   temperature?: unknown;
   max_output_tokens?: unknown;
   reasoning?: unknown;
+  stream?: unknown;
+  store?: unknown;
+  include?: unknown;
   input?: Array<Record<string, unknown>>;
 };
 
 const FINAL_STEP_POLICY = "Final-step policy: tools are disabled now.";
+const NAVIGATION_ONLY_ADVICE = "The observed search results are navigation metadata, not factual evidence.";
+const EXPECTED_MODEL = DEMO_PRIMARY_MODEL.replace(/^openai\//, "");
 
 function stable(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
@@ -45,38 +43,6 @@ async function sha256(value: unknown): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function model(fetch: typeof globalThis.fetch) {
-  return openAiResponses.create({ modelId: "gpt-5.6-terra", fetch } as Parameters<typeof openAiResponses.create>[0]);
-}
-
-function tools(): ToolSet {
-  return buildDemoTools({ env: env as unknown as Env, emit: () => {} }).tools as ToolSet;
-}
-
-async function capturedTools(): Promise<FunctionTool[]> {
-  let body: RequestBody | undefined;
-  const fetch: typeof globalThis.fetch = async (_input, init) => {
-    body = JSON.parse(String(init?.body));
-    // Stop here: no model answers, so no tool executes.
-    return new Response(JSON.stringify({ error: { message: "captured", type: "test" } }), {
-      status: 400,
-      headers: { "content-type": "application/json" }
-    });
-  };
-  const result = streamText({
-    model: model(fetch),
-    prompt: "capture",
-    maxRetries: 0,
-    onError: () => {},
-    tools: tools()
-  });
-  for await (const _part of result.fullStream) {
-    // Drain: the request is sent when the stream is read.
-  }
-  if (!body?.tools) throw new Error("the provider sent no tools");
-  return body.tools;
-}
-
 function sse(events: unknown[]): Response {
   const text = `${events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("")}data: [DONE]\n\n`;
   return new Response(text, { status: 200, headers: { "content-type": "text/event-stream" } });
@@ -91,18 +57,26 @@ function functionCall(index: number, id: string, args: string) {
   ];
 }
 
-// One valid and one invalid `search` call, then the final tools-disabled step.
-async function capturedToolLoop(): Promise<RequestBody[]> {
+async function captureDemoChatRequests(steps: number = DEMO_CAPS.maxSteps): Promise<RequestBody[]> {
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
   const bodies: RequestBody[] = [];
-  const created = { type: "response.created", response: { id: "resp_1", created_at: 1, model: "gpt-5.6-terra" } };
+  const created = { type: "response.created", response: { id: "resp_1", created_at: 1, model: EXPECTED_MODEL } };
   const completed = { type: "response.completed", response: { usage: { input_tokens: 1, output_tokens: 1 } } };
-  const fetch: typeof globalThis.fetch = async (_input, init) => {
-    bodies.push(JSON.parse(String(init?.body)));
-    if (bodies.length === 1) {
+  const gatewayRun = vi.fn(async (requests: AIGatewayUniversalRequest[]) => {
+    bodies.push((requests[0] as unknown as { query: RequestBody }).query);
+    const step = bodies.length;
+    if (step < steps) {
+      if (step === 1) {
+        return sse([
+          created,
+          ...functionCall(0, "valid", JSON.stringify({ query: "soroban storage types" })),
+          ...functionCall(1, "invalid", JSON.stringify({ query: "" })),
+          completed
+        ]);
+      }
       return sse([
         created,
-        ...functionCall(0, "valid", JSON.stringify({ query: "soroban storage types" })),
-        ...functionCall(1, "invalid", JSON.stringify({ query: "" })),
+        ...functionCall(0, `step_${step}`, JSON.stringify({ query: "soroban" })),
         completed
       ]);
     }
@@ -113,31 +87,45 @@ async function capturedToolLoop(): Promise<RequestBody[]> {
       { type: "response.output_item.done", output_index: 0, item: { type: "message", id: "msg_1" } },
       completed
     ]);
-  };
-  const result = streamText({
-    model: model(fetch),
-    system: DEMO_SYSTEM_PROMPT,
-    messages: [{ role: "user", content: "capture" }],
-    tools: tools(),
-    stopWhen: () => bodies.length >= 2,
-    // Apply the production final-step policy to the second request.
-    prepareStep: ({ steps, stepNumber }) =>
-      prepareDemoStep({ steps, stepNumber: stepNumber === 0 ? 0 : DEMO_CAPS.maxSteps - 1 }),
-    maxOutputTokens: DEMO_CAPS.maxOutputTokens,
-    temperature: demoTemperatureFor(DEMO_PRIMARY_MODEL),
-    ...demoOpenAiProviderOptions(DEMO_PRIMARY_MODEL, "none"),
-    maxRetries: 0,
-    onError: () => {}
   });
-  for await (const _part of result.fullStream) {
-    // Drain both steps.
-  }
+  const testEnv = {
+    ...env,
+    AI: {
+      run: vi.fn(async () => {
+        throw new Error("Unexpected AI.run transport");
+      }),
+      gateway: vi.fn(() => ({ run: gatewayRun }))
+    },
+    DEV_ALLOW_UNAUTHENTICATED: "true",
+    DEMO_AI_GATEWAY_ID: "wire-test",
+    DEMO_MODEL_OVERRIDE: DEMO_PRIMARY_MODEL,
+    DEMO_OPENAI_API_MODE: "responses",
+    DEMO_REASONING_EFFORT_OVERRIDE: "none"
+  } as unknown as Env;
+  const pending: Promise<unknown>[] = [];
+  const response = await handleDemoChat(
+    new Request("http://localhost/playground/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "capture" }] })
+    }),
+    testEnv,
+    { waitUntil: (promise: Promise<unknown>) => { pending.push(promise); } } as ExecutionContext
+  );
+  expect(response.status).toBe(200);
+  await response.text();
+  await Promise.all(pending);
   return bodies;
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("Playground tools on the OpenAI Responses wire", () => {
   it("sends two function tools with strict mode off", async () => {
-    const sent = await capturedTools();
+    const [first] = await captureDemoChatRequests(1);
+    const sent = first?.tools ?? [];
     expect(sent.map((entry) => [entry.type, entry.name])).toEqual([
       ["function", "search"],
       ["function", "execute"]
@@ -148,7 +136,8 @@ describe("Playground tools on the OpenAI Responses wire", () => {
   });
 
   it("sends the parameter schemas recorded here", async () => {
-    const sent = await capturedTools();
+    const [first] = await captureDemoChatRequests(1);
+    const sent = first?.tools ?? [];
     // Update a hash only for a reviewed schema change or a reviewed provider
     // normalization change. Print the new schema with `stable(entry.parameters)`.
     const hashes = Object.fromEntries(
@@ -161,11 +150,13 @@ describe("Playground tools on the OpenAI Responses wire", () => {
   });
 
   it("sends the reviewed tool-loop requests", async () => {
-    const bodies = await capturedToolLoop();
-    expect(bodies).toHaveLength(2);
-    const [first, final] = bodies as [RequestBody, RequestBody];
+    const bodies = await captureDemoChatRequests();
+    expect(bodies).toHaveLength(DEMO_CAPS.maxSteps);
+    const first = bodies[0]!;
+    const second = bodies[1]!;
+    const final = bodies.at(-1)!;
     const settings = {
-      model: "gpt-5.6-terra",
+      model: EXPECTED_MODEL,
       temperature: 0.1,
       max_output_tokens: DEMO_CAPS.maxOutputTokens,
       reasoning: { effort: "none" },
@@ -184,11 +175,13 @@ describe("Playground tools on the OpenAI Responses wire", () => {
       ["include", "input", "max_output_tokens", "model", "reasoning", "store", "stream", "temperature"]
     );
     expect(final).toMatchObject(settings);
+    expect(final).not.toHaveProperty("tools");
+    expect(final).not.toHaveProperty("tool_choice");
 
     const items = (input: RequestBody["input"]) =>
       (input ?? []).map((item) => [item.role ?? item.type, item.call_id ?? null]);
     expect(items(first.input)).toEqual([["developer", null], ["user", null]]);
-    expect(items(final.input)).toEqual([
+    expect(items(second.input)).toEqual([
       ["developer", null],
       ["user", null],
       ["function_call", "call_valid"],
@@ -197,11 +190,13 @@ describe("Playground tools on the OpenAI Responses wire", () => {
       ["function_call_output", "call_invalid"]
     ]);
     expect(first.input?.[0]?.content).toBe(DEMO_SYSTEM_PROMPT);
+    expect(String(second.input?.[0]?.content)).toContain(DEMO_SYSTEM_PROMPT);
+    expect(String(second.input?.[0]?.content)).toContain(NAVIGATION_ONLY_ADVICE);
+    expect(second.input?.[1]).toEqual({ role: "user", content: [{ type: "input_text", text: "capture" }] });
     expect(String(final.input?.[0]?.content)).toContain(DEMO_SYSTEM_PROMPT);
     expect(String(final.input?.[0]?.content)).toContain(FINAL_STEP_POLICY);
-    expect(final.input?.[1]).toEqual({ role: "user", content: [{ type: "input_text", text: "capture" }] });
 
-    const history = (final.input ?? []).slice(2);
+    const history = (second.input ?? []).slice(2);
     // A valid result is the tool's JSON output as is.
     expect(JSON.parse(String(history[2]?.output))).toHaveProperty("hits");
     // An invalid input reaches the model as an `error` object, not bare text.
