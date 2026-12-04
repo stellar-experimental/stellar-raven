@@ -689,7 +689,7 @@ export function landingPage(): string {
       "Stellar Raven — the Stellar MCP server for AI agents",
       "One connection gives your AI agent Stellar docs, live ecosystem data, community intel, and proven playbooks. One sign-in, no service API keys.",
       BASE,
-      JSONLD
+      '<meta name="google-site-verification" content="8UVfCuuIIfclTW_w82OgzHnFUJGaUUZrMIbxHUPIYJA">' + JSONLD
     ) +
     `<div class="stage"><canvas id="gl"></canvas></div><div class="scrim"></div>` +
     renderSiteHeader({
