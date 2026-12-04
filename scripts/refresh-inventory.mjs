@@ -171,7 +171,7 @@ function countOperations(openapi) {
 // ---------------------------------------------------------------------------
 const PUBLIC_TOOL_FIELDS = [
   "name", "tier", "category", "description", "when_to_use", "returns", "annotations",
-  "metered", "cost", "async_flow", "input_schema", "output_schema", "example_args", "detail",
+  "spend", "cost", "async_flow", "input_schema", "output_schema", "example_args", "detail",
 ];
 
 function canonicalizeLumenloopUrls(value) {
@@ -210,11 +210,18 @@ export async function captureLumenloopInventory({ origin = LUMENLOOP_PRODUCTION_
   const toolNamePattern = /^[a-z][a-z0-9_]*$/;
   const skillNamePattern = /^[a-z0-9][a-z0-9-]*$/;
   const publicToolNames = lumenloopNames(publicTools.tools, "tool", toolNamePattern);
+  const publicToolListSpend = new Map(publicTools.tools.map(({ name, spend }) => [name, spend]));
   const publicSkillNames = lumenloopNames(publicSkills.skills, "skill", skillNamePattern);
   const [tools, skills] = await Promise.all([
     Promise.all([...publicToolNames].map(async (name) => {
       const detail = await lumenloopGet(base, `/tools/${name}`);
       if (detail.name !== name) throw new Error(`lumenloop /tools/${name}: detail name mismatch`);
+      const listSpend = publicToolListSpend.get(name);
+      if (listSpend !== detail.spend) {
+        throw new Error(
+          `lumenloop /tools/${name}: list spend ${JSON.stringify(listSpend)} disagrees with detail spend ${JSON.stringify(detail.spend)}`
+        );
+      }
       const tool = Object.fromEntries(PUBLIC_TOOL_FIELDS.map((field) => [field, detail[field]]));
       return { ...tool, listed_in_public_catalog: true };
     })),

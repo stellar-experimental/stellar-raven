@@ -574,7 +574,7 @@ describe("demo tools at the worker boundary", () => {
       {
         id: "lumenloop.documents_search",
         snippets: [
-          "Cite occurredAt, not date.",
+          "Cite date, not publishedAt.",
           "documents_get({document: row.id})",
           "terms_list({vocabulary})"
         ]

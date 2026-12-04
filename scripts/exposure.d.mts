@@ -5,7 +5,7 @@ import type { ScrubOptions } from "../src/skills/scrub.ts";
 
 export const ADMITTED_LUMENLOOP_OPS: Set<string>;
 export const SEARCHABLE_FALSE_LUMENLOOP_OPS: Set<string>;
-export const LUMENLOOP_METERED_READ_OPS: Set<string>;
+export const LUMENLOOP_ALLOWANCE_READ_OPS: Set<string>;
 export const DEFERRED_LUMENLOOP_OPS: Set<string>;
 export const EXCLUDED_LUMENLOOP_OPS: Set<string>;
 export function lumenloopOpExcluded(tool: {
@@ -14,7 +14,7 @@ export function lumenloopOpExcluded(tool: {
   listed_in_public_catalog?: boolean;
   annotations?: { readOnlyHint?: boolean };
   async_flow?: unknown;
-  metered?: boolean;
+  spend?: string;
 }): boolean;
 export function isLumenloopOpSearchable(name: string): boolean;
 export const EXCLUDED_SCOUT_OPS: Set<string>;

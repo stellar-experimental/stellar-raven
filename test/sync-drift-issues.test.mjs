@@ -70,7 +70,7 @@ describe("drift key routing (buildDriftReport)", () => {
     expect(item.key).toBe("inventory:lumenloop");
     expect(item.body).toContain("public tools added: 0");
     expect(item.body).toContain("public tools removed: 0");
-    expect(item.body).toContain("public policy changes (annotations/metered/async_flow): 0");
+    expect(item.body).toContain("public policy changes (annotations/spend/async_flow): 0");
     expect(item.body).toContain("non-public tool stubs added: 1\n  - account_usage_get");
     expect(item.body).toContain("non-public tool stubs removed: 1\n  - account_webhook_get");
   });
@@ -90,20 +90,31 @@ describe("drift key routing (buildDriftReport)", () => {
     const oldInv = {
       publicToolCount: 1,
       stubToolCount: 0,
-      tools: [{ name: "projects_get", listed_in_public_catalog: true, annotations: { readOnlyHint: true } }],
+      tools: [{ name: "projects_get", listed_in_public_catalog: true, annotations: { readOnlyHint: true }, spend: "none" }],
       skills: [],
       changelogCursor: { date: "2026-12-02", title: "Earlier change", breaking: false },
     };
     const nextInv = {
       ...oldInv,
-      tools: [{ ...oldInv.tools[0], description: "Updated text.", input_schema: {}, metered: true, async_flow: {} }],
+      tools: [{ ...oldInv.tools[0], description: "Updated text.", input_schema: {}, spend: "allowance", async_flow: {} }],
       changelogCursor: { date: "2026-12-03", title: "Changed behavior", breaking: true },
     };
     const summary = summarizeLumenloop("inventory/lumenloop.json", oldInv, nextInv).join("\n");
     expect(summary).toContain("public routing text changes (description/when_to_use/returns): 1\n  - lumenloop.projects_get");
     expect(summary).toContain("public schema changes: 1\n  - lumenloop.projects_get");
-    expect(summary).toContain("public policy changes (annotations/metered/async_flow): 1\n  - lumenloop.projects_get");
+    expect(summary).toContain("public policy changes (annotations/spend/async_flow): 1\n  - lumenloop.projects_get");
     expect(summary).toContain("Changed behavior (breaking: true)");
+
+    const openApiOnlyOld = {
+      ...oldInv,
+      openapi: { paths: { "/tools/projects_get": { post: { "x-spend": "none" } } } }
+    };
+    const openApiOnlyNext = {
+      ...oldInv,
+      openapi: { paths: { "/tools/projects_get": { post: { "x-spend": "budget" } } } }
+    };
+    expect(summarizeLumenloop("inventory/lumenloop.json", openApiOnlyOld, openApiOnlyNext).join("\n"))
+      .toContain("public policy changes (annotations/spend/async_flow): 1\n  - lumenloop.projects_get");
   });
 
   it("routes every drift class and source to its own stable key with embedded marker", () => {

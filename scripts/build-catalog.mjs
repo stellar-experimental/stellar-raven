@@ -417,13 +417,14 @@ export function assertSideEffectingOpsExcluded(openapi, excluded = EXCLUDED_SCOU
  * the upstream surface can move under it stops the build: an admitted tool that left the keyless
  * catalog or is no longer a plain read, a new keyless tool nobody classified, an inventoried name
  * (a partner name-only stub included) that is neither admitted nor in the excluded names the text
- * guard scans for, and a tool whose metered state changed.
+ * guard scans for, and a tool whose spend classification changed.
  *
- * LUMENLOOP_METERED_READ_OPS is kept in step with upstream's `metered: true` flags, so an upstream
- * re-pricing or a new metered tool stops the build until someone reviews it. Nothing gates a
- * metered read at runtime and it costs no dollars: it spends a shared daily allowance, and past
- * the allowance upstream answers by words alone (`words_only`), which the result footer and
- * telemetry report.
+ * LUMENLOOP_ALLOWANCE_READ_OPS is kept in step with upstream's `spend` field (`"allowance"` for
+ * listed reads, `"none"` for the rest; `"budget"`, `undefined`, or any unknown value fails the
+ * build), so an upstream re-pricing or a new allowance-consuming tool stops the build until
+ * someone reviews it. Nothing gates an allowance read at runtime and it costs no dollars: it
+ * spends a shared daily allowance, and past the allowance upstream answers by words alone
+ * (`words_only`), which the result footer and telemetry report.
  */
 export function assertLumenloopExposureResolves(inv) {
   const fix = "reconcile the Lumenloop lists in scripts/exposure.mjs";
@@ -432,9 +433,9 @@ export function assertLumenloopExposureResolves(inv) {
       throw new Error(`SEARCHABLE_FALSE_LUMENLOOP_OPS names "${name}", which is not admitted; ${fix}`);
     }
   }
-  for (const name of LUMENLOOP_METERED_READ_OPS) {
+  for (const name of LUMENLOOP_ALLOWANCE_READ_OPS) {
     if (!ADMITTED_LUMENLOOP_OPS.has(name)) {
-      throw new Error(`LUMENLOOP_METERED_READ_OPS names "${name}", which is not admitted; ${fix}`);
+      throw new Error(`LUMENLOOP_ALLOWANCE_READ_OPS names "${name}", which is not admitted; ${fix}`);
     }
   }
   for (const name of DEFERRED_LUMENLOOP_OPS) {
@@ -446,6 +447,8 @@ export function assertLumenloopExposureResolves(inv) {
   const byName = new Map(inv.tools.map((tool) => [tool.name, tool]));
   for (const name of ADMITTED_LUMENLOOP_OPS) {
     const tool = byName.get(name);
+    const expectedSpend = LUMENLOOP_ALLOWANCE_READ_OPS.has(name) ? "allowance" : "none";
+    const openApiSpend = inv.openapi?.paths?.[`/tools/${name}`]?.post?.["x-spend"];
     const problem = !tool
       ? "is not in inventory/lumenloop.json (renamed or removed upstream?)"
       : tool.listed_in_public_catalog !== true
@@ -456,9 +459,11 @@ export function assertLumenloopExposureResolves(inv) {
             ? "is not annotated readOnlyHint: true"
             : tool.async_flow != null
               ? "starts an async flow"
-              : (tool.metered === true) !== LUMENLOOP_METERED_READ_OPS.has(name)
-                ? `is ${tool.metered === true ? "metered" : "not metered"} upstream, which LUMENLOOP_METERED_READ_OPS does not say`
-                : undefined;
+              : tool.spend !== expectedSpend
+                ? `declares spend ${JSON.stringify(tool.spend)} upstream (expected ${JSON.stringify(expectedSpend)} per LUMENLOOP_ALLOWANCE_READ_OPS)`
+                : openApiSpend !== expectedSpend
+                  ? `declares OpenAPI x-spend ${JSON.stringify(openApiSpend)} upstream (expected ${JSON.stringify(expectedSpend)} per LUMENLOOP_ALLOWANCE_READ_OPS)`
+                  : undefined;
     if (problem) throw new Error(`admitted lumenloop tool "${name}" ${problem}; ${fix}`);
   }
   for (const name of DEFERRED_LUMENLOOP_OPS) {
@@ -512,7 +517,7 @@ import {
   EXCLUDED_LUMENLOOP_OPS,
   EXCLUDED_SCOUT_OPERATIONS,
   EXCLUDED_SCOUT_OPS,
-  LUMENLOOP_METERED_READ_OPS,
+  LUMENLOOP_ALLOWANCE_READ_OPS,
   OPTIONAL_EXCLUDED_SCOUT_OPERATIONS,
   SCOUT_PATHS_ABSENT_FROM_SPEC,
   SEARCHABLE_FALSE_LUMENLOOP_OPS,

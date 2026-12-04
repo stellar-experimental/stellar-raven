@@ -204,9 +204,13 @@ export function summarizeLumenloop(path, oldInv, nextInv) {
       continue;
     }
     const changedFields = Object.keys({ ...old, ...next }).filter((field) => !sameJson(old[field], next[field]));
+    const oldOpenApiSpend = oldInv.openapi?.paths?.[`/tools/${name}`]?.post?.["x-spend"];
+    const nextOpenApiSpend = nextInv.openapi?.paths?.[`/tools/${name}`]?.post?.["x-spend"];
     const text = changedFields.some((field) => ["description", "when_to_use", "returns"].includes(field));
     const schema = changedFields.some((field) => ["input_schema", "output_schema"].includes(field));
-    const policy = changedFields.some((field) => ["annotations", "metered", "async_flow"].includes(field));
+    const policy =
+      changedFields.some((field) => ["annotations", "spend", "async_flow"].includes(field)) ||
+      !sameJson(oldOpenApiSpend, nextOpenApiSpend);
     if (text) textChanged.push(catalogId);
     if (schema) schemaChanged.push(catalogId);
     if (policy) policyChanged.push(catalogId);
@@ -240,7 +244,7 @@ export function summarizeLumenloop(path, oldInv, nextInv) {
     ...summarizeNames("public tools removed", removed),
     ...summarizeNames("public routing text changes (description/when_to_use/returns)", textChanged),
     ...summarizeNames("public schema changes", schemaChanged),
-    ...summarizeNames("public policy changes (annotations/metered/async_flow)", policyChanged),
+    ...summarizeNames("public policy changes (annotations/spend/async_flow)", policyChanged),
     ...summarizeNames("other public tool metadata changes", otherChanged),
     ...summarizeNames("public skills added", addedNames(oldPublicSkills, nextPublicSkills)),
     ...summarizeNames("public skills removed", addedNames(nextPublicSkills, oldPublicSkills)),

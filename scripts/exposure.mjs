@@ -18,7 +18,7 @@ export const ADMITTED_LUMENLOOP_OPS = new Set([
 
 export const SEARCHABLE_FALSE_LUMENLOOP_OPS = new Set(["documents_get", "knowledge_get", "terms_list"]);
 
-export const LUMENLOOP_METERED_READ_OPS = new Set([
+export const LUMENLOOP_ALLOWANCE_READ_OPS = new Set([
   "documents_search", "funding_search", "knowledge_search", "projects_search"
 ]);
 
@@ -92,9 +92,13 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "projects_update",
   "projects_vote",
   "projects_workspace_get",
+  "research_ask",
+  "research_datasets_create",
   "research_get",
   "research_list",
+  "research_packs_create",
   "research_request",
+  "research_writeups_create",
   "team_add",
   "team_list",
   "team_promote",
@@ -111,7 +115,8 @@ export function lumenloopOpExcluded(tool) {
     tool.partner_stub !== true &&
     tool.listed_in_public_catalog === true &&
     tool.annotations?.readOnlyHint === true &&
-    tool.async_flow == null
+    tool.async_flow == null &&
+    (tool.spend === "none" || tool.spend === "allowance")
   );
 }
 

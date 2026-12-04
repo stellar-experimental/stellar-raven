@@ -35,6 +35,7 @@ describe("Lumenloop NG inventory", () => {
     const publicTool = {
       name,
       annotations: { readOnlyHint: true },
+      spend: "none",
       detail: "http://docs.lumenloop.dev/reference",
       anonymous_mcp: { url: "https://mcp.lumenloop.dev" },
       invoke: { path: `${preview}/v1/tools/${name}` },
@@ -57,7 +58,7 @@ describe("Lumenloop NG inventory", () => {
             tools: [{ name, description: "private fixture" }, { name: "account_get", input_schema: "private fixture" }],
             exclusions: [{ name: "account_keys_create", reason: "private fixture" }],
             workflows: ["private fixture"],
-          } : { tools: [{ name }] });
+          } : { tools: [{ name, spend: "none" }] });
         case "/v1/skills":
           return wrap({ skills: keyed ? [
             { ...publicSkill, set: "partner", description: "private fixture" },
@@ -82,7 +83,7 @@ describe("Lumenloop NG inventory", () => {
             openapi: "3.1.0",
             info: { version: "1.0", description: `See ${preview}/v1.` },
             servers: [{ url: `${preview}/v1` }],
-            paths: { [`/tools/${name}`]: { post: {} } },
+            paths: { [`/tools/${name}`]: { post: { "x-spend": "none" } } },
           });
         default:
           throw new Error(`Unexpected inventory request ${pathname}`);
@@ -107,7 +108,7 @@ describe("Lumenloop NG inventory", () => {
     expect(keyed.tools).toEqual([
       { name: "account_get", listed_in_public_catalog: false, partner_stub: true },
       {
-        name, annotations: { readOnlyHint: true }, listed_in_public_catalog: true,
+        name, annotations: { readOnlyHint: true }, spend: "none", listed_in_public_catalog: true,
         detail: "https://docs.lumenloop.com/reference",
       },
     ]);

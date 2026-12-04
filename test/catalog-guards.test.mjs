@@ -59,6 +59,40 @@ describe("Lumenloop exposure lists cover every inventoried tool name", () => {
       assertLumenloopExposureResolves({ ...LUMENLOOP_INVENTORY, tools: [...withoutIt, privateStub(name)] })
     ).not.toThrow();
   });
+
+  it("rejects budget, missing, unknown, or mismatched spend on admitted tools", () => {
+    const withSpend = (name, spend) => ({
+      ...LUMENLOOP_INVENTORY,
+      tools: LUMENLOOP_INVENTORY.tools.map((tool) =>
+        tool.name === name ? { ...tool, spend } : tool
+      )
+    });
+    for (const badSpend of ["budget", undefined, "paid", "none"]) {
+      expect(() => assertLumenloopExposureResolves(withSpend("projects_search", badSpend)))
+        .toThrow(/declares spend .* \(expected "allowance" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+    for (const badSpend of ["budget", undefined, "paid", "allowance"]) {
+      expect(() => assertLumenloopExposureResolves(withSpend("projects_get", badSpend)))
+        .toThrow(/declares spend .* \(expected "none" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+    const withOpenApiSpend = (name, xSpend) => ({
+      ...LUMENLOOP_INVENTORY,
+      openapi: {
+        ...LUMENLOOP_INVENTORY.openapi,
+        paths: {
+          ...LUMENLOOP_INVENTORY.openapi.paths,
+          [`/tools/${name}`]: {
+            ...LUMENLOOP_INVENTORY.openapi.paths[`/tools/${name}`],
+            post: { ...LUMENLOOP_INVENTORY.openapi.paths[`/tools/${name}`].post, "x-spend": xSpend }
+          }
+        }
+      }
+    });
+    for (const badSpend of ["budget", undefined, "paid", "none"]) {
+      expect(() => assertLumenloopExposureResolves(withOpenApiSpend("funding_search", badSpend)))
+        .toThrow(/declares OpenAPI x-spend .* \(expected "allowance" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+  });
 });
 
 describe("operationDescriptions — one scored-versus-full rule for every service", () => {

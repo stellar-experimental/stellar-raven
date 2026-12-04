@@ -863,6 +863,51 @@ describe("output schema fitting keeps what a valid response can be", () => {
     } as CatalogEntry;
     expect(renderSignature(entry)?.replace(/\s+/g, " ")).toContain("value?: [string, ...number[]];");
   });
+
+  it("renders Draft 2020-12 maxItems: 0 empty-array branches as [] without mutating the schema", () => {
+    const typeOf = (schema: Node) => renderOutputBlock(schema as never, "T").replace(/\s+/g, " ");
+    const emptyItemsFalse: Node = {
+      type: "object",
+      properties: { items: { type: "array", items: false, maxItems: 0 } }
+    };
+    const snapshot = structuredClone(emptyItemsFalse);
+    expect(typeOf(emptyItemsFalse)).toContain("items?: [];");
+    expect(emptyItemsFalse).toEqual(snapshot);
+
+    expect(
+      typeOf({ type: "object", properties: { items: { type: "array", maxItems: 0 } } })
+    ).toContain("items?: [];");
+    expect(
+      typeOf({ type: "object", properties: { items: { type: ["array", "null"], items: false, maxItems: 0 } } })
+    ).toContain("items?: [] | null;");
+    expect(
+      typeOf({
+        type: "object",
+        properties: {
+          a: { type: "array", maxItems: 0, prefixItems: [{ type: "string" }], items: false },
+          b: { type: "array", maxItems: 0, prefixItems: [{ type: "string" }], items: { type: "number" } },
+          c: { type: ["array", "null"], maxItems: 0, prefixItems: [{ type: "string" }], items: false }
+        }
+      })
+    ).toContain("a?: []; b?: []; c?: [] | null;");
+
+    // Live Lumenloop empty-array branches omit prefixItems: [] and still render as [] rather than unknown[].
+    for (const id of [
+      "lumenloop.funding_search",
+      "lumenloop.knowledge_search",
+      "lumenloop.projects_search",
+      "lumenloop.terms_list"
+    ]) {
+      const branches = (entryOf(id).outputSchema as Node).anyOf as Node[];
+      const emptyBranch = branches.find((branch) =>
+        Object.values(branch.properties ?? {}).some((prop: any) => prop?.type === "array" && prop?.maxItems === 0)
+      );
+      expect(emptyBranch, id).toBeDefined();
+      const rendered = renderOutputBlock(emptyBranch as never, "Empty");
+      expect(rendered, id).toContain(": [];");
+      expect(rendered, id).not.toContain("unknown[]");
+    }
+  });
 });
 
 describe("loadManifest", () => {

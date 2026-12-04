@@ -278,10 +278,12 @@ function listOf(type: string): string {
 }
 
 /**
- * A copy of `node` for the type renderer alone, covering two things the vendored renderer does
+ * A copy of `node` for the type renderer alone, covering three things the vendored renderer does
  * not read. It prints a tuple's listed positions and drops the type of the items after them, so
- * that type is rendered here into `rests` and a marker takes its place in the tuple. It reads an
- * object's or a list's null arm only from `nullable`, so a `type: [T, "null"]` node gets that flag.
+ * that type is rendered here into `rests` and a marker takes its place in the tuple. It renders a
+ * `maxItems: 0` array (`items: false` or absent) as `unknown[]` unless given empty `prefixItems: []`,
+ * so empty-list schemas get that marker here. And it reads an object's or a list's null arm only
+ * from `nullable`, so a `type: [T, "null"]` node gets that flag.
  * The returned schema is never shown to a caller; an unaffected node is returned as it is.
  */
 function forTypeRenderer(node: unknown, rests: string[]): unknown {
@@ -312,7 +314,10 @@ function forTypeRenderer(node: unknown, rests: string[]): unknown {
     if (changed) set("properties", properties);
   }
   // The renderer never reads a tuple's `items`; that type is rendered below, on its own.
-  const restItems = Array.isArray(node.prefixItems) && node.prefixItems.length > 0 && isRecord(node.items) ? node.items : undefined;
+  const restItems =
+    !isEmptyList(node) && Array.isArray(node.prefixItems) && node.prefixItems.length > 0 && isRecord(node.items)
+      ? node.items
+      : undefined;
   for (const key of ["items", "prefixItems", "additionalProperties", ...UNION_KEYS]) {
     const value = node[key];
     if (value === undefined || typeof value === "boolean" || (key === "items" && restItems !== undefined)) continue;
@@ -327,12 +332,18 @@ function forTypeRenderer(node: unknown, rests: string[]): unknown {
   const types = Array.isArray(node.type) ? (node.type as unknown[]) : [];
   const typed = types.filter((type) => type !== "null");
   if (
+    (node.type === "array" || (types.length === 2 && typed.length === 1 && typed[0] === "array")) &&
+    isEmptyList(node)
+  ) {
+    set("prefixItems", []);
+  }
+  if (
     types.length === 2 &&
     typed.length === 1 &&
     node.enum === undefined &&
     node.const === undefined &&
     ((typed[0] === "object" && isRecord(node.properties)) ||
-      (typed[0] === "array" && (isRecord(node.items) || Array.isArray(node.prefixItems))))
+      (typed[0] === "array" && (isRecord(node.items) || Array.isArray((out ?? node).prefixItems))))
   ) {
     set("type", typed[0]);
     set("nullable", true);
