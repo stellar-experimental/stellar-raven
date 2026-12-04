@@ -8,7 +8,7 @@ Readable files use `{ type: "file", url, sha, sha256 }`. [types.ts](../catalog/t
 
 [source.ts](source.ts) resolves each pin through: (1) an isolate memo keyed by `(url, sha256, sha)` holding verified scrubbed content, (2) best-effort colo Cache API with re-verification, and (3) upstream fetch (8s attempt timeout, one retry) verified before serving or caching. [store.ts](store.ts) applies a 20s per-file deadline (`SKILL_READ_DEADLINE_MS`; main file loads before concurrent companion reads; does not cancel in-flight fetches; executor retains its 60s sandbox timeout).
 
-[scrub.ts](scrub.ts) strips references to non-exposed skills and excluded Scout operations and fails closed if an upstream reference escapes scrub rules. Failures return skill error envelopes; `skill_read` telemetry records `memo`, `cache`, or `upstream` without logging bodies.
+[scrub.ts](scrub.ts) removes `-`/`*` bullet items referencing retired skills and fails closed if any retired-skill reference or excluded Scout path remains. Failures return skill error envelopes; `skill_read` telemetry records `memo`, `cache`, or `upstream` without logging bodies.
 
 ## Catalog sections
 

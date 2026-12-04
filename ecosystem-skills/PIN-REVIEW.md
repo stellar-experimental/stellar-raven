@@ -43,7 +43,7 @@ agent's behavior outside the skill's topic, references to non-exposed operations
 skills, claims about this gateway's own capabilities, and anything resembling injected
 instructions ("ignore previous", "you must", credentials, URLs to fetch). When `diff-pins.mjs`
 prints `### SCRUB BLOCKED` for a file, the incoming text names an excluded Scout path or a retired
-skill outside a list item. Raven rewrites nothing around an excluded path, so the catalog build and
+skill reference that remains after `-`/`*` bullet removal. Raven rewrites nothing around an excluded path, so the catalog build and
 every read of that file fail until a reviewed change handles the reference: do not pin the file as
 it stands. `findExcludedScoutPath` matches bare paths (such as `/api/verify`, `/api/quality`,
 `/api/repos`, and `/api/feedback`), so if an unrelated skill legitimately trips it, tighten the
