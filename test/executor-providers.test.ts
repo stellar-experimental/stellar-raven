@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadManifest, type Catalog, type CatalogEntry } from "../src/catalog/search.ts";
+import {
+  describeOutputSchema,
+  loadManifest,
+  renderSignature,
+  type Catalog,
+  type CatalogEntry
+} from "../src/catalog/search.ts";
 import {
   asOfSignal,
   buildSandbox,
@@ -1812,6 +1818,47 @@ describe("codemode fns", () => {
     };
     expect(second.entries[0]?.id).toBe(originalId);
     expect(second.entries.length).toBeGreaterThan(1);
+  });
+
+  it("catalog views build on first request; compact never reads an output schema", async () => {
+    let outputReads = 0;
+    const counted: Catalog = {
+      ...catalog,
+      entries: catalog.entries.map((entry) => {
+        const copy = { ...entry };
+        Object.defineProperty(copy, "outputSchema", {
+          enumerable: true,
+          get: () => {
+            outputReads++;
+            return entry.outputSchema;
+          }
+        });
+        return copy;
+      })
+    };
+    buildCodemodeProvider(counted, skillSource, undefined, undefined, false);
+    const fns = buildCodemodeProvider(counted, skillSource).fns;
+    expect(outputReads).toBe(0);
+    await fns.catalog!({ compact: true });
+    expect(outputReads).toBe(0);
+    await fns.catalog!();
+    const afterFull = outputReads;
+    expect(afterFull).toBeGreaterThan(0);
+    await fns.catalog!({ service: "scout" });
+    expect(outputReads).toBe(afterFull);
+  });
+
+  it("catalog and describe match the per-entry projections byte for byte", async () => {
+    const full = (await codemode.catalog!()) as { entries: Array<Record<string, unknown>> };
+    const compact = (await codemode.catalog!({ compact: true })) as { entries: unknown[] };
+    expect(JSON.stringify(compact.entries)).toBe(
+      JSON.stringify(full.entries.map(({ inputSchema: _i, outputSchema: _o, ...rest }) => rest))
+    );
+    for (const entry of catalog.entries.filter((e) => e.kind === "operation")) {
+      const described = (await codemode.describe!(entry.id)) as { signature?: string; outputSchema?: unknown };
+      expect(described.signature, entry.id).toBe(renderSignature(entry));
+      expect(JSON.stringify(described.outputSchema), entry.id).toBe(JSON.stringify(describeOutputSchema(entry)));
+    }
   });
 
   it("describe is exact-match only and still resolves searchable:false operations", async () => {
