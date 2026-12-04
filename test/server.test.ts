@@ -19,6 +19,7 @@ import {
 import { getCatalog } from "../src/catalog/load";
 import { CORROBORATION_GUARD } from "../src/policy/corroboration";
 import { clipProse } from "../src/catalog/search";
+import { outputSchemaProperties } from "../src/catalog/output-compaction";
 import { allowDevUnauthenticated } from "../src/auth/gate";
 import type { McpAccessContext } from "../src/server";
 import type { ExecuteEvidenceSummary, ExecuteOperationSummary, SourceSummary } from "../src/executor/run";
@@ -664,7 +665,7 @@ describe("search behavior (host-side ranked)", () => {
   it("returns real ranked hits + a nextSteps hint", async () => {
     const result = await client.callTool({
       name: "search",
-      arguments: { query: "search directory" }
+      arguments: { query: "projects search" }
     });
     expect(result.isError).toBeFalsy();
     const structured = result.structuredContent as {
@@ -673,7 +674,7 @@ describe("search behavior (host-side ranked)", () => {
     };
     expect(structured.hits.length).toBeGreaterThan(0);
     expect(structured.hits.length).toBeLessThanOrEqual(SEARCH_DEFAULT_LIMIT);
-    expect(structured.hits[0]?.id).toBe("lumenloop.search_directory");
+    expect(structured.hits[0]?.id).toBe("lumenloop.projects_search");
     expect(structured.nextSteps).toMatch(/execute/i);
     // The envelope rule lives in the execute description, not on every page.
     expect(structured.nextSteps).not.toContain("ok: true");
@@ -716,14 +717,14 @@ describe("search behavior (host-side ranked)", () => {
         `${hit.id}(input: ${/^type (\w+Input)\b/.exec(hit.signature!)![1]}): Promise<{ ok: true, data } | { ok: false, error }>`
       );
       // An operation without an upstream output schema carries no outputKeys at all.
-      const outputKeys = Object.keys((entry.outputSchema as { properties?: object } | null)?.properties ?? {}).sort();
+      const outputKeys = Object.keys(outputSchemaProperties(entry.outputSchema)).sort();
       expect(hit.outputKeys, hit.id).toEqual(outputKeys.length > 0 ? outputKeys : undefined);
     }
   });
 
   it("keeps an operation's protected caveat whole inside the card budget", async () => {
     const protectedEntries = getCatalog().entries.filter((entry) => entry.cardCaveat !== undefined);
-    expect(protectedEntries.map((entry) => entry.id)).toContain("lumenloop.find_content_by_entity");
+    expect(protectedEntries.map((entry) => entry.id)).toContain("lumenloop.documents_search");
     for (const entry of protectedEntries) {
       const name = entry.id.split(".")[1]!.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
       const result = await client.callTool({
@@ -833,7 +834,7 @@ describe("search behavior (host-side ranked)", () => {
     expect(structured.widerCandidates.map(({ id, lane, basis }) => ({ id, lane, basis }))).toEqual([
       { id: "scout.searchProjects", lane: "directory", basis: "short-query-directory" },
       { id: "scout.searchResearch", lane: "research", basis: "catalog-anchor" },
-      { id: "lumenloop.search_content_semantic", lane: "semantic", basis: "catalog-anchor" }
+      { id: "lumenloop.documents_search", lane: "semantic", basis: "catalog-anchor" }
     ]);
   });
 
@@ -858,7 +859,7 @@ describe("search behavior (host-side ranked)", () => {
     };
     expect(after.hits).toEqual(before.hits);
     expect(after.recovery.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch"
     ]);
     expect(after.recovery.every((candidate) => candidate.from === "scout.getBuilders")).toBe(true);
@@ -1052,7 +1053,7 @@ describe("search behavior (host-side ranked)", () => {
           query: "Tomer Weller",
           kind: "operation",
           service: "lumenloop",
-          limit: 5,
+          limit: 4,
           recoverFrom: ["scout.getBuilders"],
           reason: "empty"
         }
@@ -1076,14 +1077,14 @@ describe("search behavior (host-side ranked)", () => {
           }
         })
         .filter((event): event is Record<string, unknown> => event?.evt === "search");
-      const valid = events.find((event) => event.requestedLimit === 5 && event.effectiveLimit === 5);
+      const valid = events.find((event) => event.requestedLimit === 4 && event.effectiveLimit === 4);
       const invalid = events.find((event) => event.requestedLimit === 3 && event.effectiveLimit === null);
 
       expect(valid).toMatchObject({
         source: "tool",
         queryChars: 12,
-        requestedLimit: 5,
-        effectiveLimit: 5,
+        requestedLimit: 4,
+        effectiveLimit: 4,
         truncated: true,
         recovery: structured.recovery.length,
         recoveryTop: structured.recovery.slice(0, 3).map((c) => c.id),
@@ -1422,10 +1423,10 @@ describe("execute behavior", () => {
         ...executeSummaries({ total: 2, ok: 2, error: 0, softEmpty: 0 }),
         recoveryHint: {
           mode: "narrow-only",
-          sourceOperations: ["scout.getBuilders", "lumenloop.find_content_by_entity"],
+          sourceOperations: ["scout.getBuilders", "lumenloop.projects_search"],
           candidates: [
             {
-              id: "lumenloop.search_content_semantic",
+              id: "lumenloop.documents_search",
               relation: "broader-semantic",
               reasons: ["empty", "weak", "adjacent", "ambiguous"]
             }
@@ -1438,7 +1439,7 @@ describe("execute behavior", () => {
     expect(text).toContain("--- EVIDENCE CHECKPOINT ---");
     expect(text).toContain("successful narrow, operation-scoped lookup");
     expect(text).toContain("closed-world question about the named source");
-    expect(text).toContain("lumenloop.search_content_semantic (broader-semantic");
+    expect(text).toContain("lumenloop.documents_search (broader-semantic");
     expect(text).not.toContain("--- EVIDENCE RECOVERY ---");
   });
 
@@ -1455,7 +1456,7 @@ describe("execute behavior", () => {
           sourceOperations: ["stellarDocs.search_docs"],
           candidates: [
             {
-              id: "lumenloop.search_content_semantic",
+              id: "lumenloop.documents_search",
               relation: "cross-family",
               reasons: ["weak", "adjacent", "ambiguous"]
             }

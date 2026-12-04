@@ -2,9 +2,9 @@
   "id": "q-defi-benji-franklin-templeton",
   "question": "What is Franklin Templeton's BENJI token on Stellar and what fund does it represent?",
   "surface": [
-    "lumenloop.find_content_by_entity",
-    "lumenloop.get_project",
-    "lumenloop.search_directory"
+    "lumenloop.documents_search",
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "BENJI is the on-chain share token of Franklin Templeton's Franklin OnChain U.S. Government Money Fund (FOBXX). FOBXX was the first U.S.-registered mutual fund to use a public blockchain, Stellar, as its official system of record, and it has operated there since 2021. BENJI is a tokenized money-market fund share, not a stablecoin.",

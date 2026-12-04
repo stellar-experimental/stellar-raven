@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadManifest, type Catalog } from "../src/catalog/search.ts";
+import { loadManifest, type Catalog, type CatalogEntry } from "../src/catalog/search.ts";
 import {
   asOfSignal,
   buildSandbox,
@@ -74,8 +74,8 @@ describe("host structural service evidence", () => {
       code: "test-key-not-real-1234"
     }, { status: 500 });
     const providers = buildSandbox(catalog, skillSource, env, { fetchImpl, onOpCall: (call) => calls.push(call) });
-    await fnsOf(providers, "lumenloop").get_document!({
-      collection: "articles", id: 123,
+    await fnsOf(providers, "lumenloop").documents_get!({
+      document: "doc-123",
       "https://example.test/?key=test-key-not-real-1234": "private value"
     });
     await fnsOf(providers, "scout").searchResearch!({ q: "base reserve" });
@@ -101,20 +101,19 @@ describe("host structural service evidence", () => {
         if (parsed.pathname.includes("research")) {
           return Response.json({ error: "upstream boom" }, { status: 500 });
         }
-        return Response.json({ success: true, data: { id: 123 } });
+        return Response.json({ success: true, data: { items: [{ slug: "soroswap" }], total: 1 } });
       };
       const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
 
       // 1. Guard refusal with declared parameter issue (bad type)
-      await fnsOf(providers, "lumenloop").get_document!({ collection: "articles", id: "secret-caller-value" });
+      await fnsOf(providers, "lumenloop").projects_search!({ limit: "secret-caller-value" });
       // 2. Guard refusal with unknown key (must never leak unknown key or value)
-      await fnsOf(providers, "lumenloop").get_document!({
-        collection: "articles",
-        id: 123,
+      await fnsOf(providers, "lumenloop").projects_search!({
+        query: "soroban",
         "unknown-secret-key": "private-value"
       });
       // 3. Successful call (must NOT emit reason)
-      await fnsOf(providers, "lumenloop").get_document!({ collection: "articles", id: "123" });
+      await fnsOf(providers, "lumenloop").projects_search!({ query: "soroban", limit: "5" });
       // 4. Upstream HTTP 500 error (must NOT emit reason)
       await fnsOf(providers, "scout").searchResearch!({ q: "base reserve" });
       // 5. Upstream soft-empty 404 (must NOT emit reason)
@@ -126,9 +125,9 @@ describe("host structural service evidence", () => {
     expect(opEvents).toHaveLength(5);
     expect(opEvents[0]).toMatchObject({
       evt: "op",
-      id: "lumenloop.get_document",
+      id: "lumenloop.projects_search",
       outcome: "error",
-      reason: "invalid-args: id",
+      reason: "invalid-args: limit",
       attempts: 0,
       finalStatus: "none"
     });
@@ -136,7 +135,7 @@ describe("host structural service evidence", () => {
 
     expect(opEvents[1]).toMatchObject({
       evt: "op",
-      id: "lumenloop.get_document",
+      id: "lumenloop.projects_search",
       outcome: "error",
       reason: "invalid-args: arguments",
       attempts: 0,
@@ -145,7 +144,7 @@ describe("host structural service evidence", () => {
     expect(JSON.stringify(opEvents[1])).not.toContain("unknown-secret-key");
     expect(JSON.stringify(opEvents[1])).not.toContain("private-value");
 
-    expect(opEvents[2]).toMatchObject({ evt: "op", id: "lumenloop.get_document", outcome: "ok" });
+    expect(opEvents[2]).toMatchObject({ evt: "op", id: "lumenloop.projects_search", outcome: "ok" });
     expect(opEvents[2]).not.toHaveProperty("reason");
 
     expect(opEvents[3]).toMatchObject({ evt: "op", id: "scout.searchResearch", outcome: "error", finalStatus: "500" });
@@ -294,24 +293,13 @@ describe("host structural service evidence", () => {
 
   it("keeps error and soft-empty envelopes out of successful payload evidence", async () => {
     const calls: OpLedgerCall[] = [];
-    const fetchImpl: FetchLike = async (_url, init) => {
-      const { query } = JSON.parse(String(init?.body)) as { query: string };
-      return query === "error"
-        ? new Response(JSON.stringify({ success: false, error: "upstream failure" }), {
-            status: 500,
-            headers: { "content-type": "application/json" }
-          })
-        : new Response(
-            JSON.stringify({ success: true, data: { text: "unknown project" }, meta: { format: "text" } }),
-            { status: 200, headers: { "content-type": "application/json" } }
-          );
-    };
     const providers = buildSandbox(catalog, skillSource, env, {
-      fetchImpl,
+      fetchImpl: async (url) =>
+        Response.json({ error: "unavailable" }, { status: url.includes("hackathons") ? 404 : 503 }),
       onOpCall: (call) => calls.push(call)
     });
-    await fnsOf(providers, "lumenloop").search_directory!({ query: "error" });
-    await fnsOf(providers, "lumenloop").search_directory!({ query: "soft-empty" });
+    await fnsOf(providers, "scout").searchResearch!({ q: "error" });
+    await fnsOf(providers, "scout").getHackathon!({ slug: "unknown" });
     expect(calls.map((call) => call.outcome)).toEqual(["error", "soft-empty"]);
     for (const call of calls) {
       expect(call.hasServiceData).toBeUndefined();
@@ -368,11 +356,11 @@ describe("host structural service evidence", () => {
             rfps: [],
             meta: { generatedAt: "2026-08-26T12:00:00Z", dataAsOf: "2026-08-25", counts: { total: 0 } }
           })
-        : Response.json({ success: true, data: { count: 1, projects: [{ slug: "soroswap" }] }, error: null });
+        : Response.json({ success: true, data: { total: 1, items: [{ slug: "soroswap", match: { via: "words" } }] } });
     const providers = buildSandbox(catalog, skillSource, env, { fetchImpl, onOpCall: (call) => calls.push(call) });
 
     const empty = await fnsOf(providers, "scout").getRfps!({});
-    const exact = await fnsOf(providers, "lumenloop").search_directory!({ query: "soroswap" });
+    const exact = await fnsOf(providers, "lumenloop").projects_search!({ query: "soroswap" });
 
     expect(empty).toMatchObject({
       ok: true,
@@ -390,17 +378,7 @@ describe("host structural service evidence", () => {
 
   it.each([
     ["empty rows on any lane", "scout.getPeople", { people: [] }, undefined, "no-rows"],
-    ["semantic lane rows", "lumenloop.search_content_semantic", { results: [{ id: 1 }] }, undefined, "unverified-match"],
     ["research lane rows", "scout.searchResearch", { items: [{ id: 1 }] }, undefined, "unverified-match"],
-    ["A/V lane rows", "lumenloop.find_av_passages", { passages: [{ id: 1 }] }, undefined, "unverified-match"],
-    ["substring directory rows", "lumenloop.search_directory", { projects: [{ slug: "x" }] }, undefined, undefined],
-    [
-      "semantic directory fallback",
-      "lumenloop.search_directory",
-      { projects: [{ slug: "x" }], match_mode: "semantic" },
-      [{ path: "data.match_mode", value: "semantic" }],
-      "unverified-match"
-    ],
     [
       "strict keyword project match",
       "scout.searchProjects",
@@ -442,6 +420,104 @@ describe("host structural service evidence", () => {
     const entry = catalog.entries.find((candidate) => candidate.id === id);
     expect(entry, id).toBeDefined();
     expect(resultCaveat(entry!, data, metadata ? [...metadata] : undefined)).toBe(expected);
+  });
+
+  describe("Lumenloop NG evidence", () => {
+    const search: CatalogEntry = {
+      id: "lumenloop.documents_search", service: "lumenloop", kind: "operation",
+      description: "Search documents",
+      transport: { type: "http", method: "POST", path: "/v1/tools/documents_search" },
+      inputSchema: { type: "object", properties: {} }, outputSchema: null,
+      retrievalProfile: { lane: "semantic", emptyScope: "corpus", recoverWith: [] },
+      provenance: { source: "fixture", fetchedAt: "2026-01-01" }
+    };
+    it.each([
+      [{ documents: [], total: 0, nextCursor: null, prevCursor: null, counts: { word: 4 },
+        empty: { why: "no_match", text: "Try again", next: ["search"] }, parts: [], candidates: [] }, "no-rows"],
+      [{ vocabulary: "regions", items: [], total: 0, empty: { why: "no_match" } }, "no-rows"],
+      [{ item: null }, "no-rows"],
+      [{ document: null }, "no-rows"],
+      [{ documents: [], notice: { code: "words_only" } }, "no-rows"],
+      [{ parts: [{ text: "section" }] }, undefined],
+      [{ candidates: [{ id: "1" }] }, undefined],
+      [{ item: { id: "1" } }, undefined],
+      [{ documents: [], podcast: { title: "Episodes" }, total: 0 }, "no-rows"],
+      [{ documents: [{ id: "1" }], total: 1 }, "unverified-match"],
+      [{ documents: [{ match: { via: "words" } }, { match: { via: 4 } }] }, "unverified-match"],
+      [{ items: [null, { match: { via: " " } }] }, "unverified-match"],
+      [{ items: [{ match: { via: "slug" } }, { match: { via: "exact" } }] }, undefined],
+      [{ documents: [{ match: { via: "words" } }] }, undefined],
+      [{ documents: [{ match: { via: "words" } }, { match: { via: "meaning" } }] }, "unverified-match"],
+      [{ items: [{ match: { via: "like" } }] }, "unverified-match"]
+    ] as const)("classifies the returned rows in %j", (data, expected) => {
+      expect(resultCaveat(search, data, undefined)).toBe(expected);
+    });
+
+    it.each([
+      [{ item: null, similar: { items: [{ slug: "approximate" }] } }, "unverified-match"],
+      [{ item: null, candidates: [{ slug: "ambiguous" }] }, "unverified-match"],
+      [{ candidates: [{ slug: "ambiguous" }] }, "unverified-match"],
+      [{ item: { slug: "exact" }, similar: { items: [{ slug: "other" }] } }, undefined]
+    ] as const)("classifies project detail and disambiguation in %j", (data, expected) => {
+      const entry = catalog.entries.find((candidate) => candidate.id === "lumenloop.projects_get")!;
+      expect(resultCaveat(entry, data, undefined)).toBe(expected);
+    });
+
+    it("only returns recovery suggestions for operations in this Lumenloop manifest", async () => {
+      const allowed = { tool: "documents_search", args: {} };
+      const next = [allowed, { tool: "terms_list" }, { tool: "research_request" }, { tool: "toString" }, null];
+      const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+        fetchImpl: async () => Response.json({ success: true, data: { documents: [], empty: { why: "none", next } } })
+      });
+      const result = await fnsOf(providers, "lumenloop").documents_search!({});
+      expect(result).toMatchObject({ caveat: "no-rows", data: { empty: { why: "none", next: [allowed] } } });
+    });
+
+    it.each([
+      [undefined, false],
+      [{ untrusted: [".documents[].title"] }, true]
+    ] as const)("propagates untrustedData from %j with observed asOf and row caveat", async (meta, untrustedData) => {
+      const calls: OpLedgerCall[] = [];
+      const data = {
+        documents: [{ match: { via: "words" } }, { match: { via: "like" } }]
+      };
+      const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+        fetchImpl: async () => Response.json({ success: true, data, meta }),
+        onOpCall: (call) => calls.push(call)
+      });
+      const result = await fnsOf(providers, "lumenloop").documents_search!({});
+      expect(result).toEqual({ ok: true, data, asOf: expect.any(String), asOfBasis: "observed",
+        caveat: "unverified-match" });
+      expect(calls[0]).toMatchObject({ hasServiceData: true, untrustedData, wordsOnlyFallback: false });
+    });
+
+    it("retains provenance and lexical fallback across redaction and emits only a boolean in op telemetry", async () => {
+      const calls: OpLedgerCall[] = [];
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+          fetchImpl: async () => Response.json({
+            success: true,
+            data: { documents: [], meta: { asOf: "2025-11-10" },
+              notice: { code: "words_only", text: env.LUMENLOOP_API_KEY } },
+            meta: { untrusted: [".documents[].private_field"] }
+          }),
+          onOpCall: (call) => calls.push(call)
+        });
+        const result = await fnsOf(providers, "lumenloop").documents_search!({});
+        expect(result).toMatchObject({ ok: true, caveat: "no-rows", asOfBasis: "observed",
+          data: { notice: { text: "[REDACTED]" } } });
+        expect(Object.keys(result as object).sort()).toEqual(["asOf", "asOfBasis", "caveat", "data", "ok"]);
+        expect(calls[0]).toMatchObject({ hasServiceData: false, untrustedData: true, wordsOnlyFallback: true });
+        expect(JSON.stringify(calls)).not.toContain("private_field");
+        expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual({
+          evt: "op", id: search.id, outcome: "ok", attempts: 1, finalStatus: "200",
+          ms: expect.any(Number), caveat: "no-rows", wordsOnly: true
+        });
+      } finally {
+        log.mockRestore();
+      }
+    });
   });
 
   describe("exact rows: the document a query names by identifier", () => {
@@ -961,6 +1037,8 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
     expect(scout.submitFeedback).toBeUndefined();
     expect(scout.partnerAssistant).toBeUndefined();
     const lumenloop = fnsOf(providers, "lumenloop");
+    expect(lumenloop.research_request).toBeUndefined();
+    expect(lumenloop.account_get).toBeUndefined();
     expect(lumenloop.request_research).toBeUndefined();
   });
 
@@ -971,7 +1049,7 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
       return new Response("{}", { status: 200 });
     };
     const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
-    const r = (await fnsOf(providers, "lumenloop").search_directory!({ limit: 2 })) as {
+    const r = (await fnsOf(providers, "lumenloop").projects_get!({})) as {
       ok: boolean;
       error: { kind: string; message: string };
     };
@@ -990,12 +1068,12 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
       inFlight -= 1;
       const body = url.includes("mintlify")
         ? JSON.stringify([{ path: "docs/learn/fundamentals/fees", content: "## Fees\nEvery transaction pays fees.", metadata: { title: "Fees" } }])
-        : JSON.stringify({ success: true, data: { count: 0, projects: [] }, error: null, meta: { format: "json" } });
+        : JSON.stringify({ success: true, data: { total: 0, items: [] } });
       return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
     };
     const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
     const [a, b, c] = (await Promise.all([
-      fnsOf(providers, "lumenloop").search_directory!({ query: "x" }),
+      fnsOf(providers, "lumenloop").projects_search!({ query: "x" }),
       fnsOf(providers, "scout").getStatus!({}),
       fnsOf(providers, "stellarDocs").search_docs!({ query: "fees" })
     ])) as { ok: boolean }[];
@@ -1003,21 +1081,21 @@ describe("dispatch behavior (error-as-data, exposure, parallelism)", () => {
     expect(maxInFlight).toBeGreaterThanOrEqual(2); // truly overlapping, no shared-state serialization
   });
 
-  it("redacts accidental secret echoes in adapter results", async () => {
+  it("redacts accidental secret echoes and records an unlabeled terms list", async () => {
+    const calls: OpLedgerCall[] = [];
     const fetchImpl: FetchLike = async () =>
       new Response(
         JSON.stringify({
           success: true,
-          data: { note: "echo test-key-not-real-1234 end" },
-          error: null,
-          meta: { format: "json" }
+          data: { vocabulary: "categories", items: [{ value: "echo test-key-not-real-1234 end" }] }
         }),
         { status: 200, headers: { "content-type": "application/json" } }
       );
-    const providers = buildSandbox(catalog, skillSource, env, { fetchImpl });
-    const r = await fnsOf(providers, "lumenloop").get_categories!({});
+    const providers = buildSandbox(catalog, skillSource, env, { fetchImpl, onOpCall: (call) => calls.push(call) });
+    const r = await fnsOf(providers, "lumenloop").terms_list!({ vocabulary: "categories" });
     expect(JSON.stringify(r)).not.toContain("test-key-not-real-1234");
     expect(JSON.stringify(r)).toContain("[REDACTED]");
+    expect(calls[0]).toMatchObject({ op: "lumenloop.terms_list", untrustedData: false });
   });
 });
 
@@ -1037,9 +1115,9 @@ function guardedNamespaces(
 
 async function guardSyntheticPayload<T>(payload: T): Promise<{ ok: true; data: T }> {
   const ns = guardedNamespaces(undefined, (namespaces) => {
-    namespaces.lumenloop!.search_directory = async () => ({ ok: true, data: payload });
+    namespaces.lumenloop!.projects_search = async () => ({ ok: true, data: payload });
   });
-  return (await ns.lumenloop!.search_directory!({ query: "synthetic" })) as {
+  return (await ns.lumenloop!.projects_search!({ query: "synthetic" })) as {
     ok: true;
     data: T;
   };
@@ -1048,15 +1126,15 @@ async function guardSyntheticPayload<T>(payload: T): Promise<{ ok: true; data: T
 describe("envelope guard prelude (fail-loud wrong-level access)", () => {
   it("lets the envelope signal own r.asOf when the payload has its own asOf key", async () => {
     const ns = guardedNamespaces(undefined, (namespaces) => {
-      namespaces.lumenloop!.search_directory = async () => ({
+      namespaces.lumenloop!.projects_search = async () => ({
         ok: true,
-        data: { asOf: null, projects: [] },
+        data: { asOf: null, items: [] },
         asOf: "2026-10-10T12:00:00.000Z",
         asOfBasis: "observed",
         caveat: "no-rows"
       });
     });
-    const r = (await ns.lumenloop!.search_directory!({ query: "synthetic" })) as Record<string, unknown> & {
+    const r = (await ns.lumenloop!.projects_search!({ query: "synthetic" })) as Record<string, unknown> & {
       data: { asOf: unknown };
     };
     // Accepted behavior: the envelope keys are not trapped, so r.asOf is the
@@ -1065,30 +1143,28 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
     expect(r.asOfBasis).toBe("observed");
     expect(r.caveat).toBe("no-rows");
     expect(r.data.asOf).toBeNull();
-    expect(() => r.projects).toThrow(/use r\.data\.projects/);
+    expect(() => r.items).toThrow(/use r\.data\.items/);
   });
 
   const directoryFetch: FetchLike = async () =>
     new Response(
       JSON.stringify({
         success: true,
-        data: { count: 1, projects: [{ slug: "soroswap" }] },
-        error: null,
-        meta: { format: "json" }
+        data: { total: 1, items: [{ slug: "soroswap", match: { via: "words" } }] }
       }),
       { status: 200, headers: { "content-type": "application/json" } }
     );
 
   it("ok envelope: payload-key access on the envelope throws a pointer to .data, correct access untouched", async () => {
     const ns = guardedNamespaces(directoryFetch);
-    const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as {
+    const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as {
       ok: boolean;
-      data: { count: number; projects: { slug: string }[] };
+      data: { total: number; items: { slug: string }[] };
     };
     expect(r.ok).toBe(true);
-    expect(r.data.projects[0]!.slug).toBe("soroswap");
-    expect(() => (r as Record<string, unknown>).projects).toThrow(/use r\.data\.projects/);
-    expect(() => (r as Record<string, unknown>).count).toThrow(/use r\.data\.count/);
+    expect(r.data.items[0]!.slug).toBe("soroswap");
+    expect(() => (r as Record<string, unknown>).items).toThrow(/use r\.data\.items/);
+    expect(() => (r as Record<string, unknown>).total).toThrow(/use r\.data\.total/);
   });
 
   it("object payload: direct object and nested array access stay unchanged", async () => {
@@ -1112,10 +1188,7 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
   });
 
   it("array payload: map, filter, length, and iteration stay unchanged", async () => {
-    const arrayFetch: FetchLike = async () =>
-      Response.json({ success: true, data: ["payments", "defi"], error: null });
-    const ns = guardedNamespaces(arrayFetch);
-    const r = (await ns.lumenloop!.get_categories!({})) as { data: string[] };
+    const r = await guardSyntheticPayload(["payments", "defi"]);
 
     expect(r.data.map((value) => value.toUpperCase())).toEqual(["PAYMENTS", "DEFI"]);
     expect(r.data.filter((value) => value.startsWith("d"))).toEqual(["defi"]);
@@ -1134,13 +1207,29 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
     expect(() => r.meta).toThrow(/use r\.data\.meta/);
   });
 
+  it("includes NG correction fields in the failed data-read warning", async () => {
+    const fetchImpl = async () => Response.json({ success: false, code: "invalid_arguments",
+      reason: "invalid_value", field: "limit", hint: "upstream prose" }, { status: 400 });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const ns = guardedNamespaces(fetchImpl);
+      const result = await ns.lumenloop!.projects_search!({ query: "soroban" }) as { data?: unknown };
+      expect(result.data).toBeUndefined();
+      const warning = log.mock.calls.map(([line]) => String(line)).find((line) => line.startsWith("[envelope]"));
+      expect(warning).toContain("code=invalid_arguments reason=invalid_value field=limit");
+      expect(warning).not.toContain("upstream prose");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("error envelope: r.data is undefined (no throw) with ONE deduped [envelope] warning; .error stays readable", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const envelopeLines = () =>
       logSpy.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith("[envelope]"));
     try {
       const ns = guardedNamespaces();
-      const r = (await ns.lumenloop!.search_directory!({ limit: 2 })) as {
+      const r = (await ns.lumenloop!.projects_get!({})) as {
         ok: boolean;
         data?: unknown;
         error: { kind: string };
@@ -1149,7 +1238,7 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
       expect(r.error.kind).toBe("error");
       expect(r.data).toBeUndefined();
       expect(envelopeLines()).toHaveLength(1);
-      expect(envelopeLines()[0]).toContain("lumenloop.search_directory");
+      expect(envelopeLines()[0]).toContain("lumenloop.projects_get");
       expect(envelopeLines()[0]).toContain('error.kind="error"');
       expect(envelopeLines()[0]).toContain("Branch on r.ok and read r.error.");
       // second read of the same op+kind: deduped, no new line
@@ -1171,15 +1260,15 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
 
   it("traps are non-enumerable: keys/JSON/structured clone (Workers RPC serialization) stay clean", async () => {
     const ns = guardedNamespaces(directoryFetch);
-    const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as {
+    const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as {
       data: object;
     };
     expect(Object.keys(r).sort()).toEqual(["asOf", "asOfBasis", "data", "ok"]);
     expect(r.data).toBeInstanceOf(Object);
-    expect(JSON.stringify(r)).toContain('"count":1');
+    expect(JSON.stringify(r)).toContain('"total":1');
     // A script returning the raw envelope must still serialize across RPC.
     expect(() => structuredClone(r)).not.toThrow();
-    expect((structuredClone(r) as { data: { count: number } }).data.count).toBe(1);
+    expect((structuredClone(r) as { data: { total: number } }).data.total).toBe(1);
   });
 
   it("keeps class prototypes and instanceof behavior", async () => {
@@ -1258,50 +1347,50 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
   describe("write-through (decorating the envelope is allowed)", () => {
     it("writing a trapped key self-replaces: reads back, enumerable, survives JSON/structuredClone; payload untouched", async () => {
       const ns = guardedNamespaces(directoryFetch);
-      const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as Record<
+      const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as Record<
         string,
         unknown
-      > & { data: { count: number } };
-      expect(() => r.count).toThrow(/use r\.data\.count/);
-      r.count = 99;
-      expect(r.count).toBe(99);
-      expect(Object.keys(r).sort()).toEqual(["asOf", "asOfBasis", "count", "data", "ok"]);
-      expect(JSON.parse(JSON.stringify(r)).count).toBe(99);
-      expect((structuredClone(r) as unknown as { count: number }).count).toBe(99);
-      expect(r.data.count).toBe(1);
-      expect(() => r.projects).toThrow(/use r\.data\.projects/);
+      > & { data: { total: number } };
+      expect(() => r.total).toThrow(/use r\.data\.total/);
+      r.total = 99;
+      expect(r.total).toBe(99);
+      expect(Object.keys(r).sort()).toEqual(["asOf", "asOfBasis", "data", "ok", "total"]);
+      expect(JSON.parse(JSON.stringify(r)).total).toBe(99);
+      expect((structuredClone(r) as unknown as { total: number }).total).toBe(99);
+      expect(r.data.total).toBe(1);
+      expect(() => r.items).toThrow(/use r\.data\.items/);
     });
 
     it("Object.assign onto the envelope works via the setters", async () => {
       const ns = guardedNamespaces(directoryFetch);
-      const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as Record<
+      const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as Record<
         string,
         unknown
       >;
-      Object.assign(r, { count: 5, projects: ["x"] });
-      expect(r.count).toBe(5);
-      expect(r.projects).toEqual(["x"]);
+      Object.assign(r, { total: 5, items: ["x"] });
+      expect(r.total).toBe(5);
+      expect(r.items).toEqual(["x"]);
     });
 
     it("delete on a trapped key succeeds, then reads plain undefined (no throw)", async () => {
       const ns = guardedNamespaces(directoryFetch);
-      const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as Record<
+      const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as Record<
         string,
         unknown
       >;
-      expect(delete r.projects).toBe(true);
-      expect(r.projects).toBeUndefined();
+      expect(delete r.items).toBe(true);
+      expect(r.items).toBeUndefined();
     });
 
     it("a frozen envelope throws loudly on write (no silent no-op)", async () => {
       const ns = guardedNamespaces(directoryFetch);
-      const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as Record<
+      const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as Record<
         string,
         unknown
       >;
       Object.freeze(r);
       expect(() => {
-        r.count = 1;
+        r.total = 1;
       }).toThrow(TypeError);
     });
 
@@ -1311,13 +1400,13 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
         logSpy.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith("[envelope]"));
       try {
         const ns = guardedNamespaces();
-        const r = (await ns.lumenloop!.search_directory!({ limit: 2 })) as Record<
+        const r = (await ns.lumenloop!.projects_get!({})) as Record<
           string,
           unknown
         > & { error: { kind: string } };
         r.data = null;
         expect(envelopeLines()).toHaveLength(1);
-        expect(envelopeLines()[0]).toContain("lumenloop.search_directory");
+        expect(envelopeLines()[0]).toContain("lumenloop.projects_get");
         expect(r.data).toBeNull();
         expect(r.data).toBeNull();
         expect(envelopeLines()).toHaveLength(1);
@@ -1329,7 +1418,7 @@ describe("envelope guard prelude (fail-loud wrong-level access)", () => {
 
     it("untrapped-key writes are plain data properties (no setter involved)", async () => {
       const ns = guardedNamespaces(directoryFetch);
-      const r = (await ns.lumenloop!.search_directory!({ query: "soroswap" })) as Record<
+      const r = (await ns.lumenloop!.projects_search!({ query: "soroswap" })) as Record<
         string,
         unknown
       >;
@@ -1491,7 +1580,7 @@ describe("codemode fns", () => {
     expect(recovered.ok).toBe(true);
     expect(recovered.hits).toEqual(baseline.hits);
     expect(recovered.recovery.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch"
     ]);
   });
@@ -1550,7 +1639,7 @@ describe("codemode fns", () => {
         query: "Tomer Weller",
         kind: "operation",
         service: "lumenloop",
-        limit: 5,
+        limit: 4,
         recoverFrom: ["scout.getBuilders"],
         reason: "empty"
       })) as {
@@ -1572,8 +1661,8 @@ describe("codemode fns", () => {
 
       expect(event).toMatchObject({
         queryChars: 12,
-        requestedLimit: 5,
-        effectiveLimit: 5,
+        requestedLimit: 4,
+        effectiveLimit: 4,
         truncated: true,
         hits: r.hits.length,
         recovery: r.recovery.length,
@@ -1725,19 +1814,27 @@ describe("codemode fns", () => {
     expect(second.entries.length).toBeGreaterThan(1);
   });
 
-  it("describe is exact-match only", async () => {
-    const hit = (await codemode.describe!("lumenloop.search_directory")) as {
+  it("describe is exact-match only and still resolves searchable:false operations", async () => {
+    const hit = (await codemode.describe!("lumenloop.projects_search")) as {
       ok: boolean;
       signature?: string;
     };
     expect(hit.ok).toBe(true);
-    expect(hit.signature).toContain("lumenloop.search_directory(");
-    const miss = (await codemode.describe!("lumenloop.searchDirectory")) as {
+    expect(hit.signature).toContain("lumenloop.projects_search(");
+    const nonSearchable = (await codemode.describe!("lumenloop.documents_get")) as {
+      ok: boolean;
+      signature?: string;
+    };
+    expect(nonSearchable.ok).toBe(true);
+    expect(nonSearchable.signature).toContain("lumenloop.documents_get(");
+    const miss = (await codemode.describe!("lumenloop.projectsSearch")) as {
       ok: boolean;
       error: { message: string };
     };
     expect(miss.ok).toBe(false);
     expect(miss.error.message).toContain("exact-match");
+    expect(miss.error.message).toContain("codemode.search");
+    expect(miss.error.message).toContain("codemode.catalog({ compact: true })");
   });
 
   it("describe preserves the full output after the super spec compacts it", async () => {
@@ -1774,9 +1871,9 @@ describe("codemode fns", () => {
     expect(r.signature).toContain(
       "scout.searchProjects(input: SearchProjectsInput): Promise<{ ok: true, data: SearchProjectsOutput }"
     );
-    // Raw schemas as plain data — the same projection codemode.catalog() uses.
+    // Input schema is raw; oversized output schema is shortened to fit rather than compacted to empty stubs.
     expect(r.inputSchema).toEqual(entry.inputSchema);
-    expect(r.outputSchema).toEqual(entry.outputSchema);
+    expect(r.outputSchema).toHaveProperty("x-codemode-shortened");
     expect(JSON.stringify(r.outputSchema).length).toBeGreaterThan(
       JSON.stringify(compactSchema).length
     );

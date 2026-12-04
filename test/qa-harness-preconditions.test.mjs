@@ -852,6 +852,28 @@ describe("fail-closed CLI syntax helper", () => {
   });
 });
 
+describe("run-qa Lumenloop probe origin", () => {
+  const flag = "--lumenloop-probe-base";
+  const origin = "https://api.lumenloop.dev";
+
+  it.concurrent.each([
+    [[flag, "https://user:secret@api.lumenloop.dev"], /unapproved Lumenloop probe base/],
+    [[flag, origin, flag, origin], /accepts --lumenloop-probe-base exactly once/],
+    [["--judge-stored", "fixture.json", flag, origin], /--lumenloop-probe-base is only valid for collection/]
+  ])("rejects invalid collection arguments %j before any paid call", async (args, message) => {
+    const fixture = createEnvironmentPinCliFixture();
+    try {
+      const result = await fixture.runCollection(args);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toMatch(message);
+      expect(result.stderr).not.toContain("user:secret");
+      expect(fixture.paidCalls()).toEqual([]);
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("run-qa residual optional flag guards", () => {
   it.concurrent("rejects --sample=1 in the CLI before a fake judge call", async () => {
     const fixture = createEnvironmentPinCliFixture();
@@ -884,6 +906,7 @@ describe("run-qa residual optional flag guards", () => {
       "--judge-model", "fixture-judge",
       "--judge-panel", "2",
       "--judge-stored", "fixture-results.json",
+      "--lumenloop-probe-base", "https://api.lumenloop.dev",
       "--max-budget-usd", "1",
       "--max-panel-cases", "10",
       "--model", "fixture-agent",

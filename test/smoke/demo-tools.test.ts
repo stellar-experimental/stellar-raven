@@ -1,12 +1,20 @@
 import { env } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getCatalog } from "../../src/catalog/load";
+import { outputSchemaProperties } from "../../src/catalog/output-compaction";
 import { buildDemoTools, evidenceLabel, evidenceOutcome } from "../../src/demo/tools";
 import { createDemoToolBudget, type DemoToolBudget } from "../../src/demo/budget";
 import { prepareDemoStep } from "../../src/demo/steps";
 import type { DemoFrame } from "../../src/demo/frames";
 import type { ExecuteRunner } from "../../src/executor/run";
-import { EXECUTE_DESCRIPTION } from "../../src/mcp/tools";
+import { EXECUTE_DESCRIPTION, SEARCH_CARD_DESCRIPTION_CHARS } from "../../src/mcp/tools";
 import { CORROBORATION_GUARD } from "../../src/policy/corroboration";
+
+const DOCUMENTS_SEARCH_OUTPUT_KEYS = Object.keys(
+  outputSchemaProperties(
+    getCatalog().entries.find((e) => e.id === "lumenloop.documents_search")!.outputSchema
+  )
+).sort();
 
 type ToolWithExecute = {
   execute: (args: Record<string, unknown>) => Promise<unknown>;
@@ -160,7 +168,7 @@ describe("demo tools at the worker boundary", () => {
       expect(result.confidence.topScoreGap === null || result.confidence.topScoreGap >= 0).toBe(true);
       expect(result.recoveryMetadata.serviceFilterExcludedSkills).toEqual([]);
       expect(result.recovery.map((candidate) => candidate.id)).toEqual([
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ]);
       expect(result.recovery.every((candidate) => candidate.from === "scout.getBuilders")).toBe(
@@ -182,27 +190,20 @@ describe("demo tools at the worker boundary", () => {
       ]);
       expect(semantic).toMatchObject({
         from: "scout.getBuilders",
-        id: "lumenloop.search_content_semantic",
+        id: "lumenloop.documents_search",
         service: "lumenloop",
         relation: "broader-semantic",
         reasons: ["empty", "weak", "adjacent", "ambiguous"],
         lane: "directory",
-        outputKeys: ["counts", "items", "meta"]
+        outputKeys: DOCUMENTS_SEARCH_OUTPUT_KEYS
       });
-      expect(semantic.outputItemKeys?.items).toEqual([
-        "collection",
-        "date",
-        "dateField",
-        "snippet",
-        "source",
-        "sourceField",
-        "title",
-        "url"
-      ]);
-      expect(semantic.description.length).toBeLessThanOrEqual(244);
+      expect(semantic.outputItemKeys?.documents).toEqual(
+        expect.arrayContaining(["id", "kind", "match", "occurredAt", "sourceUrl", "title", "url"])
+      );
+      expect(semantic.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
       expect(semantic.signature?.length).toBeLessThanOrEqual(400);
       expect(semantic.signature?.split("\n").at(-1)).toContain(
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       );
 
       expect(result.recovery.length).toBeGreaterThan(0);
@@ -294,18 +295,18 @@ describe("demo tools at the worker boundary", () => {
     };
     expect(result.widerCandidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_docs"
     ]);
     const semantic = result.widerCandidates.find(
-      (candidate) => candidate.id === "lumenloop.search_content_semantic"
+      (candidate) => candidate.id === "lumenloop.documents_search"
     );
-    expect(semantic?.description.length).toBeLessThanOrEqual(244);
+    expect(semantic?.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
     expect(semantic?.signature).toContain(
-      "lumenloop.search_content_semantic"
+      "lumenloop.documents_search"
     );
-    expect(semantic?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(semantic?.outputItemKeys?.items).toContain("dateField");
+    expect(semantic?.outputKeys).toEqual(DOCUMENTS_SEARCH_OUTPUT_KEYS);
+    expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
     expect(result.nextSteps).toContain("widerCandidates");
     expect(result.hits.length).toBeGreaterThan(0);
     expect(result.nextSteps).toContain("prefer the leading hit");
@@ -540,7 +541,7 @@ describe("demo tools at the worker boundary", () => {
   it("keeps canonical operation payload keys visible when demo signatures are clipped", async () => {
     const { search } = makeTools();
     const result = (await search.execute({
-      query: "lumenloop.search_content_semantic",
+      query: "lumenloop.documents_search",
       kind: "operation",
       limit: 5
     })) as {
@@ -551,10 +552,50 @@ describe("demo tools at the worker boundary", () => {
         outputItemKeys?: Record<string, string[]>;
       }>;
     };
-    const semantic = result.hits.find((hit) => hit.id === "lumenloop.search_content_semantic");
+    const semantic = result.hits.find((hit) => hit.id === "lumenloop.documents_search");
     expect(semantic?.signature).toContain("[middle clipped for the demo]");
-    expect(semantic?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(semantic?.outputItemKeys?.items).toContain("dateField");
+    expect(semantic?.outputKeys).toEqual(DOCUMENTS_SEARCH_OUTPUT_KEYS);
+    expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
+  });
+
+  it("preserves manifest cardCaveat within 220 chars on clipped Playground search cards", async () => {
+    const { search } = makeTools();
+    const entry = getCatalog().entries.find((e) => e.id === "lumenloop.documents_search")!;
+    expect(entry.cardCaveat).toBeTruthy();
+
+    const result = (await search.execute({
+      query: entry.id,
+      kind: "operation",
+      limit: 5
+    })) as {
+      hits: Array<{ id: string; description: string }>;
+      nextSteps: string;
+    };
+    const hit = result.hits.find((candidate) => candidate.id === entry.id);
+    expect(hit).toBeDefined();
+    expect(hit!.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+    expect(hit!.description.endsWith(` ${entry.cardCaveat}`)).toBe(true);
+    expect(result.nextSteps).toContain("outputKeys");
+    expect(result.nextSteps).toContain("r.data.<outputKey>");
+  });
+
+  it("compacts serviceFilterExcludedSkills descriptions to 220 chars when a service filter excludes skills", async () => {
+    const { search } = makeTools();
+    const result = (await search.execute({
+      query: "soroban smart contract storage",
+      service: "stellarDocs",
+      limit: 5
+    })) as {
+      recoveryMetadata: {
+        serviceFilterExcludedSkills: Array<{ id: string; description: string }>;
+      };
+    };
+
+    const excluded = result.recoveryMetadata.serviceFilterExcludedSkills;
+    expect(excluded.length).toBeGreaterThan(0);
+    for (const skill of excluded) {
+      expect(skill.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+    }
   });
 
   it("enables the main MCP's in-execute codemode discovery path", async () => {
@@ -706,7 +747,7 @@ describe("demo tools at the worker boundary", () => {
 
     const failed = (await execute.execute({
       code: `async () => {
-        const documents = await lumenloop.list_documents({ limit: 1 });
+        const documents = await lumenloop.documents_search({ limit: 1 });
         return { documentsOk: documents.ok };
       }`
     })) as string;
@@ -799,7 +840,7 @@ describe("demo tools at the worker boundary", () => {
     const result = (await execute.execute({
       code: `async () => {
         const failed = await Promise.all(
-          Array.from({ length: 10 }, () => lumenloop.search_directory({ limit: 2 }))
+          Array.from({ length: 10 }, () => lumenloop.projects_get({}))
         );
         return { failed, padding: "x".repeat(25000) };
       }`

@@ -8,17 +8,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
 // @ts-expect-error — plain .mjs script, no type declarations
-import { applyModelContractCorrection } from "../scripts/catalog-data/model-contract-corrections.mjs";
+import { LUMENLOOP_DESCRIPTION_NOTES } from "../scripts/description-notes.mjs";
 import { compactResponseSchema } from "../scripts/lib/super-spec-compaction.ts";
-import { isOversizedOutputBlock } from "../src/catalog/output-compaction.ts";
+import { isOversizedOutputBlock, renderOutputBlock } from "../src/catalog/output-compaction.ts";
 import { TIER_INTERLEAVE_MARGIN } from "../src/catalog/search.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
-import {
-  jsonSchemaToType,
-  sanitizeToolName,
-  toPascalCase,
-  type JsonSchema
-} from "../src/catalog/vendor/json-schema-types.ts";
+import { sanitizeToolName, toPascalCase, type JsonSchema } from "../src/catalog/vendor/json-schema-types.ts";
 import { resolveSpecRefs } from "../src/executor/spec-sandbox.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -84,7 +79,8 @@ function operationById(
 function outputBlock(entry: (typeof manifest.entries)[number]): string | undefined {
   if (!entry.outputSchema) return undefined;
   const typeBase = toPascalCase(sanitizeToolName(lastIdSegment(entry.id)));
-  return jsonSchemaToType(entry.outputSchema as JsonSchema, `${typeBase}Output`);
+  // The same block the builder measures against the threshold.
+  return renderOutputBlock(entry.outputSchema as JsonSchema, `${typeBase}Output`);
 }
 
 const execFileAsync = promisify(execFile);
@@ -338,6 +334,8 @@ describe("oversized response-schema compaction", () => {
     expect(compact["x-codemode-describe"]).toBe(
       'codemode.describe("fixture.requiredWithoutProperty")'
     );
+    // describe fits the output schema to a size bound, so the stub does not promise all of it.
+    expect(compact.description).not.toMatch(/full (?:output )?(?:schema|shape)/);
   });
 
   it("compacts exactly the operation outputs selected by the shared threshold", () => {
@@ -362,6 +360,14 @@ describe("oversized response-schema compaction", () => {
   });
 
   it("keeps exact top-level field names and an exact-id describe pointer", () => {
+    const ownPropertyKeys = (node: unknown): string[] =>
+      node && typeof node === "object" && !Array.isArray(node) &&
+      typeof (node as { properties?: unknown }).properties === "object" &&
+      (node as { properties?: unknown }).properties !== null
+        ? Object.keys((node as { properties: Record<string, unknown> }).properties)
+        : [];
+    let laterArmKeyWitnesses = 0;
+
     for (const entry of manifest.entries.filter((candidate) => candidate.kind === "operation")) {
       const block = outputBlock(entry);
       if (block === undefined || !isOversizedOutputBlock(block)) continue;
@@ -369,7 +375,19 @@ describe("oversized response-schema compaction", () => {
       const schema = operationById(spec, entry.id).responses?.["200"]?.content?.[
         "application/json"
       ]?.schema as Record<string, unknown>;
-      const expectedKeys = Object.keys(entry.outputSchema?.properties ?? {}).sort();
+      const raw = entry.outputSchema as Record<string, unknown> | null;
+      const keys = new Set<string>(ownPropertyKeys(raw));
+      for (const keyword of ["anyOf", "oneOf", "allOf"] as const) {
+        const branches = Array.isArray(raw?.[keyword]) ? (raw[keyword] as unknown[]) : [];
+        const firstArmKeys = new Set(ownPropertyKeys(branches[0]));
+        for (const [index, branch] of branches.entries()) {
+          for (const key of ownPropertyKeys(branch)) {
+            if (index > 0 && !firstArmKeys.has(key)) laterArmKeyWitnesses += 1;
+            keys.add(key);
+          }
+        }
+      }
+      const expectedKeys = [...keys].sort();
       const properties = schema.properties as Record<string, unknown> | undefined;
       expect(Object.keys(properties ?? {}).sort(), entry.id).toEqual(expectedKeys);
       expect(schema.required, entry.id).toEqual(entry.outputSchema?.required);
@@ -384,6 +402,7 @@ describe("oversized response-schema compaction", () => {
         JSON.stringify(entry.outputSchema).length
       );
     }
+    expect(laterArmKeyWitnesses).toBeGreaterThan(0);
   });
 
   it("keeps every non-oversized output schema equivalent after ref resolution", () => {
@@ -458,40 +477,18 @@ describe("service specifics", () => {
   });
 
   it("lumenloop tool descriptions carry when_to_use/returns; excluded ops have no path", () => {
-    const searchDirectory = spec.paths["/lumenloop/search_directory"]!.post!;
-    expect(searchDirectory.description).toContain("When to use:");
-    expect(searchDirectory.description).toContain("Returns:");
+    const projectsSearch = spec.paths["/lumenloop/projects_search"]!.post!;
+    expect(projectsSearch.description).toContain("When to use:");
+    expect(projectsSearch.description).toContain("Returns:");
+    for (const [name, note] of Object.entries(LUMENLOOP_DESCRIPTION_NOTES as Record<string, string>)) {
+      expect(spec.paths[`/lumenloop/${name}`]!.post!.description, name).toContain(note);
+    }
     // The paid research trigger and the account surface are build-time
     // excluded (ADR-0003) — they do not exist in the spec at all.
+    expect(spec.paths["/lumenloop/research_request"]).toBeUndefined();
+    expect(spec.paths["/lumenloop/account_get"]).toBeUndefined();
     expect(spec.paths["/lumenloop/request_research"]).toBeUndefined();
     expect(JSON.stringify(Object.keys(spec.paths))).not.toContain("webhook");
-  });
-
-  it("applies the Lumenloop model-contract corrections in the model spec", () => {
-    for (const id of [
-      "lumenloop.find_av_passages",
-      "lumenloop.find_content_by_entity",
-      "lumenloop.get_related_projects"
-    ]) {
-      const op = operationById(spec, id);
-      const corrected = applyModelContractCorrection(id, {}) as {
-        description?: string;
-        returns?: string;
-      };
-      if (corrected.description) expect(op.description ?? "", id).toContain(corrected.description);
-      if (corrected.returns) {
-        expect(op.responses?.["200"]?.description ?? "", id).toContain(corrected.returns);
-      }
-    }
-    const entity = spec.paths["/lumenloop/find_content_by_entity"]!.post!;
-    const related = spec.paths["/lumenloop/get_related_projects"]!.post!;
-    const av = spec.paths["/lumenloop/find_av_passages"]!.post!;
-    const combined = (op: Operation) => `${op.description ?? ""}\n${op.responses?.["200"]?.description ?? ""}`;
-    expect(combined(entity)).not.toContain("Array of content items");
-    expect(combined(related)).not.toContain("Array of mentioned projects");
-    expect(combined(av)).not.toContain("matched chunk text");
-    expect(combined(av)).not.toContain("recording's date");
-    expect(combined(av)).not.toContain("quote what was said");
   });
 });
 

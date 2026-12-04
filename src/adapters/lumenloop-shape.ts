@@ -1,248 +1,157 @@
-/**
- * Response normalization for Lumenloop operations whose upstream wire shape hides evidence.
- * `search_content_semantic` returns a type-keyed map with one comparable similarity score;
- * normalizing it into `{ items, counts, meta }` prevents callers from dropping top rows by
- * guessing a collection key. Imported by catalog/spec generators so schemas stay in sync.
- */
-
-export const LUMENLOOP_SEMANTIC_OPERATION = "lumenloop.search_content_semantic";
-
-/**
- * Operations whose inventory output schemas contradict live payloads (ll-029, ll-019).
- * Keep their output schemas null until exact replacements are verified; do not infer
- * this set from schema shape alone, because other operations validly return `{ results }`.
- */
-export const LUMENLOOP_UNVERIFIED_OUTPUT_SCHEMA_OPERATIONS = new Set([
-  "lumenloop.find_av_passages",
-  "lumenloop.find_content_by_entity",
-  "lumenloop.find_similar_projects_semantic",
-  "lumenloop.find_similar_scf_submissions",
-  "lumenloop.get_related_projects",
-  "lumenloop.get_tags_vocabulary"
-]);
-
-export const LUMENLOOP_DOCUMENT_SORTS = [
-  "processed_at",
-  "publishing_date",
-  "created_at",
-  "domain",
-  "source",
-  "start_at",
-  "updated_at",
-  "last_seen_at",
-  "published_at"
-] as const;
-
-export const LUMENLOOP_SEMANTIC_OUTPUT_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["items", "counts", "meta"],
-  properties: {
-    items: {
-      type: "array",
-      description:
-        "All upstream candidate rows in one globally similarity-sorted list. Each row carries its original collection.",
-      items: {
-        type: "object",
-        additionalProperties: true,
-        required: ["collection"],
-        properties: {
-          collection: {
-            type: "string",
-            description: "The upstream result collection, for example articles, events, av, or research."
-          },
-          title: {
-            type: "string",
-            description: "Canonical display title selected from upstream title/name fields when present."
-          },
-          url: {
-            type: "string",
-            description: "Canonical item URL selected from upstream url/link fields when present."
-          },
-          date: {
-            type: "string",
-            description:
-              "Best available upstream item timestamp. Interpret it using dateField; it is not automatically a publication or observation date."
-          },
-          dateField: {
-            type: "string",
-            description: "Exact upstream field copied into date, such as publishing_date, start_at, or created_at."
-          },
-          source: {
-            type: "string",
-            description: "Canonical source label selected from upstream source/domain/channel/platform fields when present."
-          },
-          sourceField: {
-            type: "string",
-            description: "Exact upstream field copied into source."
-          },
-          snippet: {
-            type: "string",
-            description: "Canonical concise text selected from upstream snippet/summary/description fields when present."
-          }
-        }
-      }
-    },
-    counts: {
-      type: "object",
-      description: "Upstream row count for every returned collection.",
-      additionalProperties: { type: "integer", minimum: 0 }
-    },
-    meta: {
-      type: "object",
-      description: "Non-collection upstream metadata preserved without reshaping.",
-      additionalProperties: true
-    }
-  }
-} as const;
-
-type JsonRecord = Record<string, unknown>;
-
-/** Enforce `list_documents` sort keys as a closed enum; upstream documents them in prose only. */
-export function lumenloopInputSchema(operationId: string, upstream: unknown): unknown {
-  if (
-    operationId !== "lumenloop.list_documents" ||
-    upstream === null ||
-    typeof upstream !== "object" ||
-    Array.isArray(upstream)
-  ) {
-    return upstream;
-  }
-
-  const schema = upstream as JsonRecord;
-  const properties = schema.properties;
-  if (properties === null || typeof properties !== "object" || Array.isArray(properties)) {
-    return upstream;
-  }
-
-  const sort = (properties as JsonRecord).sort;
-  if (sort === null || typeof sort !== "object" || Array.isArray(sort)) return upstream;
-
-  return {
-    ...schema,
-    properties: {
-      ...properties,
-      sort: { ...(sort as JsonRecord), enum: [...LUMENLOOP_DOCUMENT_SORTS] }
-    }
-  };
-}
-
-function firstString(
-  source: JsonRecord,
-  keys: readonly string[]
-): { value: string; field: string } | undefined {
-  for (const field of keys) {
-    const value = source[field];
-    if (typeof value === "string" && value.trim() !== "") return { value, field };
+/** NG publishes its native schemas and returns flat rows. Catalog builders use these same projections. */
+function record(value: unknown): Record<string, unknown> | undefined {
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
   }
   return undefined;
 }
 
-function canonicalSemanticFields(source: JsonRecord): JsonRecord {
-  const title = firstString(source, ["title", "name"]);
-  const url = firstString(source, ["url", "link"]);
-  const date = firstString(source, [
-    "date",
-    "publishing_date",
-    "published_at",
-    "publishedAt",
-    "start_at",
-    "startAt",
-    "created_at",
-    "createdAt"
-  ]);
-  const sourceLabel = firstString(source, [
-    "source",
-    "domain",
-    "channel",
-    "platform",
-    "user_screen_name",
-    "userScreenName"
-  ]);
-  const snippet = firstString(source, ["snippet", "summary", "description", "long_summary"]);
-  return {
-    ...(title ? { title: title.value } : {}),
-    ...(url ? { url: url.value } : {}),
-    ...(date ? { date: date.value, dateField: date.field } : {}),
-    ...(sourceLabel ? { source: sourceLabel.value, sourceField: sourceLabel.field } : {}),
-    ...(snippet ? { snippet: snippet.value } : {})
-  };
+function stripOutputSchema(value: unknown, stripRootCandidates: boolean, atRoot: boolean): unknown {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map((item) => {
+      const updated = stripOutputSchema(item, stripRootCandidates, atRoot);
+      if (updated !== item) changed = true;
+      return updated;
+    });
+    return changed ? next : value;
+  }
+  const node = record(value);
+  if (!node) return value;
+  const drop = (key: string) => key === "mine" || (atRoot && stripRootCandidates && key === "candidates");
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(node)) {
+    if (key === "properties") {
+      const props = record(item);
+      if (props) {
+        let propsChanged = false;
+        const nextProps: Record<string, unknown> = {};
+        for (const [propKey, propSchema] of Object.entries(props)) {
+          if (drop(propKey)) {
+            propsChanged = true;
+            continue;
+          }
+          const nextSchema = stripOutputSchema(propSchema, stripRootCandidates, false);
+          if (nextSchema !== propSchema) propsChanged = true;
+          nextProps[propKey] = nextSchema;
+        }
+        if (propsChanged) {
+          changed = true;
+          out[key] = nextProps;
+        } else {
+          out[key] = item;
+        }
+        continue;
+      }
+    }
+    if (key === "required" && Array.isArray(item)) {
+      const nextReq = item.filter((req) => !(typeof req === "string" && drop(req)));
+      if (nextReq.length !== item.length) {
+        changed = true;
+        if (nextReq.length > 0) out[key] = nextReq;
+        continue;
+      }
+    }
+    const childAtRoot = atRoot && (key === "anyOf" || key === "oneOf");
+    const nextItem = stripOutputSchema(item, stripRootCandidates, childAtRoot);
+    if (nextItem !== item) changed = true;
+    out[key] = nextItem;
+  }
+  return changed ? out : value;
 }
 
 export function lumenloopOutputSchema(operationId: string, upstream: unknown): unknown {
-  if (operationId === LUMENLOOP_SEMANTIC_OPERATION) return LUMENLOOP_SEMANTIC_OUTPUT_SCHEMA;
-  return LUMENLOOP_UNVERIFIED_OUTPUT_SCHEMA_OPERATIONS.has(operationId) ? null : upstream;
+  return stripOutputSchema(upstream, operationId === "lumenloop.projects_search", true);
+}
+
+function stripMine(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map((item) => {
+      const updated = stripMine(item);
+      if (updated !== item) changed = true;
+      return updated;
+    });
+    return changed ? next : value;
+  }
+  const object = record(value);
+  if (!object) return value;
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(object)) {
+    if (key === "mine") {
+      changed = true;
+      continue;
+    }
+    const nextItem = stripMine(item);
+    if (nextItem !== item) changed = true;
+    out[key] = nextItem;
+  }
+  return changed ? out : value;
 }
 
 export function normalizeLumenloopOutput(operationId: string, data: unknown): unknown {
-  if (operationId !== LUMENLOOP_SEMANTIC_OPERATION) return data;
-  if (data === null || typeof data !== "object" || Array.isArray(data)) {
-    throw new Error("search_content_semantic returned a non-object payload");
+  const cleaned = stripMine(data);
+  const payload = record(cleaned);
+  if (!payload) return cleaned;
+  if (operationId === "lumenloop.projects_search" && Object.hasOwn(payload, "candidates")) {
+    const { candidates: _candidates, ...rest } = payload;
+    return rest;
   }
+  return payload;
+}
 
-  const input = data as JsonRecord;
-  const keys = Object.keys(input);
-  // Keep normalization idempotent so already-canonical payloads are not re-wrapped as collection "items".
-  if (
-    keys.length === 3 &&
-    keys.every((key) => key === "items" || key === "counts" || key === "meta") &&
-    Array.isArray(input.items) &&
-    input.items.every(
-      (row) =>
-        row !== null &&
-        typeof row === "object" &&
-        !Array.isArray(row) &&
-        typeof (row as JsonRecord).collection === "string"
-    ) &&
-    input.counts !== null &&
-    typeof input.counts === "object" &&
-    !Array.isArray(input.counts) &&
-    input.meta !== null &&
-    typeof input.meta === "object" &&
-    !Array.isArray(input.meta)
-  ) {
-    return data;
-  }
-
-  const counts: Record<string, number> = {};
-  const meta: JsonRecord = {};
-  const ranked: Array<{ row: JsonRecord; ordinal: number; similarity: number | null }> = [];
-  let ordinal = 0;
-
-  for (const [collection, value] of Object.entries(input)) {
-    if (!Array.isArray(value)) {
-      meta[collection] = value;
+export function filterLumenloopNextTools(data: unknown, allowed: ReadonlySet<string>): unknown {
+  const payload = record(data);
+  if (!payload) return data;
+  let result: Record<string, unknown> | undefined;
+  for (const [key, value] of Object.entries(payload)) {
+    const section = record(value);
+    if (!section) continue;
+    if (key === "empty" && Array.isArray(section.next)) {
+      const next = section.next.filter((suggestion) => {
+        const tool = record(suggestion)?.tool;
+        return typeof tool === "string" && allowed.has(tool);
+      });
+      if (next.length !== section.next.length) {
+        result ??= { ...payload };
+        result[key] = { ...section, next };
+      }
       continue;
     }
-    counts[collection] = value.length;
-    for (const raw of value) {
-      const source: JsonRecord = raw !== null && typeof raw === "object" && !Array.isArray(raw)
-        ? (raw as JsonRecord)
-        : { value: raw };
-      const similarity = typeof source.similarity === "number" && Number.isFinite(source.similarity)
-        ? source.similarity
-        : null;
-      ranked.push({
-        // Canonical collection wins if an upstream row happens to carry a
-        // conflicting property of the same name.
-        row: { ...source, ...canonicalSemanticFields(source), collection },
-        ordinal,
-        similarity
-      });
-      ordinal += 1;
+    if (section.next !== undefined && section.next !== null) {
+      const next = record(section.next);
+      if (!next || typeof next.tool !== "string" || !allowed.has(next.tool)) {
+        result ??= { ...payload };
+        result[key] = { ...section, next: null };
+      }
     }
   }
+  return result ?? data;
+}
 
-  if (Object.keys(counts).length === 0) {
-    throw new Error("search_content_semantic returned no collection arrays");
+export function hasUnverifiedLumenloopMatch(operationId: string, data: unknown, requireVia: boolean): boolean {
+  const payload = record(data);
+  if (!payload) return false;
+  if (operationId === "lumenloop.projects_get" && payload.item == null) {
+    const similarItems = record(payload.similar)?.items;
+    if (Array.isArray(similarItems) && similarItems.length > 0) return true;
+    if (Array.isArray(payload.candidates) && payload.candidates.length > 0) return true;
   }
+  for (const rows of [payload.documents, payload.items]) {
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      const via = record(record(row)?.match)?.via;
+      if (via === "meaning" || via === "like") return true;
+      if (requireVia && (typeof via !== "string" || !/^[a-z][a-z0-9_]*$/u.test(via))) return true;
+    }
+  }
+  return false;
+}
 
-  ranked.sort((a, b) => {
-    if (a.similarity === b.similarity) return a.ordinal - b.ordinal;
-    if (a.similarity === null) return 1;
-    if (b.similarity === null) return -1;
-    return b.similarity - a.similarity;
-  });
-
-  return { items: ranked.map(({ row }) => row), counts, meta };
+export function extractLumenloopNotice(data: unknown): { code: string; text?: string } | undefined {
+  const notice = record(record(data)?.notice);
+  if (typeof notice?.code !== "string") return undefined;
+  return { code: notice.code, ...(typeof notice.text === "string" ? { text: notice.text } : {}) };
 }

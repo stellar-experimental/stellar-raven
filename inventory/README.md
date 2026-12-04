@@ -13,7 +13,7 @@ node scripts/refresh-inventory.mjs
 Requires Node 24 (`.nvmrc`), no dependencies, and `LUMENLOOP_API_KEY` + `MINTLIFY_ASSISTANT_API_KEY` in `.env` or the environment.
 
 - **Idempotent & deterministic:** rewrites a file only when content (ignoring `fetchedAt`) changes, sorting keys and tool/skill arrays so diffs reflect real contract changes.
-- **Secret guard:** refuses to write outputs containing `.env` values (≥6 chars) or the two auth env vars (`LUMENLOOP_API_KEY`, `MINTLIFY_ASSISTANT_API_KEY`).
+- **Secret guard:** refuses to write outputs containing configured secret values (≥6 chars) from `.env` or the two auth environment variables (`LUMENLOOP_API_KEY`, `MINTLIFY_ASSISTANT_API_KEY`). `LUMENLOOP_API_BASE` is public configuration.
 
 ### Daily refresh in CI
 
@@ -28,7 +28,7 @@ On a fork, set two repository variables:
 
 | File | Contents | Drift signal |
 | --- | --- | --- |
-| `lumenloop.json` | Guest + partner tool names, skill names, `/v1/me` tier/lane/tool counts (no limits), and keyless `GET /v1/openapi.json` (details below). | `changelogCursor`, `openapiVersion` |
+| `lumenloop.json` | Keyless NG tool metadata, public skill metadata and paths, and guest OpenAPI. Keyed discovery adds non-public stubs and caller tier/lane. | Public tools, schemas, annotations, metering and async flows, non-public stub changes, `changelogCursor` (including `breaking`), `openapiVersion` |
 | `stellar-light.json` | Keyless `GET /api/openapi.json` plus `GET /api/status` with volatile fields (`generatedAt`, `usage`) stripped. | `changelogLatest`, `openapiVersion` |
 | `stellar-docs.json` | Mintlify backend identity, search/page probe shapes, and keyless `llms.txt` page-index fingerprint. | `source`, `contract`, `pageIndex` |
 | `stellar-docs-titles.json` | Deduplicated titles and paths from `llms.txt` and nested `/_llms/*.txt`, used by the catalog builder for routing keywords. | Title/path additions, removals, rewords |
@@ -36,9 +36,12 @@ On a fork, set two repository variables:
 
 ### `lumenloop.json` details
 
-- **Tools:** `GET /v1/tools` hides partner tools even with a partner key, so refresh joins it with `LUMENLOOP_PARTNER_TOOLS` in `scripts/refresh-inventory.mjs` and checks the count against `/v1/me` `tools.available`. Guest tools carry full schemas and invoke metadata; partner tools are name-only stubs (`partner_stub: true`, never partner detail). `openapi` omits partner tools, so `tools` is the source of truth.
-- **Skills:** public skills carry metadata and paths (never contents); partner skills are name/set/tier stubs only. No count guard applies (`/v1/me` exposes none).
+The refresh reads public tools, tool detail, OpenAPI, changelog, public skills, and their file paths without an Authorization header. Keyed discovery reads tier and lane from `/v1` and adds names from the caller's tool list that were absent from keyless discovery. Those tools carry only `name`, `listed_in_public_catalog: false`, and `partner_stub: true`. Non-public skills carry only `name`, `set`, `tier`, and `partner_stub: true`. Skill file contents, keyed descriptions and schemas, caller exclusions and workflows, and account limits stay out of the snapshot.
+
+Discovery currently defaults to `https://api.lumenloop.dev` (NG) while `api.lumenloop.com` still serves V1. Set `LUMENLOOP_API_BASE=https://api.lumenloop.com` once `api.lumenloop.com` cuts over. Requests refuse redirects, and URLs in either capture use the canonical `https://api.lumenloop.com` production origin in the snapshot.
+
+Run `node scripts/refresh-inventory.mjs --service lumenloop --keyless` to verify public discovery without a key. This writes a public-only snapshot with `access: null` and zero tool stubs. Use a keyed refresh to produce the complete CI snapshot. Drift reports flag public tool changes and stub additions or removals independently within the Lumenloop inventory issue.
 
 ## Generated — never hand-edited
 
-Rebuild files here with `scripts/refresh-inventory.mjs` ([`AGENTS.md`](../AGENTS.md#commands-and-verification)). Edit Stellar Docs / stellar.org operation definitions in `specs/stellar-docs.json` or `specs/stellar-org.json`, and edit `LUMENLOOP_PARTNER_TOOLS` in `scripts/refresh-inventory.mjs` then re-refresh.
+Rebuild files here with `scripts/refresh-inventory.mjs` ([`AGENTS.md`](../AGENTS.md#commands-and-verification)). Stellar Docs and stellar.org operation definitions live in `specs/stellar-docs.json` and `specs/stellar-org.json`. Lumenloop's Raven exposure policy lives in `scripts/exposure.mjs`.

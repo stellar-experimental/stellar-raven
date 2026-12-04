@@ -5,27 +5,123 @@
  * against live inventories stay in build-catalog.mjs.
  */
 
-/** Lumenloop account-mutation surfaces — excluded if they ever appear in inventory. */
-export const LUMENLOOP_ACCOUNT_OP_RE = /(^|_)(key|keys|webhook|webhooks|topup|top_?up)(_|$)/;
-
-// Excluded under AGENTS.md hard rules: request_research needs approval, elicitation,
-// budget enforcement, partner-detail persistence, and dedup (named explicitly so
-// upstream re-pricing cannot expose it). research_result and list_my_research read
-// account-commissioned research and are dead ends while the trigger is unexposed
-// (ADR-0003). list_research stays exposed (public editorial research).
-export const EXCLUDED_LUMENLOOP_OPS = new Set([
-  "request_research",
-  "research_result",
-  "list_my_research"
+export const ADMITTED_LUMENLOOP_OPS = new Set([
+  "projects_search",
+  "projects_get",
+  "documents_search",
+  "documents_get",
+  "funding_search",
+  "knowledge_search",
+  "knowledge_get",
+  "terms_list"
 ]);
 
-/** True when a lumenloop tool must not be emitted: paid/metered, account mutation, or excluded by name. */
+export const SEARCHABLE_FALSE_LUMENLOOP_OPS = new Set(["documents_get", "knowledge_get", "terms_list"]);
+
+export const LUMENLOOP_ALLOWANCE_READ_OPS = new Set([
+  "documents_search", "funding_search", "knowledge_search", "projects_search"
+]);
+
+export const DEFERRED_LUMENLOOP_OPS = new Set(["projects_readings_list"]);
+
+// The caller's tool list and exclusions together name the external wire surface.
+// Retired paid names remain guard targets in case upstream prose still names them.
+export const EXCLUDED_LUMENLOOP_OPS = new Set([
+  "account_authority_get",
+  "account_budget_request",
+  "account_connections_calls_list",
+  "account_connections_list",
+  "account_connections_revoke",
+  "account_get",
+  "account_keys_create",
+  "account_keys_list",
+  "account_keys_revoke",
+  "account_keys_update",
+  "account_projects_list",
+  "account_sessions_list",
+  "account_sessions_revoke",
+  "account_usage_get",
+  "account_webhook_get",
+  "account_webhook_set",
+  "account_webhook_unset",
+  "asks_get",
+  "asks_list",
+  "asks_update",
+  "asks_withdraw",
+  "assistant_ask",
+  "assistant_cancel",
+  "assistant_get",
+  "assistant_list",
+  "assistant_tools_get",
+  "assistant_tools_list",
+  "assistant_tools_manifest_get",
+  "documents_confirm",
+  "documents_hide",
+  "documents_propose",
+  "documents_report",
+  "documents_suggest",
+  "documents_unhide",
+  "documents_vote",
+  "funding_suggest",
+  "knowledge_confirm",
+  "knowledge_hide",
+  "knowledge_propose",
+  "knowledge_report",
+  "knowledge_suggest",
+  "knowledge_unhide",
+  "knowledge_vote",
+  "projects_activity_list",
+  "projects_confirm",
+  "projects_consent_list",
+  "projects_consent_set",
+  "projects_coverage_propose",
+  "projects_images_refresh",
+  "projects_images_resolve",
+  "projects_images_upload",
+  "projects_items_get",
+  "projects_items_list",
+  "projects_items_propose",
+  "projects_notes_list",
+  "projects_ownership_request",
+  "projects_propose",
+  "projects_readings_list",
+  "projects_records_propose",
+  "projects_report",
+  "projects_structure_suggest",
+  "projects_suggest",
+  "projects_update",
+  "projects_vote",
+  "projects_workspace_get",
+  "research_ask",
+  "research_datasets_create",
+  "research_get",
+  "research_list",
+  "research_packs_create",
+  "research_request",
+  "research_writeups_create",
+  "team_add",
+  "team_list",
+  "team_promote",
+  "team_remove",
+  "uploads_create",
+  "list_my_research",
+  "request_research",
+  "research_result"
+]);
+
 export function lumenloopOpExcluded(tool) {
-  return (
-    tool.metered === true ||
-    EXCLUDED_LUMENLOOP_OPS.has(tool.name) ||
-    LUMENLOOP_ACCOUNT_OP_RE.test(tool.name)
+  return !(
+    ADMITTED_LUMENLOOP_OPS.has(tool.name) &&
+    tool.partner_stub !== true &&
+    tool.listed_in_public_catalog === true &&
+    tool.annotations?.readOnlyHint === true &&
+    tool.async_flow == null &&
+    (tool.spend === "none" || tool.spend === "allowance")
   );
+}
+
+export function isLumenloopOpSearchable(name) {
+  return !SEARCHABLE_FALSE_LUMENLOOP_OPS.has(name);
 }
 
 // Excluded Scout endpoints (exact method+path, defined in src/policy/scout-exposure.ts):
@@ -45,12 +141,12 @@ export {
   findExcludedScoutPath
 } from "../src/policy/scout-exposure.ts";
 
-// Retired onboarding skills (ADR-0003): they teach raw REST/MCP auth and envelopes,
-// which mislead models inside sandbox `execute`. None is pinned (ADR-0012): the public
-// connector skill and the six partner lumenloop-api-* skills are kept solely as scrub
-// and emitted-text guard targets (src/skills/scrub.ts, scripts/emitted-text-guard.mjs).
-// Qualified ids under an unpinned source are matched by RETIRED_SKILL_SOURCES there.
-export const RETIRED_ONBOARDING_SKILLS = new Set(["lumenloop-mcp-connect"]);
+// Raw connector setup and contributor workflows do not fit sandbox execute.
+// These unpinned skill IDs remain scrub and emitted-text guard targets.
+export const RETIRED_ONBOARDING_SKILLS = new Set([
+  "lumenloop-mcp-connect",
+  "lumenloop-search-then-contribute"
+]);
 
 export const RETIRED_PARTNER_ONBOARDING_SKILLS = new Set([
   "lumenloop-api-billing",
@@ -58,6 +154,7 @@ export const RETIRED_PARTNER_ONBOARDING_SKILLS = new Set([
   "lumenloop-api-integrate",
   "lumenloop-api-keys",
   "lumenloop-api-query",
+  "lumenloop-api-quickstart",
   "lumenloop-api-research"
 ]);
 
@@ -77,12 +174,20 @@ export const SKILL_EXPOSURE_CLASSIFICATIONS = [
       "Connector setup, bearer-token, and raw MCP tool-map instructions are misleading inside Raven execute; any reusable lesson must be distilled into Raven-owned sandbox/search guidance.",
     emittedSurface: "none"
   },
+  {
+    id: "lumenloop-search-then-contribute",
+    classification: "internal-guidance",
+    source: "Lumenloop public skill catalog (unpinned)",
+    rationale:
+      "Read-before-contribution guidance is reusable, but the raw workflow also teaches upstream writes unavailable in Raven execute.",
+    emittedSurface: "none"
+  },
   ...[...RETIRED_PARTNER_ONBOARDING_SKILLS].map((id) => ({
     id,
     classification: "removed",
-    source: "former partner-tier lumenloop-api skill",
+    source: "partner-tier lumenloop-api skill",
     rationale:
-      "Partner-tier onboarding content is not credential-free public repo input; the raw bodies were removed during go-public cleanup and survive only as scrub targets.",
+      "Partner-tier onboarding bodies stay out of the public repo. Their IDs are retained as scrub targets.",
     emittedSurface: "none"
   }))
 ];

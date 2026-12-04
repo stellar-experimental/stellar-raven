@@ -44,7 +44,10 @@
     "DEMO_AI_GATEWAY_ID": "stellar-raven-demo",
     // Execute result/log/error model-boundary cap (about 6k tokens). Raise
     // only for measured truncation review.
-    "EXECUTE_MODEL_BOUNDARY_MAX_TOKENS": "6000"
+    "EXECUTE_MODEL_BOUNDARY_MAX_TOKENS": "6000",
+    // Routes live Raven traffic to Lumenloop NG on .dev while api.lumenloop.com
+    // still serves V1; switch to "https://api.lumenloop.com" once NG cuts over.
+    "LUMENLOOP_API_BASE": "https://api.lumenloop.dev"
   },
   // Token/client/grant storage for @cloudflare/workers-oauth-provider plus
   // named API-key digests under raven:api-key:v1:. The binding MUST be named

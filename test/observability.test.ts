@@ -16,14 +16,14 @@ afterEach(() => {
 describe("logEvent", () => {
   it("emits ONE JSON line with evt first, then flat fields", () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-    logEvent("op", { id: "lumenloop.search_directory", ms: 12, outcome: "ok" });
+    logEvent("op", { id: "lumenloop.projects_search", ms: 12, outcome: "ok" });
     expect(spy).toHaveBeenCalledTimes(1);
     const line = spy.mock.calls[0]![0] as string;
     expect(typeof line).toBe("string");
     const parsed = JSON.parse(line);
     expect(parsed).toEqual({
       evt: "op",
-      id: "lumenloop.search_directory",
+      id: "lumenloop.projects_search",
       ms: 12,
       outcome: "ok"
     });

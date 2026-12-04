@@ -129,7 +129,7 @@
       "expected_service": "scout",
       "expected_cards": [
         "scout_projects",
-        "lumenloop_search_content_semantic"
+        "lumenloop_documents_search"
       ]
     },
     {
@@ -185,7 +185,7 @@
       "question": "How much tokenized real-world asset value is currently on Stellar, and how fast is it growing?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_search_content_semantic"
+        "lumenloop_documents_search"
       ]
     },
     {
@@ -193,7 +193,7 @@
       "question": "What is Aquarius (AQUA) on Stellar and what role does the AQUA token play?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_get_project"
+        "lumenloop_projects_get"
       ]
     },
     {
@@ -201,7 +201,7 @@
       "question": "What's been said about weighted AMM pools or Balancer-style AMMs on Stellar/Soroban?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_search_content_semantic"
+        "lumenloop_documents_search"
       ]
     },
     {
@@ -209,7 +209,7 @@
       "question": "Show Phoenix's SCF submission history on Stellar.",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_get_scf_submissions"
+        "lumenloop_funding_search"
       ]
     },
     {
@@ -217,7 +217,7 @@
       "question": "What real-world-asset (RWA) products are live on Stellar?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_search_content_semantic"
+        "lumenloop_documents_search"
       ]
     },
     {
@@ -225,7 +225,7 @@
       "question": "What is Soroswap and what makes it different from other Stellar DEXes?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_get_project"
+        "lumenloop_projects_get"
       ]
     },
     {
@@ -233,7 +233,7 @@
       "question": "Who builds LOBSTR and what is its scale and chain support?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_get_project"
+        "lumenloop_projects_get"
       ]
     },
     {
@@ -241,7 +241,7 @@
       "question": "What's Blend's TVL today and how has it trended this quarter?",
       "expected_service": "lumenloop",
       "expected_cards": [
-        "lumenloop_find_content_about_project",
+        "lumenloop_documents_search",
         "scout_analyze"
       ]
     }

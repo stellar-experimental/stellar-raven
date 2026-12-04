@@ -44,7 +44,9 @@ describe("manual live case contracts (offline)", () => {
       expect(result.services).toEqual(expected);
       expect(result.hasLumenloopGlobal).toBe(true);
     } else if (label.startsWith("2.")) {
-      expect(result.searchOps.lumenloop).toContain("lumenloop.search_content_semantic");
+      expect(result.searchOps.lumenloop).toEqual(
+        expect.arrayContaining(["lumenloop.documents_search", "lumenloop.projects_search"])
+      );
       expect(result.direct.map((hit) => hit.op)).toContain("stellarDocs.search_anchor_sep_docs");
     } else if (label.startsWith("3.")) {
       expect(result.hits.map((hit) => hit.id)).toContain("skills.stellar-dev.standards");

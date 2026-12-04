@@ -108,7 +108,7 @@ describe("the call ledger", () => {
   });
 
   it("counts the other directory and detail reads that never carry the candidate block", () => {
-    for (const op of ["scout.getRepoTrust", "lumenloop.get_project", "lumenloop.get_document"]) {
+    for (const op of ["scout.getRepoTrust", "lumenloop.projects_get", "lumenloop.documents_get", "lumenloop.knowledge_get"]) {
       expect(summarizeOperationLedger([ok(op)]).uncorroboratedEvidence, op).toBe(1);
     }
   });

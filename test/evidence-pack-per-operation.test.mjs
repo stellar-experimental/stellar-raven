@@ -110,6 +110,15 @@ describe("QA transcript evidence pack", () => {
           dateField: "created_at"
         },
         {
+          collection: "av",
+          title: "Published V1 A/V source",
+          url: "https://example.test/published-v1-av",
+          summary: "A V1 A/V summary with a publication date.",
+          created_at: "2026-05-05T00:00:00Z",
+          publishedAt: "2024-11-12T00:00:00Z",
+          start_offset: 120
+        },
+        {
           collection: "articles",
           title: "Article source",
           url: "https://example.test/article",
@@ -173,7 +182,7 @@ describe("QA transcript evidence pack", () => {
     const clippedAvResult = '{"av":[{"title":"First clipped A/V source","summary":"A first clipped A/V summary.","created_at":"2026-02-01T00:00:00Z"},{"title":"Second clipped A/V source","summary":"A second clipped A/V summary.","created_at":"2026-02-02T00:00:00Z"}';
     const pack = buildTranscriptEvidencePack({
       ...LIVE_CASE,
-      candidateAnswer: "The A/V values are 2026-04-02T23:21:21.744Z, 2026-04-28T05:25:34.817Z, 2026-04-29T08:47:59.964Z, 2026-06-18T18:18:47.672Z, 2026-02-01T00:00:00Z, 2026-02-02T00:00:00Z, and 2026-01-02T00:00:00Z.",
+      candidateAnswer: "The A/V values are 2026-04-02T23:21:21.744Z, 2026-05-05T00:00:00Z, 2024-11-12T00:00:00Z, 2026-04-28T05:25:34.817Z, 2026-04-29T08:47:59.964Z, 2026-06-18T18:18:47.672Z, 2026-02-01T00:00:00Z, 2026-02-02T00:00:00Z, and 2026-01-02T00:00:00Z.",
       transcript: [
         { tool: "mcp__raven__execute", result, resultChars: result.length, isError: false },
         { tool: "mcp__raven__execute", result: directAvResult, resultChars: directAvResult.length, isError: false },
@@ -205,6 +214,7 @@ describe("QA transcript evidence pack", () => {
     expect(sourceLine("Second clipped A/V source")).not.toContain(" date=");
     for (const date of [
       "2026-04-02T23:21:21.744Z",
+      "2026-05-05T00:00:00Z",
       "2026-04-28T05:25:34.817Z",
       "2026-04-29T08:47:59.964Z",
       "2026-06-18T18:18:47.672Z",
@@ -212,6 +222,8 @@ describe("QA transcript evidence pack", () => {
       "2026-02-02T00:00:00Z",
       "2026-01-02T00:00:00Z"
     ]) expect(pack).not.toContain(date);
+    // V1 A/V omits created_at but keeps publishedAt.
+    expect(sourceLine("Published V1 A/V source")).toContain('date="2024-11-12T00:00:00Z"');
     expect(pack).toContain('title="Article source" date="2026-04-01T00:00:00Z"');
     expect(pack).toContain('title="Research source" date="2026-03-31T00:00:00Z"');
     expect(pack).toContain('title="Event source" date="2026-03-30T00:00:00Z"');
@@ -316,6 +328,199 @@ describe("QA transcript evidence pack", () => {
 
     expect(pack).not.toContain("2026-05-05T00:00:00Z");
     expect(pack).toContain('title="Composed research source" date="2026-05-04T00:00:00Z"');
+  });
+
+  it("dates NG documents by occurredAt and omits Lumen Loop publication dates on NG media", () => {
+    const result = JSON.stringify({
+      documents: [
+        {
+          id: "doc-media-dated",
+          kind: "media",
+          title: "Dated NG recording",
+          summary: "A recorded workshop.",
+          date: "2024-11-12T00:00:00Z",
+          occurredAt: "2024-11-12T00:00:00Z",
+          publishedAt: "2026-04-02T23:21:21.744Z",
+          match: { via: "meaning", passage: { startOffset: 24300 } }
+        },
+        {
+          id: "doc-media-undated",
+          kind: "media",
+          title: "Undated NG recording",
+          summary: "A recording without its own date.",
+          date: "2026-04-28T05:25:34.817Z",
+          occurredAt: null,
+          publishedAt: "2026-04-28T05:25:34.817Z"
+        },
+        {
+          id: "doc-media-projected",
+          kind: "media",
+          title: "Projected NG recording",
+          summary: "A projected recording without an occurredAt key.",
+          date: "2026-06-01T00:00:00Z",
+          publishedAt: "2026-06-01T00:00:00Z"
+        },
+        {
+          id: "doc-passage-only",
+          title: "Passage-only NG row",
+          summary: "A row known as a recording only by its passage match.",
+          occurredAt: "2023-10-31T00:00:00Z",
+          publishedAt: "2026-04-29T08:50:01.168Z",
+          match: { via: "meaning", passage: { startOffset: 120 } }
+        },
+        {
+          id: "doc-article",
+          kind: "article",
+          title: "NG article",
+          summary: "An article written later than its subject.",
+          occurredAt: "2025-11-05T00:00:00Z",
+          publishedAt: "2025-11-06T00:00:00Z"
+        }
+      ],
+      total: 5
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      candidateAnswer: "Dated NG recording, Undated NG recording, Projected NG recording (2026-06-01T00:00:00Z), Passage-only NG row, and NG article.",
+      transcript: [{
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({ code: 'async () => lumenloop.documents_search({ query: "workshop", match: "meaning" })' }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }]
+    });
+
+    const sourceLine = (title) => pack.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes(`title="${title}"`));
+    expect(sourceLine("Dated NG recording")).toContain('date="2024-11-12T00:00:00Z"');
+    expect(sourceLine("Undated NG recording")).not.toContain(" date=");
+    expect(sourceLine("Projected NG recording")).toBeDefined();
+    expect(sourceLine("Projected NG recording")).not.toContain(" date=");
+    expect(sourceLine("Passage-only NG row")).toContain('date="2023-10-31T00:00:00Z"');
+    // A NG article prefers its own occurredAt to Lumen Loop's publishedAt and keeps both fields.
+    expect(sourceLine("NG article")).toContain('date="2025-11-05T00:00:00Z"');
+    expect(pack).toContain("2025-11-06T00:00:00Z");
+    for (const date of ["2026-04-02T23:21:21.744Z", "2026-04-28T05:25:34.817Z", "2026-04-29T08:50:01.168Z", "2026-06-01"]) {
+      expect(pack).not.toContain(date);
+    }
+  });
+
+  it("classifies a media-only NG documents_search entry as A/V", () => {
+    const result = JSON.stringify({
+      documents: [{ id: "doc-entry-av", title: "Media-only NG row", summary: "A recording.", publishedAt: "2026-06-18T18:18:47.672Z", occurredAt: null }]
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      candidateAnswer: "Media-only NG row 2026-06-18T18:18:47.672Z",
+      transcript: [{
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({ code: 'async () => lumenloop.documents_search({ kinds: ["media"], query: "passkeys" })' }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }]
+    });
+
+    expect(pack).not.toContain("2026-06-18T18:18:47.672Z");
+  });
+
+  it("omits publishedAt from a clipped NG media row whose closing brace was cut", () => {
+    const published = "2026-06-02T00:00:00Z";
+    const clipped = (title, extra = "") =>
+      `{"documents":[{"id":"doc-clip",${extra}"title":"${title}","publishedAt":"${published}","summary":"A recorded Soroban workshop for builders, with a long transcript that runs past the`;
+    const truncation = "\n\n--- TRUNCATED ---\nkept 1 of 1 rows";
+    const executeEntry = (code, result) => ({
+      tool: "mcp__raven__execute",
+      input: JSON.stringify({ code }),
+      result,
+      resultChars: result.length,
+      isError: false
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      question: "Which sessions covered Soroban?",
+      golden: { answer: "Name the recordings with their own dates.", keyFacts: ["Soroban workshop recording"], avoid: [] },
+      candidateAnswer: `The Soroban workshop recording was published ${published}.`,
+      transcript: [
+        // Media-only entry scope without a row kind field, with the object cut before its closing brace.
+        executeEntry('async () => lumenloop.documents_search({ kinds: ["media"], query: "soroban" })', `${clipped("Soroban workshop recording")}${truncation}`),
+        // No entry scope: the row's own `kind: "media"` classifies the clipped object.
+        executeEntry('async () => lumenloop.documents_search({ query: "soroban" })', clipped("Soroban workshop clip", '"kind":"media",')),
+        // A clipped body that ends inside the publishedAt value itself.
+        executeEntry(
+          'async () => lumenloop.documents_search({ query: "soroban" })',
+          '{"documents":[{"kind":"media","title":"Soroban workshop cut","publishedAt":"2026-06-02T0'
+        )
+      ]
+    });
+
+    for (const title of ["Soroban workshop recording", "Soroban workshop clip", "Soroban workshop cut"]) {
+      expect(pack).toContain(`title="${title}"`);
+    }
+    expect(pack).not.toContain("2026-06-02");
+  });
+
+  it("keeps an explicit article's publishedAt when the same script also searched media", () => {
+    const articlePublished = "2025-11-06T00:00:00Z";
+    const mediaPublished = "2026-06-03T00:00:00Z";
+    const result = JSON.stringify({
+      media: [{ kind: "media", title: "Soroban workshop recording", summary: "A recorded Soroban workshop.", publishedAt: mediaPublished }],
+      articles: [{ kind: "article", title: "Passkey article", summary: "An article on passkeys.", publishedAt: articlePublished }]
+    });
+    const pack = buildTranscriptEvidencePack({
+      ...LIVE_CASE,
+      question: "Which sessions covered Soroban?",
+      golden: { answer: "Name the recordings and articles with their own dates.", keyFacts: ["Soroban workshop recording", "Passkey article"], avoid: [] },
+      candidateAnswer: `The Passkey article was published ${articlePublished}; the Soroban workshop recording is listed too.`,
+      transcript: [{
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({
+          code: 'async () => { const [m, a] = await Promise.all([lumenloop.documents_search({ kinds: ["media"], query: "soroban" }), lumenloop.documents_search({ kinds: ["article"], query: "passkey" })]); return { media: m.data.documents, articles: a.data.documents }; }'
+        }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }]
+    });
+
+    const sourceLine = (title) => pack.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes(`title="${title}"`)) ?? "";
+    expect(sourceLine("Passkey article")).toContain(`date="${articlePublished}"`);
+    expect(sourceLine("Soroban workshop recording")).not.toBe("");
+    expect(sourceLine("Soroban workshop recording")).not.toContain(" date=");
+    expect(pack).not.toContain(mediaPublished);
+  });
+
+  it("never scopes documents_get as a media query from kinds elsewhere in the input", () => {
+    const published = "2026-06-04T00:00:00Z";
+    const result = JSON.stringify({ id: "doc-get", title: "Passkey article", summary: "An article on passkeys.", occurredAt: null, publishedAt: published });
+    const entries = [
+      {
+        tool: "mcp__raven__execute",
+        input: JSON.stringify({ code: 'async () => { const filter = { kinds: ["media"] }; return lumenloop.documents_get({ document: "doc-get" }); }' }),
+        result,
+        resultChars: result.length,
+        isError: false
+      },
+      {
+        tool: "mcp__raven__lumenloop_documents_get",
+        input: JSON.stringify({ document: "doc-get", kinds: ["media"] }),
+        result,
+        resultChars: result.length,
+        isError: false
+      }
+    ];
+    // A NG row with no kind keeps the publication date outside a media scope (V1 A/V would omit it).
+    for (const entry of entries) {
+      const pack = buildTranscriptEvidencePack({
+        ...LIVE_CASE,
+        question: "Which sessions covered Soroban?",
+        golden: { answer: "Name the articles with their own dates.", keyFacts: ["Passkey article"], avoid: [] },
+        candidateAnswer: `The Passkey article was published ${published}.`,
+        transcript: [entry]
+      });
+      const sourceLine = pack.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes('title="Passkey article"')) ?? "";
+      expect(sourceLine).toContain(`date="${published}"`);
+    }
   });
 
   it("keeps parsed and visible-text fact collection for a valid result", () => {

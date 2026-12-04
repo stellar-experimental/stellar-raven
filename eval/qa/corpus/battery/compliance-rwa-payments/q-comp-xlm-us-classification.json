@@ -2,7 +2,7 @@
   "id": "q-comp-xlm-us-classification",
   "question": "Is XLM a security in the United States?",
   "surface": [
-    "lumenloop.search_content_semantic",
+    "lumenloop.documents_search",
     "scout.searchResearch"
   ],
   "golden": {

@@ -287,6 +287,19 @@ describe("skill-body operation exposure scrub", () => {
     }
   });
 
+  it("drops NG onboarding skill references from list items and rejects a surviving reference", () => {
+    const text = [
+      "- Keep this.",
+      "- Read [the contributor guide](../lumenloop-search-then-contribute/SKILL.md).",
+      "  Its workflow includes writes.",
+      "- Start with lumenloop-api-quickstart.",
+      "- Keep this too."
+    ].join("\n");
+    expect(scrubNonExposedRefs(text, "NG skill fixture")).toBe("- Keep this.\n- Keep this too.");
+    expect(() => scrubNonExposedRefs("See lumenloop-search-then-contribute.", "NG skill fixture"))
+      .toThrow(/Non-exposed skill reference/);
+  });
+
   it("scrubs every pinned skill file without a surviving excluded path or retired-skill reference", async () => {
     const manifest = JSON.parse(
       readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8")

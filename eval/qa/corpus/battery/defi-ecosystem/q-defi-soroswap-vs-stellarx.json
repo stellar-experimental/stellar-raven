@@ -2,7 +2,7 @@
   "id": "q-defi-soroswap-vs-stellarx",
   "question": "What's the difference between Soroswap and StellarX — are they the same kind of thing?",
   "surface": [
-    "lumenloop.search_directory"
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Soroswap, built by PaltaLabs, is Soroban AMM and aggregation contracts plus an API and SDK. Its on-chain aggregator routes only through Soroban AMM venues; its API can also quote classic SDEX liquidity, executed as a separate classic path payment. StellarX, run by Ultra Stellar, is a non-custodial trading interface for classic order books and pools, not a Soroban router or AMM. Soroswap's 'first DEX' wording is its own claim.",

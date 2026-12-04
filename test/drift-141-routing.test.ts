@@ -7,6 +7,7 @@ import {
   searchCatalog,
   type Catalog
 } from "../src/catalog/search.ts";
+import { SEARCH_CARD_DESCRIPTION_CHARS, compactCard } from "../src/mcp/tools.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8")));
@@ -80,18 +81,35 @@ describe("issue #141 routing acceptance", () => {
   it.each([
     "ecosystem project category filter",
     "directory project categories list"
-  ])("keeps controlled vocabulary visible: %s", (query) => {
-    expect(ids(query)).toContain("lumenloop.get_categories");
+  ])("keeps the filtered directory search visible for vocabulary intent: %s", (query) => {
+    expect(ids(query)).toContain("lumenloop.projects_search");
   });
 
   it("applies the vocabulary rule to another directory field", () => {
     expect(ids("List the exact region values allowed by the project directory."))
-      .toContain("lumenloop.get_regions");
+      .toContain("lumenloop.projects_search");
   });
 
-  it("does not replace project search without vocabulary intent", () => {
-    expect(ids("Show infrastructure category projects"))
-      .not.toContain("lumenloop.get_categories");
+  // A searchable:false operation never ranks, so a bounded searchable card must name it
+  // with a valid input argument from its schema (ADR-0013).
+  it("names every searchable:false operation with a valid argument on a bounded searchable card", () => {
+    const searchableCards = catalog.entries
+      .filter((entry) => entry.kind === "operation" && entry.searchable !== false)
+      .map((entry) => compactCard(catalog, { id: entry.id, description: entry.description }));
+    const hiddenOps = catalog.entries.filter(
+      (entry) => entry.kind === "operation" && entry.searchable === false
+    );
+    expect(hiddenOps.length).toBeGreaterThan(0);
+    for (const hidden of hiddenOps) {
+      const shortName = hidden.id.slice(hidden.id.indexOf(".") + 1);
+      const pattern = new RegExp(`\\b${shortName}\\(\\{\\s*([a-zA-Z_]\\w*)`);
+      const props = (hidden.inputSchema as { properties?: Record<string, unknown> } | null)?.properties ?? {};
+      const matchingCard = searchableCards.find((card) => pattern.test(card.description));
+      expect(matchingCard, hidden.id).toBeDefined();
+      expect(matchingCard!.description.length, hidden.id).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
+      const param = matchingCard!.description.match(pattern)![1]!;
+      expect(Object.hasOwn(props, param), `${hidden.id} param ${param}`).toBe(true);
+    }
   });
 
   it("keeps RWA excluded from the accepted-policy manifest", () => {
@@ -102,7 +120,7 @@ describe("issue #141 routing acceptance", () => {
     expect(ids("Which verified treasury tokens exist on Stellar today?"))
       .not.toContain("scout.explainRepo");
     expect(ids("Show the permitted region vocabulary before I filter the directory."))
-      .toContain("lumenloop.get_regions");
+      .toContain("lumenloop.projects_search");
     expect(ids("Help me develop a contract project"))
       .not.toContain("scout.explainRepo");
   });
@@ -138,10 +156,10 @@ describe("issue #141 routing acceptance", () => {
   });
 
   it.each([
-    "Show Blend current TVL trend for this quarter.",
+    "What's Blend's TVL today and how has it trended this quarter?",
     "How has Blend TVL changed recently, and what is it today?"
   ])("places a selected dated semantic lane first for multi-token freshness: %s", (query) => {
-    expect(ids(query)[0]).toBe("lumenloop.search_content_semantic");
+    expect(ids(query)[0]).toBe("lumenloop.documents_search");
   });
 
   it.each([

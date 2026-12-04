@@ -1,7 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { classifyDocsBackend, classifyOpenapiOperations, diffDocsTitles, readHeadJson, summarizeDocsAnchors } from "../scripts/summarize-live-drift.mjs";
+import {
+  classifyDocsBackend,
+  classifyOpenapiOperations,
+  diffDocsTitles,
+  readHeadJson,
+  summarizeDocsAnchors,
+  summarizeLumenloop
+} from "../scripts/summarize-live-drift.mjs";
 
 const spec = (operation) => ({ paths: { "/api/example": { get: operation } } });
 
@@ -88,6 +95,73 @@ describe("live drift Stellar Docs classification", () => {
     const oldInv = { titles: [{ path: "/docs/a", title: "A" }, { path: "/docs/b", title: "B" }] };
     const nextInv = { titles: [{ path: "/docs/a", title: "A" }, { path: "/docs/b", title: "B2" }] };
     expect(diffDocsTitles(oldInv, nextInv)).toEqual({ added: ["/docs/b B2"], removed: ["/docs/b B"] });
+  });
+});
+
+describe("live drift Lumenloop classification", () => {
+  it("shows Lumenloop stub churn without flagging a public tool contract change", () => {
+    const tool = { name: "projects_get", listed_in_public_catalog: true, annotations: { readOnlyHint: true } };
+    const stub = (name) => ({ name, listed_in_public_catalog: false, partner_stub: true });
+    const oldInv = { publicToolCount: 1, stubToolCount: 1, tools: [tool, stub("account_webhook_get")], skills: [] };
+    const nextInv = { ...oldInv, tools: [tool, stub("account_usage_get")] };
+    const summary = summarizeLumenloop("inventory/lumenloop.json", oldInv, nextInv).join("\n");
+    expect(summary).toContain("public tools added: 0");
+    expect(summary).toContain("public tools removed: 0");
+    expect(summary).toContain("public policy changes (annotations/spend/async_flow): 0");
+    expect(summary).toContain("non-public tool stubs added: 1\n  - account_usage_get");
+    expect(summary).toContain("non-public tool stubs removed: 1\n  - account_webhook_get");
+  });
+
+  it("reports changes to Lumenloop access tier and lane, including a keyless snapshot", () => {
+    const inventory = { tools: [], skills: [], publicToolCount: 0, stubToolCount: 0 };
+    const previous = { ...inventory, access: { tier: "guest", lane: "public" } };
+    const next = { ...inventory, access: { tier: "partner", lane: "external" } };
+    const summary = summarizeLumenloop("inventory/lumenloop.json", previous, next);
+    expect(summary).toContain("  - access tier: guest → partner");
+    expect(summary).toContain("  - access lane: public → external");
+    expect(summarizeLumenloop("inventory/lumenloop.json", next, { ...inventory, access: null }))
+      .toContain("  - access tier: partner → none");
+  });
+
+  it("reports Lumenloop policy, schema, and text changes together and shows a breaking cursor", () => {
+    const oldInv = {
+      publicToolCount: 1,
+      stubToolCount: 0,
+      tools: [{ name: "projects_get", listed_in_public_catalog: true, annotations: { readOnlyHint: true }, spend: "none" }],
+      skills: [],
+      changelogCursor: { date: "2026-12-02", title: "Earlier change", breaking: false }
+    };
+    const nextInv = {
+      ...oldInv,
+      tools: [{ ...oldInv.tools[0], description: "Updated text.", input_schema: {}, spend: "allowance", async_flow: {} }],
+      changelogCursor: { date: "2026-12-03", title: "Changed behavior", breaking: true }
+    };
+    const summary = summarizeLumenloop("inventory/lumenloop.json", oldInv, nextInv).join("\n");
+    expect(summary).toContain("public routing text changes (description/when_to_use/returns): 1\n  - lumenloop.projects_get");
+    expect(summary).toContain("public schema changes: 1\n  - lumenloop.projects_get");
+    expect(summary).toContain("public policy changes (annotations/spend/async_flow): 1\n  - lumenloop.projects_get");
+    expect(summary).toContain("Changed behavior (breaking: true)");
+
+    for (const policyChange of [{ annotations: { readOnlyHint: false } }, { spend: "allowance" }, { async_flow: {} }]) {
+      const single = summarizeLumenloop("inventory/lumenloop.json", oldInv, {
+        ...oldInv,
+        tools: [{ ...oldInv.tools[0], ...policyChange }]
+      }).join("\n");
+      expect(single).toContain("public policy changes (annotations/spend/async_flow): 1\n  - lumenloop.projects_get");
+      expect(single).toContain("public routing text changes (description/when_to_use/returns): 0");
+      expect(single).toContain("public schema changes: 0");
+    }
+
+    const openApiOnlyOld = {
+      ...oldInv,
+      openapi: { paths: { "/tools/projects_get": { post: { "x-spend": "none" } } } }
+    };
+    const openApiOnlyNext = {
+      ...oldInv,
+      openapi: { paths: { "/tools/projects_get": { post: { "x-spend": "budget" } } } }
+    };
+    expect(summarizeLumenloop("inventory/lumenloop.json", openApiOnlyOld, openApiOnlyNext).join("\n"))
+      .toContain("public policy changes (annotations/spend/async_flow): 1\n  - lumenloop.projects_get");
   });
 });
 

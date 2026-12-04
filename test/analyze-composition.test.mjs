@@ -37,7 +37,7 @@ const plainOpsRow = {
   agent: { turns: 3, costUsd: 0.08 },
   transcript: [
     executeEntry(
-      `const d = await lumenloop.search_directory({ query: "blend" });\nconst p = await lumenloop.get_project({ slug: "blend" });\nreturn { d, p };`,
+      `const d = await lumenloop.projects_search({ query: "blend" });\nconst p = await lumenloop.projects_get({ slug: "blend" });\nreturn { d, p };`,
       JSON.stringify({ d: { ok: true, data: { count: 1 } }, p: { ok: true, data: { slug: "blend" } } })
     )
   ]
@@ -73,7 +73,7 @@ describe("analyzeRow — fixture transcript", () => {
 
   it("plain-ops case: ops counted verbatim, no truncation", () => {
     const r = analyzeRow(plainOpsRow);
-    expect(r.opCounts).toEqual({ "lumenloop.search_directory": 1, "lumenloop.get_project": 1 });
+    expect(r.opCounts).toEqual({ "lumenloop.projects_search": 1, "lumenloop.projects_get": 1 });
     expect(r.truncatedResults).toBe(0);
   });
 

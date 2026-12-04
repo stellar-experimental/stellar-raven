@@ -23,6 +23,7 @@ import {
   sanitizeToolName,
   type JsonSchema
 } from "../src/catalog/vendor/json-schema-types.ts";
+import { renderOutputBlock } from "../src/catalog/output-compaction.ts";
 import { readSkill } from "../src/skills/store.ts";
 import { lazyPinnedSkillSource as skillSource } from "./helpers/skill-source.ts";
 import { STOPWORDS, prepareScoringQuery, scoreEntryWeighted, canonicalizeQuery } from "../src/catalog/scoring.ts";
@@ -79,13 +80,13 @@ describe("searchCatalog — contract shape", () => {
   });
 
   it("boosts an exact id match to the top", () => {
-    const hits = searchCatalog(catalog, { query: "lumenloop.search_directory" });
-    expect(hits[0]?.id).toBe("lumenloop.search_directory");
+    const hits = searchCatalog(catalog, { query: "lumenloop.projects_search" });
+    expect(hits[0]?.id).toBe("lumenloop.projects_search");
   });
 
   it("scores receipt-backed entity aliases only for complete normalized triggers", () => {
     const expected = [
-      "lumenloop.find_content_by_entity"
+      "lumenloop.documents_search"
     ];
     for (const query of ["CRDT", "CRD-T", "CRDYX", "WisdomTree Private Credit", "wisdomtree", "wisdom-tree"]) {
       const ids = searchCatalog(catalog, {
@@ -101,7 +102,7 @@ describe("searchCatalog — contract shape", () => {
         service: "lumenloop",
         limit: 50
       }).map((hit) => hit.id);
-      expect(ids, query).not.toContain("lumenloop.find_content_by_entity");
+      expect(ids, query).not.toContain("lumenloop.documents_search");
     }
   });
 
@@ -143,12 +144,21 @@ describe("recoveryCandidates — advisory contingency graph", () => {
 
     expect(after).toEqual(before);
     expect(recovery.map((candidate) => candidate.id)).toEqual([
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "scout.searchResearch"
     ]);
     expect(recovery.every((candidate) => candidate.from === "scout.getBuilders")).toBe(true);
-    expect(recovery[0]?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(recovery[0]?.outputItemKeys?.items).toContain("dateField");
+    expect(recovery[0]?.outputKeys).toEqual([
+      "counts",
+      "documents",
+      "empty",
+      "nextCursor",
+      "notice",
+      "podcast",
+      "prevCursor",
+      "total"
+    ]);
+    expect(recovery[0]?.outputItemKeys?.documents).toContain("occurredAt");
     expect(recovery.map((candidate) => candidate.id)).not.toContain("scout.getBuilders");
   });
 
@@ -158,17 +168,17 @@ describe("recoveryCandidates — advisory contingency graph", () => {
 
     expect(ids("scout.listContracts", "empty")).toEqual([
       "scout.searchRepos",
-      "lumenloop.search_content_semantic"
+      "lumenloop.documents_search"
     ]);
     expect(ids("scout.getRepoTrust", "partial")).toEqual([
       "scout.searchRepos",
       "scout.searchResearch"
     ]);
     expect(ids("scout.scfPitch", "empty")).toEqual([
-      "lumenloop.find_similar_scf_submissions"
+      "lumenloop.funding_search"
     ]);
     expect(ids("scout.vetIdea", "weak")).toEqual([
-      "lumenloop.find_similar_scf_submissions",
+      "lumenloop.funding_search",
       "scout.searchHackathonBuilds",
       "scout.searchResearch"
     ]);
@@ -178,14 +188,14 @@ describe("recoveryCandidates — advisory contingency graph", () => {
   it("deduplicates targets, excludes attempted ids, and observes its bound", () => {
     const recovery = recoveryCandidates(
       catalog,
-      ["scout.getBuilders", "lumenloop.find_content_by_entity"],
+      ["scout.getBuilders", "lumenloop.projects_search"],
       "weak",
       2
     );
     expect(recovery).toHaveLength(2);
     expect(new Set(recovery.map((candidate) => candidate.id)).size).toBe(2);
     expect(recovery.map((candidate) => candidate.id)).not.toContain("scout.getBuilders");
-    expect(recovery.map((candidate) => candidate.id)).not.toContain("lumenloop.find_content_by_entity");
+    expect(recovery.map((candidate) => candidate.id)).not.toContain("lumenloop.projects_search");
   });
 
   it("returns no candidates for zero or negative bounds", () => {
@@ -196,44 +206,44 @@ describe("recoveryCandidates — advisory contingency graph", () => {
 
 describe("recoveryCandidatesFromSources — execute-time contingency graph", () => {
   it("keeps its unfiltered source traversal distinct from reason-filtered recovery", () => {
-    expect(recoveryCandidates(catalog, ["scout.getBuilders"], "partial").map(({ id }) => id)).toEqual([
-      "lumenloop.find_av_passages"
+    expect(recoveryCandidates(catalog, ["scout.getPeople"], "partial").map(({ id }) => id)).toEqual([
+      "lumenloop.documents_search"
     ]);
-    expect(recoveryCandidatesFromSources(catalog, ["scout.getBuilders"], []).map(({ id }) => id)).toEqual([
-      "lumenloop.search_content_semantic",
+    expect(recoveryCandidatesFromSources(catalog, ["scout.getPeople"], []).map(({ id }) => id)).toEqual([
+      "scout.getBuilders",
       "scout.searchResearch",
-      "lumenloop.find_av_passages"
+      "lumenloop.documents_search"
     ]);
   });
 
   it("preserves source and edge order while deduplicating and observing the early limit", () => {
-    const sources = ["scout.getPeople", "scout.getBuilders"];
+    const sources = ["scout.getPeople", "scout.listContracts"];
 
     expect(recoveryCandidatesFromSources(catalog, sources, [], 3).map(({ id, from }) => ({ id, from }))).toEqual([
       { id: "scout.getBuilders", from: "scout.getPeople" },
       { id: "scout.searchResearch", from: "scout.getPeople" },
-      { id: "lumenloop.search_content_semantic", from: "scout.getPeople" }
+      { id: "lumenloop.documents_search", from: "scout.getPeople" }
     ]);
     expect(recoveryCandidatesFromSources(catalog, sources, [], 4).map(({ id, from }) => ({ id, from }))).toEqual([
       { id: "scout.getBuilders", from: "scout.getPeople" },
       { id: "scout.searchResearch", from: "scout.getPeople" },
-      { id: "lumenloop.search_content_semantic", from: "scout.getPeople" },
-      { id: "lumenloop.find_av_passages", from: "scout.getBuilders" }
+      { id: "lumenloop.documents_search", from: "scout.getPeople" },
+      { id: "scout.searchRepos", from: "scout.listContracts" }
     ]);
   });
 
   it("uses the complete exclusion set, including ids outside the source set", () => {
     const recovery = recoveryCandidatesFromSources(
       catalog,
-      ["scout.getPeople", "scout.getBuilders"],
+      ["scout.getPeople", "scout.listContracts"],
       ["scout.searchResearch"],
       4
     );
 
     expect(recovery.map(({ id, from }) => ({ id, from }))).toEqual([
       { id: "scout.getBuilders", from: "scout.getPeople" },
-      { id: "lumenloop.search_content_semantic", from: "scout.getPeople" },
-      { id: "lumenloop.find_av_passages", from: "scout.getBuilders" }
+      { id: "lumenloop.documents_search", from: "scout.getPeople" },
+      { id: "scout.searchRepos", from: "scout.listContracts" }
     ]);
     expect(recovery.map(({ id }) => id)).not.toContain("scout.searchResearch");
   });
@@ -323,14 +333,14 @@ describe("searchCatalogPage — structural wider candidates", () => {
     });
     expect(page.hits.every((hit) => hit.tier === "backfill")).toBe(true);
     expect(page.widerCandidates.map(({ id, basis }) => ({ id, basis }))).toEqual([
-      { id: "lumenloop.find_av_passages", basis: "page-broad-hit" },
-      { id: "lumenloop.search_content_semantic", basis: "catalog-anchor" }
+      { id: "lumenloop.documents_search", basis: "page-broad-hit" },
+      { id: "lumenloop.knowledge_search", basis: "page-broad-hit" }
     ]);
     expect(page.widerCandidates.map((candidate) => candidate.id)).not.toContain(
-      "lumenloop.find_content_about_project"
+      "lumenloop.funding_search"
     );
     expect(page.widerCandidates.map((candidate) => candidate.id)).not.toContain(
-      "lumenloop.find_similar_scf_submissions"
+      "lumenloop.projects_get"
     );
   });
 
@@ -374,7 +384,7 @@ describe("searchCatalogPage — structural wider candidates", () => {
       expect(page.hits.every((hit) => hit.tier === "backfill"), query).toBe(true);
       expect(page.widerCandidates.map((candidate) => candidate.id), query).toEqual([
         "scout.searchResearch",
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "stellarDocs.search_docs"
       ]);
     }
@@ -387,7 +397,7 @@ describe("searchCatalogPage — structural wider candidates", () => {
     });
     expect(page.widerCandidates.map((candidate) => candidate.id)).not.toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_docs"
     ]);
   });
@@ -410,7 +420,7 @@ describe("searchCatalogPage — structural wider candidates", () => {
     expect(page.hits).toEqual([]);
     expect(page.widerCandidates.map((candidate) => candidate.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_docs"
     ]);
     expect(new Set(page.widerCandidates.map((candidate) => candidate.lane)).size).toBe(
@@ -426,12 +436,12 @@ describe("searchCatalogPage — structural wider candidates", () => {
     const frozenHits = searchCatalog(catalog, { query, kind: "operation", limit: 10 });
     expect(page.hits).toEqual(frozenHits);
     expect(page.hits.every((hit) => hit.tier === "backfill")).toBe(true);
-    // Canonical broad recovery applies to every structurally poor page: a
-    // slug-scoped semantic page hit yields its lane to the catalog anchor.
+    // Canonical broad recovery applies to every structurally poor page: one broad
+    // candidate per lane, drawing from page broad hits first then catalog anchors.
     expect(page.widerCandidates.map(({ id, basis }) => ({ id, basis }))).toEqual([
       { id: "stellarDocs.search_anchor_sep_docs", basis: "page-broad-hit" },
-      { id: "scout.searchResearch", basis: "catalog-anchor" },
-      { id: "lumenloop.search_content_semantic", basis: "catalog-anchor" }
+      { id: "lumenloop.knowledge_search", basis: "page-broad-hit" },
+      { id: "lumenloop.documents_search", basis: "catalog-anchor" }
     ]);
   });
 
@@ -773,12 +783,19 @@ describe("searchCatalog — routing quality", () => {
     expect(withoutNegativeIds).toContain("scout.searchProjects");
   });
 
-  it("keeps every exact operation id first after source-routing admission, including ops with negative exclusions", () => {
+  it("keeps every searchable exact operation id first and keeps searchable:false ops out of search results", () => {
     const ops = catalog.entries.filter((candidate) => candidate.kind === "operation");
-    expect(ops.some((entry) => (entry.routingExclusions?.length ?? 0) > 0)).toBe(true);
-    for (const entry of ops) {
+    const searchableOps = ops.filter((candidate) => candidate.searchable !== false);
+    const nonSearchableOps = ops.filter((candidate) => candidate.searchable === false);
+    expect(searchableOps.some((entry) => (entry.routingExclusions?.length ?? 0) > 0)).toBe(true);
+    expect(nonSearchableOps.length).toBeGreaterThan(0);
+    for (const entry of searchableOps) {
       expect(searchCatalog(catalog, { query: entry.id, limit: 1 })[0]?.id, entry.id)
         .toBe(entry.id);
+    }
+    for (const entry of nonSearchableOps) {
+      expect(searchCatalog(catalog, { query: entry.id, limit: 50 }).map((h) => h.id), entry.id)
+        .not.toContain(entry.id);
     }
   });
 
@@ -788,7 +805,7 @@ describe("searchCatalog — routing quality", () => {
     "hypertron"
   ])("adds a directory advisory for the bare project name %s", (query) => {
     const directoryIds = new Set([
-      "lumenloop.search_directory",
+      "lumenloop.projects_search",
       "scout.searchProjects"
     ]);
     const page = searchCatalogPage(catalog, { query, kind: "operation", limit: 5 });
@@ -838,7 +855,7 @@ describe("searchCatalog — routing quality", () => {
     expect(page.widerCandidates).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: "lumenloop.search_directory",
+          id: "lumenloop.projects_search",
           service: "lumenloop",
           basis: "short-query-directory"
         })
@@ -886,7 +903,7 @@ describe("searchCatalog — routing quality", () => {
     expect(page.widerCandidates.map(({ id, basis }) => ({ id, basis }))).toEqual([
       { id: "scout.searchProjects", basis: "short-query-directory" },
       { id: "scout.searchResearch", basis: "catalog-anchor" },
-      { id: "lumenloop.search_content_semantic", basis: "catalog-anchor" }
+      { id: "lumenloop.documents_search", basis: "catalog-anchor" }
     ]);
   });
 
@@ -902,10 +919,9 @@ describe("searchCatalog — routing quality", () => {
 
   it("routes \"soroban defi projects\" to project-search operations", () => {
     const hits = searchCatalog(catalog, { query: "soroban defi projects", limit: 15 });
-    expect(hits[0]?.id).toBe("scout.searchProjects");
-    // Purely lexical scorer: search_directory has no "defi"/"soroban" text,
-    // so it ranks on "projects" alone — present, but further down.
-    expect(hits.map((h) => h.id)).toContain("lumenloop.search_directory");
+    expect(hits.slice(0, 3).map((h) => h.id)).toEqual(
+      expect.arrayContaining(["scout.searchProjects", "lumenloop.projects_search"])
+    );
   });
 
   it("surfaces the partner directory for regional asset issuer and service-provider queries", () => {
@@ -970,7 +986,7 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
   }
 
   it("keeps pages without targeted replacements entirely in tier 1", () => {
-    for (const query of ["stellar soroban contract", "search directory"]) {
+    for (const query of ["stellar soroban contract", "projects search"]) {
       const hits = searchCatalog(catalog, { query, limit: 5 });
       expect(hits, `query: ${query}`).toHaveLength(5);
       for (const hit of hits) {
@@ -984,10 +1000,33 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
   });
 
   it("permits one evidence-backed full-page replacement without expanding total", () => {
+    const entry = (service: "lumenloop" | "scout", name: string, description: string): CatalogEntry => ({
+      id: `${service}.${name}`,
+      service,
+      kind: "operation",
+      description,
+      inputSchema: null,
+      outputSchema: null,
+      transport: null,
+      provenance: { source: "test://replacement", fetchedAt: "2026-01-01T00:00:00Z" }
+    });
+    const synthetic = loadManifest({
+      version: 1,
+      generatedAt: "2026-01-01T00:00:00Z",
+      entries: [
+        entry("lumenloop", "dir_alpha", "project directory stellar ecosystem actually track give list values uses category"),
+        entry("lumenloop", "dir_beta", "project directory stellar ecosystem actually track give list values uses"),
+        entry("lumenloop", "dir_gamma", "project directory stellar ecosystem actually track give list values uses"),
+        entry("scout", "dir_one", "project directory stellar ecosystem actually track give list values uses category"),
+        entry("scout", "dir_two", "project directory stellar ecosystem actually track give list values uses"),
+        entry("scout", "dir_three", "project directory stellar ecosystem actually track give list values uses"),
+        entry("lumenloop", "list_categories", "Controlled vocabulary of distinct category values for projects")
+      ]
+    });
     const query =
       "What project categories does the Stellar ecosystem directory actually track — " +
       "give me the controlled list of category values it uses.";
-    const page = searchCatalogPage(catalog, { query, limit: 5 });
+    const page = searchCatalogPage(synthetic, { query, limit: 5 });
     const backfill = page.hits.filter((hit) => hit.tier === "backfill");
     const perService = new Map<string, number>();
     for (const hit of page.hits) {
@@ -995,10 +1034,9 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
     }
 
     expect(backfill).toEqual([
-      expect.objectContaining({ id: "lumenloop.get_categories" })
+      expect.objectContaining({ id: "lumenloop.list_categories" })
     ]);
-    // Only lumenloop and scout pass the gate here, so the gated page already holds three
-    // lumenloop hits; the same-service replacement keeps that count instead of adding to it.
+    // Same-service replacement keeps the lumenloop slot count instead of adding to it.
     expect(perService.get("lumenloop")).toBe(3);
     expect(page.total).toBe(6);
     expect(page.truncated).toBe(true);
@@ -1226,7 +1264,7 @@ describe("searchCatalog — availableSections on skill hits", () => {
   });
 
   it("keeps the field OFF operation hits", () => {
-    const opHit = searchCatalog(catalog, { query: "lumenloop.search_directory" })[0] as SearchHit;
+    const opHit = searchCatalog(catalog, { query: "lumenloop.projects_search" })[0] as SearchHit;
     expect(opHit.kind).toBe("operation");
     expect(opHit.availableSections).toBeUndefined();
   });
@@ -1263,11 +1301,11 @@ describe("searchCatalog — section entries are addresses, not content", () => {
 
 describe("searchCatalog — signatures", () => {
   it("renders TS signatures for operation hits, never skill hits", () => {
-    const opHit = searchCatalog(catalog, { query: "search directory" })[0] as SearchHit;
+    const opHit = searchCatalog(catalog, { query: "projects search" })[0] as SearchHit;
     expect(opHit.kind).toBe("operation");
-    expect(opHit.signature).toContain("type SearchDirectoryInput");
+    expect(opHit.signature).toContain("type ProjectsSearchInput");
     expect(opHit.signature).toContain(
-      "lumenloop.search_directory(input: SearchDirectoryInput): Promise<{ ok: true, data: SearchDirectoryOutput } | { ok: false, error: { kind: \"error\" | \"soft-empty\", message: string, hint?: string } }>"
+      "lumenloop.projects_search(input: ProjectsSearchInput): Promise<{ ok: true, data: ProjectsSearchOutput } | { ok: false, error: { kind: \"error\" | \"soft-empty\", message: string, hint?: string } }>"
     );
 
     const proseHits = searchCatalog(catalog, { query: "soroban storage" }).filter(
@@ -1285,32 +1323,34 @@ describe("searchCatalog — signatures", () => {
   });
 
   it("carries canonical payload keys outside the rendered signature", () => {
-    const hit = searchCatalog(catalog, { query: "lumenloop.search_content_semantic" }).find(
-      (candidate) => candidate.id === "lumenloop.search_content_semantic"
+    const hit = searchCatalog(catalog, { query: "lumenloop.documents_search" }).find(
+      (candidate) => candidate.id === "lumenloop.documents_search"
     );
-    expect(hit?.outputKeys).toEqual(["counts", "items", "meta"]);
-    expect(hit?.outputItemKeys).toEqual({
-      items: ["collection", "date", "dateField", "snippet", "source", "sourceField", "title", "url"]
-    });
+    expect(hit?.outputKeys).toEqual([
+      "counts",
+      "documents",
+      "empty",
+      "nextCursor",
+      "notice",
+      "podcast",
+      "prevCursor",
+      "total"
+    ]);
+    expect(hit?.outputItemKeys?.documents).toEqual(
+      expect.arrayContaining(["id", "kind", "match", "occurredAt", "sourceUrl", "title", "url"])
+    );
   });
 
-  it("does not teach false Lumenloop r.data.results paths", () => {
-    const ids = [
-      "lumenloop.find_av_passages",
-      "lumenloop.find_content_by_entity",
-      "lumenloop.find_similar_projects_semantic",
-      "lumenloop.find_similar_scf_submissions",
-      "lumenloop.get_related_projects",
-      "lumenloop.get_tags_vocabulary"
-    ];
-    for (const id of ids) {
-      const entry = catalog.entries.find((candidate) => candidate.id === id)!;
-      const signature = renderSignature(entry)!;
-      expect(entry.outputSchema, id).toBeNull();
-      expect(signature, id).toContain("data: unknown");
-      expect(signature, id).not.toMatch(/^type \w+Output/m);
-      expect(signature, id).not.toMatch(/^\s+results\?:/m);
-    }
+  it("renders data: unknown without an Output type when outputSchema is null", () => {
+    const base = catalog.entries.find((candidate) => candidate.kind === "operation" && candidate.inputSchema)!;
+    const schemaless: CatalogEntry = {
+      ...base,
+      id: "lumenloop.schemaless_probe",
+      outputSchema: null
+    };
+    const signature = renderSignature(schemaless)!;
+    expect(signature).toContain("data: unknown");
+    expect(signature).not.toMatch(/^type \w+Output/m);
   });
 });
 
@@ -1318,7 +1358,7 @@ describe("search-hit signature compaction", () => {
   function outputBlockLength(entry: CatalogEntry): number {
     if (!entry.outputSchema) return 0;
     const typeBase = toPascalCase(sanitizeToolName(lastIdSegment(entry.id)));
-    return jsonSchemaToType(entry.outputSchema as JsonSchema, `${typeBase}Output`).length;
+    return renderOutputBlock(entry.outputSchema as JsonSchema, `${typeBase}Output`).length;
   }
 
   it("stubs scout.searchProjects' oversized output type in search hits — top-level names kept, full type gone", () => {
@@ -1520,7 +1560,7 @@ describe("the detail relation in the recovery graph", () => {
     }
     expect(recoveryCandidatesFromSources(catalog, ["stellarDocs.search_docs"], []).map((c) => c.id)).toEqual([
       "scout.searchResearch",
-      "lumenloop.search_content_semantic",
+      "lumenloop.documents_search",
       "stellarDocs.search_meeting_notes"
     ]);
   });

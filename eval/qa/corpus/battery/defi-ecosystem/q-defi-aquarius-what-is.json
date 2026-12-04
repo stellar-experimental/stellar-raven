@@ -2,9 +2,9 @@
   "id": "q-defi-aquarius-what-is",
   "question": "What is Aquarius (AQUA) on Stellar and what role does the AQUA token play?",
   "surface": [
-    "lumenloop.find_content_by_entity",
-    "lumenloop.get_project",
-    "lumenloop.search_directory"
+    "lumenloop.documents_search",
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "Aquarius is a Stellar/Soroban liquidity layer and AMM. AQUA is its transferable utility and reward asset. Locking AQUA mints non-transferable ICE-family tokens: ICE for lock and boost accounting, upvoteICE for liquidity-market voting, governICE for DAO proposals. ICE can boost AQUA rewards for eligible LP and SDEX activity; holding ICE or governance voting alone earns no emissions.",

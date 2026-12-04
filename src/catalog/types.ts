@@ -13,7 +13,7 @@ export type CatalogKind = (typeof CATALOG_KINDS)[number];
 // Search intentionally excludes section entries (ADR-0005). Sections remain
 // cataloged so exact-id describe/read and availableSections can expose them,
 // but advertising a section filter would promise a lane that always returns
-// zero hits.
+// zero hits. An operation can leave search the same way (`searchable: false`, ADR-0013).
 export const SEARCH_KINDS = ["operation", "skill"] as const;
 export type SearchKind = (typeof SEARCH_KINDS)[number];
 
@@ -82,12 +82,11 @@ export const provenanceSchema = z
   })
   .catchall(z.unknown());
 
-export const RETRIEVAL_LANES = ["exact", "directory", "detail", "semantic", "research", "av", "corpus"] as const;
+export const RETRIEVAL_LANES = ["exact", "directory", "detail", "semantic", "research", "corpus"] as const;
 export const RETRIEVAL_REASONS = ["empty", "weak", "adjacent", "ambiguous", "partial"] as const;
 export const RETRIEVAL_RELATIONS = [
   "broader-semantic",
   "cited-research",
-  "different-medium",
   "cross-family",
   "corpus-wide",
   "structured-identity",
@@ -123,7 +122,14 @@ const catalogEntryBaseSchema = z.object({
   id: z.string().min(1),
   service: z.enum(CATALOG_SERVICES),
   kind: z.enum(CATALOG_KINDS),
+  /** The text search scores and a card shows. */
   description: z.string().min(1),
+  /**
+   * The whole upstream reference text, present only when it is too long to score: `description` is
+   * then its opening sentence, its when-to-use line, and any catalog note (ADR-0013). Never scored;
+   * `codemode.describe(id)` returns it.
+   */
+  fullDescription: z.string().min(1).optional(),
   /** Build-time schema/title tokens (operations) or section-body tokens (skills); blended at low weight, never rendered. */
   keywords: z.array(z.string()).optional(),
   /** Curated upstream routing vocabulary (e.g. Scout `x-routing`), blended at full weight; never rendered. */
@@ -142,7 +148,10 @@ const catalogEntryBaseSchema = z.object({
   cardCaveat: z.string().min(1).max(135).regex(/^[^\r\n\u2028\u2029]*$/u, "must be one line").optional(),
   /** Build domains covered by this whole skill for the host's prior-art composition cue; metadata only. */
   buildAuthorityRoles: z.array(z.enum(BUILD_AUTHORITY_ROLES)).min(1).optional(),
-  /** Literal `false` hides the entry from search while keeping it exposed for exact-id describe/read (ADR-0005). */
+  /**
+   * Literal `false` hides the entry from search while keeping it exposed by exact id: a skill
+   * section stays readable (ADR-0005), and an operation stays callable and describable (ADR-0013).
+   */
   searchable: z.literal(false).optional(),
   /** JSON Schema for call args (operations); null for skills and sections. */
   inputSchema: jsonSchemaShape.nullable(),
@@ -158,6 +167,9 @@ export const catalogEntrySchema = catalogEntryBaseSchema.superRefine((entry, ctx
       code: "custom",
       message: "knownAliases and knownAliasTriggers must appear together"
     });
+  }
+  if (entry.fullDescription !== undefined && entry.kind !== "operation") {
+    ctx.addIssue({ code: "custom", message: "fullDescription belongs to an operation entry" });
   }
 });
 

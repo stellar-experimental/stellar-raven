@@ -2,8 +2,8 @@
   "id": "q-pc-cross-redstone-sep40",
   "question": "Which oracle providers do the official Stellar docs list as SEP-40 compatible, and what is SEP-40 for?",
   "surface": [
-    "lumenloop.search_directory",
-    "lumenloop.find_content_about_project",
+    "lumenloop.projects_search",
+    "lumenloop.documents_search",
     "scout.searchProjects",
     "stellarDocs.search_docs"
   ],

@@ -2,9 +2,7 @@
   "id": "q-eco-stellar-rwa-stablecoin-volume",
   "question": "How big is Stellar's on-chain RWA and stablecoin activity according to recent SDF reporting?",
   "surface": [
-    "lumenloop.find_av_passages",
-    "lumenloop.list_research",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "SDF's Q3 2026 report (October 2026) puts on-chain RWAs at $4.1B at quarter end (its quarterly-reports page summary says $4.3B), stablecoin market cap at $496M, and Q3 stablecoin transfer volume at $25.1B. Market cap and RWA value are point-in-time stocks; transfer volume is a period flow. Cite the report and date, and do not merge figures from different sources.",

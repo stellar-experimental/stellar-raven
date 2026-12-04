@@ -1,154 +1,199 @@
 import { describe, expect, it } from "vitest";
 import {
-  LUMENLOOP_SEMANTIC_OPERATION,
-  LUMENLOOP_SEMANTIC_OUTPUT_SCHEMA,
-  LUMENLOOP_UNVERIFIED_OUTPUT_SCHEMA_OPERATIONS,
+  extractLumenloopNotice,
+  filterLumenloopNextTools,
+  hasUnverifiedLumenloopMatch,
   lumenloopOutputSchema,
   normalizeLumenloopOutput
 } from "../src/adapters/lumenloop-shape.ts";
 
-describe("Lumenloop output-schema evidence", () => {
-  const legacyResultsSchema = {
-    type: "object",
-    properties: { results: { type: "array" }, text: {} }
-  };
-
-  it("suppresses only the six live-disproved output schemas", () => {
-    expect([...LUMENLOOP_UNVERIFIED_OUTPUT_SCHEMA_OPERATIONS].sort()).toEqual([
-      "lumenloop.find_av_passages",
-      "lumenloop.find_content_by_entity",
-      "lumenloop.find_similar_projects_semantic",
-      "lumenloop.find_similar_scf_submissions",
-      "lumenloop.get_related_projects",
-      "lumenloop.get_tags_vocabulary"
-    ]);
-    for (const operationId of LUMENLOOP_UNVERIFIED_OUTPUT_SCHEMA_OPERATIONS) {
-      expect(lumenloopOutputSchema(operationId, legacyResultsSchema), operationId).toBeNull();
-    }
+describe("native Lumenloop schemas and results", () => {
+  it("preserves unaffected schemas, including upstream tuple declarations, and row order", () => {
+    const schema = { anyOf: [{ type: "array", prefixItems: [] }, { type: "null" }] };
+    const data = { documents: [{ id: "a" }, { id: "b" }], total: 2 };
+    expect(lumenloopOutputSchema("lumenloop.documents_search", schema)).toBe(schema);
+    expect(normalizeLumenloopOutput("lumenloop.documents_search", data)).toEqual(data);
   });
 
-  it("keeps a verified upstream schema and the authored semantic schema", () => {
-    expect(lumenloopOutputSchema("lumenloop.get_regions", legacyResultsSchema)).toBe(
-      legacyResultsSchema
-    );
-    expect(lumenloopOutputSchema(LUMENLOOP_SEMANTIC_OPERATION, legacyResultsSchema)).toBe(
-      LUMENLOOP_SEMANTIC_OUTPUT_SCHEMA
-    );
-  });
-});
-
-describe("Lumenloop semantic output normalization", () => {
-  it("leaves every non-semantic operation untouched", () => {
-    const data = { articles: [{ id: 1 }] };
-    expect(normalizeLumenloopOutput("lumenloop.find_content_by_entity", data)).toBe(data);
-  });
-
-  it("leaves the canonical semantic contract unchanged when composed twice", () => {
-    const canonical = {
-      items: [{ id: "event", collection: "events", similarity: 0.8 }],
-      counts: { events: 1 },
-      meta: {}
-    };
-    expect(normalizeLumenloopOutput(LUMENLOOP_SEMANTIC_OPERATION, canonical)).toBe(canonical);
-  });
-
-  it("flattens every collection and ranks all rows by upstream similarity", () => {
-    expect(
-      normalizeLumenloopOutput(LUMENLOOP_SEMANTIC_OPERATION, {
-        articles: [
-          { id: "a", similarity: 0.2 },
-          { id: "tie-a", similarity: 0.5 }
-        ],
-        events: [{ id: "best", collection: "wrong", similarity: 0.9 }],
-        av: [{ id: "tie-b", similarity: 0.5 }, { id: "missing" }],
-        research: [],
-        query: "person name"
-      })
-    ).toEqual({
-      items: [
-        { id: "best", collection: "events", similarity: 0.9 },
-        { id: "tie-a", collection: "articles", similarity: 0.5 },
-        { id: "tie-b", collection: "av", similarity: 0.5 },
-        { id: "a", collection: "articles", similarity: 0.2 },
-        { id: "missing", collection: "av" }
-      ],
-      counts: { articles: 2, events: 1, av: 2, research: 0 },
-      meta: { query: "person name" }
-    });
-  });
-
-  it("adds provenance-labeled canonical fields across collection-specific row shapes", () => {
-    expect(
-      normalizeLumenloopOutput(LUMENLOOP_SEMANTIC_OPERATION, {
-        articles: [
-          {
-            id: "article",
-            title: "Protocol update",
-            url: "https://example.com/article",
-            publishing_date: "2026-07-01 12:00:00+00",
-            domain: "example.com",
-            summary: "A dated editorial summary.",
-            similarity: 0.9
-          }
-        ],
-        events: [
-          {
-            id: "event",
-            name: "Developer meetup",
-            link: "https://example.com/event",
-            start_at: "2026-07-20 18:00:00+00",
-            platform: "Community calendar",
-            description: "An upcoming ecosystem event.",
-            similarity: 0.8
-          }
-        ]
-      })
-    ).toEqual({
-      items: [
+  it("strips mine recursively and removes projects_search candidates while keeping projects_get candidates", () => {
+    const searchSchema = {
+      anyOf: [
         {
-          id: "article",
-          title: "Protocol update",
-          url: "https://example.com/article",
-          publishing_date: "2026-07-01 12:00:00+00",
-          domain: "example.com",
-          summary: "A dated editorial summary.",
-          similarity: 0.9,
-          date: "2026-07-01 12:00:00+00",
-          dateField: "publishing_date",
-          source: "example.com",
-          sourceField: "domain",
-          snippet: "A dated editorial summary.",
-          collection: "articles"
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" }, mine: { type: "object" } },
+                required: ["id", "mine"]
+              }
+            },
+            candidates: { type: "array" }
+          },
+          required: ["items", "candidates"]
         },
         {
-          id: "event",
-          name: "Developer meetup",
-          link: "https://example.com/event",
-          start_at: "2026-07-20 18:00:00+00",
-          platform: "Community calendar",
-          description: "An upcoming ecosystem event.",
-          similarity: 0.8,
-          title: "Developer meetup",
-          url: "https://example.com/event",
-          date: "2026-07-20 18:00:00+00",
-          dateField: "start_at",
-          source: "Community calendar",
-          sourceField: "platform",
-          snippet: "An upcoming ecosystem event.",
-          collection: "events"
+          type: "object",
+          properties: { items: { type: "array" }, candidates: { type: "array" } },
+          required: ["candidates"]
         }
-      ],
-      counts: { articles: 1, events: 1 },
-      meta: {}
+      ]
+    };
+    const searchBefore = structuredClone(searchSchema);
+    expect(lumenloopOutputSchema("lumenloop.projects_search", searchSchema)).toEqual({
+      anyOf: [
+        {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" } },
+                required: ["id"]
+              }
+            }
+          },
+          required: ["items"]
+        },
+        {
+          type: "object",
+          properties: { items: { type: "array" } }
+        }
+      ]
+    });
+    expect(searchSchema).toEqual(searchBefore);
+
+    const getSchema = {
+      type: "object",
+      properties: {
+        candidates: { type: "array" },
+        coverage: {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" }, mine: { type: "object" } },
+                required: ["id", "mine"]
+              }
+            }
+          }
+        }
+      },
+      required: ["candidates"]
+    };
+    expect(lumenloopOutputSchema("lumenloop.projects_get", getSchema)).toEqual({
+      type: "object",
+      properties: {
+        candidates: { type: "array" },
+        coverage: {
+          type: "object",
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { id: { type: "string" } },
+                required: ["id"]
+              }
+            }
+          }
+        }
+      },
+      required: ["candidates"]
     });
   });
 
-  it("fails closed when the authored upstream contract disappears", () => {
-    expect(() => normalizeLumenloopOutput(LUMENLOOP_SEMANTIC_OPERATION, null)).toThrow(
-      "non-object payload"
-    );
-    expect(() => normalizeLumenloopOutput(LUMENLOOP_SEMANTIC_OPERATION, { query: "x" })).toThrow(
-      "no collection arrays"
-    );
+  it("removes caller fields from each row shape, including coverage.items, and keeps the input intact", () => {
+    const row = { id: "a", mine: { owner: true } };
+    const rows = [row, null, "b", 0, ["c"]];
+    const data = {
+      items: rows,
+      documents: rows,
+      item: row,
+      document: row,
+      similar: { items: rows, total: 5 },
+      coverage: { items: rows, total: 2 },
+      events: { items: [{ id: "e", mine: { rsvp: true } }], total: 1 },
+      candidates: [{ slug: "public-handle" }]
+    };
+    const before = structuredClone(data);
+    const publicRow = { id: "a" };
+    const publicRows = [publicRow, null, "b", 0, ["c"]];
+    const publicData = {
+      items: publicRows,
+      documents: publicRows,
+      item: publicRow,
+      document: publicRow,
+      similar: { items: publicRows, total: 5 },
+      coverage: { items: publicRows, total: 2 },
+      events: { items: [{ id: "e" }], total: 1 }
+    };
+    expect(normalizeLumenloopOutput("lumenloop.projects_search", data)).toEqual(publicData);
+    expect(normalizeLumenloopOutput("lumenloop.projects_get", data)).toEqual({
+      ...publicData,
+      candidates: data.candidates
+    });
+    expect(data).toEqual(before);
+  });
+
+  it("filters empty.next arrays and nulls disallowed dossier section .next pointers", () => {
+    const allowed = new Set(["documents_search", "projects_search", "funding_search"]);
+    const data = {
+      empty: {
+        why: "no_match",
+        next: [
+          { tool: "documents_search", args: { query: "soroban" } },
+          { tool: "projects_readings_list", args: { project: "blend" } },
+          { tool: "toString", args: {} },
+          null
+        ]
+      },
+      coverage: { items: [], next: { tool: "documents_search", args: { project: "blend" } } },
+      fundingRecords: { items: [], next: { tool: "funding_search", args: { project: "blend" } } },
+      audits: { items: [], next: { tool: "projects_readings_list", args: { project: "blend" } } },
+      repos: { items: [], next: { tool: "toString", args: {} } },
+      jobs: { items: [], next: "projects_readings_list" },
+      events: { items: [], next: [{ tool: "projects_readings_list", args: {} }] },
+      tokens: { items: [], next: null }
+    };
+    const before = structuredClone(data);
+    expect(filterLumenloopNextTools(data, allowed)).toEqual({
+      empty: {
+        why: "no_match",
+        next: [{ tool: "documents_search", args: { query: "soroban" } }]
+      },
+      coverage: { items: [], next: { tool: "documents_search", args: { project: "blend" } } },
+      fundingRecords: { items: [], next: { tool: "funding_search", args: { project: "blend" } } },
+      audits: { items: [], next: null },
+      repos: { items: [], next: null },
+      jobs: { items: [], next: null },
+      events: { items: [], next: null },
+      tokens: { items: [], next: null }
+    });
+    expect(data).toEqual(before);
+
+    const alreadyClean = {
+      empty: { why: "no_match", next: [{ tool: "documents_search", args: {} }] },
+      coverage: { items: [], next: { tool: "documents_search", args: {} } },
+      tokens: { items: [], next: null }
+    };
+    expect(filterLumenloopNextTools(alreadyClean, allowed)).toBe(alreadyClean);
+  });
+
+  it("ignores nested row lookalikes when classifying a match", () => {
+    const data = { items: [{ match: { via: "words" } }], notice: { items: [{ match: { via: "like" } }] } };
+    expect(hasUnverifiedLumenloopMatch("lumenloop.documents_search", data, true)).toBe(false);
+  });
+
+  it("reads a top-level notice with a string code and optional text", () => {
+    const notice = { code: "words_only", text: "Lexical results only." };
+    expect(extractLumenloopNotice({ notice })).toEqual(notice);
+    expect(extractLumenloopNotice({ notice: { code: "new", text: 1 } })).toEqual({ code: "new" });
+    expect(extractLumenloopNotice({ notice: {} })).toBeUndefined();
+    expect(extractLumenloopNotice({ items: [{ notice }] })).toBeUndefined();
   });
 });

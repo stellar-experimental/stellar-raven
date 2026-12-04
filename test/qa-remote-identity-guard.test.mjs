@@ -158,6 +158,46 @@ describe("QA remote identity vector contract", () => {
 });
 
 describe("QA remote identity probe", () => {
+  it.each([undefined, "https://api.lumenloop.com", "https://api.lumenloop.dev"])(
+    "passes the selected origin %s to every capture and records explicit choices",
+    (lumenloopBase) => {
+      const root = mkdtempSync(path.join(os.tmpdir(), "qa-remote-probe-"));
+      try {
+        const command = path.join(root, "probe");
+        writeFileSync(command, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+        const digest = createHash("sha256").update(readFileSync(command)).digest("hex");
+        const invocations = [];
+        const guard = createRemoteIdentityGuard({
+          probeIdentity: remoteIdentityProbeIdentity(command, digest),
+          expectedVectorSha256: remoteIdentityVectorSha256(vector()),
+          lumenloopBase,
+          capture: (identity, options) => captureRemoteIdentity(identity, {
+            ...options,
+            spawnSyncImpl: (_command, args) => {
+              invocations.push(args);
+              return { status: 0, stdout: JSON.stringify(vector()) };
+            }
+          })
+        });
+        guardedCall(guard, "a");
+        guard.postflight();
+        const expected = lumenloopBase ? ["--lumenloop-base", lumenloopBase] : [];
+        expect(invocations).toEqual([expected, expected, expected]);
+        if (lumenloopBase) expect(guard.record().lumenloopBase).toBe(lumenloopBase);
+        else expect(guard.record()).not.toHaveProperty("lumenloopBase");
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    }
+  );
+
+  it("rejects an unapproved origin before starting the probe", () => {
+    const lumenloopBase = "https://user:secret@api.lumenloop.dev";
+    const options = { lumenloopBase, expectedVectorSha256: remoteIdentityVectorSha256(vector()) };
+    expect(() => createRemoteIdentityGuard(options)).toThrow(/^unapproved Lumenloop probe base$/);
+    expect(() => captureRemoteIdentity(fakeProbeIdentity(), { lumenloopBase })).toThrow(/^unapproved Lumenloop probe base$/);
+  });
+
   it("pins the executable and never exposes raw probe output on failure", () => {
     const root = mkdtempSync(path.join(os.tmpdir(), "qa-remote-probe-"));
     try {

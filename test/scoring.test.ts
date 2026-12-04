@@ -38,8 +38,8 @@ const QUERY_BATTERY = [
   "soroban contract storage",
   "list validators",
   "search projects",
-  "lumenloop.get_project",
-  "get_project",
+  "lumenloop.projects_get",
+  "projects_get",
   "stellar docs search",
   "transaction history for an address",
   "account trustlines",
@@ -157,7 +157,7 @@ describe("source-witnessed acronym rescue", () => {
 
   it.each(["description", "name"])(
     "uses lowercase %s evidence from the whole catalog before service filters", (field) => {
-      const template = catalog.entries.find((e) => e.kind === "operation")!;
+      const template = catalog.entries.find((e) => e.kind === "operation" && e.searchable !== false)!;
       const source: typeof template = {
         ...template, id: "scout.lookup", service: "scout", description: "BRAVE registry",
         keywords: [], routingKeywords: [], routingPhrases: []

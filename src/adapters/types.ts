@@ -35,6 +35,11 @@ export type AdapterError = {
   status?: number;
   /** Upstream machine code (lumenloop `code`), when present. */
   code?: string;
+  /** Validated NG machine fields. Human-readable upstream hints and details stay out. */
+  reason?: string;
+  retry?: "never" | "after_fix" | "later";
+  retryAfter?: number;
+  field?: string;
   /** Upstream hint / valid-value lists — model-actionable retry guidance. */
   hint?: string;
   details?: unknown;
@@ -52,10 +57,14 @@ export type ResultCaveat = "no-rows" | "unverified-match";
  */
 export type ExactRow = { index: number; key: string };
 
+/** A symbol keeps host observations out of adapter envelope keys and JSON serialization. */
+export const lumenloopObservation = Symbol("lumenloopObservation");
+
 export type AdapterResult =
   | {
       ok: true;
       data: unknown;
+      [lumenloopObservation]?: { untrustedData?: boolean; wordsOnlyFallback: boolean };
       /** Upstream-stated data date, else the host observation time (ISO-8601). */
       asOf?: string;
       /** The allowlisted payload path that supplied `asOf`, or "observed". */

@@ -11,14 +11,21 @@
  * those here. Keys are exact exposed operation ids; the catalog builder fails
  * on an unknown key or an over-long line. The text never feeds search scoring.
  * src/catalog/types.ts holds the same length and one-line rule for manifest load.
+ *
+ * A card is also the only place search can show an operation it does not rank
+ * (`searchable: false`, ADR-0013). The search card of the operation whose rows
+ * lead to one names it with the argument to pass, because the argument is not
+ * the row field's name (`documents_get({document: row.id})`).
  */
 export const CARD_CAVEAT_MAX_CHARS = 135;
 
 export const CARD_CAVEATS = Object.freeze({
-  "lumenloop.find_content_by_entity":
-    "Person: ok with empty groups shows only that this lookup linked nothing, not absence or a soft-empty; verify identity, source, date.",
-  "lumenloop.find_av_passages":
-    "start_offset orders passages, not playback time. Do not use created_at as the recording date or recency evidence.",
+  "lumenloop.documents_search":
+    'Query sorts relevance (pass "newest"). Cite date, not publishedAt. documents_get({document: row.id}); terms_list({vocabulary}).',
+  "lumenloop.knowledge_search":
+    "Cite sourceUrl and check provenance: machine notes are agent-written. Empty proves nothing. Detail: knowledge_get({note: row.id}).",
+  "lumenloop.projects_search":
+    "A match.via meaning or like row is a lead, not identity. Vocab: terms_list({vocabulary}); detail: projects_get({project: row.slug}).",
   "scout.analyzeEcosystem":
     "gaps, developers and toolchain are supply-side and as-of dated: never demand or a headcount.",
   "scout.getHackathon":

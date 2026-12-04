@@ -46,7 +46,8 @@ export function assertFailClosedCliSyntax(
           throw new Error(`${flag}=<value> is not supported; use ${flag}`);
         }
       }
-      throw new Error(`${label}: unknown flag ${arg}`);
+      const safeFlag = equalsIndex !== -1 ? arg.slice(0, equalsIndex) : arg;
+      throw new Error(`${label}: unknown flag ${safeFlag}`);
     }
 
     throw new Error(`${label}: unexpected positional argument ${JSON.stringify(arg)}`);
@@ -311,12 +312,4 @@ export function formatCompletenessNotice(completeness, { label = "lane" } = {}) 
     ...completeness.reasons.map((reason) => `  - ${reason}`),
     `  Per-row and paired per-case reads stay valid. Any percentage over this run does not.`
   ].join("\n");
-}
-
-/** Throw instead of reporting. For callers with nothing paid left to lose. */
-export function assertRunComplete(completeness, { label = "lane" } = {}) {
-  if (!completeness.aggregatesAllowed) {
-    throw new Error(formatCompletenessNotice(completeness, { label }));
-  }
-  return completeness;
 }

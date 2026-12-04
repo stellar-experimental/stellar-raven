@@ -37,7 +37,7 @@ export const RETIRED_SKILL_SOURCES = [
  * emitted model-facing text.
  */
 export const RETIRED_SKILL_REF_RE = new RegExp(
-  "lumenloop-api-[a-z]+|lumenloop-mcp-connect|stellar-developer-activity|" +
+  "lumenloop-api-[a-z]+|lumenloop-mcp-connect|lumenloop-search-then-contribute|stellar-developer-activity|" +
     `skills\\.(?:${RETIRED_SKILL_SOURCES.join("|")})\\.[a-z0-9]`
 );
 

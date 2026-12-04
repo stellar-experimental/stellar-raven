@@ -3,7 +3,7 @@
   "question": "What are SDF's stated strategic priorities for 2026, and where are its strategy and product roadmap published?",
   "surface": [
     "scout.searchResearch",
-    "lumenloop.search_content_semantic"
+    "lumenloop.documents_search"
   ],
   "golden": {
     "answer": "As of 2026-11-14, SDF's 2026 strategy sets three objectives: asset adoption, targeting $1 billion growth in network asset value; enterprise and institutional adoption, targeting 15 new enterprises signed and at least 5 deployed; and faster, safer infrastructure through network performance and protocol releases. It is published at stellar.org/foundation/strategy. The roadmap page, stellar.org/foundation/roadmap, still showed the 2025 product roadmap.",

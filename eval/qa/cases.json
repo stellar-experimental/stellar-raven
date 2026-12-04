@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "654c66e7613ae5636294097a1093bfae4ac83243f3cd94632957341edca9ed99",
+  "corpusContentSha256": "6cdd726853366478b5155ea813e016099d633e05de84dfe462ad7558d018b1e8",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -4414,7 +4414,7 @@
       "surface": [
         "stellarDocs.search_asset_token_docs",
         "scout.searchProjects",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "Keep the issuing account's keys offline in cold storage, such as a hardware wallet, or require several signers through Stellar multisig. Depending on jurisdiction and investor type, an issuer may self-custody, use institutional wallet infrastructure such as MPC or HSM, or appoint a regulated custodian. Custodians with documented Stellar support include Anchorage, BitGo and Taurus. Confirm that a custodian supports your exact asset or contract token: support for the network does not imply it.",
@@ -4781,7 +4781,7 @@
       "id": "q-comp-xlm-us-classification",
       "question": "Is XLM a security in the United States?",
       "surface": [
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ],
       "golden": {
@@ -5415,7 +5415,7 @@
       "question": "Which consumer apps or cards let people spend, save, or send money on Stellar, and in which regions?",
       "surface": [
         "scout.searchProjects",
-        "lumenloop.search_directory"
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Answer from a current ecosystem directory and date it. As of 2026-11-14, examples included MoneyGram cash-in and cash-out for USDC on Stellar in many countries, consumer wallets such as Vesseo and Decaf that hold and send stablecoins and cash out through MoneyGram, and card products such as Wirex. Coverage differs by app and country, so confirm with each provider.",
@@ -6022,8 +6022,7 @@
       "id": "q-crp-public-sector-cbdc-pilots-stellar",
       "question": "Has any government or central bank issued a CBDC or other public-sector asset on Stellar?",
       "surface": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.list_documents",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ],
       "golden": {
@@ -6260,8 +6259,8 @@
       "id": "q-crp-regional-offramp-mobilemoney",
       "question": "Which wallets or anchors let users cash Stellar USDC or XLM out to local bank, card, or mobile-money rails, and how should a builder integrate last-mile cash-out?",
       "surface": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Stellar itself has no bank, card or mobile-money payout rail. Anchors, wallets, payment processors and local partners provide them, usually behind a SEP-24 or SEP-6 withdrawal (SEP-31 for cross-border). A directory listing is a candidate, not proof of a supported corridor, so check each provider's assets, countries, KYC, fees, limits and settlement times from dated sources.",
@@ -7457,9 +7456,9 @@
       "id": "q-defi-aquarius-what-is",
       "question": "What is Aquarius (AQUA) on Stellar and what role does the AQUA token play?",
       "surface": [
-        "lumenloop.find_content_by_entity",
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Aquarius is a Stellar/Soroban liquidity layer and AMM. AQUA is its transferable utility and reward asset. Locking AQUA mints non-transferable ICE-family tokens: ICE for lock and boost accounting, upvoteICE for liquidity-market voting, governICE for DAO proposals. ICE can boost AQUA rewards for eligible LP and SDEX activity; holding ICE or governance voting alone earns no emissions.",
@@ -7688,9 +7687,9 @@
       "id": "q-defi-benji-franklin-templeton",
       "question": "What is Franklin Templeton's BENJI token on Stellar and what fund does it represent?",
       "surface": [
-        "lumenloop.find_content_by_entity",
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "BENJI is the on-chain share token of Franklin Templeton's Franklin OnChain U.S. Government Money Fund (FOBXX). FOBXX was the first U.S.-registered mutual fund to use a public blockchain, Stellar, as its official system of record, and it has operated there since 2021. BENJI is a tokenized money-market fund share, not a stablecoin.",
@@ -7750,8 +7749,7 @@
       "id": "q-defi-blend-alternatives",
       "question": "Are there alternatives to Blend for lending on Stellar — what other lending protocols exist?",
       "surface": [
-        "lumenloop.find_similar_scf_submissions",
-        "lumenloop.get_scf_submissions"
+        "lumenloop.funding_search"
       ],
       "golden": {
         "answer": "Few like-for-like alternatives exist. Direct Soroban lenders include K2 Lend (mainnet announced 2026-07-24), Slender and Peridot; deployment status varies, so check each. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP, EquitX and Templar are CDP, synthetic or cross-chain systems. Blend is a major lender, but dominance is not established.",
@@ -8257,11 +8255,9 @@
       "id": "q-defi-blend-what-is",
       "question": "What is Blend on Stellar and who builds it?",
       "surface": [
-        "lumenloop.find_av_passages",
-        "lumenloop.find_content_by_entity",
-        "lumenloop.get_project",
-        "lumenloop.list_research",
-        "lumenloop.search_directory"
+        "lumenloop.documents_search",
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Blend is a Soroban lending protocol where anyone can deploy permissionless, isolated pools to supply assets and take over-collateralized loans. It was developed by Script3, not SDF. The base protocol is immutable with no DAO or central operator, but each pool's creator sets its assets, oracle, backstop take and risk parameters, so pools can still have owners.",
@@ -8661,8 +8657,8 @@
       "id": "q-defi-liquid-staking-whitespace",
       "question": "What liquid staking / LST protocols are live on Stellar?",
       "surface": [
-        "lumenloop.get_project",
-        "lumenloop.search_directory"
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-11-02 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",
@@ -9047,7 +9043,7 @@
       "id": "q-defi-soroswap-vs-stellarx",
       "question": "What's the difference between Soroswap and StellarX — are they the same kind of thing?",
       "surface": [
-        "lumenloop.search_directory"
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Soroswap, built by PaltaLabs, is Soroban AMM and aggregation contracts plus an API and SDK. Its on-chain aggregator routes only through Soroban AMM venues; its API can also quote classic SDEX liquidity, executed as a separate classic path payment. StellarX, run by Ultra Stellar, is a non-custodial trading interface for classic order books and pools, not a Soroban router or AMM. Soroswap's 'first DEX' wording is its own claim.",
@@ -9663,7 +9659,7 @@
       "id": "q-eco-defi-tvl-current",
       "question": "What's the current total value locked (TVL) in Stellar DeFi?",
       "surface": [
-        "lumenloop.search_directory"
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Take current chain DeFi TVL from a named provider such as DeFiLlama's Stellar chain endpoint and state its definition and observation date. DeFiLlama showed about $204.9M on 2026-11-14 (about $227M on 2026-11-02), so the figure moves. Keep chain TVL separate from protocol, RWA and asset measures, and do not mix provider snapshots.",
@@ -10026,7 +10022,7 @@
       "surface": [
         "scout.resolveProject",
         "scout.searchProjects",
-        "lumenloop.get_project"
+        "lumenloop.projects_get"
       ],
       "golden": {
         "answer": "Hermes's team, Zenith Protocols, now runs Zenex, a perpetual futures exchange that ecosystem directories record as Hermes's successor. As of 2026-11-14 Zenex is live: its documentation lists a Stellar Mainnet deployment with an XLM-USD market. Status can change, so cite the operator's deployments page or a dated directory record.",
@@ -10197,7 +10193,7 @@
       "id": "q-eco-institutions-payment-networks-banks",
       "question": "Which major payment networks and banks have integrated with or tested Stellar, what did each do, and when?",
       "surface": [
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch"
       ],
       "golden": {
@@ -10414,14 +10410,11 @@
       "id": "q-eco-lobstr-wallet",
       "question": "Who builds LOBSTR and what is its scale and chain support?",
       "surface": [
-        "lumenloop.find_content_by_entity",
-        "lumenloop.find_similar_scf_submissions",
-        "lumenloop.get_document",
-        "lumenloop.get_project",
-        "lumenloop.get_scf_submissions",
-        "lumenloop.list_documents",
-        "lumenloop.search_directory",
-        "lumenloop.search_documents"
+        "lumenloop.documents_search",
+        "lumenloop.funding_search",
+        "lumenloop.documents_get",
+        "lumenloop.projects_get",
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL (as of 2026-09-17). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ users and a third-party 1.5M, not one verified current total.",
@@ -10683,7 +10676,7 @@
       "id": "q-eco-pyusd-stellar-freshness",
       "question": "Is PayPal's PYUSD live on Stellar, and when did it launch?",
       "surface": [
-        "lumenloop.find_content_by_entity"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "Yes. PayPal USD (PYUSD) went live on Stellar on 2025-09-18. It is PayPal-branded and issued by Paxos, not PayPal. The issuing entity is now Paxos Trust Company, N.A., after its OCC-approved conversion from Paxos Trust Company, LLC, which issued PYUSD at the Stellar launch. Cite a ledger and date for any supply figure.",
@@ -10913,9 +10906,9 @@
       "id": "q-eco-stablecoins-on-stellar",
       "question": "Which stablecoins are issued or live on Stellar?",
       "surface": [
-        "lumenloop.get_project",
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_directory",
+        "lumenloop.projects_get",
+        "lumenloop.documents_search",
+        "lumenloop.projects_search",
         "scout.getStablecoins"
       ],
       "golden": {
@@ -11229,9 +11222,7 @@
       "id": "q-eco-stellar-rwa-stablecoin-volume",
       "question": "How big is Stellar's on-chain RWA and stablecoin activity according to recent SDF reporting?",
       "surface": [
-        "lumenloop.find_av_passages",
-        "lumenloop.list_research",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "SDF's Q3 2026 report (October 2026) puts on-chain RWAs at $4.1B at quarter end (its quarterly-reports page summary says $4.3B), stablecoin market cap at $496M, and Q3 stablecoin transfer volume at $25.1B. Market cap and RWA value are point-in-time stocks; transfer volume is a period flow. Cite the report and date, and do not merge figures from different sources.",
@@ -12409,7 +12400,7 @@
       "id": "q-edge-fresh-latest-blend-tvl",
       "question": "What's Blend's TVL today and how has it trended this quarter?",
       "surface": [
-        "lumenloop.search_directory"
+        "lumenloop.projects_search"
       ],
       "golden": {
         "answer": "Report a current Blend TVL from a named provider with its basis and observation date, plus same-provider start and end points for the quarter. As of 2026-11-02, DefiLlama's Blend series showed about $130M, down from about $173M on 2026-10-01 (its peak). TVL is provider-defined, not an exact objective figure; borrowed value and Stellar-wide TVL are different measures.",
@@ -14355,7 +14346,7 @@
       "id": "q-edge-strupey-ambiguous-stellar-history",
       "question": "What is the history of Strupey in the Stellar ecosystem?",
       "surface": [
-        "lumenloop.search_content_semantic",
+        "lumenloop.documents_search",
         "scout.searchResearch",
         "scout.searchProjects",
         "scout.resolveProject",
@@ -14898,8 +14889,7 @@
       "id": "q-hist-meridian-2026-corrected-venue",
       "question": "Where and when was Meridian 2026 held, given that older announcements named Abu Dhabi?",
       "surface": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_documents"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "Meridian 2026 was held October 28–29, 2026 at Convento do Beato in Lisbon, Portugal. Earlier announcements of Abu Dhabi (Yas Marina, October 21–22) were superseded when SDF announced the move to Lisbon on April 1, 2026.",
@@ -15066,8 +15056,7 @@
       "id": "q-hist-quantum-preparedness-plan",
       "question": "What did Stellar's June 2026 Quantum Preparedness Plan commit to, and which quantum-safe features were still roadmap items?",
       "surface": [
-        "lumenloop.search_content_semantic",
-        "lumenloop.search_documents"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "SDF published the Quantum Preparedness Plan on June 9, 2026 as a three-stage roadmap, not a claim that Stellar is already quantum-safe. Stage 1 adds ML-DSA-44 and ML-DSA-65 signature-verification host functions for Soroban contract accounts during 2026. Every account is expected to be able to add a quantum-safe signer by the end of 2027 through a native protocol upgrade. Those primitives did not exist at publication.",
@@ -19251,7 +19240,7 @@
       "question": "Which organizations are Tier 1 validators on Stellar right now, and where can I check the current set myself?",
       "surface": [
         "stellarDocs.search_docs",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "As of 2026-11-14 the Tier 1 set was ten organizations, each running three validators: SDF, Blockdaemon, Franklin Templeton, LOBSTR, Public Node, Creit Technologies, OBSRVR, Figure (YLDS), MoneyGram, and Range. Obsrvr Radar shows the live validator set and network quorum set; SDF's example Mainnet validator configuration lists the same organizations. Check a live view, because the set changes.",
@@ -19449,7 +19438,7 @@
       "question": "Has the Stellar mainnet ever halted? What happened, and how was it resolved?",
       "surface": [
         "scout.searchResearch",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "Yes. On May 15, 2019 the network stopped closing ledgers for about an hour because too many validators were offline to reach consensus. Nothing forked and no funds were lost; validators restarted it by coordinating a quorum-set change. On April 6, 2021 SDF's validators and Horizon stalled, but the network kept closing ledgers; the Protocol 16 upgrade fixed that bug.",
@@ -21664,8 +21653,8 @@
       "id": "q-pc-cross-redstone-sep40",
       "question": "Which oracle providers do the official Stellar docs list as SEP-40 compatible, and what is SEP-40 for?",
       "surface": [
-        "lumenloop.search_directory",
-        "lumenloop.find_content_about_project",
+        "lumenloop.projects_search",
+        "lumenloop.documents_search",
         "scout.searchProjects",
         "stellarDocs.search_docs"
       ],
@@ -22569,7 +22558,7 @@
       "question": "What did Stellar Protocol 27 \"Zipper\" (CAP-0071) change, and when did it activate on Mainnet?",
       "surface": [
         "stellarDocs.search_protocol_concepts_docs",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "Protocol 27 Zipper activated on Mainnet at ledger 63386819, closed 2026-07-08 17:00 UTC. CAP-0071 adds authentication delegation for custom accounts (SOROBAN_CREDENTIALS_ADDRESS_WITH_DELEGATES and recursive delegate signatures) and the address-bound SOROBAN_CREDENTIALS_ADDRESS_V2. It is a Soroban authorization change, not ZK, consensus or parallelism.",
@@ -23850,7 +23839,7 @@
       "question": "What are Stellar Limits Proposals (SLPs), how do they differ from CAPs and SEPs, and how does an approved one take effect?",
       "surface": [
         "stellarDocs.search_protocol_concepts_docs",
-        "lumenloop.search_documents"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "A Stellar Limits Proposal (SLP) proposes changes to network-configuration limits and fees, such as Soroban ledger caps; it is neither a CAP nor a SEP and lives under limits/ in stellar-protocol. An approved SLP takes effect through a validator-voted configuration upgrade, not a protocol-version change. SLP-0007, for example, raised dependent clusters from 2 to 3 and halved Soroban resource fees, live on Mainnet from 2026-10-22.",
@@ -28969,7 +28958,7 @@
       "surface": [
         "scout.getHackathons",
         "scout.searchProjects",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "AI work on Stellar centers on agent payments with the x402 and MPP protocols. SDF's Stellar Hacks: Agents hackathon on DoraHacks (March 30 to April 13, 2026) drew about 600 hackers and over 260 projects. As of 2026-11-14, listed projects included Stellar 8004 for agent identity, TollPay for paid MCP tools, and A-Identity, a spend-policy vault.",
@@ -30419,8 +30408,7 @@
       "id": "q-scf-history-soroswap",
       "question": "Has Soroswap been funded by the SCF, and across how many rounds?",
       "surface": [
-        "lumenloop.find_similar_scf_submissions",
-        "lumenloop.get_scf_submissions"
+        "lumenloop.funding_search"
       ],
       "golden": {
         "answer": "Yes. Soroswap has four SCF awards: SCF #15 ($57,600), SCF #17 ($139,150), SCF #21 ($100,000) and a Liquidity Award (2024 Q1, $50,000), about $346,750 in total, per its communityfund.stellar.org record (checked 2026-11-14).",
@@ -32026,7 +32014,7 @@
       "question": "What are SDF's stated strategic priorities for 2026, and where are its strategy and product roadmap published?",
       "surface": [
         "scout.searchResearch",
-        "lumenloop.search_content_semantic"
+        "lumenloop.documents_search"
       ],
       "golden": {
         "answer": "As of 2026-11-14, SDF's 2026 strategy sets three objectives: asset adoption, targeting $1 billion growth in network asset value; enterprise and institutional adoption, targeting 15 new enterprises signed and at least 5 deployed; and faster, safer infrastructure through network performance and protocol releases. It is published at stellar.org/foundation/strategy. The roadmap page, stellar.org/foundation/roadmap, still showed the 2025 product roadmap.",

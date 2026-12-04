@@ -8,7 +8,16 @@ import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadManifest, type Catalog } from "../src/catalog/search.ts";
+import {
+  describeOutputSchema,
+  loadManifest,
+  renderSignature,
+  searchCatalogPage,
+  type Catalog,
+  type CatalogEntry
+} from "../src/catalog/search.ts";
+import { fitOutputSchema, renderOutputBlock } from "../src/catalog/output-compaction.ts";
+import { validateArgs } from "../src/policy/validate.ts";
 // Import-safe: build-catalog.mjs is main-guarded (see its footer).
 import {
   assertNoNonExposedRefs,
@@ -22,7 +31,7 @@ import { BUILD_AUTHORITY_SKILL_ROLES } from "../scripts/build-catalog.mjs";
 // @ts-expect-error — plain .mjs script, no type declarations
 import { KNOWN_ALIAS_PACKS } from "../scripts/catalog-data/known-aliases.mjs";
 // @ts-expect-error — plain .mjs script, no type declarations
-import { applyModelContractCorrection } from "../scripts/catalog-data/model-contract-corrections.mjs";
+import { LUMENLOOP_DESCRIPTION_NOTES } from "../scripts/description-notes.mjs";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -108,37 +117,37 @@ describe("build-catalog.mjs", () => {
       provenance: [],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/no receipt provenance/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [null],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/receipt objects/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: "research/does-not-exist.txt" }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/does not exist/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: "node_modules/.package-lock.json" }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/not checked in/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ path: VALID_ALIAS_RECEIPTS[0].path }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/requires SHA-256/);
     expect(() => attachKnownAliases(entries, [{
       provenance: [{ ...VALID_ALIAS_RECEIPTS[0], sha256: "0".repeat(64) }],
       aliases: ["one", "two"],
       triggers: ["one"],
-      entryIds: ["lumenloop.search_directory"]
+      entryIds: ["lumenloop.projects_search"]
     }])).toThrow(/SHA-256 does not match/);
     for (const trigger of [
       "credit",
@@ -154,7 +163,7 @@ describe("build-catalog.mjs", () => {
         provenance: VALID_ALIAS_RECEIPTS,
         aliases: ["one", "two"],
         triggers: [trigger],
-        entryIds: ["lumenloop.search_directory"]
+        entryIds: ["lumenloop.projects_search"]
       }]), trigger).toThrow(/generic or a stopword/);
     }
     expect(() => attachKnownAliases(entries, [{
@@ -323,12 +332,29 @@ describe("build-catalog.mjs", () => {
     const count = (pred: (e: Catalog["entries"][number]) => boolean) =>
       catalog.entries.filter(pred).length;
 
-    // Lumenloop: 18 of 21 ops (paid research trigger and account-scoped reads excluded; ADR-0003).
-    expect(count((e) => e.service === "lumenloop" && e.kind === "operation")).toBe(18);
-    expect(count((e) => e.id === "lumenloop.request_research")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.research_result")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.list_my_research")).toBe(0);
-    expect(count((e) => e.id === "lumenloop.list_research")).toBe(1);
+    // Lumenloop NG: 8 public ops (5 searchable + 3 searchable: false; paid research and account surface excluded, ADR-0003).
+    const lumenloopOps = catalog.entries.filter((e) => e.service === "lumenloop" && e.kind === "operation");
+    expect(lumenloopOps).toHaveLength(8);
+    expect(lumenloopOps.filter((e) => e.searchable !== false).map((e) => e.id).sort()).toEqual([
+      "lumenloop.documents_search",
+      "lumenloop.funding_search",
+      "lumenloop.knowledge_search",
+      "lumenloop.projects_get",
+      "lumenloop.projects_search"
+    ]);
+    expect(lumenloopOps.filter((e) => e.searchable === false).map((e) => e.id).sort()).toEqual([
+      "lumenloop.documents_get",
+      "lumenloop.knowledge_get",
+      "lumenloop.terms_list"
+    ]);
+    for (const excluded of [
+      "lumenloop.research_request",
+      "lumenloop.account_get",
+      "lumenloop.account_keys_list",
+      "lumenloop.request_research"
+    ]) {
+      expect(count((e) => e.id === excluded), excluded).toBe(0);
+    }
 
     // Lumenloop's 14 API-served skills are never emitted (ADR-0003); none is
     // pinned either (ADR-0012), so no lumenloop.skill.* or skills.lumenloop.* id exists.
@@ -434,11 +460,11 @@ describe("build-catalog.mjs", () => {
       expect(Date.parse(op.provenance.fetchedAt), op.id).not.toBeNaN();
     }
     // Spot-check transports.
-    const searchDirectory = ops.find((e) => e.id === "lumenloop.search_directory");
-    expect(searchDirectory?.transport).toMatchObject({
+    const projectsSearch = ops.find((e) => e.id === "lumenloop.projects_search");
+    expect(projectsSearch?.transport).toMatchObject({
       type: "http",
       method: "POST",
-      path: "/v1/tools/search_directory"
+      path: "/v1/tools/projects_search"
     });
     const searchProjects = ops.find((e) => e.id === "scout.searchProjects");
     expect(searchProjects?.transport).toMatchObject({
@@ -450,30 +476,12 @@ describe("build-catalog.mjs", () => {
 
   it("preserves the evidence-backed model contracts", () => {
     const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]));
-    const entity = byId.get("lumenloop.find_content_by_entity")!;
-    const related = byId.get("lumenloop.get_related_projects")!;
-    const av = byId.get("lumenloop.find_av_passages")!;
-    const rfps = byId.get("scout.getRfps")!;
-
-    for (const id of [
-      "lumenloop.find_av_passages",
-      "lumenloop.find_content_by_entity",
-      "lumenloop.get_related_projects"
-    ]) {
-      const entry = byId.get(id)!;
-      const corrected = applyModelContractCorrection(id, {}) as {
-        description?: string;
-        returns?: string;
-      };
-      if (corrected.description) expect(entry.description, id).toContain(corrected.description);
-      if (corrected.returns) expect(entry.description, id).toContain(corrected.returns);
+    for (const [name, note] of Object.entries(LUMENLOOP_DESCRIPTION_NOTES as Record<string, string>)) {
+      const entry = byId.get(`lumenloop.${name}`)!;
+      expect(entry.description, entry.id).toContain(note);
+      if (entry.fullDescription !== undefined) expect(entry.fullDescription, entry.id).toContain(note);
     }
-    expect(entity.description).not.toContain("Array of content items");
-    expect(related.description).not.toContain("Array of mentioned projects");
-    expect(av.description).not.toContain("matched chunk text");
-    expect(av.description).not.toContain("recording's date");
-    expect(av.description).not.toContain("quote what was said");
-
+    const rfps = byId.get("scout.getRfps")!;
     const rfpOutput = rfps.outputSchema as {
       properties: {
         meta: { properties: { scfRound: { properties: Record<string, unknown> } } };
@@ -682,6 +690,134 @@ describe("skills are read-only catalog entries (ADR-0012)", () => {
     // Asserted on raw bytes because loadManifest strips unknown keys.
     const rawEntries = JSON.parse(raw).entries as Array<Record<string, unknown>>;
     expect(rawEntries.filter((entry) => "runnable" in entry)).toEqual([]);
+  });
+});
+
+describe("output schema fitting keeps what a valid response can be", () => {
+  const entryOf = (id: string): CatalogEntry => {
+    const entry = catalog.entries.find((candidate) => candidate.id === id);
+    if (!entry) throw new Error(`missing ${id}`);
+    return entry;
+  };
+  type Node = Record<string, any>;
+
+  it("does not contradict an empty projects_search answer", () => {
+    const entry = entryOf("lumenloop.projects_search");
+    // Upstream writes the answer as a root union, and one branch is the empty page.
+    const branches = (entry.outputSchema as Node).anyOf as Node[];
+    expect(branches.some((branch) => branch.properties.items.maxItems === 0)).toBe(true);
+    expect(branches.some((branch) => branch.properties.items.minItems >= 1)).toBe(true);
+
+    const fitted = describeOutputSchema(entry) as Node;
+    expect(fitted.properties.items.minItems ?? 0).toBe(0);
+    expect(fitted.properties.items.maxItems).toBeUndefined();
+    expect(validateArgs(fitted, { items: [], nextCursor: null, parts: [], total: 0 })).toEqual([]);
+    // The rows keep their type: the merge widened the bounds, it did not drop the row shape.
+    expect(Object.keys(fitted.properties.items.items.properties)).toContain("slug");
+  });
+
+  it("keeps the fields of every root-union branch whose shapes differ", () => {
+    const withRows = (items: Node) => ({
+      type: "object",
+      properties: { items: { type: "array", items }, state: { type: "string" } },
+      required: ["items", "state"]
+    });
+    const entry = {
+      ...entryOf("lumenloop.projects_search"),
+      id: "lumenloop.fixture_row_union",
+      description: "Quokka ledger fixture rows.",
+      outputSchema: {
+        oneOf: [
+          withRows({ type: "object", properties: { slug: { type: "string" }, name: { type: "string" } } }),
+          withRows({ type: "object", properties: { slug: { type: "string" }, quokkaScore: { type: "number" } } }),
+          { type: "object", properties: { state: { type: "number" } }, required: ["state"] }
+        ]
+      }
+    } as CatalogEntry;
+    const fixture = loadManifest({ ...JSON.parse(raw), entries: [...JSON.parse(raw).entries, entry] });
+
+    const hit = searchCatalogPage(fixture, { query: "quokka ledger fixture rows", limit: 3 }).hits
+      .find((candidate) => candidate.id === entry.id);
+    expect(hit?.outputItemKeys).toEqual({ items: ["name", "quokkaScore", "slug"] });
+
+    // A type over the size bound renders its root union as one object (a bound of 0 forces it).
+    const fitted = fitOutputSchema(entry.outputSchema as never, "FixtureOutput", 0);
+    const merged = fitted.schema as Node;
+    expect(fitted.mergedUnion).toBe(true);
+    // Two row shapes stay two arms, and a field typed two ways stays a union of both.
+    expect(merged.properties.items.anyOf.map((arm: Node) => Object.keys(arm.items.properties))).toEqual([
+      ["slug", "name"],
+      ["slug", "quokkaScore"]
+    ]);
+    expect(merged.properties.state.anyOf).toEqual([{ type: "string" }, { type: "number" }]);
+    // Only a field every branch requires stays required.
+    expect(merged.required).toEqual(["state"]);
+  });
+
+  it("keeps the null arm of a collapsed object in the schema and in the rendered type", () => {
+    const entry = entryOf("scout.searchProjects");
+    const upstream = (entry.outputSchema as Node).properties.projects.items.properties;
+    const fitted = (describeOutputSchema(entry) as Node).properties.projects.items.properties;
+    const typeBlock = renderOutputBlock(describeOutputSchema(entry) as never, "Output");
+    for (const field of ["onchain", "audits"]) {
+      // The upstream field is an object or null, and fitting collapses the object to its field names.
+      expect(upstream[field].type, field).toEqual(["object", "null"]);
+      expect(fitted[field].properties, field).toBeUndefined();
+      expect(fitted[field].type, field).toEqual(["object", "null"]);
+      expect(typeBlock, field).toMatch(new RegExp(`${field}\\??: Record<string, unknown> \\| null;`));
+    }
+  });
+
+  it("renders a tuple as a tuple unless every position has the row type", () => {
+    const tuple = (prefixItems: Node[], items: Node) => ({
+      type: "object",
+      properties: { value: { type: "array", prefixItems, items } }
+    });
+    const typeOf = (schema: Node) => renderOutputBlock(schema as never, "T").replace(/\s+/g, " ");
+
+    expect(typeOf(tuple([{ type: "string" }], { type: "number" }))).toContain("value?: [string, ...number[]];");
+    // NG writes "one or more rows" as a prefix and a rest of the same type: that is a list.
+    expect(typeOf(tuple([{ type: "number" }], { type: "number" }))).toContain("value?: number[];");
+
+    // The signature a model reads is rendered the same way.
+    const entry = {
+      ...entryOf("lumenloop.projects_search"),
+      outputSchema: tuple([{ type: "string" }], { type: "number" })
+    } as CatalogEntry;
+    expect(renderSignature(entry)?.replace(/\s+/g, " ")).toContain("value?: [string, ...number[]];");
+  });
+
+  it("renders Draft 2020-12 maxItems: 0 empty-array branches as [] without mutating the schema", () => {
+    const typeOf = (schema: Node) => renderOutputBlock(schema as never, "T").replace(/\s+/g, " ");
+    const emptyItemsFalse: Node = {
+      type: "object",
+      properties: { items: { type: "array", items: false, maxItems: 0 } }
+    };
+    const snapshot = structuredClone(emptyItemsFalse);
+    expect(typeOf(emptyItemsFalse)).toContain("items?: [];");
+    expect(emptyItemsFalse).toEqual(snapshot);
+
+    expect(
+      typeOf({ type: "object", properties: { items: { type: "array", maxItems: 0 } } })
+    ).toContain("items?: [];");
+    expect(
+      typeOf({ type: "object", properties: { items: { type: ["array", "null"], items: false, maxItems: 0 } } })
+    ).toContain("items?: [] | null;");
+    expect(
+      typeOf({
+        type: "object",
+        properties: {
+          a: { type: "array", maxItems: 0, prefixItems: [{ type: "string" }], items: false },
+          b: { type: "array", maxItems: 0, prefixItems: [{ type: "string" }], items: { type: "number" } },
+          c: { type: ["array", "null"], maxItems: 0, prefixItems: [{ type: "string" }], items: false }
+        }
+      })
+    ).toContain("a?: []; b?: []; c?: [] | null;");
+
+    const branches = (entryOf("lumenloop.projects_search").outputSchema as Node).anyOf as Node[];
+    const emptyBranch = branches.find((branch) => branch.properties?.items?.maxItems === 0);
+    expect(emptyBranch).toBeDefined();
+    expect(renderOutputBlock(emptyBranch as never, "Empty")).toMatch(/\bitems\??: \[\];/);
   });
 });
 

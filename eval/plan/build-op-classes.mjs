@@ -4,8 +4,10 @@
  * Usage: `node eval/plan/build-op-classes.mjs` (never hand-edit `op-classes.json`).
  *
  * Classifies each `kind: "operation"` entry as `broad` (collection), `detail` (single item),
- * or `meta` (self-description/non-reading) using first-token snake_case prefix rules plus
- * explicit per-op overrides. Unmatched ops default to `meta` and are warned under `unmatched`.
+ * or `meta` (self-description/non-reading) using snake_case verb rules plus explicit per-op
+ * overrides. The verb is the first token (`search_docs`, `getHackathon`) or, for Lumenloop NG
+ * `<noun>_<verb>` names (`projects_search`, `documents_get`, `terms_list`), the last token.
+ * Unmatched ops default to `meta` and are warned under `unmatched`.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,7 +19,7 @@ const ROOT = path.join(PLAN_DIR, "..", "..");
 const MANIFEST_PATH = path.join(ROOT, "catalog", "manifest.json");
 const OUT_PATH = path.join(PLAN_DIR, "op-classes.json");
 
-/** First-token prefix → class (token taken after camelCase→snake_case). */
+/** Verb token → class (token taken after camelCase→snake_case). */
 const PREFIX_CLASSES = {
   search: "broad",
   list: "broad",
@@ -37,11 +39,11 @@ const PREFIX_CLASSES = {
  * Per-op overrides where the prefix misleads. Grouped by reason:
  * - plural/collection `get*` endpoints return row arrays, not one thing
  *   (research/services/stellar-light.md endpoint inventory: hackathons[],
- *   partners[], rfps[], builders[], clusters[], leaderboard projects[];
- *   lumenloop get_related_projects returns a related-project collection)
+ *   partners[], rfps[], builders[], clusters[], leaderboard projects[])
  * - analytics rollups are ecosystem-wide entry points, i.e. broad
  * - multi-source composites return collection blocks and are broad entry points
  * - vocab/enum/schema discovery and status/changelog are meta
+ *   (Lumenloop NG `terms_list` is the filter-vocabulary operation)
  *
  * Overrides are keyed on EXPOSED catalog ops only — classifyOp is only ever
  * called for ops in the manifest, so keys for build-time-excluded ops
@@ -64,17 +66,16 @@ const OP_OVERRIDES = {
   "scout.hackathonBrief": "broad",
   "scout.scfPitch": "broad",
   "scout.vetIdea": "broad",
-  "lumenloop.get_related_projects": "broad",
   // vocab/enum/schema discovery → meta
   "scout.getStatus": "meta",
   "scout.getChangelog": "meta",
+  "lumenloop.terms_list": "meta",
   // one resolved identity → detail
-  "scout.resolveProject": "detail",
-  "lumenloop.get_categories": "meta",
-  "lumenloop.get_regions": "meta",
-  "lumenloop.get_tags_vocabulary": "meta",
-  "lumenloop.get_project_tags_vocabulary": "meta"
+  "scout.resolveProject": "detail"
 };
+
+/** Services whose operation names are `<noun>_<verb>` (Lumenloop NG), so the verb is last. */
+const NOUN_VERB_SERVICES = new Set(["lumenloop"]);
 
 /** camelCase → snake_case, then the first token: "searchProjects" → "search". */
 export function firstToken(opName) {
@@ -84,11 +85,23 @@ export function firstToken(opName) {
     .split("_")[0];
 }
 
+/** camelCase → snake_case, then the last token: "projects_search" → "search". */
+export function lastToken(opName) {
+  return opName
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .split("_")
+    .at(-1);
+}
+
 /** Classify one full op id ("service.op_name") → { class, matched }. */
 export function classifyOp(opId) {
-  if (opId in OP_OVERRIDES) return { cls: OP_OVERRIDES[opId], matched: true };
-  const opName = opId.slice(opId.indexOf(".") + 1);
-  const cls = PREFIX_CLASSES[firstToken(opName)];
+  if (Object.hasOwn(OP_OVERRIDES, opId)) return { cls: OP_OVERRIDES[opId], matched: true };
+  const dot = opId.indexOf(".");
+  const service = opId.slice(0, dot);
+  const opName = opId.slice(dot + 1);
+  const verb = NOUN_VERB_SERVICES.has(service) ? lastToken(opName) : firstToken(opName);
+  const cls = PREFIX_CLASSES[verb];
   if (cls) return { cls, matched: true };
   return { cls: "meta", matched: false };
 }
@@ -128,7 +141,7 @@ if (isMain) {
   if (out.unmatched.length) {
     console.warn(
       `WARNING: ${out.unmatched.length} op(s) matched no prefix and no override — defaulted to "meta"; ` +
-        `verify and extend PREFIX_CLASSES/OP_OVERRIDES:\n  ${out.unmatched.join("\n  ")}`
+        `verify and extend PREFIX_CLASSES/OP_OVERRIDES/NOUN_VERB_SERVICES:\n  ${out.unmatched.join("\n  ")}`
     );
   }
 }

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   assertNoNonExposedRefs,
   assertBuildAuthorityIdsResolve,
+  assertLumenloopExposureResolves,
   assertScoutExclusionsResolve,
   assertSideEffectingOpsExcluded,
   buildScout,
@@ -16,14 +17,140 @@ import {
 } from "../scripts/build-catalog.mjs";
 import { extractRoutingExclusions, extractRoutingPhrases } from "../src/catalog/extract-routing-phrases.ts";
 import { extractKeywords } from "../src/catalog/extract-keywords.ts";
-import { rewriteScoutRefs, scoutRefRewrites } from "../scripts/description-notes.mjs";
-import { NON_EXPOSED_SCOUT_OP_NAMES, scrubNonExposedRefs } from "../scripts/exposure.mjs";
+import {
+  SCORED_DESCRIPTION_SOURCE_MAX_CHARS,
+  SCOUT_DESCRIPTION_NOTES,
+  operationDescriptions,
+  rewriteScoutRefs,
+  scoutRefRewrites
+} from "../scripts/description-notes.mjs";
+import { EXCLUDED_LUMENLOOP_OPS, NON_EXPOSED_SCOUT_OP_NAMES, scrubNonExposedRefs } from "../scripts/exposure.mjs";
 import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST_ENTRIES = JSON.parse(readFileSync(join(ROOT, "catalog", "manifest.json"), "utf8")).entries;
 const SCOUT_INVENTORY = JSON.parse(readFileSync(join(ROOT, "inventory", "stellar-light.json"), "utf8"));
+const LUMENLOOP_INVENTORY = JSON.parse(readFileSync(join(ROOT, "inventory", "lumenloop.json"), "utf8"));
 const ORIGINAL_SCOUT = buildScout(SCOUT_INVENTORY);
+
+describe("Lumenloop exposure lists cover every inventoried tool name", () => {
+  const withTool = (tool) => ({ ...LUMENLOOP_INVENTORY, tools: [...LUMENLOOP_INVENTORY.tools, tool] });
+  // A keyed-only tool reaches the inventory as a name with no schema or prose.
+  const privateStub = (name) => ({ name, partner_stub: true });
+
+  it("accepts the committed inventory", () => {
+    expect(() => assertLumenloopExposureResolves(LUMENLOOP_INVENTORY)).not.toThrow();
+  });
+
+  it("stops the build on a private stub that no list names, so the text guard cannot miss its name", () => {
+    const name = "projects_ledger_list";
+    expect(EXCLUDED_LUMENLOOP_OPS.has(name)).toBe(false);
+    expect(() => assertLumenloopExposureResolves(withTool(privateStub(name)))).toThrow(
+      new RegExp(`neither admitted nor excluded: ${name}`)
+    );
+  });
+
+  it("accepts a private stub whose name the text guard already scans for", () => {
+    const [name] = EXCLUDED_LUMENLOOP_OPS;
+    expect(() => assertNoNonExposedRefsInText(`Use ${name} for this.`, "fixture")).toThrow(/ADR-0003 leak/);
+    const withoutIt = LUMENLOOP_INVENTORY.tools.filter((tool) => tool.name !== name);
+    expect(() =>
+      assertLumenloopExposureResolves({ ...LUMENLOOP_INVENTORY, tools: [...withoutIt, privateStub(name)] })
+    ).not.toThrow();
+  });
+
+  it("rejects budget, missing, unknown, or mismatched spend on admitted tools", () => {
+    const withSpend = (name, spend) => ({
+      ...LUMENLOOP_INVENTORY,
+      tools: LUMENLOOP_INVENTORY.tools.map((tool) =>
+        tool.name === name ? { ...tool, spend } : tool
+      )
+    });
+    for (const badSpend of ["budget", undefined, "paid", "none"]) {
+      expect(() => assertLumenloopExposureResolves(withSpend("projects_search", badSpend)))
+        .toThrow(/declares spend .* \(expected "allowance" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+    for (const badSpend of ["budget", undefined, "paid", "allowance"]) {
+      expect(() => assertLumenloopExposureResolves(withSpend("projects_get", badSpend)))
+        .toThrow(/declares spend .* \(expected "none" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+    const withOpenApiSpend = (name, xSpend) => ({
+      ...LUMENLOOP_INVENTORY,
+      openapi: {
+        ...LUMENLOOP_INVENTORY.openapi,
+        paths: {
+          ...LUMENLOOP_INVENTORY.openapi.paths,
+          [`/tools/${name}`]: {
+            ...LUMENLOOP_INVENTORY.openapi.paths[`/tools/${name}`],
+            post: { ...LUMENLOOP_INVENTORY.openapi.paths[`/tools/${name}`].post, "x-spend": xSpend }
+          }
+        }
+      }
+    });
+    for (const badSpend of ["budget", undefined, "paid", "none"]) {
+      expect(() => assertLumenloopExposureResolves(withOpenApiSpend("funding_search", badSpend)))
+        .toThrow(/declares OpenAPI x-spend .* \(expected "allowance" per LUMENLOOP_ALLOWANCE_READ_OPS\)/);
+    }
+  });
+});
+
+describe("operationDescriptions — one scored-versus-full rule for every service", () => {
+  const TAIL = "Quokka settlement ledgers reconcile the zymurgy corridor.";
+  const longDescription = (lead) => {
+    const filler = "This sentence only makes the upstream text long enough to count as reference prose. ";
+    return `${lead} ${filler.repeat(Math.ceil(SCORED_DESCRIPTION_SOURCE_MAX_CHARS / filler.length))}${TAIL}`;
+  };
+
+  it("scores a long Scout description by its opening sentence and keeps all of it for describe", () => {
+    const changed = structuredClone(SCOUT_INVENTORY);
+    const operation = changed.openapi.paths["/api/hackathons"].get;
+    operation.description = longDescription("Lists hackathon events.");
+    const built = buildScout(changed);
+    const entry = built.entries.find((entry) => entry.id === "scout.getHackathons");
+    const original = ORIGINAL_SCOUT.entries.find((entry) => entry.id === "scout.getHackathons");
+
+    expect(entry.fullDescription).toContain(TAIL);
+    expect(entry.description).not.toContain("Quokka");
+    expect(entry.description).not.toContain("zymurgy");
+    expect(entry.description.length).toBeLessThan(entry.fullDescription.length);
+    // The summary is the opening sentence, and scored text still starts with it.
+    expect(entry.description.startsWith(operation.summary)).toBe(true);
+    // Only the changed operation is split; its schemas and every other entry are untouched.
+    expect({ ...entry, description: original.description, fullDescription: undefined }).toEqual({
+      ...original,
+      fullDescription: undefined
+    });
+    expect(built.entries.filter((other) => other.fullDescription !== undefined).map((other) => other.id))
+      .toEqual(["scout.getHackathons"]);
+    expect(() => assertNoNonExposedRefs([entry])).not.toThrow();
+  });
+
+  it("keeps a catalog note in both texts of a long Scout description", () => {
+    const changed = structuredClone(SCOUT_INVENTORY);
+    changed.openapi.paths["/api/partners"].get.description = longDescription("Lists partner records.");
+    const entry = buildScout(changed).entries.find((entry) => entry.id === "scout.getPartners");
+    const note = SCOUT_DESCRIPTION_NOTES.getPartners;
+    expect(entry.description).toContain(note);
+    expect(entry.fullDescription).toContain(note);
+    expect(entry.fullDescription).toContain(TAIL);
+    expect(entry.description).not.toContain("zymurgy");
+  });
+
+  it("leaves a short description as one text unless a reference note needs the second", () => {
+    expect(operationDescriptions({ description: "Short.", note: "Catalog note: n." })).toEqual({
+      description: "Short.\n\nCatalog note: n."
+    });
+    // A reference note is for describe alone: it never joins the scored text.
+    expect(operationDescriptions({ description: "Short.", note: "Catalog note: n.", reference: "Follow-up call: x." }))
+      .toEqual({
+        description: "Short.\n\nCatalog note: n.",
+        fullDescription: "Short.\n\nCatalog note: n.\n\nFollow-up call: x."
+      });
+    const long = operationDescriptions({ description: longDescription("Lead."), reference: "Follow-up call: x." });
+    expect(long.description).toBe("Lead.");
+    expect(long.fullDescription.endsWith(`${TAIL}\n\nFollow-up call: x.`)).toBe(true);
+  });
+});
 
 describe("Scout exposure data matches the source contract", () => {
   const inventory = SCOUT_INVENTORY;
@@ -295,7 +422,7 @@ describe("Scout upstream prose follows ADR-0003 before extraction", () => {
   }
 
   for (const field of ["purpose", "useWhen", "exampleQuestions", "keywords", "notFor"]) {
-    it.each(["reviewSubmission", "get_rwa_assets", "/api/hackathons%2Freview", "lumenloop.request_research"])(
+    it.each(["reviewSubmission", "get_rwa_assets", "/api/hackathons%2Freview", "lumenloop.request_research", "lumenloop.research_request"])(
       `rejects an unhandled reference %s in x-routing.${field}`, (reference) => {
         const text = `Use ${reference} here.`;
         const changed = withHackathonsRouting({

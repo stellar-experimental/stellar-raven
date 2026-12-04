@@ -2,8 +2,7 @@
   "id": "q-defi-blend-alternatives",
   "question": "Are there alternatives to Blend for lending on Stellar — what other lending protocols exist?",
   "surface": [
-    "lumenloop.find_similar_scf_submissions",
-    "lumenloop.get_scf_submissions"
+    "lumenloop.funding_search"
   ],
   "golden": {
     "answer": "Few like-for-like alternatives exist. Direct Soroban lenders include K2 Lend (mainnet announced 2026-07-24), Slender and Peridot; deployment status varies, so check each. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP, EquitX and Templar are CDP, synthetic or cross-chain systems. Blend is a major lender, but dominance is not established.",

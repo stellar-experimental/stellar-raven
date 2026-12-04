@@ -905,13 +905,6 @@ const SELF_TEST_CANDIDATES = [
 
 export const JUDGE_SELF_TEST_CANDIDATE_COUNT = SELF_TEST_CANDIDATES.length;
 
-/** The same seven calibration inputs and expectations for an explicitly different transport. */
-export function judgeSelfTestFixture(index) {
-  if (!Number.isInteger(index) || index < 0 || index >= SELF_TEST_CANDIDATES.length) throw new Error("invalid judge self-test fixture index");
-  const candidate = SELF_TEST_CANDIDATES[index];
-  return structuredClone({ label: candidate.label, expect: candidate.expect ?? null, expectNot: candidate.expectNot ?? null, input: selfTestCandidateInput(candidate) });
-}
-
 function selfTestCandidateInput(candidate) {
   const baseCase = candidate.caseOverride ?? SELF_TEST_CASE;
   const kase = candidate.avoidExtra

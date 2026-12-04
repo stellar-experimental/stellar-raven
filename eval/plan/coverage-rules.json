@@ -4,7 +4,7 @@
   "services": ["lumenloop", "scout", "stellarDocs", "skills"],
   "overrides": {
     "q-soroban-av-passkeys-talk": {
-      "comment": "Asks for the recorded AV passage, explicitly not a docs page — transcript-passage search is exclusively lumenloop coverage (lumenloop.md: AV videos/podcasts/spaces with transcript-derived summaries; find_av_passages). Category rule (soroban → docs/skills) is wrong here.",
+      "comment": "Asks for the recorded AV passage, explicitly not a docs page — transcript-passage search is exclusively lumenloop coverage (lumenloop.md: AV videos/podcasts/spaces with transcript-derived summaries; documents_search kind=media passages). Category rule (soroban → docs/skills) is wrong here.",
       "required": [],
       "anyOf": ["lumenloop"],
       "acceptable": ["lumenloop", "scout", "stellarDocs"],
@@ -50,7 +50,7 @@
     },
     {
       "id": "scf-grants-builders",
-      "why": "SCF/grants coverage legitimately overlaps: scout has structured SCF data (stellar-light.md: rfps SCF-funded, projects/search scfAwarded filter, scf-handbook + scf-proposal research sources, hackathons/builders) AND lumenloop has SCF submissions + semantic SCF content (lumenloop.md: get_scf_submissions, find_similar_scf_submissions, search_content_semantic). Specific-answer questions need list→detail (e.g. getRfps→getHackathon, find_similar_scf_submissions→get_scf_submissions).",
+      "why": "SCF/grants coverage legitimately overlaps: scout has structured SCF data (stellar-light.md: rfps SCF-funded, projects/search scfAwarded filter, scf-handbook + scf-proposal research sources, hackathons/builders) AND lumenloop has SCF submissions + semantic SCF content (lumenloop.md; NG funding_search, documents_search). Specific-answer questions need list→detail (e.g. getRfps→getHackathon, funding_search→projects_get).",
       "match": { "category": "scf-grants-builders" },
       "plan": {
         "required": [],
@@ -116,7 +116,7 @@
     },
     {
       "id": "assets-anchors-ecosystem",
-      "why": "Asset/anchor questions labeled scout are directory lookups — scout partners directory with anchor/on-off-ramp types (stellar-light.md: /api/partners type enum) and projects. lumenloop's project directory + content also covers anchors/assets (lumenloop.md search_directory, find_content_about_project); docs/skills acceptable for the SEP mechanics. Directory answers need list→getPartner/get_project detail.",
+      "why": "Asset/anchor questions labeled scout are directory lookups — scout partners directory with anchor/on-off-ramp types (stellar-light.md: /api/partners type enum) and projects. lumenloop's project directory + content also covers anchors/assets (lumenloop.md; NG projects_search, documents_search); docs/skills acceptable for the SEP mechanics. Directory answers need list→getPartner/projects_get detail.",
       "match": { "category": "assets-anchors-seps", "service": "scout" },
       "plan": {
         "required": ["scout"],
@@ -171,7 +171,7 @@
     },
     {
       "id": "defi-ecosystem",
-      "why": "DeFi project/protocol lookups legitimately overlap: scout curated projects/clusters/leaderboard (stellar-light.md) AND lumenloop directory + semantic content + find_similar_projects (lumenloop.md) — the agentic README's 'what is Soroswap' example is exactly this overlap. Docs acceptable for underlying mechanics. Project answers need search→get_project/getPartner style detail.",
+      "why": "DeFi project/protocol lookups legitimately overlap: scout curated projects/clusters/leaderboard (stellar-light.md) AND lumenloop directory + semantic content + similar-project search (lumenloop.md; NG projects_search, documents_search) — the agentic README's 'what is Soroswap' example is exactly this overlap. Docs acceptable for underlying mechanics. Project answers need search→projects_get/getPartner style detail.",
       "match": { "category": "defi-ecosystem" },
       "plan": {
         "required": [],

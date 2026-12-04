@@ -69,10 +69,13 @@ describe("skill exposure classifications", () => {
     }
   });
 
-  it("keeps the public connector as internal guidance and partner skills as removed", () => {
-    expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get("lumenloop-mcp-connect")?.classification).toBe(
-      "internal-guidance"
-    );
+  it("keeps the public onboarding skills as internal guidance and partner skills as removed", () => {
+    expect(RETIRED_ONBOARDING_SKILLS.has("lumenloop-mcp-connect")).toBe(true);
+    expect(RETIRED_ONBOARDING_SKILLS.has("lumenloop-search-then-contribute")).toBe(true);
+    expect(RETIRED_PARTNER_ONBOARDING_SKILLS.has("lumenloop-api-quickstart")).toBe(true);
+    for (const id of RETIRED_ONBOARDING_SKILLS) {
+      expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get(id)?.classification, id).toBe("internal-guidance");
+    }
     for (const id of RETIRED_PARTNER_ONBOARDING_SKILLS) {
       expect(SKILL_EXPOSURE_CLASSIFICATION_BY_ID.get(id)?.classification, id).toBe("removed");
     }

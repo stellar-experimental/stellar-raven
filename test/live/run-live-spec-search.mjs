@@ -33,7 +33,7 @@ export const CASES = [
   {
     label: "2. execute: SEP-24-related ops across services (direct hits + per-service search ops)",
     tool: "execute",
-    expect: ["stellarDocs.search_anchor_sep_docs", "lumenloop.search_content_semantic"],
+    expect: ["stellarDocs.search_anchor_sep_docs", "lumenloop.documents_search", "lumenloop.projects_search"],
     code: `async () => {
       const spec = await codemode.spec();
       const direct = [];
@@ -45,7 +45,7 @@ export const CASES = [
             direct.push({ op: op.operationId, call: op["x-execute"] });
           }
           const name = op.operationId.split(".").pop();
-          if (/^(search|find)/.test(name)) {
+          if (/^(search|find)|_search$/.test(name)) {
             (searchOps[op["x-service"]] ??= []).push(op.operationId);
           }
         }

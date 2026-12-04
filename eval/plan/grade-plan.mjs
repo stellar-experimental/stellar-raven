@@ -8,7 +8,8 @@
  * Writes `<results-file>.plan.json` and prints a summary table.
  *
  * Extracts ops via regex from execute `{code}` inputs (`service.op`, `codemode.skill.read`,
- * `codemode.search|catalog|spec|describe`).
+ * `codemode.search|catalog|spec|describe`). An op in `ARGUMENT_CLASSED_OPS` is classed per call
+ * from its arguments, in execute code and in plain-operation tool inputs.
  * Meta-discovery is excluded from touched services; 600-char/unparseable inputs are flagged truncated.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -30,30 +31,145 @@ const OP_RE =
   /\b(lumenloop|scout|stellarDocs|stellarOrg)\.(\w+)\s*\(|\bcodemode\.skill(?:\.read|_read)\s*\(|\bcodemode\.(search|catalog|spec|describe)\s*\(/g;
 
 /**
+ * Ops whose class depends on the call. `lumenloop.funding_search` lists SCF submissions (its
+ * op-classes.json default, broad), and with a `record` it returns that one full application, a detail
+ * read (scripts/description-notes.mjs). Extraction marks each such call `addressed`: true when it
+ * names the key, false when it does not, null when its arguments cannot be read.
+ */
+export const ARGUMENT_CLASSED_OPS = Object.freeze({ "lumenloop.funding_search": "record" });
+
+/** The argument text of a call whose `(` is at `open`, or null when the call is not closed. */
+function callArgumentsAt(code, open) {
+  let depth = 0;
+  let quote = "";
+  for (let at = open; at < code.length; at += 1) {
+    const ch = code[at];
+    if (quote) {
+      if (ch === "\\") at += 1;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+    else if (ch === ")" || ch === "]" || ch === "}") {
+      depth -= 1;
+      if (depth === 0) return code.slice(open + 1, at);
+    }
+  }
+  return null;
+}
+
+/** Split text on commas outside strings and brackets. */
+function splitTopLevel(text) {
+  const parts = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    const ch = text[at];
+    if (quote) {
+      if (ch === "\\") at += 1;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+    else if (ch === ")" || ch === "]" || ch === "}") depth -= 1;
+    else if (ch === "," && depth === 0) {
+      parts.push(text.slice(start, at));
+      start = at + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/**
+ * Whether execute-code call arguments name `key` with a value: true for a non-empty literal, a
+ * shorthand, or an expression; false for an empty literal or an object literal without the key;
+ * null for arguments that cannot be read (a variable, a spread or computed key, a clipped call).
+ */
+export function codeArgumentsName(argsText, key) {
+  if (argsText === null || argsText === undefined) return null;
+  const args = splitTopLevel(argsText);
+  if (args.length === 0) return false;
+  // Only a single object literal is readable: `{ ... }` spanning the whole first argument.
+  const first = args[0];
+  const body = first.startsWith("{") ? callArgumentsAt(first, 0) : null;
+  if (body === null || body.length !== first.length - 2) return null;
+  let unreadable = false;
+  for (const member of splitTopLevel(body)) {
+    if (member.startsWith("...") || member.startsWith("[")) {
+      unreadable = true;
+      continue;
+    }
+    const match = /^(?:(["'])((?:\\.|(?!\1).)*)\1|([A-Za-z_$][\w$]*))\s*(?::\s*([\s\S]*))?$/.exec(member);
+    if (!match) {
+      unreadable = true;
+      continue;
+    }
+    if ((match[2] ?? match[3]) !== key) continue;
+    const value = match[4]?.trim();
+    if (value === undefined) return true; // shorthand: `{ record }`
+    if (/^(?:null|undefined|""|''|``)$/.test(value)) return false;
+    const literal = /^(["'])((?:\\.|(?!\1).)*)\1$/.exec(value);
+    return literal ? literal[2].trim().length > 0 : true;
+  }
+  return unreadable ? null : false;
+}
+
+/** Whether a plain-operation tool input names `key` with a non-empty string; null when unreadable. */
+export function toolInputNames(inputStr, key) {
+  let input;
+  try {
+    input = typeof inputStr === "string" ? JSON.parse(inputStr) : inputStr;
+  } catch {
+    return null;
+  }
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  return typeof input[key] === "string" && input[key].trim().length > 0;
+}
+
+/**
  * Extract service ops in source order from a JSON-stringified execute `{code}` input.
- * Flags legacy 600-char slices or unparseable JSON as `truncated`.
+ * Flags legacy 600-char slices or unparseable JSON as `truncated`. An `ARGUMENT_CLASSED_OPS` call
+ * also carries `addressed`; it is null in an unparseable slice, whose code text is still escaped.
  */
 export function extractExecuteOps(inputStr) {
   const raw = String(inputStr ?? "");
   let code = raw;
   let truncated = raw.length === 600; // pre-patch slice width; endsWith mid-token implied
+  let readable = true;
   try {
     const parsed = JSON.parse(raw);
     if (typeof parsed.code === "string") code = parsed.code;
   } catch {
     truncated = true; // slice cut the JSON mid-token; regex the raw string instead
+    readable = false;
   }
   const ops = [];
   for (const m of code.matchAll(OP_RE)) {
-    if (m[1]) ops.push({ service: m[1], op: m[2] });
+    const key = m[1] ? ARGUMENT_CLASSED_OPS[`${m[1]}.${m[2]}`] : undefined;
+    if (key) {
+      const addressed = readable ? codeArgumentsName(callArgumentsAt(code, m.index + m[0].length - 1), key) : null;
+      ops.push({ service: m[1], op: m[2], addressed });
+    } else if (m[1]) ops.push({ service: m[1], op: m[2] });
     else if (m[3]) ops.push({ service: "meta-discovery", op: m[3] });
     else ops.push({ service: "skills", op: "skill.read" });
   }
   return { ops, truncated };
 }
 
-/** Class for one extracted op; falls back for the virtual services. */
-export function classOf(service, op, opClasses) {
+/**
+ * Class for one extracted op; falls back for the virtual services. An `ARGUMENT_CLASSED_OPS` call
+ * with `addressed` true is detail, and with `addressed` null is "indeterminate", which like
+ * "unknown" never counts on a progression. Without `addressed`, the op keeps its default class.
+ */
+export function classOf(service, op, opClasses, addressed) {
+  if (ARGUMENT_CLASSED_OPS[`${service}.${op}`] && addressed !== undefined) {
+    if (addressed === true) return "detail";
+    if (addressed === null) return "indeterminate";
+  }
   const cls = opClasses[`${service}.${op}`];
   if (cls) return cls;
   if (service === "skills") return "detail"; // skill.read = one skill by exact name
@@ -111,8 +227,8 @@ export function detectProgression(orderedOps, opClasses) {
   const firstBroadAt = {}; // service → earliest broad index
   let firstDiscoveryAt = Infinity;
   let progressionUsed = false;
-  orderedOps.forEach(({ service, op }, i) => {
-    const cls = classOf(service, op, opClasses);
+  orderedOps.forEach(({ service, op, addressed }, i) => {
+    const cls = classOf(service, op, opClasses, addressed);
     if (service === "meta-discovery") {
       if (cls === "broad") firstDiscoveryAt = Math.min(firstDiscoveryAt, i);
       return;
@@ -158,7 +274,8 @@ export function gradeRow(row, rulesDoc, opClasses) {
     const plainOperation = extractPlainOperationTool(entry.tool);
     if (plainOperation) {
       operationToolCalls++;
-      orderedOps.push(plainOperation);
+      const key = ARGUMENT_CLASSED_OPS[`${plainOperation.service}.${plainOperation.op}`];
+      orderedOps.push(key ? { ...plainOperation, addressed: toolInputNames(entry.input, key) } : plainOperation);
     } else if (isSearchToolCall(entry)) {
       searchQueries++;
       orderedOps.push({ service: "meta-discovery", op: "search" });

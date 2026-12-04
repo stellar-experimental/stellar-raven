@@ -12,14 +12,14 @@ describe("evidence checkpoint prose", () => {
       sourceOperations: ["scout.getBuilders"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "broader-semantic",
           reasons: ["empty", "weak"]
         }
       ]
     });
     expect(block).toContain("scout.getBuilders");
-    expect(block).toContain("lumenloop.search_content_semantic (broader-semantic; empty/weak)");
+    expect(block).toContain("lumenloop.documents_search (broader-semantic; empty/weak)");
     expect(block).toContain("If it exactly answers the request");
   });
 
@@ -29,7 +29,7 @@ describe("evidence checkpoint prose", () => {
       sourceOperations: ["stellarDocs.search_docs"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "cross-family",
           reasons: ["weak", "adjacent", "ambiguous"]
         }

@@ -60,6 +60,9 @@ export default defineConfig({
   test: {
     // Scoped to the smoke dir — vitest's root is the process cwd (repo
     // root), so a bare glob would sweep in the plain-Node unit suite.
-    include: ["test/smoke/**/*.test.ts"]
+    include: ["test/smoke/**/*.test.ts"],
+    // Work around cloudflare/workers-sdk#16349: Vitest 5's fsModuleCache inlines the entire
+    // warm-module graph into a single WebSocket message, exceeding workerd's 32 MiB cap on CI.
+    fsModuleCache: false
   }
 });

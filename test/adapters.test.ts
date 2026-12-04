@@ -10,7 +10,7 @@ import { loadManifest, type Catalog, type CatalogEntry } from "../src/catalog/se
 import { callLumenloop } from "../src/adapters/lumenloop.ts";
 import { callScout } from "../src/adapters/scout.ts";
 import { callStellarDocs, cleanContent, queryTerms } from "../src/adapters/stellar-docs.ts";
-import { OPERATION_BUDGET_MS, type FetchLike } from "../src/adapters/types.ts";
+import { lumenloopObservation, OPERATION_BUDGET_MS, type FetchLike } from "../src/adapters/types.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -45,21 +45,24 @@ const env = { LUMENLOOP_API_KEY: "test-key-not-real-1234" };
 const docsEnv = { MINTLIFY_ASSISTANT_API_KEY: "test-key-not-real-5678" };
 
 describe("lumenloop adapter", () => {
-  it("maps success envelope (format json) to ok/data", async () => {
+  it("preserves flat NG rows and keeps upstream labels host-side", async () => {
     const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
     const r = await callLumenloop(
-      entry("lumenloop.search_directory"),
+      entry("lumenloop.documents_search"),
       { query: "soroban defi", limit: 3 },
       env,
       fetchImpl
     );
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect((r.data as { count: number }).count).toBe(2);
+    expect(r.data).toEqual(JSON.parse(fixture("lumenloop-success.json")).data);
+    expect(r[lumenloopObservation]).toEqual({
+      untrustedData: true, wordsOnlyFallback: false
+    });
     // the envelope is exactly { ok, data } — upstream meta is not forwarded
     expect(Object.keys(r).sort()).toEqual(["data", "ok"]);
     // transport truth: POST to the entry's path with bearer auth
-    expect(calls[0]?.url).toBe("https://api.lumenloop.com/v1/tools/search_directory");
+    expect(calls[0]?.url).toBe("https://api.lumenloop.dev/v1/tools/documents_search");
     expect(calls[0]?.init?.method).toBe("POST");
     expect((calls[0]?.init?.headers as Record<string, string>).Authorization).toBe(
       "Bearer test-key-not-real-1234"
@@ -67,66 +70,66 @@ describe("lumenloop adapter", () => {
     expect(calls[0]?.init?.body).toBe(JSON.stringify({ query: "soroban defi", limit: 3 }));
   });
 
-  it("normalizes semantic collections into the documented ranked item contract", async () => {
-    const body = JSON.stringify({
-      success: true,
-      data: {
-        articles: [{ id: "article", similarity: 0.2 }],
-        events: [{ id: "event", similarity: 0.8 }],
-        av: [],
-        query: "Stellar smart contracts"
-      },
-      meta: { format: "json", tool: "search_content_semantic" }
-    });
-    const { fetchImpl } = stubFetch(body, 200);
-    const r = await callLumenloop(
-      entry("lumenloop.search_content_semantic"),
-      { query: "Stellar smart contracts", limit: 5 },
-      env,
-      fetchImpl
-    );
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.data).toEqual({
-      items: [
-        { id: "event", similarity: 0.8, collection: "events" },
-        { id: "article", similarity: 0.2, collection: "articles" }
-      ],
-      counts: { articles: 1, events: 1, av: 0 },
-      meta: { query: "Stellar smart contracts" }
-    });
+  it.each([
+    null, ".items", [".items[].name", 3]
+  ].map((paths) => ({ paths })))("flags untrustedData when meta.untrusted is non-empty or malformed", async ({ paths }) => {
+    const data = { document: null };
+    const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
+    const r = await callLumenloop(entry("lumenloop.documents_search"), {}, env, fetchImpl);
+    expect(r.ok && r.data).toEqual(data);
+    expect(r.ok && r[lumenloopObservation]).toEqual({ untrustedData: true, wordsOnlyFallback: false });
   });
 
-  it("maps format:text under success:true to soft-empty (guidance, not evidence)", async () => {
-    const { fetchImpl } = stubFetch(fixture("lumenloop-soft-empty.json"), 200);
-    const r = await callLumenloop(
-      entry("lumenloop.find_content_about_project"),
-      { slug: "definitely-not-a-real-slug-xyz" },
-      env,
-      fetchImpl
-    );
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.error.kind).toBe("soft-empty");
-    expect(r.error.message).toContain("search_directory");
-    expect(r.error.hint).toContain("search_content_semantic");
-    expect(r.error.hint).toContain("exact identity");
+  it("omits untrustedData when meta.untrusted is absent or empty", async () => {
+    for (const paths of [undefined, []]) {
+      const data = { items: [] };
+      const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data, meta: { untrusted: paths } }), 200);
+      const r = await callLumenloop(entry("lumenloop.documents_search"), {}, env, fetchImpl);
+      expect(r.ok && r[lumenloopObservation]).toEqual({ wordsOnlyFallback: false });
+    }
   });
 
-  it("maps 400 invalid_arguments to a typed error with code + hint + details", async () => {
+  it("returns only public project search rows", async () => {
+    const data = { items: [{ slug: "example", mine: { vote: 1 } }], candidates: [{ id: "proposal" }] };
+    const { fetchImpl } = stubFetch(JSON.stringify({ success: true, data }), 200);
+    const result = await callLumenloop(entry("lumenloop.projects_search"), {}, env, fetchImpl);
+    expect(result.ok && result.data).toEqual({ items: [{ slug: "example" }] });
+  });
+
+  it("returns only bounded machine fields for an upstream error", async () => {
     const { fetchImpl } = stubFetch(fixture("lumenloop-error.json"), 400);
-    const r = await callLumenloop(entry("lumenloop.search_directory"), {}, env, fetchImpl);
+    const r = await callLumenloop(entry("lumenloop.documents_search"), {}, env, fetchImpl);
+    expect(r).toEqual({ ok: false, error: {
+      service: "lumenloop", kind: "error", status: 400, message: "lumenloop tool call failed (HTTP 400)",
+      code: "invalid_arguments", reason: "invalid_value", retry: "after_fix", field: "limit"
+    } });
+  });
+
+  it("accepts a numeric retry delay and rejects malformed machine fields", async () => {
+    const bad = { success: false, code: "x".repeat(65), reason: "arbitrary text", field: ["x"], retry: "poll" };
+    for (const retryAfter of [12, -1, "1", 0.5]) {
+      const { fetchImpl } = stubFetch(JSON.stringify({ ...bad, retryAfter }), 200);
+      const r = await callLumenloop(entry("lumenloop.documents_search"), {}, env, fetchImpl);
+      expect(r).toEqual({ ok: false, error: {
+        service: "lumenloop", kind: "error", status: 200, message: "lumenloop tool call failed (HTTP 200)",
+        ...(retryAfter === 12 ? { retryAfter } : {})
+      } });
+    }
+  });
+
+  it.each([
+    [429, undefined, "0", 0], [429, undefined, "45", 45], [429, 3, "45", 3],
+    [429, undefined, "-2", undefined], [429, undefined, "2.5", undefined],
+    [429, undefined, "9007199254740992", undefined], [503, undefined, "45", undefined]
+  ] as const)("reads a Retry-After header on a rate-limit error (%i, %s, %s)", async (status, retryAfter, header, expected) => {
+    const fetchImpl = async () => Response.json({ success: false, retryAfter }, { status, headers: { "Retry-After": header } });
+    const r = await callLumenloop(entry("lumenloop.documents_search"), {}, env, fetchImpl);
     expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.error.kind).toBe("error");
-    expect(r.error.status).toBe(400);
-    expect(r.error.code).toBe("invalid_arguments");
-    expect(r.error.hint).toContain("argument schema");
-    expect(Array.isArray(r.error.details)).toBe(true);
+    if (!r.ok) expect(r.error.retryAfter).toBe(expected);
   });
 
   it("fails as data (not throw) when the key is missing", async () => {
-    const r = await callLumenloop(entry("lumenloop.search_directory"), { query: "x" }, {});
+    const r = await callLumenloop(entry("lumenloop.documents_search"), { query: "x" }, {});
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.message).toContain("LUMENLOOP_API_KEY");
@@ -136,32 +139,33 @@ describe("lumenloop adapter", () => {
     for (const candidate of [
       "https://api.lumenloop.dev",
       "https://api.lumenloop.dev/",
+      "https://api.lumenloop.com",
       " https://api.lumenloop.com/ "
     ]) {
       const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
       const r = await callLumenloop(
-        entry("lumenloop.search_directory"),
+        entry("lumenloop.documents_search"),
         { query: "soroban" },
         { ...env, LUMENLOOP_API_BASE: candidate },
         fetchImpl
       );
       expect(r.ok).toBe(true);
       const expectedOrigin = candidate.trim().replace(/\/$/, "");
-      expect(calls[0]?.url).toBe(`${expectedOrigin}/v1/tools/search_directory`);
+      expect(calls[0]?.url).toBe(`${expectedOrigin}/v1/tools/documents_search`);
       expect(calls[0]?.init?.redirect).toBe("manual");
     }
   });
 
-  it("ignores a staging transport.base when LUMENLOOP_API_BASE is unset", async () => {
+  it("ignores transport.base when LUMENLOOP_API_BASE is unset", async () => {
     const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
-    const baseEntry = entry("lumenloop.search_directory");
-    const stagingEntry: CatalogEntry = {
+    const baseEntry = entry("lumenloop.documents_search");
+    const canonicalEntry: CatalogEntry = {
       ...baseEntry,
-      transport: { ...baseEntry.transport!, base: "https://api.lumenloop.dev" }
+      transport: { ...baseEntry.transport!, base: "https://api.lumenloop.com" }
     };
-    const r = await callLumenloop(stagingEntry, { query: "soroban" }, env, fetchImpl);
+    const r = await callLumenloop(canonicalEntry, { query: "soroban" }, env, fetchImpl);
     expect(r.ok).toBe(true);
-    expect(calls[0]?.url).toBe("https://api.lumenloop.com/v1/tools/search_directory");
+    expect(calls[0]?.url).toBe("https://api.lumenloop.dev/v1/tools/documents_search");
   });
 
   it("fails closed without sending credentials when LUMENLOOP_API_BASE is unapproved", async () => {
@@ -177,7 +181,7 @@ describe("lumenloop adapter", () => {
     ]) {
       const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
       const r = await callLumenloop(
-        entry("lumenloop.search_directory"),
+        entry("lumenloop.documents_search"),
         { query: "soroban" },
         { ...env, LUMENLOOP_API_BASE: badBase },
         fetchImpl
@@ -191,7 +195,7 @@ describe("lumenloop adapter", () => {
   });
 
   it("fails closed without fetching when transport.path is malformed or escapes origin", async () => {
-    const baseEntry = entry("lumenloop.search_directory");
+    const baseEntry = entry("lumenloop.documents_search");
     for (const badPath of [
       "@evil.example/v1/tools/x",
       "//evil.example/v1/tools/x",
@@ -222,7 +226,7 @@ describe("lumenloop adapter", () => {
         return new Response("", { status, headers: { location: "https://evil.example/trap" } });
       };
       const r = await callLumenloop(
-        entry("lumenloop.search_directory"),
+        entry("lumenloop.documents_search"),
         { query: "soroban" },
         env,
         fetchImpl
@@ -1522,7 +1526,7 @@ describe("lumenloop and scout operation timeout", () => {
   it("times out a lumenloop request that never answers", async () => {
     const spy = shortenTimeout();
     try {
-      const r = await callLumenloop(entry("lumenloop.search_directory"), { query: "x" }, env, hangUntilAbort);
+      const r = await callLumenloop(entry("lumenloop.documents_search"), { query: "x" }, env, hangUntilAbort);
       expectTimeout(r, "lumenloop");
       expect(spy.mock.calls).toEqual([[OPERATION_BUDGET_MS]]);
     } finally {
@@ -1533,7 +1537,7 @@ describe("lumenloop and scout operation timeout", () => {
   it("reports a stalled lumenloop body as a timeout, not as non-JSON HTTP 200", async () => {
     const spy = shortenTimeout();
     try {
-      const r = await callLumenloop(entry("lumenloop.search_directory"), { query: "x" }, env, stalledBody);
+      const r = await callLumenloop(entry("lumenloop.documents_search"), { query: "x" }, env, stalledBody);
       expectTimeout(r, "lumenloop");
     } finally {
       spy.mockRestore();
@@ -1555,7 +1559,7 @@ describe("lumenloop and scout operation timeout", () => {
     const boom: FetchLike = async () => {
       throw new TypeError("network unavailable");
     };
-    const lumen = await callLumenloop(entry("lumenloop.search_directory"), { query: "x" }, env, boom);
+    const lumen = await callLumenloop(entry("lumenloop.documents_search"), { query: "x" }, env, boom);
     expect(lumen).toMatchObject({ ok: false, error: { kind: "error", message: "network unavailable" } });
     const scout = await callScout(entry("scout.searchResearch"), { q: "x" }, {}, boom);
     expect(scout).toMatchObject({ ok: false, error: { kind: "error", message: "network unavailable" } });

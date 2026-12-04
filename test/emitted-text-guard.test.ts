@@ -9,9 +9,38 @@ import {
   EXCLUDED_SCOUT_PATHS,
   NON_EXPOSED_SCOUT_OP_NAMES,
   RETIRED_ONBOARDING_SKILLS,
-  RETIRED_PARTNER_ONBOARDING_SKILLS
+  RETIRED_PARTNER_ONBOARDING_SKILLS,
+  lumenloopOpExcluded
 } from "../scripts/exposure.mjs";
 import { RETIRED_SKILL_REF_RE } from "../src/skills/scrub.ts";
+
+describe("Lumenloop exposure", () => {
+  it("requires every admission condition and defaults unknown reads to excluded", () => {
+    const publicRead = {
+      name: "projects_search",
+      listed_in_public_catalog: true,
+      annotations: { readOnlyHint: true },
+      spend: "allowance"
+    };
+    expect(lumenloopOpExcluded({ ...publicRead, async_flow: null })).toBe(false);
+    expect(lumenloopOpExcluded({ ...publicRead, name: "projects_get", spend: "none", async_flow: null })).toBe(false);
+    for (const changes of [
+      { name: "new_public_read" },
+      { name: "projects_readings_list" },
+      { partner_stub: true },
+      { listed_in_public_catalog: undefined },
+      { listed_in_public_catalog: false },
+      { annotations: undefined },
+      { annotations: { readOnlyHint: false } },
+      { async_flow: {} },
+      { spend: "budget" },
+      { spend: undefined },
+      { spend: "unknown" },
+    ]) {
+      expect(lumenloopOpExcluded({ ...publicRead, ...changes })).toBe(true);
+    }
+  });
+});
 
 describe("assertNoNonExposedRefsInText", () => {
   it("passes clean text with no non-exposed references", () => {
@@ -33,23 +62,29 @@ describe("assertNoNonExposedRefsInText", () => {
     ).not.toThrow();
   });
 
-  it("throws on a bare excluded lumenloop op name", () => {
-    expect(EXCLUDED_LUMENLOOP_OPS.has("request_research")).toBe(true);
-    expect(() =>
-      assertNoNonExposedRefsInText(
-        "the gateway can commission a request_research job for you",
-        "demo page copy"
-      )
-    ).toThrow(/request_research/);
-  });
-
-  it("throws on the service-qualified form of an excluded lumenloop op", () => {
-    expect(() =>
-      assertNoNonExposedRefsInText(
-        "call lumenloop.request_research to start a deep-research job",
-        "demo tool description"
-      )
-    ).toThrow(/lumenloop\.request_research/);
+  it("rejects each excluded Lumenloop name bare, qualified, and in invocation paths", () => {
+    for (const sentinel of [
+      "request_research",
+      "documents_vote",
+      "projects_report",
+      "assistant_ask",
+      "research_request",
+      "research_ask",
+      "research_writeups_create",
+      "research_packs_create",
+      "research_datasets_create"
+    ]) {
+      expect(EXCLUDED_LUMENLOOP_OPS.has(sentinel), sentinel).toBe(true);
+    }
+    for (const name of EXCLUDED_LUMENLOOP_OPS) {
+      expect(name).toMatch(/^[a-z]+(?:_[a-z]+)+$/);
+      for (const reference of [name, `lumenloop.${name}`, `/v1/tools/${name}`, `/api/v1/tools/${name}`]) {
+        expect(() => assertNoNonExposedRefsInText(`See ${reference}.`, "NG prose")).toThrow(reference);
+      }
+    }
+    expect(() => assertNoNonExposedRefsInText(
+      "Ask an assistant to search for projects. Report team updates with projects_report_count.", "NG prose"
+    )).not.toThrow();
   });
 
   it("rejects every excluded Scout name, bare and service-qualified", () => {

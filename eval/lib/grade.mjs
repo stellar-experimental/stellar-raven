@@ -33,9 +33,67 @@ export function splitCard(token) {
   return { service: null, op: t };
 }
 
-/** Exact card-id match after applying the repository's card-prefix mapping. */
+/**
+ * Closed, reviewed V1 -> NG card alias table for retired Lumenloop operations (ADR-0013). Corpus
+ * labels under the read-only `eval/corpus/` keep their V1 names; grading resolves them here so
+ * each label binds to the NG operation that replaced it. Keys and values are canonical tokens.
+ * A V1 card absent from this table stays unbound and fails `findUnboundRoutingCards`, so a
+ * dropped operation (`list_research`, `get_related_projects`) can never bind by accident.
+ * An aliased card binds and earns card@5 only by exact match to its target, never by the tolerant
+ * substring rules in `cardMatches`. Targets that are exposed but `searchable: false` are pinned
+ * separately in `RETIRED_UNRANKABLE_CARDS`.
+ */
+export const RETIRED_CARD_ALIASES = Object.freeze({
+  lumenloop_search_directory: "lumenloop_projects_search",
+  lumenloop_find_similar_projects_semantic: "lumenloop_projects_search",
+  lumenloop_get_project: "lumenloop_projects_get",
+  lumenloop_search_content_semantic: "lumenloop_documents_search",
+  lumenloop_find_content_about_project: "lumenloop_documents_search",
+  lumenloop_find_content_by_entity: "lumenloop_documents_search",
+  lumenloop_find_av_passages: "lumenloop_documents_search",
+  lumenloop_list_documents: "lumenloop_documents_search",
+  lumenloop_search_documents: "lumenloop_documents_search",
+  lumenloop_get_document: "lumenloop_documents_get",
+  lumenloop_get_scf_submissions: "lumenloop_funding_search",
+  lumenloop_find_similar_scf_submissions: "lumenloop_funding_search",
+  lumenloop_get_categories: "lumenloop_terms_list",
+  lumenloop_get_regions: "lumenloop_terms_list",
+  lumenloop_get_tags_vocabulary: "lumenloop_terms_list",
+  lumenloop_get_project_tags_vocabulary: "lumenloop_terms_list",
+});
+
+/**
+ * The reviewed retired cards whose target is exposed but `searchable: false` (`documents_get`,
+ * `terms_list`). Pinned here, not read from manifest visibility: such a card binds only to a hidden
+ * target and stays out of card@5, and any other aliased card binds only to a searchable target. A
+ * target whose visibility flips therefore leaves its card unbound and fails the routing gate,
+ * instead of silently moving the card@5 denominator.
+ */
+export const RETIRED_UNRANKABLE_CARDS = Object.freeze([
+  "lumenloop_get_document",
+  "lumenloop_get_categories",
+  "lumenloop_get_regions",
+  "lumenloop_get_tags_vocabulary",
+  "lumenloop_get_project_tags_vocabulary",
+]);
+
+function isRetiredAliasCard(card) {
+  return Object.hasOwn(RETIRED_CARD_ALIASES, canonToken(card));
+}
+
+function isRetiredUnrankableCard(card) {
+  return RETIRED_UNRANKABLE_CARDS.includes(canonToken(card));
+}
+
+/** Resolve a card label through `RETIRED_CARD_ALIASES`; returns a canonical token. */
+export function resolveCardAlias(card) {
+  const t = canonToken(card);
+  return Object.hasOwn(RETIRED_CARD_ALIASES, t) ? RETIRED_CARD_ALIASES[t] : t;
+}
+
+/** Exact card-id match after applying the retired-card aliases and the card-prefix mapping. */
 export function cardMatchesExact(expectedCard, hit) {
-  const expected = splitCard(expectedCard);
+  const expected = splitCard(resolveCardAlias(expectedCard));
   if (!expected.service || canonToken(expected.service) !== canonToken(hit.service)) return false;
   if (hit.service === "skills") {
     return expected.op === canonToken(hit.id.split("#", 1)[0].split(".").at(-1));
@@ -50,8 +108,9 @@ export function cardMatchesExact(expectedCard, hit) {
 
 /**
  * Tolerant card match between an expected card label (raven-next naming, e.g.
- * "lumenloop_search_directory") and a catalog hit (id "lumenloop.search_directory",
- * service "lumenloop"). Rules, documented:
+ * "scout_projects") and a catalog hit (id "scout.searchProjects", service "scout"). A retired
+ * `RETIRED_CARD_ALIASES` label matches only its exact target (`cardMatchesExact`). Rules for every
+ * other label, documented:
  *   1. Full canonical equality (separators unified, case-insensitive).
  *   2. Same service (expected card's prefix vs. hit.service) AND op names equal.
  *   3. Same service AND one op name contains the other, when the shorter op is
@@ -61,12 +120,13 @@ export function cardMatchesExact(expectedCard, hit) {
  *      `get<noun>` operation by name (e.g. `scout_hackathon_detail` ->
  *      `scout.getHackathon`, `scout_skill_detail` -> `scout.getSkill`).
  */
-export function cardMatches(expectedCard, hit) {
-  if (cardMatchesExact(expectedCard, hit)) return true;
-  const exp = canonToken(expectedCard);
+export function cardMatches(card, hit) {
+  if (isRetiredAliasCard(card)) return cardMatchesExact(card, hit);
+  if (cardMatchesExact(card, hit)) return true;
+  const exp = canonToken(card);
   const hitCanon = canonToken(hit.id);
   if (exp === hitCanon) return true;
-  const e = splitCard(expectedCard);
+  const e = splitCard(card);
   const eService = e.service ? canonToken(e.service) : null;
   if (!eService) return false;
   const hitService = canonToken(hit.service);
@@ -104,26 +164,51 @@ function searchableEntriesOf(entries) {
   return entries.filter((e) => e.searchable !== false && e.kind !== "skill-section");
 }
 
-function classifyCardBindingInSearchable(card, searchable) {
+/** Exposed operations that search never returns (`searchable: false`, ADR-0013). */
+function unsearchableOperationsOf(entries) {
+  return entries.filter((e) => e.searchable === false && e.kind === "operation");
+}
+
+function classifyCardBindingIn(card, searchable, unsearchable) {
   if (isExternalServiceCard(card)) return "external";
-  const { service } = splitCard(card);
+  const { service } = splitCard(resolveCardAlias(card));
   if (!service) return null;
   if (isServiceLevelCard(card)) {
     const svcCanon = canonToken(service);
     return searchable.some((e) => canonToken(e.service) === svcCanon) ? "service" : null;
   }
+  // A pinned unrankable card binds only to its hidden target; any other card only to a searchable
+  // operation. A card naming a hidden operation directly is not reviewed and stays unbound.
+  if (isRetiredUnrankableCard(card)) {
+    return unsearchable.some((e) => cardMatchesExact(card, e)) ? "unsearchable" : null;
+  }
   return searchable.some((e) => cardMatches(card, e)) ? "operation" : null;
 }
 
 /**
- * Classify how a routing card binds to searchable catalog entries:
- *   - "external"  — documented general-web prefix outside this catalog (`perplexity_*`, `parallel_*`)
- *   - "service"   — `<service>_mcp` card whose service exists among searchable entries
- *   - "operation" — matches at least one searchable non-section entry via `cardMatches`
- *   - null        — unbound (unknown prefix, missing service, or zero matching operations)
+ * Classify how a routing card binds to catalog entries:
+ *   - "external"     — documented general-web prefix outside this catalog (`perplexity_*`, `parallel_*`)
+ *   - "service"      — `<service>_mcp` card whose service exists among searchable entries
+ *   - "operation"    — matches at least one searchable non-section entry via `cardMatches`
+ *   - "unsearchable" — a `RETIRED_UNRANKABLE_CARDS` card whose target is an exposed
+ *                      `searchable: false` operation; it binds the case to the catalog but
+ *                      search can never rank it
+ *   - null           — unbound (unknown prefix, missing service, zero matching operations, or a
+ *                      retired card whose target's visibility no longer matches its pin)
  */
 export function classifyCardBinding(card, entries) {
-  return classifyCardBindingInSearchable(card, searchableEntriesOf(entries));
+  return classifyCardBindingIn(card, searchableEntriesOf(entries), unsearchableOperationsOf(entries));
+}
+
+/**
+ * The expected cards that a top-k search rank can grade: drops the pinned `RETIRED_UNRANKABLE_CARDS`.
+ * Such a card can never appear in a search page, so it is outside the card@5 metric for the same
+ * reason a service-level card is. The case still counts in top-k. The filter ignores manifest
+ * visibility, so a rankable target that turns hidden stays in card@5 and fails binding instead.
+ */
+export function rankableCards(cards) {
+  if (!Array.isArray(cards)) return cards;
+  return cards.filter((card) => !isRetiredUnrankableCard(card));
 }
 
 /**
@@ -133,6 +218,7 @@ export function classifyCardBinding(card, entries) {
  */
 export function findUnboundRoutingCards(cases, entries, { lane = "routing" } = {}) {
   const searchable = searchableEntriesOf(entries);
+  const unsearchable = unsearchableOperationsOf(entries);
   const failures = [];
   cases.forEach((c, caseIndex) => {
     if (!Array.isArray(c.expected_cards) || c.expected_cards.length === 0) {
@@ -141,10 +227,10 @@ export function findUnboundRoutingCards(cases, entries, { lane = "routing" } = {
     }
     let hasCatalogBinding = false;
     c.expected_cards.forEach((card, cardIndex) => {
-      const binding = classifyCardBindingInSearchable(card, searchable);
+      const binding = classifyCardBindingIn(card, searchable, unsearchable);
       if (binding === null) {
         failures.push({ lane, caseIndex, cardIndex, reason: "unbound" });
-      } else if (binding === "service" || binding === "operation") {
+      } else if (binding === "service" || binding === "operation" || binding === "unsearchable") {
         hasCatalogBinding = true;
       }
     });

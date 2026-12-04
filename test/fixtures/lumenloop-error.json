@@ -1,1 +1,11 @@
-{"success":false,"data":null,"error":"Arguments failed validation for search_directory — query: Required","code":"invalid_arguments","details":[{"path":"query","message":"Required"}],"hint":"GET /api/v1/tools/search_directory for the argument schema."}
+{
+  "success": false,
+  "error": "Free-form upstream error.",
+  "code": "invalid_arguments",
+  "reason": "invalid_value",
+  "retry": "after_fix",
+  "field": "limit",
+  "didYouMean": ["upstream suggestion"],
+  "hint": "Free-form upstream hint.",
+  "data": { "detail": "Free-form upstream detail." }
+}

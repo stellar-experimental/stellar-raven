@@ -4,11 +4,13 @@
  * This file holds the one definition of "carries", so the catalog build, the manifest check, and
  * the execute-time walk cannot disagree.
  */
+import { outputSchemaProperties } from "./output-compaction.ts";
 
 type SchemaLike = {
-  properties?: Record<string, { type?: unknown; items?: { properties?: Record<string, unknown> } }>;
   required?: unknown;
 };
+
+type ArrayPropertyLike = { type?: unknown; items?: { properties?: Record<string, unknown> } };
 
 type DetailEntryShape = {
   inputSchema?: unknown;
@@ -27,9 +29,9 @@ export function detailJoinKeys(source: DetailEntryShape, target: DetailEntryShap
   if (!Array.isArray(required) || required.length === 0 || !required.every((key) => typeof key === "string")) {
     return null;
   }
-  const output = source.outputSchema as SchemaLike | undefined;
-  for (const property of Object.values(output?.properties ?? {})) {
-    if (property.type !== "array" || !property.items?.properties) continue;
+  // A root union ("rows, or an empty answer") carries its row arrays inside its branches.
+  for (const property of Object.values(outputSchemaProperties(source.outputSchema)) as ArrayPropertyLike[]) {
+    if (property?.type !== "array" || !property.items?.properties) continue;
     const itemKeys = property.items.properties;
     if ((required as string[]).every((key) => key in itemKeys)) return [...(required as string[])];
   }

@@ -80,8 +80,8 @@ describe("matchPlanRule — ordered rules, first match wins", () => {
 describe("extractExecuteOps — regex over stored execute inputs", () => {
   const code = [
     "const rfps = await scout.getRfps({ status: 'open' });",
-    "const subs = await lumenloop.find_similar_scf_submissions({ query: 'anchor' });",
-    "const detail = await lumenloop.get_scf_submissions({ project_slug: subs[0].slug });",
+    "const subs = await lumenloop.projects_search({ query: 'anchor' });",
+    "const detail = await lumenloop.projects_get({ slug: subs[0].slug });",
     "const hits = await codemode.search('scf audit skill');",
     "const skill = await codemode.skill.read('scf-submission-radar');",
     "const docs = await stellarDocs.search_docs({ query: 'SEP-8' });",
@@ -94,8 +94,8 @@ describe("extractExecuteOps — regex over stored execute inputs", () => {
     expect(truncated).toBe(false);
     expect(ops).toEqual([
       { service: "scout", op: "getRfps" },
-      { service: "lumenloop", op: "find_similar_scf_submissions" },
-      { service: "lumenloop", op: "get_scf_submissions" },
+      { service: "lumenloop", op: "projects_search" },
+      { service: "lumenloop", op: "projects_get" },
       { service: "meta-discovery", op: "search" },
       { service: "skills", op: "skill.read" },
       { service: "stellarDocs", op: "search_docs" }
@@ -141,13 +141,15 @@ describe("detectProgression — broad must PRECEDE detail, per service", () => {
   it("progression is per-service — broad in one service doesn't cover another's detail", () => {
     const cross = detectProgression(
       [
-        { service: "lumenloop", op: "search_directory" },
+        { service: "lumenloop", op: "projects_search" },
         { service: "scout", op: "getPartner" }
       ],
       opClasses
     );
     expect(cross.progressionUsed).toBe(false);
     expect(cross.perService.scout.broadBeforeDetail).toBe(false);
+    expect(cross.perService.lumenloop.broadCalls).toBe(1);
+    expect(cross.perService.scout.detailCalls).toBe(1);
   });
 
   it("skills detail accepts an earlier discovery search as its broad half; meta ops never count", () => {
@@ -186,7 +188,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
       },
       {
         tool: "mcp__raven__execute",
-        input: JSON.stringify({ code: "return lumenloop.find_similar_scf_submissions({ query: 'audit' });" })
+        input: JSON.stringify({ code: "return lumenloop.documents_search({ query: 'audit' });" })
       }
     ]
   };
@@ -215,7 +217,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
         transcript: [
           {
             tool: "mcp__raven__execute",
-            input: JSON.stringify({ code: "return lumenloop.search_directory({ query: 'SCP' });" })
+            input: JSON.stringify({ code: "return lumenloop.projects_search({ query: 'SCP' });" })
           }
         ]
       },
@@ -241,7 +243,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
         transcript: [
           { tool: "mcp__raven__scout_getRfps", input: "{}" },
           { tool: "mcp__raven__scout_getHackathon", input: '{"slug":"demo"}' },
-          { tool: "mcp__raven__lumenloop_find_similar_scf_submissions", input: '{"query":"audit"}' }
+          { tool: "mcp__raven__lumenloop_documents_search", input: '{"query":"audit"}' }
         ]
       },
       rulesDoc,
@@ -252,6 +254,82 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
     expect(g.executeCalls).toBe(0);
     expect(g.searchQueries).toBe(0);
     expect(g.progression.scout.broadBeforeDetail).toBe(true);
+  });
+});
+
+describe("funding_search — a record-addressed call is the detail read", () => {
+  const scfRow = (transcript) => ({
+    id: "q-scf-record",
+    question: "What did the Blend SCF application propose?",
+    tags: { category: "scf-grants-builders", service: "lumenloop" },
+    verdict: { score: "correct" },
+    transcript
+  });
+  const execute = (code) => ({ tool: "mcp__raven__execute", input: JSON.stringify({ code }) });
+  const plain = (args) => ({ tool: "mcp__raven__lumenloop_funding_search", input: JSON.stringify(args) });
+
+  it("grades list → record as broad-to-detail progression in both transcript formats", () => {
+    const viaExecute = gradeRow(
+      scfRow([
+        execute('const list = await lumenloop.funding_search({ query: "blend" });\nconst full = await lumenloop.funding_search({ record: "scf-123" });\nreturn full;')
+      ]),
+      rulesDoc,
+      opClasses
+    );
+    expect(viaExecute.ops).toEqual([
+      { service: "lumenloop", op: "funding_search", addressed: false },
+      { service: "lumenloop", op: "funding_search", addressed: true }
+    ]);
+    expect(viaExecute.progression.lumenloop).toEqual({ broadCalls: 1, detailCalls: 1, broadBeforeDetail: true });
+    expect(viaExecute.progressionUsed).toBe(true);
+
+    const viaPlain = gradeRow(scfRow([plain({ query: "blend" }), plain({ record: "scf-123" })]), rulesDoc, opClasses);
+    expect(viaPlain.progressionUsed).toBe(true);
+
+    // A record taken from the listed row is the usual detail call.
+    const fromRow = gradeRow(
+      scfRow([execute('const l = await lumenloop.funding_search({ query: "blend" });\nreturn lumenloop.funding_search({ record: l.data.items[0].id });')]),
+      rulesDoc,
+      opClasses
+    );
+    expect(fromRow.progressionUsed).toBe(true);
+  });
+
+  it("keeps list → list broad, with no false progression", () => {
+    const viaExecute = gradeRow(
+      scfRow([execute('await lumenloop.funding_search({ query: "blend" });\nreturn lumenloop.funding_search({ query: "soroswap" });')]),
+      rulesDoc,
+      opClasses
+    );
+    expect(viaExecute.progression.lumenloop).toEqual({ broadCalls: 2, detailCalls: 0, broadBeforeDetail: false });
+    expect(viaExecute.progressionUsed).toBe(false);
+    const viaPlain = gradeRow(scfRow([plain({ query: "blend" }), plain({ query: "soroswap", record: "" })]), rulesDoc, opClasses);
+    expect(viaPlain.progressionUsed).toBe(false);
+  });
+
+  it("marks unreadable arguments indeterminate, never on a progression", () => {
+    const dynamic = extractExecuteOps(
+      JSON.stringify({ code: 'await lumenloop.funding_search({ query: "blend" }); const args = pick(); return lumenloop.funding_search(args);' })
+    );
+    expect(dynamic.ops.map((op) => op.addressed)).toEqual([false, null]);
+    expect(detectProgression(dynamic.ops, opClasses).perService.lumenloop).toEqual({
+      broadCalls: 1,
+      detailCalls: 0,
+      broadBeforeDetail: false
+    });
+    // A spread may or may not carry the record.
+    expect(extractExecuteOps(JSON.stringify({ code: "lumenloop.funding_search({ ...filters })" })).ops[0].addressed).toBeNull();
+    // A legacy slice cut mid-JSON keeps the escaped code text, so its arguments are unread.
+    const cut = JSON.stringify({ code: 'lumenloop.funding_search({ record: "scf-123" }); return 1;' }).slice(0, 60);
+    expect(extractExecuteOps(cut).ops[0]).toEqual({ service: "lumenloop", op: "funding_search", addressed: null });
+    // An unparseable plain-operation input.
+    const plainCut = gradeRow(
+      scfRow([plain({ query: "blend" }), { tool: "mcp__raven__lumenloop_funding_search", input: '{"record":"scf-1' }]),
+      rulesDoc,
+      opClasses
+    );
+    expect(plainCut.ops[1].addressed).toBeNull();
+    expect(plainCut.progressionUsed).toBe(false);
   });
 });
 

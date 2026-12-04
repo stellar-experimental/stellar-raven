@@ -2,14 +2,11 @@
   "id": "q-eco-lobstr-wallet",
   "question": "Who builds LOBSTR and what is its scale and chain support?",
   "surface": [
-    "lumenloop.find_content_by_entity",
-    "lumenloop.find_similar_scf_submissions",
-    "lumenloop.get_document",
-    "lumenloop.get_project",
-    "lumenloop.get_scf_submissions",
-    "lumenloop.list_documents",
-    "lumenloop.search_directory",
-    "lumenloop.search_documents"
+    "lumenloop.documents_search",
+    "lumenloop.funding_search",
+    "lumenloop.documents_get",
+    "lumenloop.projects_get",
+    "lumenloop.projects_search"
   ],
   "golden": {
     "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL (as of 2026-09-17). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ users and a third-party 1.5M, not one verified current total.",

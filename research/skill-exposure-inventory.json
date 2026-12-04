@@ -173,6 +173,27 @@
       ]
     },
     {
+      "id": "lumenloop-search-then-contribute",
+      "aliases": [
+        "skills.lumenloop.lumenloop-search-then-contribute"
+      ],
+      "canonicalSource": "Lumenloop public GET /v1/skills/lumenloop-search-then-contribute",
+      "sourceFamily": "lumenloop-public-onboarding",
+      "currentState": "internal-guidance",
+      "rawBodyPublic": "yes",
+      "acceptedLesson": "Search existing records before proposing a contribution. No raw skill content is emitted.",
+      "rejectedLessons": "Upstream contribution and write workflows outside Raven's read-only Lumenloop surface.",
+      "targetSurface": "none",
+      "rationale": "The raw onboarding workflow teaches upstream writes beyond the admitted Raven operations.",
+      "evidenceRefs": [
+        "research/decisions/0013-lumenloop-ng-surface-and-grounding.md",
+        "scripts/exposure.mjs"
+      ],
+      "leakGuardIds": [
+        "lumenloop-search-then-contribute"
+      ]
+    },
+    {
       "id": "lumenloop-api-billing",
       "aliases": [
         "skills.lumenloop-api.lumenloop-api-billing",
@@ -289,6 +310,27 @@
       ],
       "leakGuardIds": [
         "lumenloop-api-query"
+      ]
+    },
+    {
+      "id": "lumenloop-api-quickstart",
+      "aliases": [
+        "skills.lumenloop-api.lumenloop-api-quickstart"
+      ],
+      "canonicalSource": "Lumenloop authenticated GET /v1/skills name-only stub",
+      "sourceFamily": "lumenloop-partner-private",
+      "currentState": "removed",
+      "rawBodyPublic": "name-only",
+      "acceptedLesson": "No emitted guidance drawn from the partner skill.",
+      "rejectedLessons": "Partner-only onboarding content remains outside the public inventory and emitted skill surfaces.",
+      "targetSurface": "none",
+      "rationale": "The inventory records the partner skill's name and access labels only. Raven does not emit the body.",
+      "evidenceRefs": [
+        "research/decisions/0013-lumenloop-ng-surface-and-grounding.md",
+        "scripts/exposure.mjs"
+      ],
+      "leakGuardIds": [
+        "lumenloop-api-quickstart"
       ]
     },
     {

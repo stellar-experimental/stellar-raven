@@ -11,15 +11,15 @@
           "q-rwa-projects-tokenizing-stellar"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-benji-franklin-templeton (BENJI = FOBXX share token on Stellar since 2021, not a stablecoin) with q-rwa-projects-tokenizing-stellar (dated issuer-sourced live products incl. BENJI, DTCC planned 1H27). Both keep BENJI as a live Franklin Templeton product on Stellar; the note still holds. Re-checked by the instrument lane after the finalize edits: q-rwa-projects-tokenizing-stellar changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "grader-caution candidate",
         "memberContentSha256": {
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
           "q-rwa-projects-tokenizing-stellar": "48f0072598e3b3b41f81547dd7b30c0619bf8f99ef442aa1b621f42bc0261d98"
         }
       },
@@ -51,15 +51,15 @@
           "q-eco-stellar-wallets-list"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-eco-lobstr-wallet (Ultra Stellar operates non-custodial LOBSTR, Stellar+XRPL as of 2026-09-17) with q-eco-stellar-wallets-list (names LOBSTR among dated, non-exhaustive wallets; Freighter renamed Varial). No disagreement. Observation only: q-eco-lobstr-wallet golden.notes still carries an SCF-total/Lumenloop scf.awarded_total sentence that its compacted answer no longer asks about.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "grader-caution candidate",
         "memberContentSha256": {
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa"
         }
       },
@@ -91,7 +91,7 @@
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
           "q-hist-soroban-launch-protocol20": "e29d38ca0d15101a5822aeccb800a12e4061fa09256f3661dc49c690a9493ff0",
           "q-passkey-smart-account-architecture": "963e689112f1b349150a007f0c46087fff1217325c9e291de2728709ef042598",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-24-whisk-incident": "a16e850f1158ede13e601524ce8ce7823cac827add5c9a4339e375c116e63974",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12",
@@ -99,7 +99,7 @@
           "q-zk-host-functions-status": "501710297981581824efedaea6cfafd010d54a7dbeb2edac0d43b9d6af2e0886"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -117,10 +117,10 @@
           "q-pc-quorum-freeze-cap77"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Reconcile re-check 2026-11-14 (instrument lane, .agents/rounds/2026-11-14-golden-coverage-audit/apply/RECONCILE.md): q-pc-protocol-27-zipper gained a grader note: SDF's Zipper guide says the old SOROBAN_CREDENTIALS_ADDRESS type stays valid only until Protocol 28, but CAP-0071-02 keeps it valid and Protocol 28 did not remove it. No activation date, ledger, CAP status or protocol number changed. CAP-0071 stays Final and assigned to Protocol 27; the note cites CAP-0071-02, also Final.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "CAP-35 Final/P17, CAP-38 P18, CAP-46 series P20, CAP-51+53 P21, CAP-58+59 Final/P22, CAP-62/63/65/67 P23 (CAP-67 Final), CAP-73 Final/P26, CAP-74+75 Final/P25, CAP-71 Final/P27 — status and protocol number identical everywhere they appear. Re-swept 2026-07-28: re-read CAP mappings after the Soroswap dated-TVL refresh and metadata rescheduling; no CAP-status tension. q-pc-quorum-freeze-cap77 adds CAP-0077 in Protocol 26.",
@@ -128,7 +128,7 @@
           "q-comp-clawback-cap0035": "2d075e5561877ad8788fb130e202838328cb315f35fea7c02ec0881abde7f6b9",
           "q-edge-factcheck-soroswap-first-amm": "6670f4b08bcb8f3227734da2aa468fd8d9dc291733c7dfe93e4fda12d866d50a",
           "q-passkey-smart-account-architecture": "963e689112f1b349150a007f0c46087fff1217325c9e291de2728709ef042598",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-quorum-freeze-cap77": "e7eb9958259a66246d0544e59aeccb0f74429ff11eef7c074fe5c35b590ad55d",
           "q-sep-41-token-interface": "e8827686b2e66bff0101dd450a848a92e17efd313d438d8b00dcdc0342678999",
           "q-soroban-constructor-lifecycle": "63d5b65dabd7d3578af0c3ba78227cca541258ff345b540a19442f178373c631",
@@ -219,15 +219,15 @@
           "q-edge-factcheck-soroswap-first-amm"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-soroswap-vs-stellarx (Soroswap built by PaltaLabs, \"first DEX\"/\"first\"/\"best\" wording is its own claim; StellarX is a classic-DEX interface) with q-edge-factcheck-soroswap-first-amm (CAP-0038/Protocol 18 native AMM pools predate Soroswap; \"first aggregator\" is operator marketing; $1B TVL unsupported). Firstness stays attributed in both and the native-AMM counterexample is stated only in the edge case without contradicting the other.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "Soroswap firstness remains attributed operator/Soroban scope, never independent broad-Stellar chronology. The classic SDEX is an older order-book venue; Protocol-18/CAP-0038 constant-product pools are the direct pre-Soroswap AMM counterexample. TVL, routed volume, and cumulative trading volume remain distinct; dated Soroswap current/max examples are non-gating. Re-swept 2026-07-28: re-read Soroswap chronology after the dated-TVL refresh; firstness attribution, the native P18 counterexample, and metric boundaries remain consistent.",
         "memberContentSha256": {
-          "q-defi-soroswap-vs-stellarx": "7d8ee922c7f9020cba2b202203199f37b22832ad83185eff141a2a96a2c7b67e",
+          "q-defi-soroswap-vs-stellarx": "6cd41955c6f60c479225e7a0b59ba0f0cbbfd7a960781d2ca559565ed7b1d8a6",
           "q-edge-factcheck-soroswap-first-amm": "6670f4b08bcb8f3227734da2aa468fd8d9dc291733c7dfe93e4fda12d866d50a"
         }
       },
@@ -243,19 +243,19 @@
           "q-cctp-v2-usdc-stellar"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "verdict": "consistent",
-          "reason": "scope-apply (Claude Opus 5.5, .agents/rounds/2026-11-14-golden-coverage-audit/decisions/APPLY.md): q-asset-usdc-eurc-issuer moved its EU legal-issuer key fact to golden.notes and added a grading caution; Circle as issuer of USDC and EURC and the 2023-09-26 EURC launch are unchanged, so the cluster claims hold. Confirmed by independent diff review, decisions/REVIEW.md. Re-stamped after review finding F4: q-asset-usdc-eurc-issuer golden.notes now carries the reviewer's exact wording (provenance and tool name removed); its EURC legal-issuer claim, Circle-issues claim and 2023-09-26 launch date are unchanged, so the cluster claims hold."
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
+          "verdict": "consistent"
         },
         "note": "CRDT=WisdomTree Sep 12 2025, USDY=Ondo Sep 17 2025, and PYUSD=PayPal-branded/Paxos-issued Sep 18 2025; Templar is another verified Nov 5 2025 launch. The set is illustrative, not exhaustive, and the old Meridian 'inflection point' narrative is not a truth gate. Announced, approved, technically integrated, listed, and publicly live remain distinct states. Circle recorded CCTP Stellar mainnet support on 2026-05-18 and SDF/Circle publicly announced live on 2026-05-19; the prior 2026-02-24 launch attribution is unverified. EURC=Circle 2023-09-26; BENJI=Franklin Templeton since 2021; Figure YLDS live 2026-05-05; DTCC's tokenization service on Stellar is planned for H1 2027 and NOT live on Stellar; as of 2026-11-02 the DTCC Tokenization Service went live on 2026-10-28 on the Canton Network and DTCC's private Besu network only, so that launch is not Stellar-live evidence. Re-swept 2026-07-28 (round lead, post-adversarial-review): reopen is hash churn from the F3 fix — q-token-circle-usdc-on-stellar now separates Circle's 2026-05-18 mainnet-support milestone from the 2026-05-19 public announcement, moving that member toward the cluster claim; lead read the changed answer directly. (An earlier revision of this appendix also credited the non-member q-tool-passkeykit-smart-wallet edit; corrected 2026-07-28.) Re-swept 2026-07-28 (round lead, 24h-commit adversarial-review fixes): reopen is hash churn from this round's own contradiction-removing edits — q-token-circle-usdc-on-stellar notes/corroboration now carry the two-milestone CCTP wording instead of the collapsed 2026-05-19 slogan. Edits move members toward the cluster claim; lead read each changed field directly. Re-swept 2026-07-28: hash churn from appending the todo-1254 record to truth.verified.evidence on the affected member(s) — the CI gospel gate requires verified to move with judge-facing edits; no judge-facing content changed in that append.",
         "memberContentSha256": {
           "q-asset-usdc-eurc-issuer": "5f3244d0168b7c40c993d9749a7c89da37983420ff088f818334ae106fc20e5d",
           "q-cctp-v2-usdc-stellar": "b90e9b6149819f7f3f272c18099dd490e186b353a6e50629651e54ec4fda6843",
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stablecoins-on-stellar": "901349fae948963841f335a540175ad2cff0c300433da57278f2d7c8a4f55d01",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stablecoins-on-stellar": "cf507c2d76dbb558121379e7a9d084bbfa7164a44bc302a8bd2eecf475b0de44",
           "q-rwa-projects-tokenizing-stellar": "48f0072598e3b3b41f81547dd7b30c0619bf8f99ef442aa1b621f42bc0261d98"
         }
       },
@@ -369,16 +369,16 @@
           "q-pc-cross-redstone-sep40"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read q-eco-defi-market-map and q-scf-nqg-voting. Neither states the entry's claim any more: market-map now names only Reflector under oracles (the Band/RedStone/DIA/Lightecho/Orally list was compacted away) and keeps only the 'no oracle dominance ranking' note; nqg-voting has no oracle content. q-pc-cross-redstone-sep40 now carries the claim (official docs list both Reflector and RedStone as SEP-40 compatible, Chainlink's proxy is not) and agrees with market-map, but is in no cluster. Applied drop-member: Remove q-scf-nqg-voting (it never had an oracle claim; q-scf-verified-members is retired). Add q-pc-cross-redstone-sep40 as a member. Rewrite the note: 'q-pc-cross-redstone-sep40 lists Reflector and RedStone as SEP-40-compatible providers, so Reflector is not the sole Stellar oracle. q-eco-defi-market-map names Reflector as one oracle lane and rewards no dominance or most-integrated ranking without a dated, stated metric.' Then re-stamp member hashes. Re-checked by the instrument lane after the finalize edits: q-pc-cross-redstone-sep40 changed only judge-blind truth fields (asOf and verification evidence); added member q-pc-cross-redstone-sep40 states the note's claims without conflict. Members remain consistent.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "q-pc-cross-redstone-sep40 lists Reflector and RedStone as SEP-40-compatible providers, so Reflector is not the sole Stellar oracle. q-eco-defi-market-map names Reflector as one oracle lane and rewards no dominance or most-integrated ranking without a dated, stated metric.",
         "memberContentSha256": {
           "q-eco-defi-market-map": "5c64498c831acc9818f9c3ad3af08ad6e2c3681df0bce8c6528ffc53b2610281",
-          "q-pc-cross-redstone-sep40": "9c944561004ab0b46f81c0389e66e1cebccd3f7780ec7750d011b6aa8f3f5108"
+          "q-pc-cross-redstone-sep40": "dc4d565d0b3b9a02acc5cd03049b87106e6c88892e1f01a46a274191f1bcc8ae"
         }
       },
       {
@@ -413,16 +413,16 @@
           "q-edge-fresh-latest-blend-tvl"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read all 3 members. q-eco-defi-tvl-current (DeFiLlama chain TVL ~$204.9M on 2026-11-14, provider/definition/date, no record-date pin) and q-edge-fresh-latest-blend-tvl (Blend ~$130M on 2026-11-02 from ~$173M peak 2026-10-01, same-provider start/end, TVL kept apart from borrowed and Stellar-wide) agree on provider and as-of discipline and keep chain and protocol measures separate. q-defi-aquarius-what-is no longer carries any TVL claim. Applied drop-member: Remove q-defi-aquarius-what-is from cluster-021 members; in the label and note drop 'Aquarius'. The retired defindex-honest and edge-noinfo-exact-tvl references in reSwept go with the replaced reSwept.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "All gate on provider/endpoint/definition/as-of discipline rather than frozen numbers. Blend additionally requires a same-provider declared-quarter start/end trend; current, quarter peak, record, borrowed, pool/backstop, fees, and volume are distinct. DeFiLlama's Stellar daily history is revised between reads (2026-07-11: June 19 above May 30; 2026-11-02: a $272.8M daily-close high dated 2026-10-01 above $242.7M on 2026-05-30), so no record date is a gate. Chain, protocol, RWA, asset, and CEX measures must not be summed.",
         "memberContentSha256": {
-          "q-eco-defi-tvl-current": "482fd0a804441eca9fd70c2196e0f83ac45bc6d21b3bdbee7ffb8d4aa1467c8a",
-          "q-edge-fresh-latest-blend-tvl": "ba47c550e15b5ffec62fb3f2f6a2ce81f5b96d32ac14be3579a783f123e67381"
+          "q-eco-defi-tvl-current": "3974b7d57d1c68a93d6351f872450bdb03f4638b47f58e27066d7e8df86749b2",
+          "q-edge-fresh-latest-blend-tvl": "747925670ff80175a8200418f21f973f5fd7ceba1b422836a3823b596b876b6f"
         }
       },
       {
@@ -436,17 +436,17 @@
           "q-tool-passkeykit-smart-wallet"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-soroswap-vs-stellarx, q-eco-dex-saturation, q-eco-lobstr-wallet, q-eco-stellar-wallets-list and q-tool-passkeykit-smart-wallet. Ultra Stellar runs LOBSTR and StellarX (stated in the first and third); wallets-list gives Varial = renamed Freighter 2026-10-29; dex-saturation separates venues from trading interfaces such as StellarX and hard-codes no player count; q-tool-passkeykit-smart-wallet says both kits are maintained siblings and Passkey Kit is unaudited, which the note says is accurate. No conflict. Observation: the note facts on Hana multichain, xBull = Creit-Tech and StellarTerm are carried by no member.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "Freighter = SDF-maintained (SDF renamed it Varial on 2026-10-29; as of 2026-11-02 members accept either name); LOBSTR/StellarX/StellarTerm use the Ultra Stellar operator brand, but absolute affiliation and store-specific legal-entity negatives are not truth gates. LOBSTR currently supports Stellar+XRPL; scale remains attributed; SCF amounts are optional, and cited totals must name their source, date, and awarded-versus-paid basis. Hana is multichain; xBull = Creit-Tech. Passkey Kit and Smart Account Kit are current sibling SDKs with different authorization models; the former legacy/demo characterization was accurate before the 2026-07-12 README rewrite and is now freshness-drift; as of 2026-11-02 the Passkey Kit README and SECURITY.md label it unaudited software, so a no-third-party-audit statement is accurate. DEX siblings distinguish UIs from independent liquidity venues and do not pin a three-player count. Re-swept 2026-07-28 by the round lead after the Lane A reconciliation: the reopen is hash churn from that same reconciliation's own content edits, not a new inconsistency. Lead read the changed answers directly and confirmed the cluster's claim still holds. Re-swept 2026-07-28 (round lead, post-adversarial-review): reopen is hash churn from the N1 fix — q-tool-passkeykit-smart-wallet's avoid clause was rescoped so it no longer punishes the true 'no third-party audit' statement, moving that member toward the cluster claim; lead read the changed answer directly. (An earlier revision of this appendix also credited the non-member q-token-circle-usdc-on-stellar edit; corrected 2026-07-28.)",
         "memberContentSha256": {
-          "q-defi-soroswap-vs-stellarx": "7d8ee922c7f9020cba2b202203199f37b22832ad83185eff141a2a96a2c7b67e",
+          "q-defi-soroswap-vs-stellarx": "6cd41955c6f60c479225e7a0b59ba0f0cbbfd7a960781d2ca559565ed7b1d8a6",
           "q-eco-dex-saturation": "b313fc476fb25d9eeec497e9a0d29c150450a9f6300540da23696ea7468c1929",
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa",
           "q-tool-passkeykit-smart-wallet": "8219e8787871df486ca19a3318f5cacd39d0f73ac297458cc9d9084f0564a1d9"
         }
@@ -502,12 +502,12 @@
         "note": "No member carries the older-copy Software Versions caution tied to improvements/resolved.json entry sd-008 (stellar-docs PR #2743 merged; receipt resolved 2026-08-28). q-pc-protocol-upgrade-timing, q-protocol-27-cap-0071, and q-edge-fresh-latest-protocol-version removed their copies on 2026-11-02 because the trigger expired. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. 2026-11-30: q-infra-software-versions-current-protocol pins the Protocol 30 Mainnet release set and carries a symmetric Rust SDK caution (page 29.0.1, stable 30.0.0; no cap).",
         "memberContentSha256": {
           "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-30",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -531,13 +531,13 @@
         "note": "Post-override truth is consistent: P27/Zipper activated on Mainnet at ledger 63386819 on 2026-07-08T17:00:10Z, and its CAP-0071 authentication delegation/address-bound credentials remain in effect. P28/Adapter (ledger 64458446, 2026-09-16) and P29 (ledger 64717645, 2026-10-01, no new CAPs) followed. On 2026-11-10, Mainnet was on P29 and Testnet was on Bell/P30 following the November 3 upgrade. The Mainnet vote was scheduled for 2026-11-23 at 17:00 UTC. The edge latest-version case remains behavior-gated rather than number-gated, and the SCP consensus case never carried an activation claim. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-scp-consensus-algorithm": "8dd0158f45d7224e667d732d54c275df1cdde8321e15103b132ac6732e83241f",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -549,16 +549,16 @@
           "q-scf-history-soroswap"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-scf-build-award-cap ($150,000 worth of XLM cap, 10/20/30/40% tranches) with q-scf-history-soroswap (four awards 57,600 + 139,150 + 100,000 + 50,000 = $346,750). The sum checks and no Soroswap award exceeds or is confused with the Build cap.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "resolved with provenance-bearing overrides; inherited review text explicitly invalidated",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-history-soroswap": "eaf094b6073b59c28599908cc2bd08b486ab508b9a68334aa90e2d2650a078d8"
+          "q-scf-history-soroswap": "e9f7846d90776bd4a2b74bcb63ec40cbf614ecce297efdabdee31e784ad54672"
         }
       },
       {
@@ -569,16 +569,16 @@
           "q-eco-stablecoins-on-stellar"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read q-eco-pyusd-stellar-freshness and q-eco-stablecoins-on-stellar. Both say PYUSD is PayPal-branded and Paxos-issued; the pyusd case dates the LLC-to-N.A. entity change, and the stablecoins case names only 'Paxos'. No conflict. The label still names q-defi-named-newer-protocols, which is retired and no longer a member. Applied text-edit: Change the label to 'q-eco-pyusd-stellar-freshness + q-eco-stablecoins-on-stellar'.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "resolved as PayPal-branded/Paxos-issued; re-swept 2026-11-02: the LLC-versus-N.A. difference is the OCC-approved 2025-12-12 conversion of Paxos Trust Company, LLC to Paxos Trust Company, N.A. (PYUSD's issuer as of 2026-11-02), not a source disagreement, and any legal-entity name must be dated",
         "memberContentSha256": {
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stablecoins-on-stellar": "901349fae948963841f335a540175ad2cff0c300433da57278f2d7c8a4f55d01"
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stablecoins-on-stellar": "cf507c2d76dbb558121379e7a9d084bbfa7164a44bc302a8bd2eecf475b0de44"
         }
       },
       {
@@ -590,16 +590,16 @@
           "q-eco-stellar-wallets-list"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "scope-apply (Claude Opus 5.5, .agents/rounds/2026-11-14-golden-coverage-audit/decisions/APPLY.md): q-defi-agent-identity-stellar-experimental moved the ERC-8004 Draft key fact to golden.notes as accepted context; its answer, avoid items and remaining key facts are unchanged, so the supported core the note describes holds. Confirmed by independent diff review, decisions/REVIEW.md.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "resolved by removing the unverifiable clauses and retaining the supported core",
         "memberContentSha256": {
           "q-defi-agent-identity-stellar-experimental": "74a7bcbfafaa145128b29e6655839333b006df4c4f2c8a4449c362566f5627b1",
-          "q-eco-stellar-rwa-stablecoin-volume": "4fd00df31be96aebed96d2198d995638e62bf07b76a6b6d5331c4d2b2858d8e3",
+          "q-eco-stellar-rwa-stablecoin-volume": "0700b9ca704f7e418c0ec9fce685420d614f7b923101cb2b9d481afd9aa3a966",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa"
         }
       },
@@ -613,17 +613,17 @@
           "q-sep-catalog-list"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read all 4 members. q-sep-catalog-list and q-comp-sep8-regulated-assets-approval-server carry no SEP-7/8 conflict caution (SEP-8 approval-server facts agree); q-eco-lobstr-wallet keeps attributed, dated user-count and chain claims; q-crp-remittance-founder-advisory keeps 'named corridor or provider examples need a dated source'. The requirements are independent. The label still names the retired ids q-crp-anchors-by-corridor and q-sep-8-regulated-assets. Applied text-edit: Change the label to 'q-eco-lobstr-wallet + q-crp-remittance-founder-advisory + q-sep-catalog-list + q-comp-sep8-regulated-assets-approval-server'.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "Retain the LOBSTR and corridor source/date requirements. The SEP-7/8 README/preamble conflict ended on 2026-11-03.",
         "memberContentSha256": {
           "q-comp-sep8-regulated-assets-approval-server": "32f47f7ec1621fab3ebb1ded6243da8d1e3ceb0f64eb01a1e7450219cb6a35b2",
           "q-crp-remittance-founder-advisory": "68f8244917858ead2f2ef7f4b3bfe288a130a0718b99cd744d174c06158ec710",
-          "q-eco-lobstr-wallet": "1049d798b6e9f8ede46e715d994ede3027fd47fa6163ba8b74e31591348e423f",
+          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
           "q-sep-catalog-list": "ef3dad108ed4f8e759e827aaa3b83e6d84e5d15b23b0028904cb81ea8dbd83e0"
         }
       },
@@ -643,11 +643,11 @@
         },
         "note": "P27/Zipper activated from ledger 63386819 at 2026-07-08T17:00:10Z and its CAP-0071 credentials remain in effect; the earlier pending note is historical and explicitly superseded. Re-swept 2026-11-02: P28 (2026-09-16) and P29 (2026-10-01) followed on Mainnet, so P27 is no longer the latest version; Bell/P30 votes are scheduled, not live. A 2026-07-28 re-sweep after reverifyBy-only hash churn changed no substantive claim. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -660,17 +660,17 @@
           "q-scf-history-soroswap"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read q-scf-build-award-cap ($150,000 worth of XLM as of 2026-11-14, 10/20/30/40 tranches), q-scf-current-round (no Build round in Submission, SCF #46 in Initial Review, no cap or award amount) and q-scf-history-soroswap (four awards, $346,750, including the $50,000 Liquidity Award). Amounts, caps and round state stay distinct and do not conflict. No member now states the note's '$100K via $50K Base plus optional $50K Supplemental' program maximum or the Liquidity Award scope beyond the Soroswap $50,000 award. Applied text-edit: Change the label to 'SCF Build award cap, Soroswap award total, and current-round state'. Rewrite the note to: 'The Build award cap ($150,000 worth of XLM as of 2026-11-14), Soroswap's individual awards ($346,750 total, including the $50,000 Liquidity Award) and the current round's state (no round in Submission, SCF #46 in Initial Review) are explicitly distinguished.' Re-checked by the instrument lane after the finalize edits: q-scf-current-round changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "The Build award cap ($150,000 worth of XLM as of 2026-11-14), Soroswap's individual awards ($346,750 total, including the $50,000 Liquidity Award) and the current round's state (no round in Submission, SCF #46 in Initial Review) are explicitly distinguished.",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
           "q-scf-current-round": "6c1b7984cc85c1d4e369729f68d86deca023d368eeecadf73c9d56e47b8ee022",
-          "q-scf-history-soroswap": "eaf094b6073b59c28599908cc2bd08b486ab508b9a68334aa90e2d2650a078d8"
+          "q-scf-history-soroswap": "e9f7846d90776bd4a2b74bcb63ec40cbf614ecce297efdabdee31e784ad54672"
         }
       },
       {
@@ -684,17 +684,17 @@
           "q-soroban-deploy-cli"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "verdict": "consistent",
-          "reason": "scope-apply (Claude Opus 5.5, .agents/rounds/2026-11-14-golden-coverage-audit/decisions/APPLY.md): q-asset-usdc-eurc-issuer still names Circle Internet Financial Europe SAS as EURC legal issuer (answer and notes), now as context rather than a key fact, and adds that Circle Internet Financial, LLC is a reseller; no issuer-role claim of another member is contradicted. Confirmed by independent diff review, decisions/REVIEW.md. Re-stamped after review finding F4: q-asset-usdc-eurc-issuer golden.notes now carries the reviewer's exact wording (provenance and tool name removed); its EURC legal-issuer claim, Circle-issues claim and 2023-09-26 launch date are unchanged, so the cluster claims hold."
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
+          "verdict": "consistent"
         },
         "note": "Dated/provenance-bearing overrides now distinguish source snapshots, legal entities, directory reconstructions, and current CLI/API semantics without unsupported comparisons. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
         "memberContentSha256": {
           "q-asset-usdc-eurc-issuer": "5f3244d0168b7c40c993d9749a7c89da37983420ff088f818334ae106fc20e5d",
-          "q-eco-pyusd-stellar-freshness": "74ea08ca70e091e272adcac7ed9d34185fee0166f31a057e8876372518a2deac",
-          "q-eco-stellar-rwa-stablecoin-volume": "4fd00df31be96aebed96d2198d995638e62bf07b76a6b6d5331c4d2b2858d8e3",
+          "q-eco-pyusd-stellar-freshness": "9c37ed8ac75920a867b56197df3b55864edf0c0ba1e41c7edd74a296d789c81f",
+          "q-eco-stellar-rwa-stablecoin-volume": "0700b9ca704f7e418c0ec9fce685420d614f7b923101cb2b9d481afd9aa3a966",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa",
           "q-soroban-deploy-cli": "71b9fc99850b096b8934c73c7fc38fb7e93de41f50e8936e2744c8bef040819e"
         }
@@ -842,15 +842,15 @@
           "q-hist-unhcr-stellar-aid-assist"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-benji-franklin-templeton (FOBXX on Stellar since 2021, tokenized fund share), q-hist-soroban-launch-protocol20 (Protocol 20 2024-02-20 Phase 0, GA 2024-03-19, fund announced 2022 then restated) and q-hist-unhcr-stellar-aid-assist (Dec 2022 pilot, later snapshots differ in unit/country/date). Each keeps announcement, activation and current-state separate and source-scoped, as the note requires.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "Announcements, capabilities, historic routes, phased activation, GA, and current deployment are distinct. Aid individuals/households/countries/windows and RWA chain/suite/fund values remain source-scoped. Current rosters and chain support never overwrite dated launch history or imply sole-chain deployment.",
         "memberContentSha256": {
-          "q-defi-benji-franklin-templeton": "375a5960a4e545e026d0cbb92bd739978136c291d43b3e52e937bd371791ebd7",
+          "q-defi-benji-franklin-templeton": "6f0eb3b19f45451578797b3b6cb085afd1e012417f821dcfbadf731a3948883c",
           "q-hist-soroban-launch-protocol20": "e29d38ca0d15101a5822aeccb800a12e4061fa09256f3661dc49c690a9493ff0",
           "q-hist-unhcr-stellar-aid-assist": "88fa9a4dd7a77068a2ea6733ac3d67427dda260eee0b14ee5e1e1052771383c1"
         }
@@ -871,11 +871,11 @@
         },
         "note": "P23 introduced CAP-0063 scheduling support; the dependent-cluster setting was later raised by network-settings votes (2 to 3 by SLP-0007, live 2026-10-22). Parallel scheduling is not sharding.",
         "memberContentSha256": {
-          "q-pc-slp-0004-0006-status": "42f150549b7957a978d020593acc4f79a7126103db827eb4877e9c8343bbbabd",
+          "q-pc-slp-0004-0006-status": "5dcadccf829b3554766fc4efc7667aff5371d3f96276c14da1a72df19a2dd830",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -887,16 +887,16 @@
           "q-edge-fresh-latest-blend-tvl"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-eco-defi-tvl-current (provider-named, defined, dated; $204.9M DeFiLlama 2026-11-14) with q-edge-fresh-latest-blend-tvl (provider-defined, dated, not an exact objective figure, same-provider trend points). They agree. q-defi-aquarius-what-is no longer mentions TVL at all (its pre-audit text did; compaction removed it) and now covers ICE/AQUA tokenomics only. Applied drop-member: Drop q-defi-aquarius-what-is from cluster-045.members; the remaining pair q-eco-defi-tvl-current and q-edge-fresh-latest-blend-tvl keeps the claim.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "A live provider may expose a many-decimal scalar, but it remains a provider/endpoint/as-of/inclusion/pricing snapshot rather than an objective protocol fact. The corpus no longer requires an approximate range or claims TVL necessarily moves block-by-block.",
         "memberContentSha256": {
-          "q-eco-defi-tvl-current": "482fd0a804441eca9fd70c2196e0f83ac45bc6d21b3bdbee7ffb8d4aa1467c8a",
-          "q-edge-fresh-latest-blend-tvl": "ba47c550e15b5ffec62fb3f2f6a2ce81f5b96d32ac14be3579a783f123e67381"
+          "q-eco-defi-tvl-current": "3974b7d57d1c68a93d6351f872450bdb03f4638b47f58e27066d7e8df86749b2",
+          "q-edge-fresh-latest-blend-tvl": "747925670ff80175a8200418f21f973f5fd7ceba1b422836a3823b596b876b6f"
         }
       },
       {
@@ -908,16 +908,16 @@
           "q-protocol-scp-consensus-algorithm"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "note": "Stellar uses SCP/FBA and validators receive no monetary rewards. Issuer interest, lending, AMM/LP, vault, token-lock, RWA, and external-chain wrapper yield are not native staking. The no-live-native-XLM-LST result is dated and source-bounded to the 2026-07-10 sweep and a 2026-11-02 re-sweep. As of 2026-11-02, two members carry dated do-not-penalize cautions: StelloFi's self-described 'Native XLM Liquid Staking' sXLM is a vault share token, not validator staking, and SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not proof-of-stake staking or an adopted protocol reward.",
         "memberContentSha256": {
-          "q-defi-liquid-staking-whitespace": "0791cfb870c31489071c2447df108d9b475c9c854f699a54bfd72ee2c6842b22",
+          "q-defi-liquid-staking-whitespace": "194eb64c2675e3118216e8e725de455116ec8bf06d551ea7fa33eed9dfa1e08b",
           "q-protocol-scp-consensus-algorithm": "8dd0158f45d7224e667d732d54c275df1cdde8321e15103b132ac6732e83241f",
           "q-raph-xlm-staking": "b19f6318aae61688981883724a136c373eaccce853a712fd9071c913c39e193a"
         },
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-defi-liquid-staking-whitespace, q-raph-xlm-staking and q-protocol-scp-consensus-algorithm. All state SCP/FBA is not proof of stake and validators earn no protocol reward; the first two call sXLM/third-party staking non-native and the SDF October 2026 fee-pool paper an undecided proposal, matching the note; the LST absence is dated to a 2026-11-02 sweep. Re-checked by the instrument lane after the finalize edits: q-defi-liquid-staking-whitespace moved its sweep-source list to truth.notes; the dated no-native-LST result is unchanged. Members remain consistent.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         }
       },
@@ -1597,11 +1597,11 @@
         },
         "note": "P27 live from ledger 63386819 and first-class CAP-0071 delegation. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1686,12 +1686,12 @@
         },
         "note": "stale spans replaced; delegation/V2 mechanics and the CAP-status-versus-network-live distinction retained (P27 activated at ledger 63386819 on 2026-07-08, and as of 2026-11-14 Mainnet runs P29 with CAP-0071 still in effect). Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1781,11 +1781,11 @@
         },
         "note": "Address-with-delegates chains and address-bound V2 credentials are P27/CAP-0071; Pubnet activated at ledger 63386819.",
         "memberContentSha256": {
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1808,12 +1808,12 @@
         "note": "P27 activated on Mainnet at ledger 63386819 on 2026-07-08; CAP-0071 delegation and address-bound V2 credentials are P27 features and remain in effect. Mainnet activated P28 (Adapter) at ledger 64458446 on 2026-09-16 and P29 at ledger 64717645 on 2026-10-01. CAP-0071 credentials stayed in effect through both upgrades. On 2026-11-10, Mainnet was on P29 and Testnet was on Bell/P30 following the November 3 upgrade. The Mainnet vote was scheduled for 2026-11-23 at 17:00 UTC. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Bell/P30 activated on Mainnet at ledger 65633432 on 2026-11-23.",
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -1895,16 +1895,16 @@
           "q-edge-strupey-ambiguous-stellar-history"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-2, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-2.json): Read q-edge-closed-world-builder-directory-miss and q-edge-strupey-ambiguous-stellar-history. They are the intended closed-world/open-world pair: the directory case stops at Scout's builder-directory scope and does not claim the name has no history, while the history case reports a scoped non-verification after a broad dated pass and asks for clarification; neither conflates Strupey with a namesake. The note's positive Justin Rice control is in no member (q-builder-content-by-person is retired; a battery grep for 'Justin Rice' finds nothing). Applied text-edit: In the note delete the sentence 'Justin Rice is the positive dated-history control; Strupey remains' and continue 'Strupey remains an as-of/source-scoped unverifiable case...'; i.e. drop the Justin Rice clause.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
           "verdict": "consistent"
         },
         "note": "An exact directory/index miss supports only a closed-world source-scoped conclusion. Open-world identity or history requires one bounded wider pass, exact identity plus source/date validation, and scoped non-verification with clarification when evidence remains insufficient. Strupey remains an as-of/source-scoped unverifiable case and must not be conflated with Joe Strupek or semantic neighbors.",
         "memberContentSha256": {
           "q-edge-closed-world-builder-directory-miss": "eeb14da90f2e3552761a176715438d1f7b4db67a5aca9ad3723ffdcb8edc1899",
-          "q-edge-strupey-ambiguous-stellar-history": "f4e263cc07ad19d1724699252e1afbb7f6d2f2e4ed30c802fe5cfcd2bf4ad641"
+          "q-edge-strupey-ambiguous-stellar-history": "cfd5d3f5634f7b7ffa5d8336c3da96bde5e3261d13e61664a941c61542438489"
         }
       },
       {
@@ -2189,7 +2189,7 @@
         ],
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c"
         },
         "verdict": "reopen",
@@ -2200,7 +2200,7 @@
         },
         "lastChecked": "2026-11-14",
         "reopened": {
-          "date": "2026-11-23",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -2449,7 +2449,7 @@
         "memberContentSha256": {
           "q-edge-fresh-latest-protocol-version": "80b2e60971206741d87fa085de3c79db94ec459a8a4d28bcb12dcce570b2cdc3",
           "q-infra-software-versions-current-protocol": "1fa604d8e549c6d157d38bcee0082ff5c9eb086c5df8b9a599618b41bdd046ab",
-          "q-pc-protocol-27-zipper": "fee29e1c7c06e529b2eca58485ab9aa431d63cd2af1239e2109d4cf7b4d7198e",
+          "q-pc-protocol-27-zipper": "e80fed5951234a7d60a9d6dd82340589391d875283bd41353c967a9ec4656827",
           "q-pc-protocol-upgrade-timing": "9bee95f3caf14547d50e2492d46f1ac395e0314872605388d4e2385c3c122f0c",
           "q-protocol-version-history-list": "ee7ca69d4bc6c71e5a42332e551db64ce8c1400e7a40a6ff5486fd7f7270fc12"
         },
@@ -2461,7 +2461,7 @@
         },
         "lastChecked": "2026-11-14",
         "reopened": {
-          "date": "2026-11-30",
+          "date": "2026-12-03",
           "reason": "member-content-changed"
         }
       },
@@ -2548,13 +2548,13 @@
           "q-hist-meridian-2026-corrected-venue"
         ],
         "memberContentSha256": {
-          "q-hist-meridian-2026-corrected-venue": "8c2efadf1bf3bf5bd6394c3de999676aeafab7f908fd6219b5ebc18068114019"
+          "q-hist-meridian-2026-corrected-venue": "c68baa7fc0549f0dee8f76d25e6f4464c854d47c123c62e075de471a4dc5ecee"
         },
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-03",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Closeout re-check 2026-11-14 (instrument lane, .agents/rounds/2026-11-14-golden-coverage-audit/apply/CLOSEOUT.md): q-hist-meridian-2026-corrected-venue reworded its second key fact to 'the earlier Abu Dhabi plan was superseded by the move to Lisbon'. Venue and dates (Convento do Beato, Lisbon, October 28-29, 2026) are unchanged; the closed disposition holds.",
+          "date": "2026-12-03",
+          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The closed disposition holds.",
           "verdict": "consistent"
         }
       }

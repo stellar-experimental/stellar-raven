@@ -7,41 +7,15 @@ import {
   REMOTE_IDENTITY_RETRY_DELAYS_MS,
   REMOTE_IDENTITY_VECTOR_SCHEMA,
   parseRemoteIdentityVector,
-  remoteIdentityVectorSha256
+  remoteIdentityVectorSha256,
+  resolveLumenloopProbeBase
 } from "./remote-identity-guard.mjs";
 
-export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
-  "https://api.lumenloop.com",
-  "https://api.lumenloop.dev"
-]);
-
-export function resolveLumenloopProbeBase(base) {
-  if (base === undefined || base === "") return "https://api.lumenloop.com";
-  if (typeof base !== "string") {
-    throw new Error("unapproved Lumenloop probe base");
-  }
-  const trimmed = base.trim();
-  if (trimmed === "") {
-    throw new Error("unapproved Lumenloop probe base");
-  }
-  const normalized = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
-  let parsed;
-  try {
-    parsed = new URL(normalized);
-  } catch {
-    throw new Error("unapproved Lumenloop probe base");
-  }
-  if (parsed.origin !== normalized || !ALLOWED_LUMENLOOP_PROBE_BASES.includes(parsed.origin)) {
-    throw new Error("unapproved Lumenloop probe base");
-  }
-  return parsed.origin;
-}
+export { ALLOWED_LUMENLOOP_PROBE_BASES, resolveLumenloopProbeBase } from "./remote-identity-guard.mjs";
 
 export const REMOTE_IDENTITY_SOURCES = Object.freeze({
   scoutOpenapi: "https://stellarlight.xyz/api/openapi.json",
-  lumenloopOpenapi: "https://api.lumenloop.com/v1/openapi.json",
-  lumenloopTools: "https://api.lumenloop.com/v1/tools",
-  lumenloopSkills: "https://api.lumenloop.com/v1/skills",
+  // Lumenloop URLs are built per invocation from resolveLumenloopProbeBase(lumenloopBase).
   // Mintlify publishes both files from the deployed docs. They need no key, so the probe does
   // not spend the organization's API rate limit that the answering server uses.
   stellarDocsLlmsTxt: "https://developers.stellar.org/llms.txt",
@@ -364,30 +338,43 @@ export async function captureStablePreArmIdentity({
   return expectedSha256;
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  if (
-    args.length > 1 ||
-    (args.length === 1 && !["--sha256", "--stable-sha256"].includes(args[0]))
-  ) {
-    throw new Error("usage: probe-remote-identities.mjs [--sha256|--stable-sha256]");
+export function parseProbeArgs(args) {
+  let mode;
+  let lumenloopBase;
+  for (let index = 0; index < args.length; index++) {
+    const flag = args[index];
+    if (flag === "--lumenloop-base" && lumenloopBase === undefined) {
+      const value = args[++index];
+      if (value === undefined || value.startsWith("--")) throw new Error("--lumenloop-base requires a value");
+      lumenloopBase = resolveLumenloopProbeBase(value);
+    } else if ((flag === "--sha256" || flag === "--stable-sha256") && mode === undefined) {
+      mode = flag;
+    } else {
+      throw new Error("usage: probe-remote-identities.mjs [--lumenloop-base <origin>] [--sha256|--stable-sha256]");
+    }
   }
+  return { mode, lumenloopBase };
+}
+
+async function main() {
+  const { mode, lumenloopBase } = parseProbeArgs(process.argv.slice(2));
   const probe = () => probeRemoteIdentities({
+    lumenloopBase,
     onRetry: ({ label, attempt, maximumAttempts, reason, delayMs }) => {
       console.error(
         `remote-identity-probe: ${label} attempt ${attempt}/${maximumAttempts} failed (${reason}); retrying in ${delayMs} ms`
       );
     }
   });
-  if (args[0] === "--stable-sha256") {
+  if (mode === "--stable-sha256") {
     console.log(await captureStablePreArmIdentity({ probe }));
     return;
   }
   const vector = await probe();
-  console.log(args[0] === "--sha256" ? remoteIdentityVectorSha256(vector) : JSON.stringify(vector));
+  console.log(mode === "--sha256" ? remoteIdentityVectorSha256(vector) : JSON.stringify(vector));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (import.meta.main || import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main().catch((error) => {
     console.error(`remote-identity-probe: ${String(error.message ?? error)}`);
     process.exitCode = 1;

@@ -77,7 +77,8 @@ measured on 2026-11-14 in [`research/audits/2026-11-14-client-text-limits.md`](.
 plus marker and 20k-byte result clip; Codex ~230-char catalogue line + full instructions appended;
 OpenCode 120-char listing; claude.ai/Desktop drops server instructions per `anthropics/claude-ai-mcp#93`).
 `test/mcp-instructions.test.ts` pins instructions and both tool descriptions under Grok's 2,033 cut
-(1,899, 1,960, and 1,964 chars today, with self-contained first lines).
+(1,813, 2,021, and 2,028 chars at `6d58f047`, with self-contained first lines — leaving 12 chars of
+headroom on `SEARCH_DESCRIPTION` and 5 chars on `EXECUTE_DESCRIPTION`).
 
 State on 2026-11-18: agentpc runs newer client versions (Claude Code 2.1.327, Codex 0.169.0, Grok
 1.0.88), but re-verification waits on the trigger below.
@@ -320,6 +321,48 @@ Recheck only when the named trigger fires (full per-finding tables in the
   verify both skill URLs and preserve preview deployments.
 - **Coins.ph (not filed):** Scout partner profile describes current PHP ramps while marked `aging` /
   `isCurrent: false`. File only if it drops that flag while keeping the claim.
+- **Lumenloop NG post-launch & post-cutover sweep (PR #604):** PR #604 switches production Raven
+  live to `https://api.lumenloop.dev` first while `api.lumenloop.com` continues serving V1. Per
+  2026-12-03 staging probes against `api.lumenloop.dev` and `#5627` dispositions, the 38 open `ll-*`
+  findings break down into:
+  - *16 fixed on NG (retire after live prod verification):* `ll-003`, `ll-004`, `ll-005`,
+    `ll-006`, `ll-007`, `ll-013`, `ll-018`, `ll-019`, `ll-028`, `ll-029`, `ll-031`, `ll-032`,
+    `ll-034`, `ll-035`, `ll-036`, `ll-037`.
+  - *4 partially fixed:* `ll-008` (`lobstr` fixed; MoneyGram scope open), `ll-011` (knowledge notes
+    right; carried article framing open), `ll-012` (recall fixed; live-vs-planned unmarked),
+    `ll-014` (`match.via` added; matched span absent).
+  - *4 obsolete as written:* `ll-001`, `ll-009`, `ll-010`, `ll-015` (weekly roundup format retired;
+    re-check on production once live on NG).
+  - *14 still applicable (do not close as fixed):* directory/coverage items (`ll-002`, `ll-030`
+    WisdomTree sub-products, `ll-033` Slender, `ll-038` xBull, `ll-039` NBU) and
+    structured-metadata requests (`ll-016`, `ll-017`, `ll-020`, `ll-022`–`ll-027`), plus `ll-008`'s
+    remaining MoneyGram scope tracked in the partial bucket above. `sk-030` also still reproduces,
+    and `projects_get` returns empty `knowledge`/`parts` even where standalone `knowledge_search`
+    notes exist.
+  - *Settled intake target:* Repoint `improvements/intake.json` at `lumenloop/lumenloop-ng` and
+    keep `#5627` as the active thread once live on NG (or at `.com` flip).
+  - *Trigger 1 (PR #604 Rung 2 paired A/B — checked 2026-12-04):* Instrument C recorded 1
+    `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
+    missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
+    tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
+  - *Trigger 2 (at `api.lumenloop.com` flip, or earlier if `api.lumenloop.dev` is added to the
+    auth-host maps in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`):*
+    Run an `improvements-pipeline` retirement sweep to live-verify and retire the 16 fixed `ll-*`
+    findings, re-check the 4 partial and 4 obsolete items, keep the 14 still-applicable findings
+    (including `ll-002`, `ll-016`, `ll-020`, `ll-022`–`ll-027`, and Owner decision #1's `ll-039`)
+    active until verified fixed, and repoint `improvements/intake.json` to `lumenloop/lumenloop-ng`
+    (`#5627`).
+  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover):* Switch `LUMENLOOP_API_BASE` defaults back
+    from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
+    comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
+    `.github/workflows/refresh.yml` (env + comment), `eval/qa/remote-identity-guard.mjs`
+    (`DEFAULT_LUMENLOOP_PROBE_BASE`), docs (`inventory/README.md`, `eval/qa/README.md`), and the
+    default-origin test assertions (`test/adapters.test.ts`, `test/smoke/executor.test.ts`,
+    `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
+    `test/qa-remote-identity-probe.test.mjs`); remove any temporary `.dev` entry from probe
+    auth-host maps if added in Trigger 2; confirm `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS`
+    (`https://api.lumenloop.com/v1/docs`) now serves NG docs; and retire `.dev` from
+    allowlists/canonicalization once decommissioned.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
@@ -605,9 +648,15 @@ Done when: for both questions, the top-ranked operation can return the canonical
 calls use `{ ok: true, data }`. One 2026-11-09 Playground check hit and recovered from reading
 `spec.data.signature` ([record](../research/audits/2026-11-09-playground-product-decision.md)).
 
-Held: single recovered failure does not justify a standalone model-facing eval. Trigger: repeated
-`spec.data.*` shape errors in Playground/QA transcripts or production logs, or the next measured
-change to `src/mcp/tools.ts`, `src/demo/tools.ts`, or `src/executor/providers.ts`.
+Held: single recovered failure does not justify a standalone model-facing eval. Verified NG-era
+measurements (2026-12-03): returning `await codemode.describe(id)` whole clips 10/53 ops
+(including 6/8 NG reads) past the 24,000-char model boundary because `signature` duplicates the
+JSON `inputSchema`/`outputSchema`; omitting the duplicate JSON schemas brings 53/53 ops under
+24,000 chars. Fold in `codemode.search` inside `execute` (`src/executor/providers.ts:1031-1040`),
+which currently omits `cardCaveat` for the 3 NG search ops, if touching `providers.ts`. Trigger:
+repeated `spec.data.*` shape errors or `codemode.describe` truncation spills in Playground/QA
+transcripts or production logs, or the next measured change to `src/mcp/tools.ts`,
+`src/demo/tools.ts`, or `src/executor/providers.ts`.
 
 Done when: one reviewed, measured change (docs or forward-only shape change) clarifies the shape.
 
@@ -693,6 +742,81 @@ R35).
 
 Done when: the trap is fixed via a gated general change, and either the four probes pass or Owner
 decision 2 leaves release data upstream and the request is filed in `improvements/`.
+
+### Add a `projects_get` `cardCaveat` projection hint if coverage spills recur post-cutover
+
+Live staging probes (2026-12-03) showed bare `lumenloop.projects_get.item` is 1.5K–2.7K chars
+(well under the 24,000-char model boundary), whereas `include: ["coverage"]` alone is ~29.6K chars
+and spills past the boundary.
+
+Held: post-cutover, telemetry-triggered; no observed truncation failures yet. Trigger: post-cutover
+production logs or QA runs showing repeated `projects_get` truncation spills from
+`include: ["coverage"]`. Add a concise, routing-neutral `cardCaveat` advising projection and
+revisit the `scripts/catalog-data/card-caveats.mjs` scope note.
+
+Done when: a routing-neutral `cardCaveat` ships after a confirmed trigger, or post-cutover
+telemetry shows no spill problem and this item is retired.
+
+### Replace the `src/skills/scrub.ts` Scout Markdown rewriter with a fail-closed check
+
+Owner decision (2026-12-03): replace the ~310-line Scout Markdown surgical rewriter in
+`src/skills/scrub.ts` (lines 76–385) plus `scripts/diff-pins.mjs` `onNarrow` plumbing with a
+~5-line fail-closed check in a dedicated post-cutover PR. Keep lines 18–74
+(`RETIRED_SKILL_SOURCES` / `scrubRetiredSkillRefs`) intact — permanently load-bearing.
+
+Context: post-ADR-0012, `scrubExcludedScoutOperationRefs` is still invoked at skill-read
+(`src/skills/source.ts:154,175`) and build time via `scrubNonExposedRefs`, but matches 0 of the 24
+current pinned SDF files since `stellar-light` was unpinned.
+
+Done when: the 310-line rewriter + `onNarrow` plumbing are replaced with a fail-closed check in a
+reviewed post-cutover PR and `test/skill-scrub.test.ts` + `npm test` + `npm run test:smoke` pass.
+
+### Retire the unregistered spec-search runner (ADR-0001 amendment)
+
+Owner decision (2026-12-03): retire the ~113-line unregistered experimental spec-search runner
+(`src/executor/spec-sandbox.ts:12-64` `serializeSpecForSandbox` / `createSpecSandboxCode` and
+`src/executor/run.ts:644-703` `createSpecSearchRunner` / `getSerializedSpec` / `specResponseText`,
+plus their runner-only tests) in a dedicated post-cutover PR with a 1-line ADR-0001 amendment.
+
+Keep live `resolveSpecRefs` (`src/executor/spec-sandbox.ts:70-104`, used by `codemode.spec()` in
+`src/executor/providers.ts:45,853,856`) and `specs/super-spec.json` intact.
+
+Done when: the unregistered runner is removed, ADR-0001 is amended, and `npm test` + `npm run
+test:smoke` + `npm run build` pass.
+
+### Lumenloop NG post-launch follow-ups from the PR #604 cutover audit
+
+The 2026-12-04 four-agent cutover audit (ledger `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`)
+cleared the `.dev` launch and queued these for after it. None blocks the launch.
+
+- **Lazy catalog views and one `fitOutputSchema()` per entry (`src/executor/providers.ts`):** build
+  `catalogView` and `compactCatalogView` only inside `codemode.catalog()` (both run eagerly today,
+  fitting every operation's output schema twice on first execute even with discovery off); build
+  `compactCatalogView` without `describeOutputSchema()`; share one fitted schema between
+  `renderSignature` and `describeOutputSchema` in `describeCatalogEntry`. No manifest change.
+- **Forward validated `didYouMean` (`src/adapters/lumenloop.ts`, `src/executor/providers.ts`):** pass
+  at most 3 entries, each passing `machineLabel`, as bounded untrusted identifiers (never executed,
+  never logged), plus a fixed host-written `terms_list` hint. `data.detail` stays dropped.
+- **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
+  Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
+  `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope and the
+  `LUMENLOOP_API_KEY` dual-validity rollback invariant.
+- **`improvements/` filings:** Lumenloop: `documents_search` `match: "meaning"` ranking depends on
+  `limit` (`limit: 1` returns off-topic first hits); `projects_search {terms: ["software-wallet"]}`
+  returns 200 `filtered_out` instead of refusing an unknown tag; `knowledge_search.topic` is
+  documented as `knowledge_aspect` values that `terms_list` rejects (`counts.topic` empty);
+  cross-field near misses (`category: ["wallets"]`) carry no structured `didYouMean`; E1 media
+  meaning matches return only `passage.startOffset` (no `atSeconds` or deep link). Scout:
+  `explainRepo` answers the Horizon protocol ceiling differently by phrasing (code scan 30 vs dated
+  note 29). Cross-source: SCF #46 submission deadline differs by one day (Scout `2026-11-09`,
+  Lumenloop machine note November 8). Reserve an id range and merge `origin/main` first.
+- **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
+  still says "Freighter wallet"; SDF renamed it Varial. Fix with a routing gate run.
+- **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live open application
+  form (HTTP 200, 2026-12-04); re-check any golden that treats it otherwise (`golden-truth` skill).
+
+Done when: each item ships in its own reviewed change, is filed, or is retired with a recorded
+reason.
 
 ## Observability and retention
 

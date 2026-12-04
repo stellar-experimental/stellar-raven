@@ -14,7 +14,7 @@ describe("prepareDemoStep", () => {
 
   it("treats observed search hits as navigation and asks for factual execute evidence", () => {
     const prepared = prepareDemoStep({
-      steps: [step("search", { hits: [{ id: "lumenloop.search_directory" }] })],
+      steps: [step("search", { hits: [{ id: "lumenloop.projects_search" }] })],
       stepNumber: 1
     });
     expect(prepared?.activeTools).toBeUndefined();
@@ -115,10 +115,10 @@ describe("prepareDemoStep", () => {
     budget.latestExecuteEvidence = "service-data";
     budget.latestRecoveryHint = {
       mode: "narrow-only",
-      sourceOperations: ["scout.getBuilders", "lumenloop.find_content_by_entity"],
+      sourceOperations: ["scout.getBuilders", "lumenloop.projects_search"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "broader-semantic",
           reasons: ["empty", "weak", "adjacent", "ambiguous"]
         }
@@ -126,7 +126,7 @@ describe("prepareDemoStep", () => {
     };
     const prepared = prepareDemoStep({ steps: [], stepNumber: 2, budget });
     expect(prepared?.system).toContain("only successful narrow, operation-scoped lookup");
-    expect(prepared?.system).toContain("lumenloop.search_content_semantic");
+    expect(prepared?.system).toContain("lumenloop.documents_search");
     expect(prepared?.system).toContain("remaining execute budget (2)");
     expect(budget.recoveryAdviceDelivered).toBe(true);
     expect(budget.latestRecoveryHint).toBeNull();
@@ -143,7 +143,7 @@ describe("prepareDemoStep", () => {
       sourceOperations: ["stellarDocs.search_docs"],
       candidates: [
         {
-          id: "lumenloop.search_content_semantic",
+          id: "lumenloop.documents_search",
           relation: "cross-family",
           reasons: ["weak", "adjacent", "ambiguous"]
         }
@@ -198,7 +198,7 @@ describe("demo step signals and telemetry", () => {
     expect(
       demoStepSignals([
         step("execute", '{"project":"Soroswap"}'),
-        step("search", { hits: [{ id: "lumenloop.search_content_semantic" }] })
+        step("search", { hits: [{ id: "lumenloop.documents_search" }] })
       ])
     ).toMatchObject({ evidenceState: "grounded", searchResults: 1, executeResults: 1 });
   });

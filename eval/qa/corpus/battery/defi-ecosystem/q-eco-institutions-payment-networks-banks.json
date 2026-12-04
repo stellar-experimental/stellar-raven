@@ -2,7 +2,7 @@
   "id": "q-eco-institutions-payment-networks-banks",
   "question": "Which major payment networks and banks have integrated with or tested Stellar, what did each do, and when?",
   "surface": [
-    "lumenloop.search_content_semantic",
+    "lumenloop.documents_search",
     "scout.searchResearch"
   ],
   "golden": {
