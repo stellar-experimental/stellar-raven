@@ -4214,7 +4214,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-av-passkeys-talk.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "27d2466aebc2e3e2dd3f40430ec7e216177f229ddf87536704f5c9ec3cef45c6"
+      "caseContentSha256": "38682375ca5552859e79caa863b3a164c09aec2aaa024ef3da4beaf60f0ab161"
     },
     {
       "id": "q-soroban-check-auth-custom-account",
