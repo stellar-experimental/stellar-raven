@@ -1,5 +1,6 @@
 /** MCP tool registration and /docs page tests in Node via an in-memory MCP client. */
 import { describe, expect, it, beforeAll, vi } from "vitest";
+import { Window } from "happy-dom";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -321,10 +322,12 @@ describe("docs page truthfulness", () => {
       return entry!;
     };
 
-    const pres = [...docsPage().matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g)].map((m) => m[1]!);
+    const win = new Window();
+    win.document.write(docsPage());
+    const pres = [...win.document.querySelectorAll("pre")];
     expect(pres.length).toBe(2);
-    const entities: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
-    const script = pres[1]!.replace(/<[^>]+>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => entities[e]!);
+    const script = pres[1]!.textContent ?? "";
+    win.close();
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
       ...args: string[]
     ) => (...values: unknown[]) => Promise<unknown>;
