@@ -1,14 +1,12 @@
 /**
- * Spec-sandbox tests (src/executor/spec-sandbox.ts): evaluates the generated plain-JS
- * wrapper in Node to verify lazy $ref resolution; Dynamic Worker transport and host shaping
- * run in test/smoke/executor.test.ts.
+ * Direct unit tests for `resolveSpecRefs` (src/executor/spec-sandbox.ts), which backs
+ * `execute`'s `codemode.spec()`. The Dynamic Worker transport is covered in test/smoke/executor.test.ts.
  */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  createSpecSandboxCode,
-  resolveSpecRefs,
-  serializeSpecForSandbox
-} from "../src/executor/spec-sandbox.ts";
+import { resolveSpecRefs } from "../src/executor/spec-sandbox.ts";
 
 const FIXTURE_SPEC = {
   openapi: "3.1.0",
@@ -43,110 +41,78 @@ const FIXTURE_SPEC = {
   }
 };
 
-/** Evaluate the generated wrapper the way the sandbox would run it. */
-async function runWrapped(code: string, spec: unknown = FIXTURE_SPEC): Promise<unknown> {
-  const source = createSpecSandboxCode(code, serializeSpecForSandbox(spec));
-  // eslint-disable-next-line no-eval
-  const fn = eval(`(${source})`) as () => Promise<unknown>;
-  return fn();
+type Resolved = {
+  paths: Record<string, { get: { parameters: unknown[]; responses: Record<string, any> } }>;
+};
+
+function resolveFixture(): Resolved {
+  return resolveSpecRefs(FIXTURE_SPEC) as Resolved;
 }
 
-describe("createSpecSandboxCode — source generation", () => {
-  it("escapes </ in the spec (script-injection hygiene, upstream behavior)", () => {
-    const serialized = serializeSpecForSandbox({ note: "</script>alert(1)" });
-    expect(serialized).not.toContain("</");
-    expect(serialized).toContain("\\u003c/script>");
-    // and it still round-trips
-    expect(JSON.parse(serialized)).toEqual({ note: "</script>alert(1)" });
-  });
-
-  it("executes code inside Markdown fences", async () => {
-    const fenced = "```js\nasync () => 42\n```";
-    expect(await runWrapped(fenced, {})).toBe(42);
-  });
-
-  it("returns oversized values raw and leaves output shaping to the host", async () => {
-    const big = "y".repeat(30_000);
-    expect(await runWrapped('async () => ({ a: 1, big: "y".repeat(30000) })', {})).toEqual({ a: 1, big });
-  });
-});
-
-describe("generated wrapper — evaluated behavior", () => {
-  it("codemode.spec() resolves internal $refs inline", async () => {
-    const result = await runWrapped(`async () => {
-      const spec = await codemode.spec();
-      return spec.paths["/scout/getThing"].get.parameters[0];
-    }`);
-    expect(result).toEqual({ name: "q", in: "query", schema: { type: "string" } });
-  });
-
-  it("marks circular refs with $circular and leaves external refs untouched", async () => {
-    const result = await runWrapped(`async () => {
-      const spec = await codemode.spec();
-      const thing = spec.paths["/scout/getThing"].get.responses["200"].content["application/json"].schema;
-      return { parent: thing.properties.parent, ext: thing.properties.ext };
-    }`);
-    expect(result).toEqual({
-      parent: { $circular: "#/components/schemas/Thing" },
-      ext: { $ref: "https://example.com/other.json#/Foo" }
+describe("resolveSpecRefs", () => {
+  it("resolves internal $refs inline", () => {
+    const resolved = resolveFixture();
+    expect(resolved.paths["/scout/getThing"]!.get.parameters[0]).toEqual({
+      name: "q",
+      in: "query",
+      schema: { type: "string" }
     });
   });
 
-  it("resolves the spec lazily, once (second spec() call returns the cached object)", async () => {
-    const result = await runWrapped(`async () => {
-      const a = await codemode.spec();
-      const b = await codemode.spec();
-      return a === b;
-    }`);
-    expect(result).toBe(true);
+  it("marks circular refs with $circular and leaves external refs untouched", () => {
+    const resolved = resolveFixture();
+    const thing = resolved.paths["/scout/getThing"]!.get.responses["200"].content["application/json"].schema;
+    expect(thing.properties.parent).toEqual({ $circular: "#/components/schemas/Thing" });
+    expect(thing.properties.ext).toEqual({ $ref: "https://example.com/other.json#/Foo" });
   });
 
-  it("works against the REAL super spec: services + a known operation resolve", async () => {
-    const { readFileSync } = await import("node:fs");
-    const { fileURLToPath } = await import("node:url");
-    const { join, dirname } = await import("node:path");
-    const superSpec = JSON.parse(
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), "..", "specs", "super-spec.json"),
-        "utf8"
-      )
-    );
-    const manifest = JSON.parse(
-      readFileSync(
-        join(dirname(fileURLToPath(import.meta.url)), "..", "catalog", "manifest.json"),
-        "utf8"
-      )
-    ) as { entries: Array<{ kind: string }> };
-    const parsed = (await runWrapped(
-      `async () => {
-        const spec = await codemode.spec();
-        const services = new Set();
-        for (const item of Object.values(spec.paths)) {
-          for (const op of Object.values(item)) services.add(op["x-service"]);
-        }
-        const search = spec.paths["/scout/searchProjects"].get;
-        return {
-          services: [...services].sort(),
-          qParam: search.parameters.find(p => p.name === "q"),
-          skillCount: spec.paths["/skills/list_skills"].get["x-skill-index"].length
-        };
-      }`,
-      superSpec
-    )) as {
-      services: string[];
-      qParam: { name: string; in: string };
-      skillCount: number;
+  it("returns independent clones for repeated refs, not shared cached objects", () => {
+    const spec = {
+      a: { $ref: "#/defs/x" },
+      b: { $ref: "#/defs/x" },
+      defs: { x: { n: 1 } }
     };
-    expect(parsed.services).toEqual(["lumenloop", "scout", "skills", "stellarDocs", "stellarOrg"]);
-    expect(parsed.qParam.in).toBe("query"); // $ref → resolved parameter object
-    expect(parsed.skillCount).toBe(manifest.entries.filter((entry) => entry.kind === "skill").length);
+    const resolved = resolveSpecRefs(spec) as { a: { n: number }; b: { n: number } };
+    expect(resolved.a).toEqual({ n: 1 });
+    expect(resolved.a).not.toBe(resolved.b);
+    resolved.a.n = 2;
+    expect(resolved.b.n).toBe(1);
   });
-});
 
-describe("resolveSpecRefs (host twin for execute's codemode.spec())", () => {
-  it("produces the same resolution as the sandbox's __resolveRefs", async () => {
-    const hostResolved = resolveSpecRefs(FIXTURE_SPEC) as Record<string, unknown>;
-    const sandboxResolved = await runWrapped("async () => await codemode.spec()");
-    expect(hostResolved).toEqual(sandboxResolved);
+  it("decodes JSON-pointer escapes (~0, ~1) in ref segments", () => {
+    const spec = {
+      ref: { $ref: "#/paths/~1a~1b/til~0de" },
+      paths: { "/a/b": { "til~de": "found" } }
+    };
+    expect((resolveSpecRefs(spec) as { ref: string }).ref).toBe("found");
+  });
+
+  it("passes through primitives and does not mutate its input", () => {
+    expect(resolveSpecRefs(null)).toBeNull();
+    expect(resolveSpecRefs(7)).toBe(7);
+    const before = JSON.stringify(FIXTURE_SPEC);
+    resolveFixture();
+    expect(JSON.stringify(FIXTURE_SPEC)).toBe(before);
+  });
+
+  it("resolves the REAL super spec: services and a known operation", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const superSpec = JSON.parse(readFileSync(join(here, "..", "specs", "super-spec.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(here, "..", "catalog", "manifest.json"), "utf8")) as {
+      entries: Array<{ kind: string }>;
+    };
+    const spec = resolveSpecRefs(superSpec) as {
+      paths: Record<string, Record<string, any>>;
+    };
+    const services = new Set<string>();
+    for (const item of Object.values(spec.paths)) {
+      for (const op of Object.values(item)) services.add(op["x-service"]);
+    }
+    expect([...services].sort()).toEqual(["lumenloop", "scout", "skills", "stellarDocs", "stellarOrg"]);
+    const qParam = spec.paths["/scout/searchProjects"]!.get.parameters.find((p: { name: string }) => p.name === "q");
+    expect(qParam.in).toBe("query");
+    expect(spec.paths["/skills/list_skills"]!.get["x-skill-index"].length).toBe(
+      manifest.entries.filter((entry) => entry.kind === "skill").length
+    );
   });
 });
