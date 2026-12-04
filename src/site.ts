@@ -1391,6 +1391,9 @@ const DOCS_CSS = `
 .docs p b,.docs li b{color:var(--fog);font-weight:600}
 .docs a{color:var(--fog);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .docs a:hover{color:var(--orange)}
+.docs-jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;font-size:14px}
+.docs-jump a{display:inline-flex;align-items:center;min-height:32px}
+.docs h2[id]{scroll-margin-top:72px}
 .docs .lead{font-size:17px;color:var(--fog);opacity:.94}
 .docs ul{margin:16px 0 0;padding-left:22px;color:var(--dim);font-size:15.5px;line-height:1.7}
 .docs li{margin-top:10px}
@@ -1453,6 +1456,14 @@ function docsBody(): string {
   return `
 <h1>Stellar Raven documentation</h1>
 <p class="eff">How Raven works, how to connect, and how to fix problems</p>
+<nav class="docs-jump" aria-label="On this page">
+  <a href="#connect">Connect your agent</a>
+  <a href="#first-question">Ask your first question</a>
+  <a href="#tools">How the tools work</a>
+  <a href="#sources">Sources</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#help">Get help</a>
+</nav>
 
 <h2>What Raven is</h2>
 <p class="lead">Stellar Raven is a remote Model Context Protocol (MCP) server that gives AI agents
@@ -1463,9 +1474,10 @@ Stellar documentation and ecosystem context through one connection.</p>
 <b>${counts.sections} sections</b>. One browser sign-in covers everything;
 you never handle API keys for the underlying services.</p>
 
-<h2>Connect your agent</h2>
+<h2 id="connect">Connect your agent</h2>
 <p>Add <code>https://raven.stellar.org/mcp</code> to any MCP client that supports streamable HTTP
-and OAuth — Claude Desktop, Claude Code, Cursor, Codex, VS Code, and others.</p>
+and OAuth — Claude Desktop, Claude Code, Cursor, Codex, VS Code, and others.
+See the <a href="/#connect">setup commands for your client</a>.</p>
 <p>If your connection uses <code>raven.stellar.buzz</code> or <code>agents.stellar.buzz</code>,
 it remains supported, including OAuth sign-in and token refresh on that host. Browser pages
 redirect here. Use <code>https://raven.stellar.org/mcp</code> for new connections.</p>
@@ -1477,7 +1489,14 @@ redirect here. Use <code>https://raven.stellar.org/mcp</code> for new connection
     on Raven's server.</li>
 </ul>
 
-<h2>The two tools</h2>
+<h2 id="first-question">Ask your first question</h2>
+<p>Once your client connects, ask it: <q>Use Stellar Raven to find the official Stellar RPC
+documentation for checking a submitted transaction. Cite the source and explain how to read
+the transaction status.</q></p>
+<p>Follow the documentation link in the answer to confirm the method and status values.
+You can also try the question in the <a href="/playground">Raven playground</a>.</p>
+
+<h2 id="tools">The two tools</h2>
 <p><b>search</b> ranks exposed operations and whole skills against your question. Operation hits
 carry a ready-to-call TypeScript signature. Skill hits
 list their <code>availableSections</code> instead — individual skill sections are not searchable,
@@ -1488,7 +1507,7 @@ The seven allowed codemode helpers (${helperList}) are functions on one host pro
 inside the same sandbox boundary. This is the working loop:</p>
 ${docTrace()}
 
-<h2>The five source families</h2>
+<h2 id="sources">The five source families</h2>
 <p>Each family answers different questions:</p>
 <ul>
   <li><b>Lumenloop</b> (lumenloop.*), run by the independent
@@ -1505,7 +1524,7 @@ ${docTrace()}
     operational playbooks read section by section: tested build, integration, security, and data
     procedures.</li>
 </ul>
-<h2>Troubleshooting</h2>
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
   <li><b>Read the envelope first.</b> Every service call resolves to
     <code>{ ok: true, data, asOf, asOfBasis, caveat? }</code> or <code>{ ok: false, error }</code>. Payload fields live under <code>.data</code> — read
@@ -1548,7 +1567,7 @@ ${docTrace()}
     <code>Authorization: Bearer name:token</code> instead.</li>
 </ul>
 
-<h2>Get help</h2>
+<h2 id="help">Get help</h2>
 <p>Ask in <b>#raven</b> in the <a href="https://discord.gg/stellardev" target="_blank" rel="noopener">Stellar
 Developers Discord</a>. That channel is the support channel for Raven. Use it for connection
 problems, catalog questions, and failures this page does not resolve.</p>
@@ -1562,7 +1581,7 @@ vulnerability in Discord.</p>
 export function docsPage(): string {
   return (
     head(
-      "Documentation · Stellar Raven",
+      "Connect to Stellar Raven MCP · Setup and troubleshooting",
       "How to connect your AI agent to Stellar Raven, what search and execute do, and how to troubleshoot common failures.",
       BASE + DOCS_CSS,
       "",
