@@ -28,7 +28,7 @@ On a fork, set two repository variables:
 
 | File | Contents | Drift signal |
 | --- | --- | --- |
-| `lumenloop.json` | Keyless NG tool metadata, public skill metadata and paths, and guest OpenAPI. Keyed discovery adds non-public stubs and caller tier/lane. | Public tools, schemas, annotations, metering and async flows, non-public stub changes, `changelogCursor` (including `breaking`), `openapiVersion` |
+| `lumenloop.json` | Keyless NG tool metadata, public skill metadata and paths, and guest OpenAPI. Keyed discovery adds non-public stubs and caller tier/lane. | Public tools, schemas, annotations, `spend` classification and async flows, non-public stub changes, `changelogCursor` (including `breaking`), `openapiVersion` |
 | `stellar-light.json` | Keyless `GET /api/openapi.json` plus `GET /api/status` with volatile fields (`generatedAt`, `usage`) stripped. | `changelogLatest`, `openapiVersion` |
 | `stellar-docs.json` | Mintlify backend identity, search/page probe shapes, and keyless `llms.txt` page-index fingerprint. | `source`, `contract`, `pageIndex` |
 | `stellar-docs-titles.json` | Deduplicated titles and paths from `llms.txt` and nested `/_llms/*.txt`, used by the catalog builder for routing keywords. | Title/path additions, removals, rewords |

@@ -202,6 +202,41 @@ export const CASES = [
       };
     }`,
     expect: '"pass":true'
+  },
+  {
+    label: "10. stellarOrg: search_site page hit → get_page reads the same-origin page",
+    code: `async () => {
+      const found = await stellarOrg.search_site({ query: "enterprise fund", limit: 5 });
+      if (!found.ok) return { searchOk: false, error: found.error };
+      const hit = found.data.hits.find((h) => typeof h.path === "string" && h.path.startsWith("/enterprise-fund"));
+      if (!hit) return { searchOk: true, hitPath: null, paths: found.data.hits.map((h) => h.path ?? h.kind) };
+      const page = await stellarOrg.get_page({ path: hit.path });
+      return {
+        searchOk: true,
+        hitPath: hit.path,
+        pageOk: page.ok,
+        pagePath: page.ok ? page.data.path : null,
+        pageUrl: page.ok ? page.data.url : null,
+        contentChars: page.ok ? page.data.content.trim().length : 0,
+        error: page.ok ? null : page.error
+      };
+    }`,
+    check: (text) => {
+      try {
+        const out = JSON.parse(text.split("\n", 1)[0]);
+        if (!out.searchOk) return `search_site failed: ${JSON.stringify(out.error)}`;
+        if (!out.hitPath) return `no /enterprise-fund page hit: ${JSON.stringify(out.paths)}`;
+        if (out.pageOk !== true) return `get_page failed: ${JSON.stringify(out.error)}`;
+        if (typeof out.pagePath !== "string" || !out.pagePath.startsWith("/enterprise-fund")) {
+          return `get_page served an unexpected path: ${JSON.stringify(out.pagePath)}`;
+        }
+        const url = new URL(out.pageUrl);
+        if (url.origin !== "https://stellar.org") return `get_page left stellar.org: ${out.pageUrl}`;
+        return out.contentChars > 0 ? null : "get_page returned empty page text";
+      } catch (e) {
+        return `unparseable stellarOrg result: ${e.message}`;
+      }
+    }
   }
 ];
 

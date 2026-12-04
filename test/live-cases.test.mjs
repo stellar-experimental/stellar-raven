@@ -13,7 +13,7 @@ describe("manual live case contracts (offline)", () => {
   it.each([...executeCases, ...specCases].filter((item) => item.code))(
     "uses current service and skill identities: $label", ({ code }) => {
       const excludedControl = "scout.submitPartnerListing";
-      for (const match of code.matchAll(/\b(?:scout|lumenloop|stellarDocs)\.\w+/g)) {
+      for (const match of code.matchAll(/\b(?:scout|lumenloop|stellarDocs|stellarOrg)\.\w+/g)) {
         if (match[0] === excludedControl) {
           expect(entries.has(excludedControl)).toBe(false);
         } else {

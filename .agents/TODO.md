@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Runs 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04 (verify `gh auth status` read-only on agentpc on 2026-11-29 while `gh` is the sole live alert channel). After them comes the register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired. Next, by 2026-12-11, comes the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -37,9 +37,10 @@ battery. The current split, the held-out status that the dated runs read, is dra
 
 - SHA-256 `6a032d098ea9f8e4dadcfdd4599d610d1d2eca9d704d6bb1a30c7f71c144c85f`.
 - 98 tuning, 105 held-out, and 44 reserve cases.
-- The file is on the owner's Linux machine at `~/backups/gca-2026-11-14-split-v12.json`. Tuning
-  scans pass `--split ~/backups/gca-2026-11-14-split-v12.json`.
-- An earlier split file, a Mac copy of one, or an id list taken from one is stale. The
+- The file is on the owner's Linux machine at `~/backups/gca-2026-11-14-split-v12.json`; the Mac
+  holds a verified byte-identical copy at the same path. Tuning scans pass
+  `--split ~/backups/gca-2026-11-14-split-v12.json`.
+- An earlier split file, a copy of one, or an id list taken from one is stale. The
   [round ledger](rounds/2026-11-16-next-phase.md) holds the SHA-256 and the reason of every
   amendment.
 
@@ -187,7 +188,7 @@ date passes. Two cases still keep dates before 2027 (Run 2.1 moved four Bell/qua
 
 Round items carry the work. Item 1.4 staged it as timer-started dated runs
 ([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553 and
-2.2a in #580; 2.2b and 2.2c follow on 2026-12-01 and 2026-12-04. A run that cannot show the
+2.2a in #580, and 2.2c (outcome X) in #610. A run that cannot show the
 event extends the dates and schedules its own follow-up. Each run updates its own bullet here.
 
 Use the `golden-truth` skill, then `npm run eval:qa:register`.
@@ -309,14 +310,13 @@ Recheck only when the named trigger fires (full per-finding tables in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
   [continuation table](rounds/2026-11-06-remaining-sweep/docs.md). Recheck pages after deployment
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
-- **Software Versions (not filed).** As of 2026-11-30,
-  https://developers.stellar.org/docs/networks/software-versions.md lists
-  `Protocol 30 (Mainnet, November 23, 2026)`. Its Smart Contract Rust SDK row reads `29.0.1`
-  (`stellar/stellar-docs#3189`, merged 2026-11-24), while soroban-sdk `30.0.0` has been stable
-  since 2026-11-24; `stellar/stellar-docs#3198` (filed upstream, not by this repo) asks for
-  `30.0.0`. The case accepts either figure when attributed, so no finding is filed. Trigger: #3198
-  closes or sentinel `software-versions-p30-mainnet-rust-sdk` drifts; then refresh the case's
-  answer text. File a finding only if the page regresses.
+- **Software Versions (not filed).** The live
+  https://developers.stellar.org/docs/networks/software-versions.md page now lists Smart Contract
+  Rust SDK `30.0.0` (`stellar/stellar-docs#3198` closed 2026-12-01; sentinel drift issue #602
+  open), so nothing goes upstream. Next: an isolated Maintenance Exception PR (`M2`) refreshes
+  `q-infra-software-versions-current-protocol` (due 2027-02-08) and re-anchors both P30 sentinels
+  (`software-versions-protocol-30-mainnet`, `software-versions-p30-mainnet-rust-sdk`). File a
+  finding only if the page regresses.
 - **ll-022, ll-023, ll-024:** original records lack reproducible errors; obtain original/corrected
   records or an owner explanation before closure or renewal
   ([table](rounds/2026-11-05-truth-maintenance/other.md)).
@@ -444,7 +444,7 @@ Held by this item:
   a 2026-11-23 post-deploy assurance probe also observed natural-language `Where can I find SDF quarterly reports?`
   drop from rank 2 to absent).
   Address generally with this repair, never with a per-query patch.
-- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (2026-11-27: pinned `stellar-dev@9098e8ba24de` added `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay" to the upstream description; override keeps WalletConnect out of discovery text until the next override review).
+- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
 - **Known test/selector traps from prior rounds:** `test/search.test.ts` (`rfp` case) relies on
   schema-only `scout.getRfps` admission; check 11 is a selector gap in `src/catalog/search.ts`
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious
@@ -762,63 +762,37 @@ revisit the `scripts/catalog-data/card-caveats.mjs` scope note.
 Done when: a routing-neutral `cardCaveat` ships after a confirmed trigger, or post-cutover
 telemetry shows no spill problem and this item is retired.
 
-### Replace the `src/skills/scrub.ts` Scout Markdown rewriter with a fail-closed check
-
-Owner decision (2026-12-03): replace the ~310-line Scout Markdown surgical rewriter in
-`src/skills/scrub.ts` (lines 76–385) plus `scripts/diff-pins.mjs` `onNarrow` plumbing with a
-~5-line fail-closed check in a dedicated post-cutover PR. Keep lines 18–74
-(`RETIRED_SKILL_SOURCES` / `scrubRetiredSkillRefs`) intact — permanently load-bearing.
-
-Context: post-ADR-0012, `scrubExcludedScoutOperationRefs` is still invoked at skill-read
-(`src/skills/source.ts:154,175`) and build time via `scrubNonExposedRefs`, but matches 0 of the 24
-current pinned SDF files since `stellar-light` was unpinned.
-
-Done when: the 310-line rewriter + `onNarrow` plumbing are replaced with a fail-closed check in a
-reviewed post-cutover PR and `test/skill-scrub.test.ts` + `npm test` + `npm run test:smoke` pass.
-
-### Retire the unregistered spec-search runner (ADR-0001 amendment)
-
-Owner decision (2026-12-03): retire the ~113-line unregistered experimental spec-search runner
-(`src/executor/spec-sandbox.ts:12-64` `serializeSpecForSandbox` / `createSpecSandboxCode` and
-`src/executor/run.ts:644-703` `createSpecSearchRunner` / `getSerializedSpec` / `specResponseText`,
-plus their runner-only tests) in a dedicated post-cutover PR with a 1-line ADR-0001 amendment.
-
-Keep live `resolveSpecRefs` (`src/executor/spec-sandbox.ts:70-104`, used by `codemode.spec()` in
-`src/executor/providers.ts:45,853,856`) and `specs/super-spec.json` intact.
-
-Done when: the unregistered runner is removed, ADR-0001 is amended, and `npm test` + `npm run
-test:smoke` + `npm run build` pass.
-
 ### Lumenloop NG post-launch follow-ups from the PR #604 cutover audit
 
 The 2026-12-04 four-agent cutover audit (ledger `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`)
 cleared the `.dev` launch and queued these for after it. None blocks the launch.
 
-- **Lazy catalog views and one `fitOutputSchema()` per entry (`src/executor/providers.ts`):** build
-  `catalogView` and `compactCatalogView` only inside `codemode.catalog()` (both run eagerly today,
-  fitting every operation's output schema twice on first execute even with discovery off); build
-  `compactCatalogView` without `describeOutputSchema()`; share one fitted schema between
-  `renderSignature` and `describeOutputSchema` in `describeCatalogEntry`. No manifest change.
 - **Forward validated `didYouMean` (`src/adapters/lumenloop.ts`, `src/executor/providers.ts`):** pass
   at most 3 entries, each passing `machineLabel`, as bounded untrusted identifiers (never executed,
-  never logged), plus a fixed host-written `terms_list` hint. `data.detail` stays dropped.
+  never logged), plus a fixed host-written `terms_list` hint. `data.detail` stays dropped. Live NG
+  400 responses now also carry `data.next` (`meta.untrusted: [".detail", ".next[].args"]`), so one
+  future reviewed PR covers bounded untrusted `didYouMean` and `data.next` together.
 - **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
   Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
   `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope and the
   `LUMENLOOP_API_KEY` dual-validity rollback invariant.
-- **`improvements/` filings:** Lumenloop: `documents_search` `match: "meaning"` ranking depends on
-  `limit` (`limit: 1` returns off-topic first hits); `projects_search {terms: ["software-wallet"]}`
-  returns 200 `filtered_out` instead of refusing an unknown tag; `knowledge_search.topic` is
-  documented as `knowledge_aspect` values that `terms_list` rejects (`counts.topic` empty);
-  cross-field near misses (`category: ["wallets"]`) carry no structured `didYouMean`; E1 media
-  meaning matches return only `passage.startOffset` (no `atSeconds` or deep link). Scout:
-  `explainRepo` answers the Horizon protocol ceiling differently by phrasing (code scan 30 vs dated
-  note 29). Cross-source: SCF #46 submission deadline differs by one day (Scout `2026-11-09`,
-  Lumenloop machine note November 8). Reserve an id range and merge `origin/main` first.
+- **`improvements/` filings:** four Lumenloop NG bugs are verified fixed live on
+  `api.lumenloop.dev` and need no filing (`documents_search` `match: "meaning"` `limit`-dependence,
+  the `software-wallet` alias, `terms_list` `topics` with `knowledge_search.topic` absorbed in #611,
+  and cross-field `data.next`); upstream declined E1 media timestamps. Still to file: Scout
+  `explainRepo` gives a phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on
+  `stellar/stellar-horizon`), and the SCF #46 one-day deadline delta (Scout `2026-11-09`, Lumenloop
+  machine note November 8; deferred until the `.com` cutover or Trigger 2). The `[upstream-ready]`
+  Docs retirements #597 (`sd-110`), #598 (`sd-107`), and #599 (`sd-005`) await owner approval of the
+  outward comment and a golden-cap sync for `sd-110`/`sd-107`. Reserve an id range and merge
+  `origin/main` first.
 - **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
-  still says "Freighter wallet"; SDF renamed it Varial. Fix with a routing gate run.
-- **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live open application
-  form (HTTP 200, 2026-12-04); re-check any golden that treats it otherwise (`golden-truth` skill).
+  still says "Freighter wallet"; SDF renamed it Varial. A plain `Freighter → Varial` rename fails
+  the holdout gate (`top3 15→13`, `top5 16→15`), so it waits for a dedicated small PR with a full
+  catalog rebuild and owner sign-off on an alias-preserving wording.
+- **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
+  contact/application form (2026-12-04). It joins the post-2.2c maintenance lane as a named trigger
+  only if a qualifying stale golden claim is identified (`golden-truth` skill).
 
 Done when: each item ships in its own reviewed change, is filed, or is retired with a recorded
 reason.
@@ -1054,9 +1028,10 @@ Done when: no trigger remains open (delete and re-add at next trigger).
 
 ### Apply the item 8.2 deferred documentation changes after run 2.2c merges
 
-Deferred from round item 8.2 until run 2.2c merges (~2026-12-04), because dated runs read
-`AGENTS.md`, `golden-truth`, `improvements-pipeline`, `eval/qa/README.md`, and TODO anchors. Waits
-on orchestrator approval of "Approval list" point 3 in
+Deferred from round item 8.2 until the dated runs finish, because they read `AGENTS.md`,
+`golden-truth`, `improvements-pipeline`, `eval/qa/README.md`, and TODO anchors. Run 2.2c (outcome
+X) merged in #610; this still waits on post-2.2c completion and on owner approval of "Approval
+list" point 3 in
 [8.2 RECONCILE.md](rounds/2026-11-16-next-phase/items/8.2/RECONCILE.md):
 
 - `CLAUDE.md` prohibition ("there is no `CLAUDE.md`" already landed).
@@ -1079,15 +1054,19 @@ Done when: approved changes land and the rest are declined in the round ledger.
 
 ### Move `wrangler`, `miniflare`, and `@cloudflare/vitest-plugin` together
 
-Standing note. `@cloudflare/vitest-plugin` pins `wrangler`, `miniflare`, `esbuild`, and `zod`
-exactly; `package.json` holds exact pins for `wrangler`, `miniflare`, and `esbuild` with no
-`overrides` (root `zod` stays ranged, so a nested dev-only `zod` copy is expected while the plugin's
-pin trails root). Bump the plugin and `wrangler` together, check the lockfile for exactly one
-`node_modules/workerd` entry, and check `vitest` (`^5.1.0`) against the plugin's peer range
-(`^4.1.0 || ^5.0.0`). Never revert to deprecated `@cloudflare/vitest-pool-workers` (breaks on
-`miniflare >= 5.20261103.0-beta`) or `overrides`.
+Standing note. `@cloudflare/vitest-plugin` stopped pinning `wrangler` at 1.9.0, but `wrangler` and
+the plugin each still pin `miniflare` exactly (the plugin also pins `esbuild` and `zod`).
+`package.json` holds exact pins for `wrangler`, `miniflare`, and `esbuild` with no `overrides` (root
+`zod` stays ranged, so a nested dev-only `zod` copy is expected while the plugin's pin trails root).
+Move all three together, check the lockfile for exactly one `node_modules/workerd` entry, and check
+`vitest` (`^5.1.0`) against the plugin's peer range (`^4.1.0 || ^5.0.0`). Never revert to deprecated
+`@cloudflare/vitest-pool-workers` (breaks on `miniflare >= 5.20261103.0-beta`) or `overrides`. #612
+cleared the #596 root audit to 0 vulnerabilities.
 
-Done when: the plugin stops pinning `wrangler` exactly. Delete this note then.
+Separate low-priority cleanup: `plugins/openai/domain-verification/package-lock.json` carries 5 high
+`ws` advisories, outside the root `dependency-audit.yml` scope.
+
+Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete this note then.
 
 ### Move the demo off the deprecated `workers-ai-provider`
 
