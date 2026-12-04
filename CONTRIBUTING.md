@@ -41,14 +41,14 @@ Run the matching CI gate for any area you touch:
 | `ecosystem-skills/` pins | `node scripts/check-pin-review.mjs --base origin/main` |
 | `improvements/` | `npm run improvements:lint` |
 | `usage/` | `npm run build:usage`, `npm run test:usage-report`, `npm run build:usage-report` |
-| Any generated file | Rerun its generator ([`scripts/README.md`](./scripts/README.md)); CI rejects out-of-sync outputs |
+| Any generated file | Rerun its generator (see `scripts/`); CI rejects out-of-sync outputs |
 
-See [`test/README.md`](./test/README.md) for test suites and [`eval/EVALS.md`](./eval/EVALS.md) for
+See [`eval/EVALS.md`](./eval/EVALS.md) for
 eval gates. For an upstream-fix handoff PR, append `?template=upstream-improvement-handoff.md` to
 the new PR URL ([template](./.github/PULL_REQUEST_TEMPLATE/upstream-improvement-handoff.md)).
 
 ## Rules
 
-Every change must follow [AGENTS.md "Hard rules"](./AGENTS.md#hard-rules): rebuild generated files
+Every change must follow [AGENTS.md](./AGENTS.md): rebuild generated files
 via their scripts, keep secrets host-side, never commit partner-tier details or production counts,
 and keep the design forward-only. Coding agents read [`AGENTS.md`](./AGENTS.md) first.

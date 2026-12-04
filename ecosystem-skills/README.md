@@ -94,7 +94,7 @@ These guards fail loudly rather than changing exposure silently:
 
 ## Drift detection
 
-`refresh.yml` runs `node scripts/check-skills-drift.mjs` daily (standalone: add `--json`; exits 1 on drift), checking each GitHub source's latest commit touching its pinned path, live stellarlight against `catalog.json`, and Community cards against `community.json`. The workflow reconciles one `drift`-labeled issue per `<class>:<source>` kind via `scripts/sync-drift-issues.mjs` ([`inventory/README.md`](../inventory/README.md)). CI never runs `update.sh`.
+`refresh.yml` runs `node scripts/check-skills-drift.mjs` daily (standalone: add `--json`; exits 1 on drift), checking each GitHub source's latest commit touching its pinned path, live stellarlight against `catalog.json`, and Community cards against `community.json`. The workflow reconciles one `drift`-labeled issue per `<class>:<source>` kind via `scripts/sync-drift-issues.mjs` (`scripts/refresh-inventory.mjs`). CI never runs `update.sh`.
 
 - **Source drift** (pin moved or unclassified sibling): run `./ecosystem-skills/update.sh` and follow "After a re-pin".
 - **Directory-only drift** (`stellarlight-catalog` / `stellar-community-catalog`): run `node scripts/refresh-skill-directories.mjs` (updates snapshots and `INDEX.md` only; leaves `MANIFEST.json`, catalog, super-spec, and Worker untouched).

@@ -78,6 +78,7 @@ jobs:
           BASE="$(node -e 'const event = process.env.GITHUB_EVENT_PATH ? JSON.parse(require("node:fs").readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")) : {}; process.stdout.write(event.pull_request?.base?.sha ?? event.before ?? "HEAD^")')"
           node eval/qa/lint-corpus.mjs --live-contract eval/qa/corpus/live/live-cases.json --since "$(git merge-base HEAD "$BASE")"
       - run: npm run improvements:lint
+      - run: npm run docs:lint
       # Require a human review ledger entry whenever a skill pin moves.
       - name: skill pin review ledger
         run: |
