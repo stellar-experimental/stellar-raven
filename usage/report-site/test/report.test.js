@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { bounds, countsSql, receiptsSql } from '../cloudflare/worker.js';
 import worker from '../cloudflare/worker.js';
 import { monthly, availableMonths, csv, expectedChecks } from '../public/app.js';
@@ -55,14 +56,15 @@ test('site fails closed without the server-side report connection', async () => 
 });
 
 test('launch snapshots require authentication and an unexpired database record', async () => {
+  const snapshot = readFileSync(new URL('./launch-fixture.json', import.meta.url), 'utf8');
   let query;
   const env = { REPORT_TOKEN: 'test-only-token', USAGE: { prepare(sql) {
-    query = sql; return { bind(now) { assert.ok(now > 0); return { async first() { return { data_json: '{"synthetic":true}' }; } }; } };
+    query = sql; return { bind(now) { assert.ok(now > 0); return { async first() { return { data_json: snapshot }; } }; } };
   } } };
   const response = await worker.fetch(new Request('https://report.example/launch', { headers: { Authorization: 'Bearer test-only-token' } }), env, {});
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await response.json(), { synthetic: true });
+  assert.equal((await response.json()).generatedAt, JSON.parse(snapshot).generatedAt);
   assert.match(query, /expires_at_ms > \?1/);
 });
 

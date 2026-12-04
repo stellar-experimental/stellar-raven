@@ -66,6 +66,8 @@ function withLintTree<T>(
   finding: string,
   body: (run: () => ReturnType<typeof spawnSync>) => T,
   relFinding = "improvements/stellar-docs/sd-998-lint-fixture.md",
+  intakeFindings: Record<string, unknown> = {},
+  resolvedEntries: Record<string, unknown>[] = [],
 ): T {
   const dir = mkdtempSync(path.join(FIXTURE_ROOT, "improvements-lint-test-"));
   try {
@@ -87,10 +89,10 @@ function withLintTree<T>(
           "workers-ai-provider": { repo: "cloudflare/ai" },
           "canonical-source": { type: "mixed", rule: "Set a per-finding repo override after owner verification." },
         },
-        findings: {},
+        findings: intakeFindings,
       }),
     );
-    writeFileSync(path.join(dir, "improvements", "resolved.json"), JSON.stringify({ entries: [] }));
+    writeFileSync(path.join(dir, "improvements", "resolved.json"), JSON.stringify({ entries: resolvedEntries }));
     // INDEX.md must byte-match the rendered index or an unrelated staleness error fires first.
     writeFileSync(path.join(dir, "improvements", "INDEX.md"), renderIndex([parseFinding(path.join(dir, relFinding))]));
     const run = () =>
@@ -101,21 +103,27 @@ function withLintTree<T>(
   }
 }
 
-function fixtureFinding(frontmatter: string): string {
-  return `---
-id: sd-998
-service: stellar-docs
-${frontmatter}
----
-
-## Finding
+const FIXTURE_BODY = `## Finding
 
 A fixture record exercising the lint rule under test.
+
+## Evidence
+
+A live re-check note.
 
 ## Recommendation
 
 Fix the upstream surface.
 `;
+
+function fixtureFinding(frontmatter: string, body = FIXTURE_BODY, id = "sd-998"): string {
+  return `---
+id: ${id}
+service: stellar-docs
+${frontmatter}
+---
+
+${body}`;
 }
 
 describe("improvements lint wiring", { timeout: 30_000 }, () => {
@@ -166,6 +174,120 @@ evidence:
   });
 });
 
+describe("improvements lint body sections and reported-upstream refs", { timeout: 30_000 }, () => {
+  const verified = `status: verified
+discovered: 2026-08-28
+upstreamTitle: A fixture title long enough for the cap
+evidence:
+  - live re-check note`;
+
+  test.each(["Finding", "Evidence", "Recommendation"])("flags a missing '## %s' section", (heading) => {
+    const body = FIXTURE_BODY.replace(new RegExp(`## ${heading}\\n\\n[^\\n]+\\n\\n?`), "");
+    expect(body).not.toContain(`## ${heading}`);
+    withLintTree(fixtureFinding(verified, body), (run) => {
+      const result = run();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(`body needs a non-empty '## ${heading}' section`);
+      expect(result.stderr).toContain("improvements lint failed (1)");
+    });
+  });
+
+  test("flags an empty section", () => {
+    const body = FIXTURE_BODY.replace("A live re-check note.\n", "");
+    withLintTree(fixtureFinding(verified, body), (run) => {
+      const result = run();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("body needs a non-empty '## Evidence' section");
+    });
+  });
+
+  test("flags duplicate required sections", () => {
+    const body = `${FIXTURE_BODY.replace("A live re-check note.\n", "")}\n## Evidence\n\nSecond copy.\n`;
+    withLintTree(fixtureFinding(verified, body), (run) => {
+      const result = run();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("duplicate '## Evidence' section");
+    });
+  });
+
+  test("passes a verified record with all three sections", () => {
+    withLintTree(fixtureFinding(verified), (run) => {
+      const result = run();
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+    });
+  });
+
+  test("flags reported-upstream with no GitHub issue or PR URL in evidence", () => {
+    withLintTree(
+      fixtureFinding(`status: reported-upstream
+discovered: 2026-07-14
+upstreamTitle: A fixture title long enough for the cap
+evidence:
+  - reported upstream in a chat thread`),
+      (run) => {
+        const result = run();
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("reported-upstream requires a GitHub issue/PR URL in evidence");
+        expect(result.stderr).toContain("improvements lint failed (1)");
+      },
+    );
+  });
+
+  test("allows a private reported-upstream record when intake marks the owner unclear", () => {
+    withLintTree(
+      `---
+id: cs-997
+service: canonical-source
+status: reported-upstream
+discovered: 2026-07-14
+upstreamTitle: A fixture title long enough for the cap
+evidence:
+  - forwarded privately; the owner has no public tracker
+---
+
+${FIXTURE_BODY}`,
+      (run) => {
+        const result = run();
+        expect(result.stderr).toBe("");
+        expect(result.status).toBe(0);
+      },
+      "improvements/canonical-source/cs-997-lint-fixture.md",
+      { "cs-997": { intake: "unclear", reason: "The owner has no public tracker." } },
+    );
+  });
+
+  test("rejects a verified live finding whose id already exists in resolved.json", () => {
+    const resolvedEntry = {
+      id: "sd-998",
+      title: "Previously resolved docs finding",
+      service: "stellar-docs",
+      discovered: "2026-07-01",
+      resolved: "2026-07-10",
+      repo: "stellar/stellar-docs",
+      upstreamRefs: ["https://github.com/stellar/stellar-docs/issues/1"],
+      resolvingRefs: ["https://github.com/stellar/stellar-docs/pull/2"],
+      liveRecheck: "Verified live after merge",
+      reviewEvidence: "Independent reviewer confirmed fix",
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      sourceUrl: "https://github.com/stellar-experimental/stellar-raven/blob/0123456789abcdef0123456789abcdef01234567/improvements/stellar-docs/sd-998.md",
+    };
+    withLintTree(
+      fixtureFinding(verified),
+      (run) => {
+        const result = run();
+        expect(result.status).toBe(1);
+        expect(result.stderr).toBe(
+          "improvements lint failed (1):\n- improvements/resolved.json: entries[0]: id 'sd-998' also exists as a live finding\n",
+        );
+      },
+      "improvements/stellar-docs/sd-998-lint-fixture.md",
+      {},
+      [resolvedEntry],
+    );
+  });
+});
+
 describe("canonical-source collection", { timeout: 30_000 }, () => {
   const csFinding = (id: string) => `---
 id: ${id}
@@ -179,6 +301,10 @@ evidence:
 ## Finding
 
 A fixture record for a primary dependency or product source.
+
+## Evidence
+
+A live re-check note.
 
 ## Recommendation
 

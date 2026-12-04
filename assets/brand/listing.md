@@ -99,6 +99,6 @@ uv run --no-project --with fonttools==4.59.0 python -I tools/outline_logos.py . 
 Verification used Python 3.9.6 and zlib 1.2.12. Pillow 12.3.0 and fontTools
 4.67.0 also gave identical files on 2026-10-15.
 
-`test/auth.test.ts` requires `raven-icon.svg`, `raven-logo-dark.svg`, and `raven-logo-light.svg` to
+`test/architecture-invariants.test.mjs` requires `raven-icon.svg`, `raven-logo-dark.svg`, and `raven-logo-light.svg` to
 carry the site's mark path. It does not check the listing tile or the pattern. If `RAVEN_PATH` or
 `TOKENS` in `src/site.ts` changes, update the constants at the top of each script.

@@ -7,10 +7,13 @@
 import { spawnSync } from "node:child_process";
 
 /** @returns {string[]} Failure messages; empty means safe to deploy. */
-export function preflightFailures({ dirty, head, origin, fetchFailed }) {
+export function preflightFailures({ dirty, head, origin, fetchFailed, statusFailed = false }) {
   const failures = [];
   if (fetchFailed) {
     failures.push("could not reach origin — cannot prove HEAD matches the pushed commit");
+  }
+  if (statusFailed) {
+    failures.push("git status failed — cannot verify that the working tree is clean");
   }
   if (dirty) {
     failures.push(`working tree is not clean; wrangler would bundle these changes:\n${dirty}`);
@@ -36,9 +39,11 @@ if (process.argv[1] && process.argv[1].endsWith("deploy-preflight.mjs")) {
   }
   // Fetch before resolving origin/main so a stale local ref cannot pass.
   const fetchFailed = !git("fetch", "--quiet", "origin", "main").ok;
+  const status = git("status", "--porcelain");
   const failures = preflightFailures({
     fetchFailed,
-    dirty: git("status", "--porcelain").out,
+    statusFailed: !status.ok,
+    dirty: status.out,
     head: git("rev-parse", "HEAD").out,
     origin: git("rev-parse", "origin/main").out
   });

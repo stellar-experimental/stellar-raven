@@ -3,7 +3,7 @@
  * Deterministic lint for the owned one-file-per-case QA corpus.
  *
  * The module exports the individual lanes for fixture tests. The CLI reads the
- * real corpus and enables diff-aware gospel checks with --since <ref> (or the
+ * real corpus and enables diff-aware gospel and activation checks with --since <ref> (or the
  * CI merge base), frozen live-contract validation with --live-contract <path>
  * --since <ref>, taxonomy coverage with --coverage, and the due-date gate
  * with --stale.
@@ -468,6 +468,15 @@ export function lintGospelChanges(currentCases, previousCases) {
     }
   }
   return findings;
+}
+
+/** Propose, then activate: an active battery case absent from battery/ at the base ref must have
+ * been a proposal there. */
+export function lintActivationChanges(currentCases, previousCases, previousProposedCases) {
+  const known = new Set([...previousCases, ...previousProposedCases].map((kase) => kase.id));
+  return currentCases
+    .filter((kase) => kase.truth?.lifecycle?.state === "active" && !known.has(kase.id))
+    .map((kase) => finding("error", "gospel", kase.id, "new active case was not in proposed/ at the base ref; commit it as a proposal first"));
 }
 
 export function lintAvoidPhrases(cases) {
@@ -1006,7 +1015,7 @@ function printFindings(findings) {
   return errors;
 }
 
-export function runLint({ cases, proposedCases = [], tombstones = [], laneFindings = [], manifest, register = {}, ledger, taxonomy, findingStatuses, lifecycleRegistry, lifecyclePolicy, previousCases, coverage = false, enforceFloors = false, stale = false, today }) {
+export function runLint({ cases, proposedCases = [], tombstones = [], laneFindings = [], manifest, register = {}, ledger, taxonomy, findingStatuses, lifecycleRegistry, lifecyclePolicy, previousCases, previousProposedCases, coverage = false, enforceFloors = false, stale = false, today }) {
   const findings = [
     ...lintLifecycle(cases, lifecycleRegistry, lifecyclePolicy, today, { proposedCases, tombstones, laneFindings }),
     ...lintSurface(cases, manifest),
@@ -1019,6 +1028,7 @@ export function runLint({ cases, proposedCases = [], tombstones = [], laneFindin
     ...lintLedger(cases, ledger, enforceFloors, new Set(tombstones.map((tombstone) => tombstone.id)))
   ];
   if (previousCases) findings.push(...lintGospelChanges(cases, previousCases));
+  if (previousCases && previousProposedCases) findings.push(...lintActivationChanges(cases, previousCases, previousProposedCases));
   if (coverage) findings.push(...lintCoverage(cases, taxonomy, enforceFloors));
   if (stale) findings.push(...lintStale(cases, today));
   return findings;
@@ -1055,11 +1065,14 @@ function main() {
     return;
   }
   let previousCases;
+  let previousProposedCases;
   if (since) {
     previousCases = loadCasesAtRef(since, corpusDir);
     if (previousCases.length === 0) {
       console.log(`[lint-corpus] NOTE gospel lane skipped: no owned corpus at ${since} (pre-migration base)`);
       previousCases = undefined;
+    } else {
+      previousProposedCases = loadCasesAtRef(since, proposedDir);
     }
   } else {
     console.log("[lint-corpus] NOTE gospel lane skipped: no --since ref");
@@ -1079,6 +1092,7 @@ function main() {
     lifecycleRegistry: existsSync(lifecycleRegistryPath) ? json(lifecycleRegistryPath) : undefined,
     lifecyclePolicy: existsSync(lifecyclePolicyPath) ? json(lifecyclePolicyPath) : undefined,
     previousCases,
+    previousProposedCases,
     coverage: options.coverage,
     enforceFloors: options.enforceFloors,
     stale: options.stale,

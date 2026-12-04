@@ -69,13 +69,10 @@ npm run test:smoke  # assembled Worker and Dynamic Worker boundary
 npm run build       # dry-run Worker bundle
 ```
 
-[`test/README.md`](./test/README.md) maps the test suites.
-
 ## Documentation
 
 | Question | Document |
 |---|---|
-| What is in scope, and what is built? | [PLAN.md](./PLAN.md) |
 | How do `search` and `execute` work? | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | How do I deploy and operate Raven? | [docs/operations.md](./docs/operations.md) |
 | How are answers measured? | [eval/EVALS.md](./eval/EVALS.md) |

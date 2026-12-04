@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   isPullRequestCI,
+  lintActivationChanges,
   lintAvoidPhrases,
   lintCorroboration,
   lintDateContingentTraps,
@@ -66,6 +67,36 @@ describe("QA corpus lint lanes", () => {
     const withEvidence = structuredClone(fresh);
     withEvidence.truth.verified.evidence = ["solo://proj/49/scratchpad/fixture"];
     expect(lintGospelChanges([withEvidence], [load("gospel-before.json")]).filter((item) => item.id === "q-fixture-harvested")).toEqual([]);
+  });
+
+  it("flags a new active battery case that skipped proposed/ at the base ref", () => {
+    const base = load("gospel-before.json");
+    const direct = structuredClone(base);
+    direct.id = "q-fixture-direct";
+    const promoted = structuredClone(base);
+    promoted.id = "q-fixture-promoted";
+    const proposal = structuredClone(promoted);
+    proposal.truth.lifecycle.state = "proposed";
+
+    const findings = lintActivationChanges([base, direct, promoted], [base], [proposal]);
+    expect(findings).toEqual([
+      expect.objectContaining({ level: "error", lane: "gospel", id: "q-fixture-direct", message: expect.stringContaining("not in proposed/") })
+    ]);
+
+    // A non-active new battery case is the lifecycle lane's concern, not this rule's.
+    const quarantined = structuredClone(direct);
+    quarantined.truth.lifecycle.state = "quarantined";
+    expect(lintActivationChanges([quarantined], [base], [])).toEqual([]);
+  });
+
+  it("runs the activation rule only when the base proposed lane is supplied", () => {
+    const base = load("gospel-before.json");
+    const direct = structuredClone(base);
+    direct.id = "q-fixture-direct";
+    const lint = (extra) => runLint({ cases: [base, direct], manifest: load("manifest.json"), previousCases: [base], ...extra })
+      .filter((item) => item.message.includes("not in proposed/"));
+    expect(lint({})).toEqual([]);
+    expect(lint({ previousProposedCases: [] }).map((item) => item.id)).toEqual(["q-fixture-direct"]);
   });
 
   it("additionally requires a rootCause on new authored cases", () => {
