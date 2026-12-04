@@ -12,10 +12,10 @@ import {
 import { extractLumenloopNotice, normalizeLumenloopOutput } from "./lumenloop-shape.ts";
 
 const SERVICE = "lumenloop";
-const DEFAULT_LUMENLOOP_BASE = "https://api.lumenloop.com";
+const DEFAULT_LUMENLOOP_BASE = "https://api.lumenloop.dev";
 export const ALLOWED_LUMENLOOP_BASES = new Set([
-  "https://api.lumenloop.com",
-  "https://api.lumenloop.dev"
+  "https://api.lumenloop.dev",
+  "https://api.lumenloop.com"
 ]);
 const TIMEOUT_HINT =
   "The call timed out. Do not retry it in this script. Report this source as unavailable, not as missing data.";

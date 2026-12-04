@@ -134,7 +134,11 @@ jobs:
             echo "LUMENLOOP_API_KEY=${{ secrets.LUMENLOOP_API_KEY }}"
             echo "MINTLIFY_ASSISTANT_API_KEY=${{ secrets.MINTLIFY_ASSISTANT_API_KEY }}"
           } > .env
-      - run: node scripts/refresh-inventory.mjs
+      - name: refresh live service inventories
+        env:
+          # Active NG origin while api.lumenloop.com still serves V1; switch to https://api.lumenloop.com after cutover.
+          LUMENLOOP_API_BASE: https://api.lumenloop.dev
+        run: node scripts/refresh-inventory.mjs
       # Skip builders when a pin is already proven unresolvable so detect-drift still opens pins:ecosystem-skills.
       - name: rebuild derived catalog and specs
         id: builders

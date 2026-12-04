@@ -138,12 +138,14 @@ REMOTE_IDENTITY_SHA256=$(env -i PATH="$PATH" "$REMOTE_IDENTITY_PROBE" --stable-s
 ```
 
 For each arm, use the same Lumenloop origin for the server, pre-arm pin, and collection checks.
-Point the server at the same origin with `LUMENLOOP_API_BASE` (for example
-`npm run dev:eval -- --port <p> --var LUMENLOOP_API_BASE:https://api.lumenloop.dev`). The guard
+Point the server at the same origin with `LUMENLOOP_API_BASE` (for example, on a V1 comparison arm
+or after `.com` cutover:
+`npm run dev:eval -- --port <p> --var LUMENLOOP_API_BASE:https://api.lumenloop.com`). The guard
 cannot see the Worker's upstream: before arming, confirm it with a $0 `execute` call to an
 operation that exists on only one origin. Pass `--lumenloop-base <origin>` to the probe with
 `--stable-sha256`, then pass `--lumenloop-probe-base <origin>` to `run-qa.mjs` during collection.
-Both default to `https://api.lumenloop.com` (V1) and also accept `https://api.lumenloop.dev` (NG).
+Both default to `https://api.lumenloop.dev` (active NG origin) and also accept
+`https://api.lumenloop.com`.
 Scout and Stellar Docs use the same sources on both arms. The paired collection supervisor and
 paired verdict require matching remote vectors across arms.
 

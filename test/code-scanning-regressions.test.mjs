@@ -78,7 +78,7 @@ describe("code scanning regressions", () => {
       };`);
       const run = (env, args = []) => spawnSync(process.execPath, ["--import", preload,
         join(root, "scripts/refresh-inventory.mjs"), "--service", "lumenloop", ...args], {
-        encoding: "utf8", env: { ...process.env, ...fixtures, LUMENLOOP_API_BASE: "https://api.lumenloop.com", ...env }
+        encoding: "utf8", env: { ...process.env, ...fixtures, LUMENLOOP_API_BASE: "https://api.lumenloop.dev", ...env }
       });
       const result = run({});
       expect(result.status).toBe(1);

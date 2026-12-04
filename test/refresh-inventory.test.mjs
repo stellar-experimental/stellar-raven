@@ -91,9 +91,9 @@ describe("Lumenloop NG inventory", () => {
     });
     vi.stubGlobal("fetch", fetch);
 
-    const keyless = await captureLumenloopInventory({ origin: preview });
+    const keyless = await captureLumenloopInventory();
     expect(fetch.mock.calls.every(([, options]) => Object.keys(options.headers).length === 0)).toBe(true);
-    const keyed = await captureLumenloopInventory({ origin: preview, apiKey: "fixture-key" });
+    const keyed = await captureLumenloopInventory({ apiKey: "fixture-key" });
     expect(JSON.stringify(keyed.tools.filter((tool) => tool.listed_in_public_catalog))).toBe(JSON.stringify(keyless.tools));
     expect(JSON.stringify(keyed.skills.filter((skill) => !skill.partner_stub))).toBe(JSON.stringify(keyless.skills));
     expect(keyless).toMatchObject({ access: null, publicToolCount: 1, stubToolCount: 0, toolCount: 1, skillCount: 1 });
@@ -138,6 +138,10 @@ describe("Lumenloop NG inventory", () => {
     expect(fetch).not.toHaveBeenCalled();
     await expect(captureLumenloopInventory()).rejects.toThrow(/HTTP 308/);
     expect(fetch).toHaveBeenCalled();
+    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([preview]));
+    expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
+    fetch.mockClear();
+    await expect(captureLumenloopInventory({ origin: production })).rejects.toThrow(/HTTP 308/);
     expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([production]));
     expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
   });

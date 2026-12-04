@@ -3,13 +3,15 @@ import { createHash } from "node:crypto";
 import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
+export const DEFAULT_LUMENLOOP_PROBE_BASE = "https://api.lumenloop.dev";
+
 export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
   "https://api.lumenloop.com",
   "https://api.lumenloop.dev"
 ]);
 
 export function resolveLumenloopProbeBase(base) {
-  if (base === undefined) return ALLOWED_LUMENLOOP_PROBE_BASES[0];
+  if (base === undefined) return DEFAULT_LUMENLOOP_PROBE_BASE;
   const origin = typeof base === "string" ? base.trim().replace(/\/$/, "") : null;
   if (!ALLOWED_LUMENLOOP_PROBE_BASES.includes(origin)) throw new Error("unapproved Lumenloop probe base");
   return origin;

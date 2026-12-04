@@ -21,6 +21,7 @@ const INVENTORY_DIR = join(ROOT, "inventory");
 
 const LUMENLOOP_PRODUCTION_ORIGIN = "https://api.lumenloop.com";
 const LUMENLOOP_PREVIEW_ORIGIN = "https://api.lumenloop.dev";
+const LUMENLOOP_ACTIVE_ORIGIN = LUMENLOOP_PREVIEW_ORIGIN;
 const LUMENLOOP_ORIGINS = new Set([LUMENLOOP_PRODUCTION_ORIGIN, LUMENLOOP_PREVIEW_ORIGIN]);
 const LUMENLOOP_BASE = `${LUMENLOOP_PRODUCTION_ORIGIN}/v1`;
 
@@ -196,7 +197,7 @@ function lumenloopNames(entries, kind, namePattern) {
   return names;
 }
 
-export async function captureLumenloopInventory({ origin = LUMENLOOP_PRODUCTION_ORIGIN, apiKey } = {}) {
+export async function captureLumenloopInventory({ origin = LUMENLOOP_ACTIVE_ORIGIN, apiKey } = {}) {
   if (!LUMENLOOP_ORIGINS.has(origin)) {
     throw new Error("LUMENLOOP_API_BASE must be https://api.lumenloop.com or https://api.lumenloop.dev");
   }

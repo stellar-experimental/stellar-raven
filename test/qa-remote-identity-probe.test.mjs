@@ -168,8 +168,9 @@ describe("production remote identity canonicalization", () => {
   });
 
   it("validates optional Lumenloop probe base against approved origins without echoing rejected input", () => {
-    expect(resolveLumenloopProbeBase(undefined)).toBe("https://api.lumenloop.com");
+    expect(resolveLumenloopProbeBase(undefined)).toBe("https://api.lumenloop.dev");
     expect(resolveLumenloopProbeBase("https://api.lumenloop.dev/")).toBe("https://api.lumenloop.dev");
+    expect(resolveLumenloopProbeBase("https://api.lumenloop.com/")).toBe("https://api.lumenloop.com");
     for (const bad of [
       "",
       "   ",
@@ -303,6 +304,12 @@ describe("production remote identity Stellar Docs capture", () => {
     const vector = await probeRemoteIdentities({ fetchImpl, retryDelaysMs: [] });
 
     expect(requests).toHaveLength(6);
+    const lumenloopRequests = requests.filter(({ url }) => new URL(url).hostname.startsWith("api.lumenloop."));
+    expect(lumenloopRequests.map(({ url }) => url)).toEqual([
+      "https://api.lumenloop.dev/v1/openapi.json",
+      "https://api.lumenloop.dev/v1/tools",
+      "https://api.lumenloop.dev/v1/skills"
+    ]);
     const docsRequests = requests.filter(({ url }) => new URL(url).hostname === "developers.stellar.org");
     expect(docsRequests.map(({ url }) => url)).toEqual([
       "https://developers.stellar.org/llms.txt",

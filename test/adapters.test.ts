@@ -62,7 +62,7 @@ describe("lumenloop adapter", () => {
     // the envelope is exactly { ok, data } — upstream meta is not forwarded
     expect(Object.keys(r).sort()).toEqual(["data", "ok"]);
     // transport truth: POST to the entry's path with bearer auth
-    expect(calls[0]?.url).toBe("https://api.lumenloop.com/v1/tools/documents_search");
+    expect(calls[0]?.url).toBe("https://api.lumenloop.dev/v1/tools/documents_search");
     expect(calls[0]?.init?.method).toBe("POST");
     expect((calls[0]?.init?.headers as Record<string, string>).Authorization).toBe(
       "Bearer test-key-not-real-1234"
@@ -139,6 +139,7 @@ describe("lumenloop adapter", () => {
     for (const candidate of [
       "https://api.lumenloop.dev",
       "https://api.lumenloop.dev/",
+      "https://api.lumenloop.com",
       " https://api.lumenloop.com/ "
     ]) {
       const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
@@ -155,16 +156,16 @@ describe("lumenloop adapter", () => {
     }
   });
 
-  it("ignores a staging transport.base when LUMENLOOP_API_BASE is unset", async () => {
+  it("ignores transport.base when LUMENLOOP_API_BASE is unset", async () => {
     const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);
     const baseEntry = entry("lumenloop.documents_search");
-    const stagingEntry: CatalogEntry = {
+    const canonicalEntry: CatalogEntry = {
       ...baseEntry,
-      transport: { ...baseEntry.transport!, base: "https://api.lumenloop.dev" }
+      transport: { ...baseEntry.transport!, base: "https://api.lumenloop.com" }
     };
-    const r = await callLumenloop(stagingEntry, { query: "soroban" }, env, fetchImpl);
+    const r = await callLumenloop(canonicalEntry, { query: "soroban" }, env, fetchImpl);
     expect(r.ok).toBe(true);
-    expect(calls[0]?.url).toBe("https://api.lumenloop.com/v1/tools/documents_search");
+    expect(calls[0]?.url).toBe("https://api.lumenloop.dev/v1/tools/documents_search");
   });
 
   it("fails closed without sending credentials when LUMENLOOP_API_BASE is unapproved", async () => {

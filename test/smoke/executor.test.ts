@@ -1160,7 +1160,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     // Host-side adapters run in this isolate, so the global stub reaches them.
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/projects_search");
+      expect(url.href).toBe("https://api.lumenloop.dev/v1/tools/projects_search");
       return Response.json({
         success: true,
         data: { total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] },
@@ -1195,7 +1195,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
   it("serializes guarded object payloads across the real Dynamic Worker RPC boundary", async () => {
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-      expect(url.href).toBe("https://api.lumenloop.com/v1/tools/projects_search");
+      expect(url.href).toBe("https://api.lumenloop.dev/v1/tools/projects_search");
       return Response.json({
         success: true,
         data: { total: 1, items: [{ slug: "smoke-project", match: { via: "words" } }] },

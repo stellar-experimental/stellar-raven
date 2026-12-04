@@ -15,9 +15,7 @@ export { ALLOWED_LUMENLOOP_PROBE_BASES, resolveLumenloopProbeBase } from "./remo
 
 export const REMOTE_IDENTITY_SOURCES = Object.freeze({
   scoutOpenapi: "https://stellarlight.xyz/api/openapi.json",
-  lumenloopOpenapi: "https://api.lumenloop.com/v1/openapi.json",
-  lumenloopTools: "https://api.lumenloop.com/v1/tools",
-  lumenloopSkills: "https://api.lumenloop.com/v1/skills",
+  // Lumenloop URLs are built per invocation from resolveLumenloopProbeBase(lumenloopBase).
   // Mintlify publishes both files from the deployed docs. They need no key, so the probe does
   // not spend the organization's API rate limit that the answering server uses.
   stellarDocsLlmsTxt: "https://developers.stellar.org/llms.txt",

@@ -38,7 +38,7 @@ On a fork, set two repository variables:
 
 The refresh reads public tools, tool detail, OpenAPI, changelog, public skills, and their file paths without an Authorization header. Keyed discovery reads tier and lane from `/v1` and adds names from the caller's tool list that were absent from keyless discovery. Those tools carry only `name`, `listed_in_public_catalog: false`, and `partner_stub: true`. Non-public skills carry only `name`, `set`, `tier`, and `partner_stub: true`. Skill file contents, keyed descriptions and schemas, caller exclusions and workflows, and account limits stay out of the snapshot.
 
-Discovery defaults to `https://api.lumenloop.com`. Set `LUMENLOOP_API_BASE=https://api.lumenloop.dev` to capture the pre-cutover service. Requests refuse redirects, and URLs in either capture use the production origin in the snapshot.
+Discovery currently defaults to `https://api.lumenloop.dev` (NG) while `api.lumenloop.com` still serves V1. Set `LUMENLOOP_API_BASE=https://api.lumenloop.com` once `api.lumenloop.com` cuts over. Requests refuse redirects, and URLs in either capture use the canonical `https://api.lumenloop.com` production origin in the snapshot.
 
 Run `node scripts/refresh-inventory.mjs --service lumenloop --keyless` to verify public discovery without a key. This writes a public-only snapshot with `access: null` and zero tool stubs. Use a keyed refresh to produce the complete CI snapshot. Drift reports flag public tool changes and stub additions or removals independently within the Lumenloop inventory issue.
 

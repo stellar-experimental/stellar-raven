@@ -1,6 +1,6 @@
 # ADR-0013: LumenLoop NG exposure allowlist, general catalog hardening, and row-level grounding
 
-- **Status:** Proposed (implementation in `feat/lumenloop-ng-migration`)
+- **Status:** Accepted (deploying against `api.lumenloop.dev` ahead of `api.lumenloop.com` DNS cutover)
 - **Date:** 2026-12-03
 - **Applies to:** `scripts/exposure.mjs`, `scripts/refresh-inventory.mjs`, `scripts/build-catalog.mjs`, `src/adapters/lumenloop.ts`, `src/executor/providers.ts`, `src/policy/source-basis.ts`, `src/policy/evidence-checkpoint.ts`
 
@@ -42,4 +42,4 @@ The four reads in `LUMENLOOP_ALLOWANCE_READ_OPS` (`spend: "allowance"`) draw fro
 - Raven drops all V1 Lumenloop shape workarounds (`search_content_semantic` flattener, hardcoded `list_documents` sort enum, unverified output-schema null list, `meta.format: "text"` soft-empty branch, and `/v1/me` count union).
 - 1:1 NG names keep host-filtered `empty.next` and dossier `.next` suggestions legible as untrusted leads, while Raven instructs models not to run `empty.next` as given.
 - Routing gates require one explicit re-baseline via a closed V1→NG card alias table in `eval/lib/grade.mjs`, with zero new forbidden captures on non-Lumenloop rows.
-- Rung 1 free live parity checks against `api.lumenloop.dev` and Rung 2 paired V1-vs-NG answer-quality and cost-per-answer evaluation on non-held-out instruments are complete (`.agents/rounds/2026-12-03-lumenloop-ng-migration.md`). PR 2 stays on hold for the upstream NG DNS cutover at `api.lumenloop.com` and owner acceptance of the routing re-baseline.
+- Rung 1 free live parity checks against `api.lumenloop.dev` and Rung 2 paired V1-vs-NG answer-quality and cost-per-answer evaluation on non-held-out instruments are complete (`.agents/rounds/2026-12-03-lumenloop-ng-migration.md`). PR #604 switches live production traffic to `https://api.lumenloop.dev` ahead of the `api.lumenloop.com` DNS cutover (alongside owner acceptance of the routing re-baseline); upstream will flip `api.lumenloop.com` to NG after Raven is live and stable on `.dev`, followed by a small default-origin flip PR back to `https://api.lumenloop.com`.
