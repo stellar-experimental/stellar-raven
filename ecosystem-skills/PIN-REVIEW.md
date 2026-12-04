@@ -48,6 +48,48 @@ reference survived the scrub and will fail the catalog build until the scrub is 
 
 ## Entries
 
+### 2026-12-04 — stellar-dev documents `clientMethod`, `noMethodReason`, and `contract.Client.invoke` (#607)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc` | `sel:63769fe6d1a1` | author (Claude Fable 5.2, `claude-fable-5-2`) read the complete raw and served diff of the one changed file and checked its API names against the published SDK; independent review outstanding (it runs on the PR before merge) |
+
+One upstream commit separates the pins (`052e1ccbbfbd`, 2026-12-03; upstream `main` is its merge
+commit `e360859f65b0`). It changes one selected file, `dapp/data-fetching.md` (4,023 to 4,678
+bytes, blob `6f9fa6c9a321` to `90bf855d8e4b`), and adds an upstream eval scenario outside `skills/`
+that Raven does not pin. The other 23 selected files keep their blob hashes. No selected skill or
+file was added or removed. The two directory snapshots move only their timestamps.
+
+The diff is one changed comment line and one added paragraph in the contract-read section. The
+`getContractMethods` example result gains a `clientMethod` field. The paragraph says that, from
+SDK 17.5.0, each entry names the `contract.Client` method for the function in `clientMethod`, or
+gives a `noMethodReason` of `constructor`, `reserved`, or `shared`; that the client attaches no
+method for a reserved or shared name; and that such a function is called by its on-chain name
+through `contract.Client.invoke(client, name, args?, options?)`, which returns an
+`AssembledTransaction` simulated unless `options.simulate` is `false`.
+
+Each name was checked against the type declarations in the published `@stellar/stellar-sdk`
+17.5.0 npm package: `rpc.Api.ContractMethod` declares `clientMethod?: string` and
+`noMethodReason?: "constructor" | "reserved" | "shared"`, and `contract.Client` declares
+`static invoke<T>(client, name, args?, options?): Promise<AssembledTransaction<T>>` with the same
+simulate rule. The 17.4.0 package declares neither field, so the "17.5.0+" bound holds. The two
+example reserved names (`then`, `toString`) and the shared pair (`delete`, `delete_`) match the
+package's own documentation.
+
+The served text equals the raw text: `node scripts/diff-pins.mjs` against the `origin/main` manifest
+reports no scrub narrowing. The change contains no credential, instruction override, Raven
+capability claim, reference to a non-exposed operation, or retired-skill reference. "Sign and send
+it for a write" is reference content for the reader's own application; serving it gives the sandbox
+no signing or network authority. The `dapp` skill description hold in `scripts/description-notes.mjs`
+is unchanged.
+
+Cache-bypassed mirror verification passed for all 24 selected files
+(`node scripts/check-mirrors.mjs --fetch`). `catalog/manifest.json` stays at 148 entries (8 whole
+skills, 87 sections): `skills.stellar-dev.dapp#file:data-fetching.md` carries the new blob hash, and
+the other 94 skill entries change only the pinned commit in their URL and provenance. All 514
+routing rows are byte-identical to a same-session run of unmodified `origin/main`; only the catalog
+evidence fingerprint in `eval/gates.json` moves.
+
 ### 2026-11-30 — pin only the official SDF skills; four sources removed
 
 Owner decision ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md)):

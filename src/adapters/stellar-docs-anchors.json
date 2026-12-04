@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-11-27T22:03:37.644Z",
+  "capturedAt": "2026-12-04T19:24:49.871Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -3719,11 +3719,6 @@
         "public-dashboards"
       ]
     },
-    "/docs/data/analytics/analytics-providers": {
-      "Run Your Own Hubble": [
-        "run-your-own-hubble"
-      ]
-    },
     "/docs/data/analytics/hubble": {
       "What is Hubble?": [
         "what-is-hubble"
@@ -4559,8 +4554,8 @@
       ]
     },
     "/docs/data/analytics/hubble/developer-guide/scheduling-and-orchestration/overview": {
-      "Why Run stellar-etl-ariflow?": [
-        "why-run-stellar-etl-ariflow"
+      "Why Run stellar-etl-airflow?": [
+        "why-run-stellar-etl-airflow"
       ]
     },
     "/docs/data/analytics/hubble/developer-guide/source-system-ingestion": {},
@@ -4630,6 +4625,11 @@
       ]
     },
     "/docs/data/analytics/hubble/developer-guide/visualization/overview": {},
+    "/docs/data/analytics/providers": {
+      "Run Your Own Hubble": [
+        "run-your-own-hubble"
+      ]
+    },
     "/docs/data/analytics/public-dashboards": {
       "DeFi and Lending": [
         "defi-and-lending"
@@ -6098,6 +6098,9 @@
       ],
       "Recording Mode": [
         "recording-mode"
+      ],
+      "Resources": [
+        "resources"
       ],
       "SDK Usage": [
         "sdk-usage"
@@ -11487,8 +11490,8 @@
       "Scout: Bug Fighter": [
         "scout-bug-fighter"
       ],
-      "The Soroban Security Portal": [
-        "the-soroban-security-portal"
+      "The Stellar Security Portal": [
+        "the-stellar-security-portal"
       ]
     },
     "/docs/tools/developer-tools/wallets": {
@@ -12030,9 +12033,6 @@
       ]
     },
     "/docs/tools/sdks/contract-sdks": {
-      "AssemblyScript SDK": [
-        "assemblyscript-sdk"
-      ],
       "OpenZeppelin Contract and Extension Crates": [
         "openzeppelin-contract-and-extension-crates"
       ],

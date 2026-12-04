@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-27T22:04:13.130Z",
+  "fetchedAt": "2026-12-04T19:26:26.081Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -788,10 +788,6 @@
       "title": "Analytics Overview"
     },
     {
-      "path": "/docs/data/analytics/analytics-providers",
-      "title": "Data Analytics Providers"
-    },
-    {
       "path": "/docs/data/analytics/hubble",
       "title": "Hubble"
     },
@@ -1130,6 +1126,10 @@
     {
       "path": "/docs/data/analytics/hubble/developer-guide/visualization/overview",
       "title": "Overview"
+    },
+    {
+      "path": "/docs/data/analytics/providers",
+      "title": "Data Analytics Providers"
     },
     {
       "path": "/docs/data/analytics/public-dashboards",

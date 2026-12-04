@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-11-30T18:30:31Z",
+  "synced_at": "2026-12-04T19:24:56Z",
   "status": "complete",
   "missing_sources": [],
   "skill_count": 8,
@@ -11,9 +11,9 @@
       "repo": "stellar-dev-skill",
       "path": "skills",
       "ref": "main",
-      "commit": "9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b",
-      "commit_date": "2026-11-25T14:51:47Z",
-      "url": "https://github.com/stellar/stellar-dev-skill/tree/9098e8ba24de3299cda24b21bb5cb80aa1cb5d2b/skills",
+      "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+      "commit_date": "2026-12-03T22:32:38Z",
+      "url": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills",
       "license_files": [
         "LICENSE"
       ],
@@ -88,8 +88,8 @@
             },
             {
               "path": "data-fetching.md",
-              "size": 4023,
-              "sha": "6f9fa6c9a321b1756a95731edd508d43d16d3d2e"
+              "size": 4678,
+              "sha": "90bf855d8e4b312054e0267a700a8b57456d8981"
             },
             {
               "path": "react.md",
