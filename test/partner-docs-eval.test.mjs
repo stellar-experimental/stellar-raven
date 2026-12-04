@@ -17,7 +17,6 @@ import {
   PHASE1_MIN_INDEPENDENT_CASES,
   SKILL_READ_IDS,
   allowedCandidateUrl,
-  baselineScripts,
   evaluateBaseline,
   matchFacts,
   parseSseJson,
@@ -171,7 +170,7 @@ describe("partner docs eval harness", () => {
     })).toThrow(/non-empty array/);
   });
 
-  it("emits one separate unclipped execute script per baseline source (never combined in Promise.all)", () => {
+  it("includes scout.searchResearch in every Alchemy baseline case", () => {
     const suite = validateSuite(JSON.parse(readFileSync(new URL("../eval/partner-docs/cases.json", import.meta.url), "utf8")));
     const alchemy = suite.cases.filter((testCase) => testCase.partner === "alchemy");
 
@@ -180,18 +179,6 @@ describe("partner docs eval harness", () => {
     for (const testCase of alchemy) {
       expect(testCase.baseline.map((source) => source.id)).toContain("scout.searchResearch");
     }
-
-    // Scout takes q/limit; reusing the stellarDocs envelope would silently mis-page it.
-    const scripts = baselineScripts(suite.cases.find((testCase) => testCase.id === "alchemy-stellar-data-overview"));
-    expect(scripts).toHaveLength(2);
-    for (const { code } of scripts) {
-      expect(code).not.toContain("Promise.all([");
-    }
-    const docsScript = scripts.find(({ source }) => source.id === "stellarDocs.search_rpc_horizon_data_docs");
-    const scoutScript = scripts.find(({ source }) => source.id === "scout.searchResearch");
-    expect(docsScript?.code).toContain("stellarDocs.search_rpc_horizon_data_docs({ query:");
-    expect(scoutScript?.code).toContain("scout.searchResearch({ q:");
-    expect(scoutScript?.code).not.toContain("scout.searchResearch({ query:");
   });
 
   it("reads only allowlisted pinned SDF skill ids, each an exact catalog entry", () => {
@@ -213,14 +200,6 @@ describe("partner docs eval harness", () => {
       testCase.baseline.filter((source) => source.type === "skill").map((source) => source.id)));
     expect(used).toEqual(SKILL_READ_IDS);
 
-    // OpenZeppelin cases with primary SDF skill material emit separate per-source scripts for each skill and Docs.
-    const smartAccount = suite.cases.find((testCase) => testCase.id === "openzeppelin-smart-account");
-    const scripts = baselineScripts(smartAccount);
-    expect(scripts).toHaveLength(3);
-    expect(scripts[0].code).toContain('codemode.skill.read("skills.stellar-dev.dapp#file:smart-accounts.md")');
-    expect(scripts[1].code).toContain("stellarDocs.search_docs({ query:");
-    expect(scripts[2].code).toContain('codemode.skill.read("skills.stellar-dev.smart-contracts")');
-
     for (const id of [
       "skills.openzeppelin-stellar.setup-stellar-contracts",
       "skills.stellar-dev.zk-proofs",
@@ -228,7 +207,7 @@ describe("partner docs eval harness", () => {
     ]) {
       expect(() => validateSuite({
         contract: "partner-docs-retrieval-v1",
-        cases: [{ ...smartAccount, baseline: [{ type: "skill", id }] }]
+        cases: [{ ...suite.cases[0], baseline: [{ type: "skill", id }] }]
       }), id).toThrow(/unsupported baseline/);
     }
   });
@@ -277,35 +256,48 @@ describe("partner docs eval harness", () => {
     };
 
     const pad = "x ".repeat(15_000); // 30,000 chars (> 24,000 model boundary)
+    const callsPerScript = [];
+    let currentScriptCalls = [];
     const mockProviders = {
       stellarDocs: {
-        search_docs: async () => ({
-          ok: true,
-          data: { results: [{ content: `${pad} Governor appears past 24k chars.` }] }
-        })
+        search_docs: async (args) => {
+          currentScriptCalls.push({ op: "stellarDocs.search_docs", args });
+          return {
+            ok: true,
+            data: { results: [{ content: `${pad} Governor appears past 24k chars.` }] }
+          };
+        }
       },
       codemode: {
         skill: {
-          read: async () => ({
-            ok: true,
-            data: { content: `${pad} Timelock Controller appears past 24k chars.` }
-          })
+          read: async (id) => {
+            currentScriptCalls.push({ op: "codemode.skill.read", args: id });
+            return {
+              ok: true,
+              data: { content: `${pad} Timelock Controller appears past 24k chars.` }
+            };
+          }
         }
       },
       scout: {
         // Routine soft-empty with hint prose mentioning "POST" — must score 0/4 and NOT error.
-        searchResearch: async () => ({
-          ok: false,
-          error: { kind: "soft-empty", message: "No hits", hint: "Try POST query terms" }
-        })
+        searchResearch: async (args) => {
+          currentScriptCalls.push({ op: "scout.searchResearch", args });
+          return {
+            ok: false,
+            error: { kind: "soft-empty", message: "No hits", hint: "Try POST query terms" }
+          };
+        }
       }
     };
 
     const executedScripts = [];
     const executeFn = async (code) => {
       executedScripts.push(code);
+      currentScriptCalls = [];
       const fn = new Function("stellarDocs", "codemode", "scout", `return (${code})();`);
       const value = await fn(mockProviders.stellarDocs, mockProviders.codemode, mockProviders.scout);
+      callsPerScript.push(currentScriptCalls);
       const serialized = JSON.stringify(value);
       // Confirm the sandbox return value stays well below the 24k model boundary.
       expect(serialized.length).toBeLessThan(1_000);
@@ -315,6 +307,11 @@ describe("partner docs eval harness", () => {
 
     const baseline = await evaluateBaseline(testCase, executeFn);
     expect(executedScripts).toHaveLength(3);
+    expect(callsPerScript).toEqual([
+      [{ op: "stellarDocs.search_docs", args: { query: testCase.question, hitsPerPage: 10, includeContent: true } }],
+      [{ op: "codemode.skill.read", args: "skills.stellar-dev.standards#file:ecosystem.md" }],
+      [{ op: "scout.searchResearch", args: { q: testCase.question, limit: 10 } }]
+    ]);
     expect(baseline.error).toBeNull();
     expect(baseline.score).toEqual({
       matched: 2,

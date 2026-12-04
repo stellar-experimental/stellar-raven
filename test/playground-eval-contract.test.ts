@@ -392,6 +392,7 @@ describe("playground semantic artifact contract", () => {
   it("keeps an unresolved stored v3 artifact valid with its existing hash", () => {
     const stored = fixtureMeta(undefined, undefined, "sonnet") as any;
     expect(stored.judge).not.toHaveProperty("resolvedModel");
+    stored.inputSnapshot.judgeTupleSha256 = "03c64c408487a17b717642634073e8b28e7fdf022c46c9ee2c58c93e42b23db4";
     expect(() => assertPlaygroundArtifactMeta(stored)).not.toThrow();
   });
 

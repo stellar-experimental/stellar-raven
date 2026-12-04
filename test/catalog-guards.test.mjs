@@ -178,7 +178,6 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
     const projects = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.searchProjects");
     const schema = JSON.stringify(projects.outputSchema);
     expect(schema).not.toContain("POST /api/feedback");
-    expect(schema).toContain("Aggregated nightly from upstream feedback vote kinds.");
   });
 });
 
@@ -263,24 +262,17 @@ describe("Scout upstream prose follows ADR-0003 before extraction", () => {
     }
   });
 
-  it("drops excluded-name vocabulary from the live 1.9.116 compareHackathons description", () => {
+  it("drops excluded-name clauses from Scout descriptions before keyword extraction", () => {
     const changed = structuredClone(inventory);
     const operation = changed.openapi.paths["/api/hackathons/compare"].get;
-    operation.description =
-      "Side-by-side comparison of 2-5 hackathons by slug: prize pool, submissions, winners, prize per winner and, " +
-      "for every event with stored submissions, a `profile` (top categories, Stellar packages, repo activity after " +
-      "the event) counted like analyzeHackathonSubmissions. `deltas.facetShifts` names the category and package " +
-      "shares that moved most between the events. Curated events add cohort durability. Unresolved slugs return " +
-      "source:'not-found'; resolve slugs via getHackathons. Ecosystem-wide totals → use analyzeEcosystem.";
+    operation.description = "Counts like analyzeHackathonSubmissions. Resolve slugs via getHackathons.";
     const entry = buildScout(changed).entries.find((entry) => entry.id === "scout.compareHackathons");
-    expect(entry.description).toContain("resolve slugs via getHackathons.");
-    const cleanSource = [operation.summary, operation.description.replace("analyzeHackathonSubmissions", "")].join(". ");
-    const nameOnlyTokens = extractKeywords("analyzeHackathonSubmissions", { exclude: [cleanSource] });
-    expect(nameOnlyTokens).toEqual(["hackathon"]);
+    expect(entry.description).toContain("Resolve slugs via getHackathons.");
+    expect(entry.description).not.toContain("analyzeHackathonSubmissions");
+    expect(entry.description).not.toContain("upstream");
     const extracted = guardedExtractKeywords(entry.description);
     expect(extracted).not.toContain("upstream");
-    expect(extracted.filter((token) => nameOnlyTokens.includes(token))).toEqual([]);
-    expect(() => guardedExtractKeywords("event profile", { exclude: [entry.description] })).not.toThrow();
+    expect(extracted).not.toContain("submissions");
     expect(() => assertNoNonExposedRefs([entry])).not.toThrow();
   });
 

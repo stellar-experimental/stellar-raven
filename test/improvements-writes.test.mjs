@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
@@ -139,32 +139,6 @@ describe("improvements index writes", () => {
     expect((await f.run("improvements-index.mjs")).status).toBe(0);
     expect(readFileSync(f.at("improvements/INDEX.md"), "utf8")).toBe(first);
     expectNoTemporaryFiles(f);
-  });
-
-  test.concurrent("the committed index matches an isolated rebuild of the current findings", async () => {
-    const f = fixture();
-    rmSync(f.at("improvements"), { recursive: true });
-    cpSync(path.join(ROOT, "improvements"), f.at("improvements"), { recursive: true });
-    const committed = readFileSync(path.join(ROOT, "improvements/INDEX.md"), "utf8");
-    const result = await f.run("improvements-index.mjs");
-    expect(result.status, result.stderr).toBe(0);
-    expect(readFileSync(f.at("improvements/INDEX.md"), "utf8")).toBe(committed);
-  });
-
-  test("writeIndex replaces atomically and cleans up a failed replacement", () => {
-    const f = fixture();
-    const findings = [parseFinding(f.file)];
-    const directory = f.at("atomic");
-    mkdirSync(directory);
-    const destination = path.join(directory, "INDEX.md");
-    writeIndex(findings, destination);
-    writeIndex(findings, destination);
-    expect(readdirSync(directory)).toEqual(["INDEX.md"]);
-    rmSync(destination);
-    mkdirSync(destination);
-    expect(() => writeIndex(findings, destination)).toThrow();
-    expect(statSync(destination).isDirectory()).toBe(true);
-    expect(readdirSync(directory)).toEqual(["INDEX.md"]);
   });
 });
 

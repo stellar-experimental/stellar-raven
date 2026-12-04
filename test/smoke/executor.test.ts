@@ -12,6 +12,7 @@ import {
 import { getCatalog } from "../../src/catalog/load";
 import type { Catalog } from "../../src/catalog/types";
 import {
+  SOURCE_BASIS_MANIFEST_MAX_CHARS,
   SOURCE_BASIS_MARKER,
   SOURCE_METADATA_MARKER
 } from "../../src/policy/source-basis";
@@ -74,6 +75,7 @@ const BIG_SECRET_RESULT_CODE = `async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("executor evidence operation catalog guard", () => {
@@ -1023,10 +1025,6 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
       expect(continuation.evidenceSummary.artifactReads).toBe(1);
       expect(continuation.artifactReadBytes).toBeGreaterThan(24_000);
       expect(continuation.evidenceSummary?.kind).toBe("artifact-data");
-
-      const finalAnswer = `The stored tail marker is ${projection.tail} across ${projection.rowCount} rows.`;
-      expect(finalAnswer).toContain(SENTINEL);
-      expect(finalAnswer).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/);
     });
 
     it("keeps every recovery failure fail-closed: missing, expired, oversized, and wrong-level reads", async () => {
@@ -1309,20 +1307,15 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
     const thrown = await run(`async () => { throw new Error("plain-boom"); }`);
     expect(thrown.ok).toBe(false);
-    if (!thrown.ok) expect(thrown.errorName).toBe("other");
+    if (!thrown.ok) {
+      expect(thrown.errorName).toBe("other");
+      expect(thrown.error).toContain("plain-boom");
+      expect(thrown.error).not.toContain("the only globals available");
+    }
 
     const load = await run(`async () => { const x: number = 1; return x; }`);
     expect(load.ok).toBe(false);
     if (!load.ok) expect(load.errorName).toBe("SyntaxError");
-  });
-
-  it("leaves a non-ReferenceError message unchanged (no globals hint)", async () => {
-    const outcome = await run(`async () => { throw new Error("plain-boom"); }`);
-    expect(outcome.ok).toBe(false);
-    if (!outcome.ok) {
-      expect(outcome.error).toContain("plain-boom");
-      expect(outcome.error).not.toContain("the only globals available");
-    }
   });
 
   it("turns each mechanical script failure into a hint that says how to fix it", async () => {
@@ -1469,5 +1462,122 @@ describe("execute runner: unawaited provider call (codemode 0.5.5 compatibility)
       // A footer may follow the value; the first line is exactly the returned value.
       expect(outcome.result.split("\n")[0]).toBe("1");
     }
+  });
+});
+
+describe("execute argument normalization and failure-reason footers", () => {
+  it("does not append a failure footer for a compact soft-empty result", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ error: "unknown project" }, { status: 404 }));
+    const outcome = await runWithSmallBoundary(`async () => {
+      const r = await scout.getHackathon({ slug: "unknown" });
+      return { ok: r.ok, kind: r.error.kind };
+    }`);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.result).toBe('{"ok":false,"kind":"soft-empty"}');
+    expect(outcome.truncated).toBe(false);
+    expect(outcome.sourceBasis).toBeUndefined();
+  });
+
+  it.each([
+    { name: "existing source alias", args: { source: "cap, sep" }, ok: true, wire: "cap,sep", reason: undefined },
+    { name: "unknown source", args: { sources: "cap,unknown" }, ok: false, wire: undefined, reason: "invalid-args: sources" }
+  ] as const)("executes the documented comma form: $name", async ({ args, ok, wire, reason }) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      if (wire !== undefined) expect(url.searchParams.get("sources")).toBe(wire);
+      expect(url.searchParams.has("source")).toBe(false);
+      return Response.json({ results: [{ id: "cap-1" }] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const outcome = await runWithSmallBoundary(`async () => {
+      const r = await scout.searchResearch(${JSON.stringify({ q: "base reserve", ...args })});
+      return { ok: r.ok };
+    }`);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.result).toContain(`"ok":${ok}`);
+    expect(fetchMock).toHaveBeenCalledTimes(ok ? 1 : 0);
+    if (!ok) expect(outcome.sourceBasis?.calls[0]?.reason).toBe(reason);
+  });
+
+  it("keeps a rejection reason after truncation drops its branch", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    const outcome = await runWithSmallBoundary(`async () => {
+      const rejected = await scout.searchResearch({ q: "base reserve", sources: ["unknown"] });
+      return { pad: "x".repeat(6000), rejected };
+    }`);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.truncated).toBe(true);
+    expect(outcome.result.slice(0, 4000)).not.toContain('"rejected"');
+    expect(outcome.result.split("\n").find((line) => line.startsWith("calls:"))).toBe(
+      "calls: scout.searchResearch=error/0ms [invalid-args: sources] (totals ok=0 error=1 soft-empty=0)"
+    );
+  });
+
+  it.each([
+    { name: "filtered HTTP failure", timeout: false, pad: true, reason: "http-404" },
+    { name: "filtered timeout", timeout: true, pad: true, reason: "timeout" },
+    { name: "compact filtered HTTP failure", timeout: false, pad: false, reason: "http-404" }
+  ])("keeps the reason for $name", async ({ timeout, pad, reason }) => {
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    vi.stubGlobal("fetch", async () => {
+      if (timeout) throw new DOMException("timeout https://example.test/?key=smoke-test-lumenloop-key", "TimeoutError");
+      return Response.json({ error: "private upstream body https://example.test/?key=smoke-test-lumenloop-key" }, { status: 404 });
+    });
+    const outcome = await runWithSmallBoundary(`async () => {
+      const docs = [];
+      const d = await lumenloop.get_document({ collection: "articles", id: 123 });
+      if (d.ok) docs.push(d.data);
+      return { docs${pad ? ', pad: "x".repeat(6000)' : ""} };
+    }`);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.truncated).toBe(pad);
+    expect(outcome.result).toContain('"docs":[]');
+    expect(outcome.result.split("\n").find((line) => line.startsWith("calls:"))).toBe(
+      `calls: lumenloop.get_document=error/0ms [${reason}] (totals ok=0 error=1 soft-empty=0)`
+    );
+    const marker = pad ? "--- SOURCE BASIS ---" : "--- SOURCE METADATA ---";
+    expect(outcome.result).toContain(marker);
+    expect(outcome.result).not.toContain("private upstream body");
+    expect(outcome.result).not.toContain("example.test");
+    expect(outcome.result).not.toContain("smoke-test-lumenloop-key");
+    const block = outcome.result.slice(outcome.result.lastIndexOf(marker));
+    expect(block.length).toBeLessThanOrEqual(SOURCE_BASIS_MANIFEST_MAX_CHARS);
+  });
+
+  it("normalizes canonical numeric strings and exact-origin or slash-less docs paths inside execute", async () => {
+    const seenBodies: unknown[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" || input instanceof URL ? String(input) : input.url;
+      const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+      seenBodies.push(body);
+      if (new URL(url).hostname === "api.mintlify.com") {
+        return Response.json({ path: "docs/build/smart-contracts", content: "# Smart Contracts\nBody" });
+      }
+      return Response.json({ success: true, data: { id: 12345, title: "Doc" } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const outcome = await runWithSmallBoundary(`async () => {
+      const okNum = await lumenloop.get_document({ collection: "articles", id: "12345" });
+      const badNum = await lumenloop.get_document({ collection: "articles", id: "05" });
+      const okSlashless = await stellarDocs.get_doc_page({ path: "docs/build/smart-contracts" });
+      const okOrigin = await stellarDocs.get_doc_page({ path: "https://developers.stellar.org/docs/build/smart-contracts" });
+      const badOrigin = await stellarDocs.get_doc_page({ path: "https://evil.example/docs/build/smart-contracts" });
+      return {
+        okNum: okNum.ok,
+        badNum: badNum.ok,
+        okSlashless: okSlashless.ok,
+        okOrigin: okOrigin.ok,
+        badOrigin: badOrigin.ok
+      };
+    }`);
+    if (!outcome.ok) throw new Error(outcome.error);
+    expect(outcome.result).toContain('{"okNum":true,"badNum":false,"okSlashless":true,"okOrigin":true,"badOrigin":false}');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(seenBodies).toEqual([
+      { collection: "articles", id: 12345 },
+      { path: "docs/build/smart-contracts" },
+      { path: "docs/build/smart-contracts" }
+    ]);
   });
 });

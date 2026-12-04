@@ -66,9 +66,14 @@ describe("matchPlanRule — ordered rules, first match wins", () => {
     expect(misc.plan.acceptable.sort()).toEqual(["lumenloop", "scout", "skills", "stellarDocs"]);
   });
 
-  it("every cases.json case matches some rule (catch-all guarantees totality)", () => {
-    const cases = JSON.parse(readFileSync(join(ROOT, "eval", "qa", "cases.json"), "utf8")).cases;
-    for (const c of cases) expect(() => matchPlanRule(c, rulesDoc)).not.toThrow();
+  it("validates every configured override comment, question regex, and unconditional catch-all", () => {
+    for (const id of Object.keys(rulesDoc.overrides ?? {})) {
+      expect(() => matchPlanRule({ id, question: "", tags: {} }, rulesDoc)).not.toThrow();
+    }
+    for (const rule of rulesDoc.rules) {
+      if (rule.match?.question !== undefined) expect(() => new RegExp(rule.match.question, "i")).not.toThrow();
+    }
+    expect(rulesDoc.rules.at(-1)?.match ?? {}).toEqual({});
   });
 });
 
@@ -100,7 +105,7 @@ describe("extractExecuteOps — regex over stored execute inputs", () => {
   it("flags legacy truncation: unparseable slices and exactly-600-char inputs", () => {
     const cut = input.slice(0, 180); // mid-token slice → invalid JSON
     expect(extractExecuteOps(cut).truncated).toBe(true);
-    const padded = JSON.stringify({ code: "x".repeat(600) }).slice(0, 600);
+    const padded = JSON.stringify({ code: "x".repeat(589) });
     expect(padded.length).toBe(600);
     expect(extractExecuteOps(padded).truncated).toBe(true);
     // still extracts what survives the cut

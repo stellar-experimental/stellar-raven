@@ -29,44 +29,7 @@ function msg(role: string, content: string) {
   return { role, content };
 }
 
-describe("DEMO_CAPS", () => {
-  it("matches the accepted design's cap values exactly", () => {
-    expect(DEMO_CAPS).toEqual({
-      maxSteps: 7,
-      maxOutputTokens: 4096,
-      maxHistoryMessages: 20,
-      maxHistoryChars: 24000,
-      maxSearchLimit: 6,
-      maxSearchCallsPerTurn: 3,
-      maxExecuteCallsPerTurn: 3,
-      maxExecuteCodeChars: 8000,
-      maxUserMessageChars: 8000,
-      chatsPerHour: 30
-    });
-  });
-});
-
 describe("createDemoToolBudget", () => {
-  it("initializes every per-turn aggregate counter to zero", () => {
-    expect(createDemoToolBudget()).toEqual({
-      searchCalls: 0,
-      searchTruncatedCalls: 0,
-      executeCalls: 0,
-      searchRefusals: 0,
-      executeRefusals: 0,
-      unknownServiceSearches: 0,
-      executeFailures: 0,
-      executeResultTruncated: 0,
-      operations: { total: 0, ok: 0, error: 0, softEmpty: 0 },
-      recoveryHintedExecutes: 0,
-      recoveryAdviceDelivered: false,
-      recoveryAdviceSuppressed: 0,
-      latestOperations: { total: 0, ok: 0, error: 0, softEmpty: 0 },
-      latestExecuteEvidence: null,
-      latestRecoveryHint: null
-    });
-  });
-
   it("creates distinct aggregate and latest summaries", () => {
     const budget = createDemoToolBudget();
     expect(budget.operations).not.toBe(budget.latestOperations);

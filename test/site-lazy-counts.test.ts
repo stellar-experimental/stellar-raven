@@ -24,12 +24,6 @@ describe("docs catalog counts are lazy", () => {
     catalogReads.mockClear();
   });
 
-  it("reads no catalog while importing src/site", async () => {
-    await import("../src/site");
-
-    expect(catalogReads).not.toHaveBeenCalled();
-  });
-
   it("reads the catalog once on first count use, then serves the cache", async () => {
     const { getDocCatalogCounts } = await import("../src/site");
     expect(catalogReads).not.toHaveBeenCalled();

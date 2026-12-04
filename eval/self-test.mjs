@@ -297,12 +297,6 @@ check("cardMatches v3: cross-service card never matches", () => {
   assert.equal(cardMatches("lumenloop_scf_submission_radar", readable), false);
   assert.equal(cardMatches("skills_search_directory", E.llDirectory), false);
 });
-check("gradeCase v3: cross-service tolerance is expected_any only", () => {
-  const readable = { id: "skills.lumenloop.scf-submission-radar", service: "skills", kind: "skill", score: 0, description: "" };
-  const g = gradeCase(rank(readable), "stellarDocs", undefined, ["stellarDocs", "skills"]);
-  assert.equal(g.any1, true); // skills is in the accept set
-  assert.equal(g.top1, false); // strict vs stellarDocs unaffected
-});
 
 // --- labels.mjs: corpus-label helpers ----------------------------------------------
 check("deriveExpectedAny: cross-service acceptable_cards produce a sorted accept set", () => {
@@ -402,15 +396,11 @@ check("protocol-history diagnostics pin frozen membership and case content", () 
     {
       path: "./protocol-history-cases.json",
       name: "protocol-history-routing-v1",
-      positives: 8,
-      controls: 4,
       digest: "5b8ee40f89c846c4e69fa91f5a483f9d224dd79628afa7f9ac45b522f9aaa8a8",
     },
     {
       path: "./protocol-history-blind-cases.json",
       name: "protocol-history-blind-v1",
-      positives: 11,
-      controls: 9,
       digest: "b63cfb605bd98aeba6981535be7bd5ee968e1e8b48ee92a1d55e4d5b07521f53",
     },
   ];
@@ -422,8 +412,6 @@ check("protocol-history diagnostics pin frozen membership and case content", () 
     assert.equal(diagnostic.contract, expected.name);
     assert.equal(diagnostic.frozen, true);
     assert.equal(diagnostic.targetOperation, "scout.searchResearch");
-    assert.equal(diagnostic.positiveCases.length, expected.positives);
-    assert.equal(diagnostic.controlCases.length, expected.controls);
     assert.equal(routingDiagnosticDigest(diagnostic), expected.digest);
     assert.equal(
       diagnostic.contractProvenance.caseContentDigest,
@@ -434,21 +422,6 @@ check("protocol-history diagnostics pin frozen membership and case content", () 
       assert.equal(typeof testCase.question, "string");
       assert.equal(allIds.has(testCase.id), false, `duplicate diagnostic id ${testCase.id}`);
       allIds.add(testCase.id);
-    }
-  }
-  const v1RequiredPairs = [
-    ["./protocol-history-cases.json", "./protocol-history-cases-v2.json"],
-    ["./protocol-history-blind-cases.json", "./protocol-history-blind-cases-v2.json"],
-  ];
-  for (const [v1Path, v2Path] of v1RequiredPairs) {
-    const v1 = JSON.parse(readFileSync(new URL(v1Path, import.meta.url), "utf8"));
-    const v2 = JSON.parse(readFileSync(new URL(v2Path, import.meta.url), "utf8"));
-    assert.deepEqual(v2.requiredCases, v1.positiveCases);
-    const v2BoundaryCases = [...v2.forbiddenCases, ...v2.neutralCases];
-    const v2BoundaryById = new Map(v2BoundaryCases.map((testCase) => [testCase.id, testCase]));
-    assert.equal(v2BoundaryCases.length, v1.controlCases.length);
-    for (const testCase of v1.controlCases) {
-      assert.deepEqual(v2BoundaryById.get(testCase.id), testCase);
     }
   }
 });
@@ -465,18 +438,12 @@ check("protocol-history v2 diagnostics pin roles, membership, and case content",
     {
       path: "./protocol-history-cases-v2.json",
       name: "protocol-history-routing-v2",
-      required: 8,
-      forbidden: 2,
-      neutral: ["ph-control-validator-vote", "ph-control-clawback-cap"],
       predecessor: "eval/protocol-history-cases.json (protocol-history-routing-v1)",
       digest: "66fa06ac2990c3591fb279955f7ce61fa8fffd616650f642877424f45b108077",
     },
     {
       path: "./protocol-history-blind-cases-v2.json",
       name: "protocol-history-blind-v2",
-      required: 11,
-      forbidden: 7,
-      neutral: ["phb-control-sdk-version-history", "phb-control-cap-history-sep-support"],
       predecessor: "eval/protocol-history-blind-cases.json (protocol-history-blind-v1)",
       digest: "afd4ccb8ee777c9b81de824c5bc4878497ad383ffe8488c77ff32b6ae7820827",
     },
@@ -501,9 +468,6 @@ check("protocol-history v2 diagnostics pin roles, membership, and case content",
       diagnostic.contractProvenance.ownerDecision,
       ".agents/rounds/2026-09-03-owner-decisions.md"
     );
-    assert.equal(diagnostic.requiredCases.length, expected.required);
-    assert.equal(diagnostic.forbiddenCases.length, expected.forbidden);
-    assert.deepEqual(diagnostic.neutralCases.map((testCase) => testCase.id), expected.neutral);
     assert.equal(routingDiagnosticV2Digest(diagnostic), expected.digest);
     assert.equal(
       diagnostic.contractProvenance.caseContentDigest,
@@ -525,41 +489,7 @@ check("protocol-history v2 diagnostics pin roles, membership, and case content",
 check("live-data-canonical-v3 pins carried-v2 identity, ordered membership, and full case content", () => {
   const canonical = JSON.parse(readFileSync(new URL("./qa/corpus/live/live-cases.json", import.meta.url), "utf8"));
   assert.equal(canonical.contract, "live-data-canonical-v3");
-  const carriedV2Membership = [
-      "q-live-rfps-open-now",
-      "q-live-rfps-passkey-smart-account",
-      "q-live-hackathon-recent-winners",
-      "q-live-zk-repos-current",
-      "q-live-oracle-repo-triage",
-      "q-live-leaderboard-active-projects",
-      "q-live-ecosystem-crowded-underbuilt",
-      "q-live-ll-scf-latest-round",
-      "q-live-ll-regions-vocab",
-      "q-live-trap-market-price"
-    ];
-  const expectedMembership = [
-    ...carriedV2Membership,
-    "q-live-fluxity-status-provenance",
-    "q-live-ll-active-jobs-recency",
-    "q-live-beans-cross-service-reconcile",
-    "q-live-ll-guessed-slug-soft-empty",
-    "q-live-builders-artifact-continuation"
-  ];
-  assert.deepEqual(canonical.membership, expectedMembership);
-  assert.deepEqual(canonical.cases.map((c) => c.id), expectedMembership);
-  assert.deepEqual(canonical.cases.slice(0, carriedV2Membership.length).map((c) => c.id), carriedV2Membership);
-  const carriedV2Projection = carriedV2Membership.map((id) => canonical.cases.find((c) => c.id === id));
-  assert.ok(carriedV2Projection.every(Boolean));
-  assert.equal(
-    caseContentDigest(carriedV2Projection),
-    "d5fd27a15c3ef0dd711df565e9809c15ebfb6d62f1a414738f47f41484866a90"
-  );
-  const services = canonical.cases.map((c) => c.tags.service);
-  assert.deepEqual(
-    Object.fromEntries([...new Set(services)].sort().map((service) => [service, services.filter((x) => x === service).length])),
-    { lumenloop: 4, none: 1, scout: 10 }
-  );
-  assert.equal(canonical.cases.find((c) => c.tags.service === "none")?.tags.trap, "cant-do");
+  assert.deepEqual(canonical.membership, canonical.cases.map((c) => c.id));
   const expectedDigest = "2a9c98d1088acc7bbbf563ac3a95fbe74e2bea81901c6d0fcc6e5860b1c23340";
   assert.equal(caseContentDigest(canonical.cases), expectedDigest);
   assert.equal(

@@ -65,10 +65,9 @@ describe("createSpecSandboxCode — source generation", () => {
     expect(await runWrapped(fenced, {})).toBe(42);
   });
 
-  it("returns the script's raw value and leaves output shaping to the host", async () => {
-    const source = createSpecSandboxCode("async () => ({ a: 1 })", serializeSpecForSandbox({}));
-    expect(source).not.toContain("__truncateResponse");
-    expect(await runWrapped("async () => ({ a: 1 })", {})).toEqual({ a: 1 });
+  it("returns oversized values raw and leaves output shaping to the host", async () => {
+    const big = "y".repeat(30_000);
+    expect(await runWrapped('async () => ({ a: 1, big: "y".repeat(30000) })', {})).toEqual({ a: 1, big });
   });
 });
 

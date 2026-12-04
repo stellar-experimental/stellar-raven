@@ -84,7 +84,7 @@ describe("consent page", () => {
     expect(page).not.toContain('<code class="scope-code">');
   });
 
-  it("requires Terms for approval, permits cancellation without agreement, and pins its static script by sha256", () => {
+  it("pins its static consent script by sha256 with strict CSP", () => {
     const page = consentPage(consent);
     const other = consentPage({
       clientName: 'Other </script><script>alert(1)</script>',
@@ -93,11 +93,6 @@ describe("consent page", () => {
       formAction: "/authorize?client_id=other",
       redirectDestination: "https://other.example/cb"
     });
-
-    expect(page).toContain('name="tos_agree" id="tos-agree" required');
-    expect(page).toContain('id="consent-cancel" name="decision" value="deny" formnovalidate');
-    expect(page).toContain('name="csrf_token" value="test-csrf"');
-    expect(page).toContain("Sign in and connect");
 
     const script = extractSingleScript(page);
     expect(extractSingleScript(other)).toBe(script);

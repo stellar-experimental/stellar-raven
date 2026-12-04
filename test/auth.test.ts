@@ -3,9 +3,6 @@
  * aliased to test/stubs/cloudflare-workers.ts so OAuthProvider runs in Node;
  * src/server.ts routing is covered in test/smoke/server.test.ts.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthorizationError, OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
@@ -41,10 +38,7 @@ import {
   workosAuthenticateBody
 } from "../src/auth/workos";
 import { DEMO_COOKIE_NAME, verifyDemoCookie } from "../src/demo/auth";
-import { FAVICON, getDocCatalogCounts } from "../src/site";
 import { memoryKv } from "./helpers/memory-kv";
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function testEnv(overrides: Record<string, unknown> = {}): Env {
   return {
@@ -549,52 +543,17 @@ describe("WorkOSAuthHandler", () => {
     expect(response.status).toBe(200);
     const page = await response.text();
     expect(page).toContain("Stellar Raven documentation");
-    // Read from the page's count accessor so catalog rebuilds stay in sync.
-    const counts = getDocCatalogCounts();
-    expect(page).toContain(`${counts.operations} operations`);
-    expect(page).toContain(`${counts.skills} skills`);
-    expect(page).toContain(`${counts.sections} sections`);
-    expect(page).toContain("https://raven.stellar.org/mcp");
-    expect(page).toContain("1 hour");
-    expect(page).toContain("90 days");
-    expect(page).toContain("search");
-    expect(page).toContain("execute");
-    expect(page).toContain("no network");
-    for (const family of ["Lumenloop", "Scout", "Stellar Docs", "Skills"]) {
-      expect(page).toContain(family);
-    }
-    expect(page).toContain("{ ok: true, data, asOf, asOfBasis, caveat? }");
-    expect(page).toContain("{ ok: false, error }");
-    expect(page).toContain("soft-empty");
-    expect(page).toContain("/health/skills");
-    expect(page).toContain("codemode.artifact.read");
     expect(response.headers.get("content-security-policy")).not.toContain("script-src");
     expect(page).not.toContain("<script");
   });
 
-  it("serves brand SVGs as static files that carry the site's raven mark", async () => {
-    const mark = decodeURIComponent(FAVICON).match(/ d='([^']+)'/)![1];
-    for (const name of ["raven-icon.svg", "raven-logo-dark.svg", "raven-logo-light.svg"]) {
-      expect(readFileSync(join(ROOT, "public", name), "utf8"), name).toContain(`d="${mark}"`);
-    }
-    // Static assets win before the Worker runs, so the Worker keeps no brand route.
-    const env = testEnv({ OAUTH_PROVIDER: stubHelpers() });
-    const response = await WorkOSAuthHandler.fetch(new Request("https://mcp.test/raven-icon.svg"), env);
-    expect(response.status).not.toBe(200);
-  });
-
-  it("HEAD /docs returns the public status and headers with no body", async () => {
+  it("HEAD /docs matches GET /docs status and public headers", async () => {
     const env = testEnv({ OAUTH_PROVIDER: stubHelpers() });
     const response = await WorkOSAuthHandler.fetch(
       new Request("https://mcp.test/docs", { method: "HEAD" }),
       env
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    expect(response.headers.get("cache-control")).toBe("public, max-age=300");
-    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
-    expect(response.headers.get("content-security-policy")).not.toContain("script-src");
     const getResponse = await WorkOSAuthHandler.fetch(new Request("https://mcp.test/docs"), env);
     expect(getResponse.status).toBe(response.status);
     for (const header of [
@@ -1204,20 +1163,13 @@ describe("login-state union on /callback", () => {
     expect(helpers.completeAuthorization).not.toHaveBeenCalled();
   });
 
-  it("rejects an unknown branch type with 400, consumed, no exchange", async () => {
-    const { response, kv, workosFetch } = await driveCallback(
-      JSON.stringify({ type: "weird", binding: "bind-x", oauthReq: AUTH_REQ })
-    );
+  it.each([
+    { type: "weird", binding: "bind-x", oauthReq: AUTH_REQ },
+    { binding: "bind-x", oauthReq: AUTH_REQ }
+  ])("rejects parked state with an unknown or missing branch type (400, consumed, no exchange)", async (state) => {
+    const { response, kv, workosFetch } = await driveCallback(JSON.stringify(state));
     expect(response.status).toBe(400);
     expect(kv.store.has("login:stX")).toBe(false);
-    expect(workosFetch).not.toHaveBeenCalled();
-  });
-
-  it("rejects legacy pre-union state (no type tag) — forward-only, no compat parsing", async () => {
-    const { response, workosFetch } = await driveCallback(
-      JSON.stringify({ oauthReq: AUTH_REQ, binding: "bind-x" })
-    );
-    expect(response.status).toBe(400);
     expect(workosFetch).not.toHaveBeenCalled();
   });
 

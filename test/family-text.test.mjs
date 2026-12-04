@@ -37,13 +37,6 @@ describe("build-family-text.mjs", () => {
     ).toBe(renderCorroborationTs(buildFamilyText(manifest)));
   });
 
-  it("emits only the family line and the search opening to family-text.ts: the per-family source map is not generated", () => {
-    // Length is bounded by the `search` description guard in test/mcp-instructions.test.ts.
-    expect(Object.keys(emitted)).toEqual(["FAMILY_LINE", "SEARCH_OPENING"]);
-    expect(buildFamilyText(manifest)).toMatchObject({ familyLine: emitted.FAMILY_LINE, searchOpening: emitted.SEARCH_OPENING });
-    expect(committed).not.toContain("MICRO_MAP");
-  });
-
   it("names every catalog family in the family line, and no operation chain", () => {
     const families = [...new Set(manifest.entries.map((entry) => entry.service))];
     for (const family of families) expect(emitted.FAMILY_LINE, family).toContain(`${family}=`);

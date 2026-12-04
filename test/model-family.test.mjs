@@ -47,17 +47,16 @@ describe("Codex families", () => {
       ["gpt-6.2-astra"],
       ["gpt-6-astra"],
       ["gpt-6.1-terra"],
-      ["gpt-6.1-terra-preview"],
+      ["gpt-6.2-terra-preview"],
       ["gpt-6-luna"],
     ]),
   );
 
-  it("orders versions numerically, so 6.10 is above 6.2", () => {
+  it("orders versions numerically and ignores hidden entries, so 6.10 is above 6.2", () => {
     expect(resolveFamily("sol", { codexHome })).toBe("gpt-6.10-sol");
   });
 
-  it("ignores hidden entries and suffixed variants", () => {
-    expect(resolveFamily("sol", { codexHome })).not.toBe("gpt-7-sol");
+  it("ignores suffixed variants", () => {
     expect(resolveFamily("terra", { codexHome })).toBe("gpt-6.1-terra");
   });
 
@@ -90,7 +89,7 @@ describe("Codex families", () => {
 describe("Grok family", () => {
   it("takes the highest plain version and skips suffixed and hidden entries", () => {
     const grokHome = home(
-      grok([["grok-4.5"], ["grok-4.6"], ["grok-4.7"], ["grok-4.7-build-fast"], ["grok-4.8", true], ["grok-4.10"]]),
+      grok([["grok-4.5"], ["grok-4.6"], ["grok-4.7"], ["grok-4.11-build-fast"], ["grok-4.12", true], ["grok-4.10"]]),
     );
     expect(resolveFamily("grok", { grokHome })).toBe("grok-4.10");
   });

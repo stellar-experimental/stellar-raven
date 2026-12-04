@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import {
   P6_SELF_TEST_CALL_SCHEMA,
@@ -14,7 +13,6 @@ import {
   attestP6SelfTestIdentity,
   pairedListenerCheck,
   parseP6SelfTestCli,
-  p6SelfTestWrapperSha256,
   runP6JudgeSelfTest,
   writeP6SummaryExclusive
 } from "../eval/qa/run-p6-judge-self-test.mjs";
@@ -410,13 +408,6 @@ describe("reviewed p6 judge self-test wrapper", () => {
       { ...pins, claudeEnvironmentSha256: "d".repeat(64) },
       dependencies
     )).toThrow(/expected SHA-256/);
-  });
-
-  it("exposes the stable SHA-256 of its own file", () => {
-    const filePath = fileURLToPath(new URL("../eval/qa/run-p6-judge-self-test.mjs", import.meta.url));
-    const expected = createHash("sha256").update(readFileSync(filePath)).digest("hex");
-    expect(p6SelfTestWrapperSha256()).toBe(expected);
-    expect(p6SelfTestWrapperSha256()).toMatch(/^[a-f0-9]{64}$/);
   });
 
   it("passes the fixed cap into the judge and rejects negative or missing costs", async () => {

@@ -6,6 +6,8 @@ const read = (text: string) => identifierTokens(text).map((token) => `${token.le
 describe("the identifier token rule", () => {
   it("reads letters, an optional hyphen or space, and digits, ignoring zero padding", () => {
     expect(read("SEP-0045, sep24, CAP 46 and cap-0046")).toEqual(["sep-45", "sep-24", "cap-46", "cap-46"]);
+    expect(read("SEP--24 SEP_24")).toEqual([]);
+    expect(read("SEP-24.")).toEqual(["sep-24"]);
     expect(stripLeadingZeros("0045")).toBe("45");
     expect(stripLeadingZeros("0")).toBe("0");
   });
@@ -17,6 +19,7 @@ describe("the identifier token rule", () => {
   it("does not read a token whose letters are title case; all-upper and all-lower are identifiers", () => {
     expect(read("Sep-24 Cap-12 Sep24 Sep 24")).toEqual([]);
     expect(read("SEP-24 and sep-24 and CAP12")).toEqual(["sep-24", "sep-24", "cap-12"]);
+    expect(read("sEp-24 A-1 A1")).toEqual(["sep-24", "a-1", "a-1"]);
   });
 
   it("does not read a token preceded by a number joined with a dash or dot: that is a date", () => {
@@ -54,44 +57,5 @@ describe("the identifier token rule", () => {
     expect(read(`sep${"9".repeat(50)}`)).toEqual([]);
     expect(read("SEP-1234567")).toEqual([]);
     expect(read("SEP-123456")).toEqual(["sep-123456"]);
-  });
-});
-
-describe("against the matcher shipped in loop 1 (bd9719fb)", () => {
-  // The regex exactRowsOf used before the shared module existed; the filters are applied in the test.
-  const SHIPPED_RE = /\b([A-Za-z]+)[- ]?(\d+)\b(?![-.]\d)/g;
-  const TITLE_CASE = /^[A-Z][a-z]+$/;
-
-  // Equivalence classes covering every case, separator, digit-length, prefix, and tail branch.
-  const words = ["SEP", "sep", "Sep", "sEp", "A"];
-  const joiners = ["", "-", " ", "--", "_"];
-  const numbers = ["0", "0024", "123456", "0000045", "1234567"];
-  const tails = ["", " standard", ".1", "-01", ", see Sep-24", "."];
-  const prefixes = ["", "10-", "1.", "10 ", "x-", "SEP-6 "];
-  const corpus: string[] = [];
-  for (const prefix of prefixes) for (const word of words) for (const joiner of joiners) for (const number of numbers) for (const tail of tails) {
-    corpus.push(`${prefix}${word}${joiner}${number}${tail}`, `how does ${prefix}${word}${joiner}${number}${tail} work`);
-  }
-
-  it("reads the shipped tokens, less a title-case word, a run of more than six digits and a token after a digit and a dash or dot", () => {
-    expect(corpus.length).toBeGreaterThan(5000);
-    const dropped = { titleCase: 0, longDigits: 0, afterNumber: 0 };
-    for (const text of corpus) {
-      const kept = [];
-      for (const match of text.matchAll(SHIPPED_RE)) {
-        const titleCase = TITLE_CASE.test(match[1]!);
-        const longDigits = match[2]!.length > 6;
-        // The third class is read from the text before the match, not with the lookbehind under test.
-        const afterNumber = /\d[-.]$/.test(text.slice(0, match.index));
-        if (titleCase) dropped.titleCase += 1;
-        if (longDigits) dropped.longDigits += 1;
-        if (afterNumber) dropped.afterNumber += 1;
-        if (!titleCase && !longDigits && !afterNumber) kept.push({ letters: match[1]!.toLowerCase(), number: stripLeadingZeros(match[2]!) });
-      }
-      expect(identifierTokens(text), text).toEqual(kept);
-    }
-    expect(dropped.titleCase).toBeGreaterThan(0);
-    expect(dropped.longDigits).toBeGreaterThan(0);
-    expect(dropped.afterNumber).toBeGreaterThan(0);
   });
 });

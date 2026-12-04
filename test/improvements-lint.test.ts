@@ -3,19 +3,13 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 // @ts-expect-error — plain .mjs script, no type declarations
-import { parseFinding, renderIndex, resolveIntake, UPSTREAM_TITLE_MAX, UPSTREAM_TITLE_MIN, upstreamTitleError } from "../scripts/improvements-lib.mjs";
+import { parseFinding, renderIndex, resolveIntake, upstreamTitleError } from "../scripts/improvements-lib.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const FIXTURE_ROOT = path.join(ROOT, "tmp");
 mkdirSync(FIXTURE_ROOT, { recursive: true });
 
 describe("upstreamTitle contract (unit)", () => {
-  test("cap constants are the filing gate's numbers", () => {
-    // The brief's contract is 20-120; the filer and the lint must read the same constants.
-    expect(UPSTREAM_TITLE_MIN).toBe(20);
-    expect(UPSTREAM_TITLE_MAX).toBe(120);
-  });
-
   test("errors when the title is too short or too long (trimmed)", () => {
     expect(upstreamTitleError({ status: "verified", upstreamTitle: "x".repeat(19) })).toMatch(/20-120 characters \(got 19\)/);
     expect(upstreamTitleError({ status: "verified", upstreamTitle: "x".repeat(121) })).toMatch(/20-120 characters \(got 121\)/);

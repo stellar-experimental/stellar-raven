@@ -434,37 +434,12 @@ describe("parseAgentResult — artifact continuation outcomes", () => {
   });
 
   it("does not call an observed ok:false artifact read successful", () => {
-    const stdout = [
-      JSON.stringify({
-        type: "assistant",
-        message: {
-          role: "assistant",
-          content: [{
-            type: "tool_use",
-            id: "t1",
-            name: "mcp__raven__execute",
-            input: {
-              code: "async () => { const r = await codemode.artifact.read('11111111-2222-4333-8444-555555555555'); return { ok: r.ok }; }"
-            }
-          }]
-        }
-      }),
-      JSON.stringify({
-        type: "user",
-        message: {
-          role: "user",
-          content: [{
-            type: "tool_result",
-            tool_use_id: "t1",
-            is_error: false,
-            content: [{ type: "text", text: '{"ok":false}' }]
-          }]
-        }
-      }),
-      JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "No artifact.", num_turns: 1 })
-    ].join("\n");
-
-    const outcome = parseAgentResult({ stdout, stderr: "", status: 0, signal: null });
+    const outcome = parseAgentResult({
+      stdout: oneExecute(`async () => { ${READ} return { ok: r.ok }; }`, '{"ok":false}'),
+      stderr: "",
+      status: 0,
+      signal: null
+    });
     expect(outcome.artifacts.readOutcomes).toEqual({
       total: 1,
       successful: 0,
@@ -472,46 +447,6 @@ describe("parseAgentResult — artifact continuation outcomes", () => {
       indeterminate: 0
     });
     expect(outcome.artifacts.hostDenialReasons).toEqual({ unknown: 1 });
-  });
-
-  it("does not treat unrelated data projection as successful read evidence", () => {
-    const stdout = [
-      JSON.stringify({
-        type: "assistant",
-        message: {
-          role: "assistant",
-          content: [{
-            type: "tool_use",
-            id: "t1",
-            name: "mcp__raven__execute",
-            input: {
-              code: "async () => { const r = await codemode.artifact.read('11111111-2222-4333-8444-555555555555'); return { value: unrelated.data }; }"
-            }
-          }]
-        }
-      }),
-      JSON.stringify({
-        type: "user",
-        message: {
-          role: "user",
-          content: [{
-            type: "tool_result",
-            tool_use_id: "t1",
-            is_error: false,
-            content: [{ type: "text", text: '{"value":1}' }]
-          }]
-        }
-      }),
-      JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "Done.", num_turns: 1 })
-    ].join("\n");
-
-    const outcome = parseAgentResult({ stdout, stderr: "", status: 0, signal: null });
-    expect(outcome.artifacts.readOutcomes).toEqual({
-      total: 1,
-      successful: 0,
-      denied: 0,
-      indeterminate: 1
-    });
   });
 
   it("does not call a truncated read execute successful on a data reference alone", () => {
@@ -536,158 +471,19 @@ describe("parseAgentResult — artifact continuation outcomes", () => {
     expect(outcome.artifacts.handlesObserved).toBe(2);
   });
 
-  it("does not call a bounded read execute successful on a data reference alone", () => {
-    const stdout = [
-      JSON.stringify({
-        type: "assistant",
-        message: {
-          role: "assistant",
-          content: [{
-            type: "tool_use",
-            id: "t1",
-            name: "mcp__raven__execute",
-            input: {
-              code: "async () => { const r = await codemode.artifact.read('11111111-2222-4333-8444-555555555555'); return { rows: (r.data ?? {}).rows ?? [] }; }"
-            }
-          }]
-        }
-      }),
-      JSON.stringify({
-        type: "user",
-        message: {
-          role: "user",
-          content: [{
-            type: "tool_result",
-            tool_use_id: "t1",
-            is_error: false,
-            content: [{ type: "text", text: '{"rows":[]}' }]
-          }]
-        }
-      }),
-      JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "Done.", num_turns: 1 })
-    ].join("\n");
-
-    const outcome = parseAgentResult({ stdout, stderr: "", status: 0, signal: null });
-    expect(outcome.artifacts.readExecutes.bounded).toBe(1);
-    expect(outcome.artifacts.readOutcomes).toEqual({
-      total: 1,
-      successful: 0,
-      denied: 0,
-      indeterminate: 1
-    });
-  });
-
-  it("does not accept a bare r.ok consult as a fail-fast guard", () => {
-    // Reading r.ok without early-returning on failure proves nothing about the read.
-    const bodies = [
-      // consulted by logging only
-      "async () => { const r = await codemode.artifact.read('11111111-2222-4333-8444-555555555555'); console.log('read ok?', r.ok); return { rows: (r.data ?? {}).rows ?? [] }; }",
-      // consulted by returning it under a non-envelope key, still no guard
-      "async () => { const r = await codemode.artifact.read('11111111-2222-4333-8444-555555555555'); return { readOk: r.ok, rows: (r.data ?? {}).rows ?? [] }; }"
-    ];
-
-    for (const code of bodies) {
-      const stdout = [
-        JSON.stringify({
-          type: "assistant",
-          message: {
-            role: "assistant",
-            content: [{ type: "tool_use", id: "t1", name: "mcp__raven__execute", input: { code } }]
-          }
-        }),
-        JSON.stringify({
-          type: "user",
-          message: {
-            role: "user",
-            content: [{
-              type: "tool_result",
-              tool_use_id: "t1",
-              is_error: false,
-              content: [{ type: "text", text: '{"rows":[]}' }]
-            }]
-          }
-        }),
-        JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "Done.", num_turns: 1 })
-      ].join("\n");
-
-      const outcome = parseAgentResult({ stdout, stderr: "", status: 0, signal: null });
-      expect(outcome.artifacts.readExecutes.bounded).toBe(1);
-      expect(outcome.artifacts.readOutcomes).toEqual({
-        total: 1,
-        successful: 0,
-        denied: 0,
-        indeterminate: 1
-      });
-    }
-  });
-
-  it("does not accept a fail-fast guard that exists only inside a comment", () => {
-    const code = 'async () => { const r = await codemode.artifact.read("11111111-2222-4333-8444-555555555555"); /* if (!r.ok) return {}; r.data */ return {rows: []}; }';
-    const stdout = [
-      JSON.stringify({
-        type: "assistant",
-        message: {
-          role: "assistant",
-          content: [{ type: "tool_use", id: "t1", name: "mcp__raven__execute", input: { code } }]
-        }
-      }),
-      JSON.stringify({
-        type: "user",
-        message: {
-          role: "user",
-          content: [{
-            type: "tool_result",
-            tool_use_id: "t1",
-            is_error: false,
-            content: [{ type: "text", text: '{"rows":[]}' }]
-          }]
-        }
-      }),
-      JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "Done.", num_turns: 1 })
-    ].join("\n");
-
-    const outcome = parseAgentResult({ stdout, stderr: "", status: 0, signal: null });
-    expect(outcome.artifacts.readExecutes.bounded).toBe(1);
-    expect(outcome.artifacts.readOutcomes).toEqual({
-      total: 1,
-      successful: 0,
-      denied: 0,
-      indeterminate: 1
-    });
-  });
-
-  // Source text alone never counts as read evidence (failure branch, string, or comment).
-  it("reproduction A: .data on the failure return is not success evidence", () => {
+  // Source text alone never counts as read evidence without a visible ok:true envelope.
+  it.each([
+    ["unrelated data projection", `async () => { ${READ} return { value: unrelated.data }; }`, '{"value":1}'],
+    ["bounded data reference alone", `async () => { ${READ} return { rows: (r.data ?? {}).rows ?? [] }; }`, '{"rows":[]}'],
+    ["bare r.ok logged", `async () => { ${READ} console.log('read ok?', r.ok); return { rows: (r.data ?? {}).rows ?? [] }; }`, '{"rows":[]}'],
+    ["bare r.ok returned under non-envelope key", `async () => { ${READ} return { readOk: r.ok, rows: (r.data ?? {}).rows ?? [] }; }`, '{"rows":[]}'],
+    ["comment-only guard", `async () => { ${READ} /* if (!r.ok) return {}; r.data */ return {rows: []}; }`, '{"rows":[]}'],
+    [".data on failure return branch", `async () => { ${READ} if (!r.ok) return { via: r.data }; return { tail: 'ok' }; }`, '{"via":null}'],
+    [".data inside a string after a guard", `async () => { ${READ} if (!r.ok) return { ok: false }; const s = "r.data"; return { unrelated: [1] }; }`, '{"unrelated":[1]}'],
+    [".data inside a comment after a guard", `async () => { ${READ} if (!r.ok) return { ok: false }; /* r.data */ return { unrelated: [1] }; }`, '{"unrelated":[1]}']
+  ])("keeps bounded artifact reads indeterminate without a visible ok:true envelope (%s)", (_label, code, body) => {
     const outcome = parseAgentResult({
-      stdout: oneExecute(`async () => { ${READ} if (!r.ok) return { via: r.data }; return { tail: 'ok' }; }`, '{"via":null}'),
-      stderr: "",
-      status: 0,
-      signal: null
-    });
-    expect(outcome.artifacts.readExecutes.bounded).toBe(1);
-    expect(outcome.artifacts.readOutcomes).toEqual(INDETERMINATE);
-  });
-
-  it("reproduction B: .data inside a string after a real guard is not success evidence", () => {
-    const outcome = parseAgentResult({
-      stdout: oneExecute(
-        `async () => { ${READ} if (!r.ok) return { ok: false }; const s = "r.data"; return { unrelated: [1] }; }`,
-        '{"unrelated":[1]}'
-      ),
-      stderr: "",
-      status: 0,
-      signal: null
-    });
-    expect(outcome.artifacts.readExecutes.bounded).toBe(1);
-    expect(outcome.artifacts.readOutcomes).toEqual(INDETERMINATE);
-  });
-
-  it("reproduction C: .data inside a comment after a real guard is not success evidence", () => {
-    const outcome = parseAgentResult({
-      stdout: oneExecute(
-        `async () => { ${READ} if (!r.ok) return { ok: false }; /* r.data */ return { unrelated: [1] }; }`,
-        '{"unrelated":[1]}'
-      ),
+      stdout: oneExecute(code, body),
       stderr: "",
       status: 0,
       signal: null

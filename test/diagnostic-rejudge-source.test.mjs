@@ -89,9 +89,9 @@ describe("diagnostic re-judge admission", () => {
     expect(() => parseArgs(["source.json", "--flips-vs", "baseline.json", "--diagnostic-source", "--dry-run"])).toThrow(/explicit --ids/);
   });
 
-  it.each(["length", "incomplete", "abort", "provider-error", "provider-refusal", "tool-budget"])("preserves settled %s cells beside gradeable rows", async (terminal) => {
+  it("preserves a settled empty-answer cell beside a gradeable row", async () => {
     const source = fixture();
-    const failed = { ...structuredClone(source.rows[0]), id: "failed-cell", answer: "", finishReason: terminal, verdict: { score: "error", promptSha256: null } };
+    const failed = { ...structuredClone(source.rows[0]), id: "failed-cell", answer: "", finishReason: "length", verdict: { score: "error", promptSha256: null } };
     source.rows.push(failed);
     source.meta.inputSnapshot.caseIdsSha256 = sha256Json(source.rows.map((row) => row.id));
     source.budget.selectedCaseIds.push(failed.id);

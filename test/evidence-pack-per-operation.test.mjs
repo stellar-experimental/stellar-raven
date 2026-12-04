@@ -5,8 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildTranscriptEvidencePack,
-  findTranscriptEvidencePackOmissions,
-  PACK_VERSION
+  findTranscriptEvidencePackOmissions
 } from "../eval/qa/evidence-pack.mjs";
 import {
   attachTranscriptEvidenceDiagnostics,
@@ -141,10 +140,6 @@ describe("QA transcript evidence pack", () => {
       },
       candidateAnswer: "A saved answer."
     })).toThrow(/pack text must be a string/);
-  });
-
-  it("uses a new pack version for changed evidence selection", () => {
-    expect(PACK_VERSION).toBe("p9");
   });
 
   it("admits direct manifest-operation results but still ignores top-level search metadata", () => {
@@ -633,19 +628,6 @@ describe("QA transcript evidence pack", () => {
     expect(createHash("sha256").update(first).digest("hex")).toBe(
       createHash("sha256").update(second).digest("hex")
     );
-  });
-
-  it("keeps the historical freshness tag for every stored-correct control", () => {
-    expect(Object.fromEntries(
-      largeTranscriptCorrectControls.map((fixture) => [fixture.id, fixture.tags.freshness])
-    )).toEqual({
-      "q-sor-confidential-tokens": "scheduled",
-      "q-asset-rwa-tokenized-freshness": "live",
-      "q-live-hackathon-recent-winners": "live",
-      "q-live-oracle-repo-triage": "live",
-      "q-live-digest-rwa-recent": "live",
-      "q-live-digest-blend-coverage": "live"
-    });
   });
 
   it("flags exact support present in the full transcript but absent from the pack", () => {

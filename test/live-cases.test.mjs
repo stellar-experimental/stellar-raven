@@ -37,7 +37,11 @@ describe("manual live case contracts (offline)", () => {
       }
     });
     if (label.startsWith("1.")) {
-      expect(Object.values(result.services).reduce((sum, service) => sum + service.callable, 0)).toBe(66);
+      const expected = { skills: { callable: 3 } };
+      for (const entry of manifest.entries) {
+        if (entry.kind === "operation") (expected[entry.service] ??= { callable: 0 }).callable += 1;
+      }
+      expect(result.services).toEqual(expected);
       expect(result.hasLumenloopGlobal).toBe(true);
     } else if (label.startsWith("2.")) {
       expect(result.searchOps.lumenloop).toContain("lumenloop.search_content_semantic");

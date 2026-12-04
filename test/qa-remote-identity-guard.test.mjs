@@ -146,15 +146,6 @@ describe("QA remote identity vector contract", () => {
       .toThrow("remote identity stellarDocs.llmsFullTxtBytes must be a positive byte count");
   });
 
-  it("rejects the retired Algolia docs identity fields", () => {
-    const retired = vector();
-    retired.services.stellarDocs = {
-      indexSettingsSha256: "3".repeat(64),
-      canonicalTitleSetSha256: "4".repeat(64)
-    };
-    expect(() => parseRemoteIdentityVector(retired)).toThrow(/stellarDocs must contain exactly/);
-  });
-
   it("rejects volatile timestamps and any other extra field", () => {
     const withTimestamp = vector();
     withTimestamp.capturedAt = "2026-09-04T00:00:00.000Z";

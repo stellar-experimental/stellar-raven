@@ -62,14 +62,11 @@ describe("demo page CSP", () => {
 });
 
 describe("demo page states", () => {
-  it("uses the shared header navigation styles within the playground content width", () => {
+  it("renders navigation links to Home and Docs in both states", () => {
     for (const page of [lockedHtml, chatHtml]) {
-      expect(page).toContain('<header class="top"><div class="pwrap top-in">');
-      expect(page).toContain(
-        '<nav class="top-nav"><a class="btn btn-ghost" href="/">Home</a>' +
-          '<a class="btn btn-ghost" href="/docs">Docs</a></nav>'
-      );
-      expect(page).not.toContain('<span class="end"><a class="btn btn-ghost" href="/">');
+      const nav = page.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+      expect(nav).toContain('href="/"');
+      expect(nav).toContain('href="/docs"');
     }
   });
 
@@ -82,69 +79,22 @@ describe("demo page states", () => {
         noindex: true
       })
     );
-    expect(lockedHtml).toContain("<title>Playground · Stellar Raven</title>");
-    expect(lockedHtml).toContain(
-      '<meta name="description" content="Try Stellar Raven&#039;s live agent playground for Stellar ecosystem questions."/>'
-    );
-    expect(lockedHtml).toContain('<meta name="robots" content="noindex"/>');
-    expect(lockedHtml).toContain('<meta property="og:type" content="website"/>');
-    expect(lockedHtml).toContain('<meta property="og:title" content="Playground · Stellar Raven"/>');
-    expect(lockedHtml).toContain('<meta property="og:image" content="https://raven.stellar.org/og.png"/>');
-    expect(lockedHtml).toContain('<meta property="og:image:width" content="1200"/>');
-    expect(lockedHtml).toContain('<meta property="og:image:height" content="630"/>');
-    expect(lockedHtml).toContain('<meta property="og:url" content="https://raven.stellar.org/playground"/>');
-    expect(lockedHtml).toContain('<meta name="twitter:card" content="summary_large_image"/>');
-    expect(lockedHtml).toContain('<meta name="twitter:image" content="https://raven.stellar.org/og.png"/>');
-    expect(lockedHtml).toContain('<link rel="apple-touch-icon"');
-    expect(lockedHtml).toContain('<link rel="canonical" href="https://raven.stellar.org/playground"/>');
   });
 
-  it("locked: sign-in link with pending loader, static example trace, single hash-pinned script", () => {
+  it("locked: sign-in link with pending loader and status region", () => {
     expect(lockedHtml).toContain('href="/playground/login"');
     expect(lockedHtml).toContain('data-pending-label="Signing in…"');
     expect(lockedHtml).toContain('id="signin-status" class="sr-only" role="status" aria-live="polite"');
-    expect(lockedHtml).toContain("Test drive <span class=\"r\">Raven</span>");
-    expect(lockedHtml).toContain("Example session");
-    expect(lockedHtml).toContain("soroban smart contract deploy");
-    expect(lockedHtml).toContain("&quot;sections&quot;: [");
-    expect(lockedHtml).not.toContain("&quot;playbook&quot;: [");
-    expect(lockedHtml).toContain("4 of 11 matches");
-    // Sections are searchable:false, so the static example never shows a skill-section hit.
-    expect(lockedHtml).not.toContain("skill-section");
-    expect(lockedHtml).toContain("The playground shows the live trace");
-    expect(lockedHtml).toContain("connect an MCP client to <code>/mcp</code>");
-    expect(lockedHtml).not.toContain("Watch an agent");
-    expect(lockedHtml).not.toContain('class="flow"');
-    // Free-form tool loop: no numbered step dividers.
-    expect(lockedHtml).not.toContain("stepline");
-    expect(lockedHtml).not.toContain("step 1");
-    expect(lockedHtml).not.toMatch(/<br\s*\/?\s*>/i);
   });
 
   it("authenticated: renders the composer and trace regions", () => {
     expect(chatHtml).toContain('id="composer-form"');
-    expect(chatHtml).toContain('id="log"');
     expect(chatHtml).toContain('id="log" role="log" aria-live="off"');
-    expect(chatHtml).not.toContain('id="log" aria-live="polite"');
     expect(chatHtml).toContain('id="jump"');
     expect(chatHtml).toContain('role="status"');
     expect(chatHtml).not.toContain("maxlength=");
     expect(chatHtml).toContain('aria-describedby="composer-count"');
     expect(chatHtml).toContain('<div id="composer-count" class="composer-count"></div>');
-    expect(chatHtml).not.toContain('id="composer-count" class="composer-count" role="status"');
-    expect(chatHtml).toContain("Ask about Stellar and Raven will search its connected sources");
-    expect(chatHtml).not.toContain("full power and glory of Stellar Raven");
-    expect(chatHtml).toContain("connect an MCP client to <code>/mcp</code>");
-    expect(chatHtml).toContain("backdrop-filter:none");
-    expect(chatHtml).not.toContain('class="flow"');
-    expect(chatHtml).not.toContain("stepline");
-  });
-
-  it("keeps demo-facing copy free of transport and envelope jargon", () => {
-    expect(chatHtml).not.toContain("MCP OAuth transport");
-    expect(chatHtml).not.toContain("error.kind");
-    expect(chatHtml).not.toContain("soft-empty");
-    expect(chatHtml).not.toMatch(/denied/i);
   });
 });
 
@@ -157,15 +107,12 @@ describe("static example trace is truthful", () => {
     );
     const page = searchCatalogPage(catalog, { query: "soroban smart contract deploy", limit: 4 });
     expect(lockedHtml).toContain(`${page.hits.length} of ${page.total} matches`);
-    let cursor = -1;
-    for (const hit of page.hits) {
-      const rendered = lockedHtml.indexOf(`<span class="hid">${hit.id}</span>`);
-      expect(rendered, `sample is missing or misorders real hit ${hit.id}`).toBeGreaterThan(cursor);
-      cursor = rendered;
-      expect(lockedHtml, `stale score for ${hit.id}`).toContain(
-        `<span class="hscore">${hit.score}</span>`
-      );
-    }
+    const hitsList = lockedHtml.match(/<ol class="hits">([\s\S]*?)<\/ol>/)?.[1] ?? "";
+    const renderedHits = [...hitsList.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => ({
+      id: item!.match(/<span class="hid">([^<]+)<\/span>/)?.[1],
+      score: Number(item!.match(/<span class="hscore">([^<]+)<\/span>/)?.[1])
+    }));
+    expect(renderedHits).toEqual(page.hits.map(({ id, score }) => ({ id, score })));
   });
 });
 

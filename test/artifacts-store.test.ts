@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ARTIFACT_MAX_BYTES,
   ARTIFACT_TTL_MS,
@@ -196,12 +196,14 @@ describe("artifact store", () => {
     const written = await put(bucket, "owner", input());
     if (!written.ok) throw new Error("unexpected skip");
 
+    const getSpy = vi.spyOn(bucket, "get");
     const metadata = await info(
       bucket,
       "owner",
       written.artifact.id,
       new Date("2026-07-07T12:30:00.000Z")
     );
+    expect(getSpy).not.toHaveBeenCalled();
     expect(metadata).toEqual({ ok: true, artifact: written.artifact });
     if (!metadata.ok) throw new Error("expected info");
     expect(metadata.artifact).not.toHaveProperty("key");
