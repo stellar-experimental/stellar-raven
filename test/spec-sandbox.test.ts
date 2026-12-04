@@ -1,6 +1,6 @@
 /**
  * Direct unit tests for `resolveSpecRefs` (src/executor/spec-sandbox.ts), which backs
- * `execute`'s `codemode.spec()`. The Dynamic Worker transport is covered in test/smoke/executor.test.ts.
+ * `execute`'s `codemode.spec()`. The Dynamic Worker transport is covered in test/smoke/demo-tools.test.ts.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

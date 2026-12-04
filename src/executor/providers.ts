@@ -859,8 +859,7 @@ export function buildCodemodeProvider(
                 }
               };
             }
-            // $refs resolved lazily on first use, then cached per spec object
-            // (mirrors the search sandbox's lazy `__resolvedSpec ??= …`).
+            // $refs resolved lazily on first use, then cached per spec object.
             if (typeof superSpec !== "object" || superSpec === null) return resolveSpecRefs(superSpec);
             let resolved = resolvedSpecCache.get(superSpec);
             if (resolved === undefined) {
