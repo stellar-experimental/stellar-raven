@@ -37,6 +37,7 @@ import {
 import {
   clipProse,
   fitOutputSchema,
+  type FittedOutput,
   isOversizedOutputBlock,
   outputRowKeys,
   outputSchemaProperties,
@@ -576,7 +577,7 @@ function fittedOutputNote(typeBase: string, fitted: { mergedUnion?: boolean }): 
  */
 export function renderSignature(
   entry: CatalogEntry,
-  opts?: { compactOversizedOutput?: boolean; inputOnly?: boolean }
+  opts?: { compactOversizedOutput?: boolean; inputOnly?: boolean; fittedOutput?: FittedOutput }
 ): string | undefined {
   if (entry.kind !== "operation" || !entry.inputSchema) return undefined;
   const typeBase = toPascalCase(sanitizeToolName(entryName(entry)));
@@ -596,7 +597,7 @@ export function renderSignature(
         isOversizedOutputBlock(outputBlock) ? compactOutputStub(entry, `${typeBase}Output`) : outputBlock
       );
     } else {
-      const fitted = fitOutputSchema(outputSchema, `${typeBase}Output`);
+      const fitted = opts?.fittedOutput ?? fitOutputSchema(outputSchema, `${typeBase}Output`);
       parts.push(fitted.maxDepth === undefined ? fitted.block : `${fittedOutputNote(typeBase, fitted)}\n${fitted.block}`);
     }
   }
@@ -612,18 +613,29 @@ export function renderSignature(
 }
 
 /**
+ * An operation's output type fitted to `DESCRIBE_OUTPUT_MAX_CHARS`, or undefined when the entry
+ * has no output type to fit. Pass it to both `renderSignature` and `describeOutputSchema` to fit
+ * once per entry.
+ */
+export function fitEntryOutputSchema(entry: CatalogEntry): FittedOutput | undefined {
+  if (entry.kind !== "operation" || !entry.outputSchema) return undefined;
+  const typeName = `${toPascalCase(sanitizeToolName(entryName(entry)))}Output`;
+  return fitOutputSchema(entry.outputSchema as JsonSchema, typeName);
+}
+
+/**
  * The output schema `codemode.describe(id)` returns beside the signature: the same schema the
  * signature's output type was rendered from, so the two never disagree about depth. It is the
  * upstream schema when that fits `DESCRIBE_OUTPUT_MAX_CHARS`.
  */
-export function describeOutputSchema(entry: CatalogEntry): CatalogEntry["outputSchema"] {
-  if (entry.kind !== "operation" || !entry.outputSchema) return entry.outputSchema;
-  const typeName = `${toPascalCase(sanitizeToolName(entryName(entry)))}Output`;
-  const fitted = fitOutputSchema(entry.outputSchema as JsonSchema, typeName);
-  if (fitted.maxDepth === undefined || typeof fitted.schema !== "object") return entry.outputSchema;
+export function describeOutputSchema(
+  entry: CatalogEntry,
+  fitted: FittedOutput | undefined = fitEntryOutputSchema(entry)
+): CatalogEntry["outputSchema"] {
+  if (!fitted || fitted.maxDepth === undefined || typeof fitted.schema !== "object") return entry.outputSchema;
   return {
     ...fitted.schema,
-    "x-codemode-shortened": fittedOutputNote(typeName.slice(0, -"Output".length), fitted).slice(3)
+    "x-codemode-shortened": fittedOutputNote(toPascalCase(sanitizeToolName(entryName(entry))), fitted).slice(3)
   } as CatalogEntry["outputSchema"];
 }
 

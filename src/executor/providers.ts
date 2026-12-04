@@ -19,6 +19,7 @@ import {
 import {
   catalogServices,
   describeOutputSchema,
+  fitEntryOutputSchema,
   renderSignature,
   sectionKeysOf
 } from "../catalog/search.ts";
@@ -704,6 +705,17 @@ function catalogEntryView(entry: CatalogEntry) {
   };
 }
 
+/** `catalogEntryView` without the schemas, so the compact view never fits an output type. */
+function compactCatalogEntryView(entry: CatalogEntry) {
+  return {
+    id: entry.id,
+    service: entry.service,
+    kind: entry.kind,
+    description: entry.description,
+    ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {})
+  };
+}
+
 function describeCatalogEntry(catalog: Catalog, id?: unknown) {
   if (typeof id !== "string" || id.length === 0) {
     return {
@@ -752,23 +764,45 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
       usage: `read this section via codemode.skill.read(${JSON.stringify(skillId)}, { sections: [${JSON.stringify(section)}] })`
     };
   }
-  const signature = renderSignature(entry);
+  const fittedOutput = fitEntryOutputSchema(entry);
+  const signature = renderSignature(entry, { fittedOutput });
   return {
     ...base,
     ...(signature ? { signature } : {}),
     inputSchema: entry.inputSchema,
-    outputSchema: describeOutputSchema(entry),
+    outputSchema: describeOutputSchema(entry, fittedOutput),
     usage: "call it exactly as the signature's callable line shows — the payload arrives under r.data ({ ok: true, data, asOf, asOfBasis, caveat? } | { ok: false, error }), never at the top level"
   };
 }
 
+type CatalogView = {
+  version: number;
+  generatedAt: string;
+  entries: Array<{ kind: string; service: string }>;
+};
+
 // Module-level caches so buildCodemodeProvider can be called PER EXECUTE RUN
 // (run.ts rebuilds it to get a per-run skill-read flag — see onSkillRead)
 // without redoing the expensive derivations: keyed on the source objects,
-// which are module-singleton JSON imports in the Worker.
-const catalogViewCache = new WeakMap<Catalog, unknown>();
-const compactCatalogViewCache = new WeakMap<Catalog, unknown>();
+// which are module-singleton JSON imports in the Worker. Each catalog view is
+// built on the first `codemode.catalog()` call that asks for it.
+const catalogViewCache = new WeakMap<Catalog, CatalogView>();
+const compactCatalogViewCache = new WeakMap<Catalog, CatalogView>();
 const resolvedSpecCache = new WeakMap<object, unknown>();
+
+function cachedCatalogView(catalog: Catalog, compact: boolean): CatalogView {
+  const cache = compact ? compactCatalogViewCache : catalogViewCache;
+  let view = cache.get(catalog);
+  if (!view) {
+    view = {
+      version: catalog.version,
+      generatedAt: catalog.generatedAt,
+      entries: catalog.entries.map(compact ? compactCatalogEntryView : catalogEntryView)
+    };
+    cache.set(catalog, view);
+  }
+  return view;
+}
 
 export function buildCodemodeProvider(
   catalog: Catalog,
@@ -790,29 +824,6 @@ export function buildCodemodeProvider(
   discovery?: boolean,
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
-  // Derived once per catalog object, shared across runs (read-only data).
-  let catalogView = catalogViewCache.get(catalog);
-  if (!catalogView) {
-    catalogView = {
-      version: catalog.version,
-      generatedAt: catalog.generatedAt,
-      entries: catalog.entries.map(catalogEntryView)
-    };
-    catalogViewCache.set(catalog, catalogView);
-  }
-  let compactCatalogView = compactCatalogViewCache.get(catalog);
-  if (!compactCatalogView) {
-    compactCatalogView = {
-      version: catalog.version,
-      generatedAt: catalog.generatedAt,
-      entries: catalog.entries.map((entry) => {
-        const view = catalogEntryView(entry);
-        const { inputSchema: _inputSchema, outputSchema: _outputSchema, ...compact } = view;
-        return compact;
-      })
-    };
-    compactCatalogViewCache.set(catalog, compactCatalogView);
-  }
   const enableDiscovery = discovery ?? true;
   let artifactReads = 0;
   let artifactInfos = 0;
@@ -906,11 +917,7 @@ export function buildCodemodeProvider(
                 }
               };
             }
-            const base = (compact ? compactCatalogView : catalogView) as {
-              version: number;
-              generatedAt: string;
-              entries: Array<{ kind: string; service: string }>;
-            };
+            const base = cachedCatalogView(catalog, compact);
             const view = kind === undefined && service === undefined ? base : {
               version: base.version,
               generatedAt: base.generatedAt,
