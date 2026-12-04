@@ -144,15 +144,6 @@ export async function callScout(
           hint: hint ? `${hint} ${SCOUT_MISS_HINT}` : SCOUT_MISS_HINT
         });
       }
-      if (res.status === 503 && body.unavailable === true) {
-        return errResult({
-          service: SERVICE,
-          kind: "error",
-          message,
-          status: 503,
-          hint: "AI partner endpoints are unavailable — fall back to GET /api/partners filters (scout.getPartners); do not retry."
-        });
-      }
       return errResult({
         service: SERVICE,
         kind: "error",
