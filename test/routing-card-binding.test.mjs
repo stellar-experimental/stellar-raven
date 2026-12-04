@@ -83,8 +83,8 @@ describe("routing card binding helpers", () => {
     expect(JSON.stringify(failures)).not.toContain(MARKER);
   });
 
-  it("keeps cards bound only to a searchable:false operation out of card@5", () => {
-    expect(rankableCards(["lumenloop_get_categories", "lumenloop_get_project"], SAMPLE_ENTRIES)).toEqual([
+  it("keeps pinned RETIRED_UNRANKABLE_CARDS out of card@5", () => {
+    expect(rankableCards(["lumenloop_get_categories", "lumenloop_get_project"])).toEqual([
       "lumenloop_get_project",
     ]);
   });
@@ -102,7 +102,7 @@ describe("routing card binding helpers", () => {
   it("fails binding when a rankable alias target turns searchable:false instead of shrinking card@5", () => {
     const hidden = [...SAMPLE_ENTRIES, { id: "lumenloop.projects_search", service: "lumenloop", kind: "operation", searchable: false }];
     expect(classifyCardBinding("lumenloop_search_directory", hidden)).toBeNull();
-    expect(rankableCards(["lumenloop_search_directory"], hidden)).toEqual(["lumenloop_search_directory"]);
+    expect(rankableCards(["lumenloop_search_directory"])).toEqual(["lumenloop_search_directory"]);
     expect(findUnboundRoutingCards([{ expected_cards: ["lumenloop_search_directory"] }], hidden)).toEqual([
       { lane: "routing", caseIndex: 0, cardIndex: 0, reason: "unbound" },
       { lane: "routing", caseIndex: 0, cardIndex: null, reason: "no-catalog-card" },

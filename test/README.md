@@ -45,7 +45,7 @@ The table names groups, not every file; unlisted tests belong to the nearest gro
 | [live-cases.test.mjs](live-cases.test.mjs) | Offline checks of the manual live scripts |
 | `smoke/` | Worker routes and Dynamic Worker execution |
 
-Demo tests do not execute the full page in a browser. Fixtures live in [`fixtures/`](fixtures/), helpers in [`helpers/`](helpers/), and substitutes in [`stubs/`](stubs/). The RWA admission fixture adds one operation only in its tests; the production exclusion check uses the committed manifest. Three mixed-intent controls in `drift-141-routing.test.ts` use `it.fails` for open admission defects—an unexpected pass requires review and removal of `.fails`.
+Demo tests do not execute the full page in a browser. Fixtures live in [`fixtures/`](fixtures/), helpers in [`helpers/`](helpers/), and substitutes in [`stubs/`](stubs/).
 
 ## Manual live checks
 

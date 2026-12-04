@@ -7,7 +7,7 @@ it.each([false, true])("classifies the error footer correctly when truncated=%s"
   const value = { docs: [] };
   const footer = buildSourceBasisManifest({
     shape: sourceBasisShapeFromValue(value),
-    calls: [{ op: "lumenloop.get_document", outcome: "error", ms: 0, reason: "http-404" }],
+    calls: [{ op: "lumenloop.documents_get", outcome: "error", ms: 0, reason: "http-404" }],
     artifact: { state: "absent", reason: truncated ? "unavailable" : "not-truncated" },
     truncated
   });
@@ -17,7 +17,7 @@ it.each([false, true])("classifies the error footer correctly when truncated=%s"
   // A read-containing execute exercises the parser's truncation classification.
   const code = `async () => {
     await codemode.artifact.read("11111111-2222-4333-8444-555555555555");
-    const d = await lumenloop.get_document({ collection: "articles", id: 123 });
+    const d = await lumenloop.documents_get({ document: "/news/example" });
     const docs = [];
     if (d.ok) docs.push(d.data);
     return { docs };

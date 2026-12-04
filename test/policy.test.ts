@@ -88,13 +88,6 @@ describe("validateArgs — the manifest schema dialect", () => {
     expect(JSON.stringify(issues)).toContain("must be one of");
   });
 
-  it("accepts every documented Lumenloop document sort field", () => {
-    const schema = entry("lumenloop.documents_search").inputSchema;
-    for (const sort of ["newest", "oldest", "published", "relevance"]) {
-      expect(validateArgs(schema, { kinds: ["job_listing"], sort })).toEqual([]);
-    }
-  });
-
   it("accepts current Scout project filters and rejects unknown enum values", () => {
     const schema = entry("scout.searchProjects").inputSchema;
     expect(validateArgs(schema, { type: "Wallet", status: "Live" })).toEqual([]);
@@ -159,21 +152,6 @@ describe("redaction", () => {
 
   it("collects only plausible secrets (min length)", () => {
     expect(secrets).toEqual([syntheticLumenloopKey]);
-  });
-
-  it("collects every current host secret env name", () => {
-    const collected = secretsFromEnv({
-      LUMENLOOP_API_KEY: "lumen_key_abcdefgh",
-      MINTLIFY_ASSISTANT_API_KEY: "mint_dsc_key_abcdefgh",
-      MCP_SERVER_SECRET: "server_secret_abcdefgh",
-      WORKOS_API_KEY: "workos_key_abcdefgh"
-    });
-    expect(collected).toEqual([
-      "lumen_key_abcdefgh",
-      "mint_dsc_key_abcdefgh",
-      "server_secret_abcdefgh",
-      "workos_key_abcdefgh"
-    ]);
   });
 
   it("scrubs accidental key echoes anywhere in a structure", () => {

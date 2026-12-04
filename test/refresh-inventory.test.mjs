@@ -137,7 +137,9 @@ describe("Lumenloop NG inventory", () => {
     }
     expect(fetch).not.toHaveBeenCalled();
     await expect(captureLumenloopInventory()).rejects.toThrow(/HTTP 308/);
-    expect(fetch.mock.calls.map(([url]) => new URL(url).origin)).toEqual(Array(4).fill(production));
+    expect(fetch).toHaveBeenCalled();
+    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([production]));
+    expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
   });
 
   it("fails when the keyed root returns no access", async () => {

@@ -5,15 +5,11 @@
 import { describe, expect, it } from "vitest";
 import { assertNoNonExposedRefsInText } from "../scripts/emitted-text-guard.mjs";
 import {
-  ADMITTED_LUMENLOOP_OPS,
-  DEFERRED_LUMENLOOP_OPS,
   EXCLUDED_LUMENLOOP_OPS,
   EXCLUDED_SCOUT_PATHS,
-  LUMENLOOP_ALLOWANCE_READ_OPS,
   NON_EXPOSED_SCOUT_OP_NAMES,
   RETIRED_ONBOARDING_SKILLS,
   RETIRED_PARTNER_ONBOARDING_SKILLS,
-  isLumenloopOpSearchable,
   lumenloopOpExcluded
 } from "../scripts/exposure.mjs";
 import { RETIRED_SKILL_REF_RE } from "../src/skills/scrub.ts";
@@ -43,17 +39,6 @@ describe("Lumenloop exposure", () => {
     ]) {
       expect(lumenloopOpExcluded({ ...publicRead, ...changes })).toBe(true);
     }
-    expect(ADMITTED_LUMENLOOP_OPS).toEqual(new Set([
-      "projects_search", "projects_get", "documents_search", "documents_get", "funding_search",
-      "knowledge_search", "knowledge_get", "terms_list"
-    ]));
-    expect([...ADMITTED_LUMENLOOP_OPS].filter((name) => !isLumenloopOpSearchable(name)).sort()).toEqual([
-      "documents_get", "knowledge_get", "terms_list"
-    ]);
-    expect(LUMENLOOP_ALLOWANCE_READ_OPS).toEqual(new Set([
-      "documents_search", "funding_search", "knowledge_search", "projects_search"
-    ]));
-    expect(DEFERRED_LUMENLOOP_OPS).toEqual(new Set(["projects_readings_list"]));
   });
 });
 
@@ -77,45 +62,24 @@ describe("assertNoNonExposedRefsInText", () => {
     ).not.toThrow();
   });
 
-  it("throws on a bare excluded lumenloop op name", () => {
-    expect(EXCLUDED_LUMENLOOP_OPS.has("request_research")).toBe(true);
-    expect(() =>
-      assertNoNonExposedRefsInText(
-        "the gateway can commission a request_research job for you",
-        "demo page copy"
-      )
-    ).toThrow(/request_research/);
-  });
-
-  it("throws on the service-qualified form of an excluded lumenloop op", () => {
-    expect(() =>
-      assertNoNonExposedRefsInText(
-        "call lumenloop.request_research to start a deep-research job",
-        "demo tool description"
-      )
-    ).toThrow(/lumenloop\.request_research/);
-  });
-
-  it.each([
-    "documents_vote",
-    "/v1/tools/projects_report",
-    "lumenloop.assistant_ask",
-    "research_request",
-    "research_ask",
-    "research_writeups_create",
-    "research_packs_create",
-    "research_datasets_create"
-  ])(
-    "rejects the NG tool reference %s", (reference) => {
-      expect(() => assertNoNonExposedRefsInText(`See ${reference}.`, "NG prose")).toThrow(reference);
-    }
-  );
-
   it("rejects each excluded Lumenloop name bare, qualified, and in invocation paths", () => {
+    for (const sentinel of [
+      "request_research",
+      "documents_vote",
+      "projects_report",
+      "assistant_ask",
+      "research_request",
+      "research_ask",
+      "research_writeups_create",
+      "research_packs_create",
+      "research_datasets_create"
+    ]) {
+      expect(EXCLUDED_LUMENLOOP_OPS.has(sentinel), sentinel).toBe(true);
+    }
     for (const name of EXCLUDED_LUMENLOOP_OPS) {
       expect(name).toMatch(/^[a-z]+(?:_[a-z]+)+$/);
       for (const reference of [name, `lumenloop.${name}`, `/v1/tools/${name}`, `/api/v1/tools/${name}`]) {
-        expect(() => assertNoNonExposedRefsInText(reference, "NG prose")).toThrow(reference);
+        expect(() => assertNoNonExposedRefsInText(`See ${reference}.`, "NG prose")).toThrow(reference);
       }
     }
     expect(() => assertNoNonExposedRefsInText(

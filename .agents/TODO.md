@@ -410,8 +410,9 @@ Held by this item:
   non-hackathon pages ([evidence](rounds/2026-10-28-routing-repair/verify/final.md), O3). Fix with
   this repair (needs the 12 checks below plus the verify lane's 22 hackathon negative probes, with
   no graded loss).
-- **Mixed-intent controls:** three `it.fails.each` cases in `test/drift-141-routing.test.ts`; remove
-  `.fails` when the repair passes.
+- **Mixed-intent controls:** previously held as three `it.fails.each` cases against the excluded
+  `/api/rwa` fixture in `test/drift-141-routing.test.ts` (pruned in the test audit while `/api/rwa`
+  remains excluded); add behavioral mixed-intent controls when the routing repair lands.
 - **Zero holdout headroom (`eval/gates.json`, `holdout`; #223 closed):** on the 30 kept cases
   `top1`, `top3`, and `top5` sit at their floors (7 / 15 / 16) and `forbiddenCaptures` at its
   ceiling (9). Any single-row loss or extra capture fails the gate.

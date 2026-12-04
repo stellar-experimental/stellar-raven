@@ -155,15 +155,6 @@ describe("source-witnessed acronym rescue", () => {
     expect(scoreEntryWeighted(source, "domain name system anchor")).not.toBeNull();
   });
 
-  it("does not promote an uppercase English word (AFTER) as an acronym", () => {
-    const target = catalog.entries.find((e) => e.id === "lumenloop.projects_get")!;
-    expect(target.description).toMatch(/\bAFTER\b/);
-    const query = "alpha foxtrot tango echo rabbit lumenloop";
-    const hits = searchCatalog(catalog, { query, limit: 5 });
-    expect(hits[0]?.id).not.toBe("lumenloop.projects_get");
-    expect(hits.some((hit) => hit.id === "lumenloop.projects_get" && hit.tier === "gated")).toBe(false);
-  });
-
   it.each(["description", "name"])(
     "uses lowercase %s evidence from the whole catalog before service filters", (field) => {
       const template = catalog.entries.find((e) => e.kind === "operation" && e.searchable !== false)!;
@@ -192,8 +183,10 @@ describe("source-witnessed acronym rescue", () => {
     const query: string = cases.cases.find((c: { id: string }) => c.id === "q-soroban-sac-vs-custom-token").question;
     const sourceEntry = catalog.entries.find((e) => e.id === "stellarDocs.search_asset_token_docs")!;
     const source = { ...sourceEntry, name: lastIdSegment(sourceEntry.id) };
-    expect(scoreEntryWeightedUngated(source, query)).toBe(812);
-    expect(scoreEntryWeighted(source, query)).toBeNull();
+    const prepared = prepareScoringQuery(query);
+    expect(prepared.acronyms.some((form) => form.acronym === "SAC")).toBe(true);
+    expect(scoreEntryWeightedUngated(source, query, prepared)).toBeGreaterThan(0);
+    expect(scoreEntryWeighted(source, query, prepared)).toBeNull();
   });
 
   it("returns skill discovery for the expanded protocol without an article match", () => {

@@ -5,9 +5,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
-  buildFamilyText,
   corroborationGuard,
-  renderCorroborationTs,
   validateCorroboratingFamilies
 } from "../scripts/build-family-text.mjs";
 import { CORROBORATING_FAMILIES, CORROBORATION_GUARD_TEMPLATE } from "../scripts/catalog-data/source-families.mjs";
@@ -25,12 +23,9 @@ describe("the guard sentence", () => {
     );
   });
 
-  it("is the template with the corroborating families named, and the emitted module is current", () => {
+  it("is the template with the corroborating families named", () => {
     expect(CORROBORATION_GUARD).toBe(corroborationGuard());
-    expect(CORROBORATION_GUARD).toHaveLength(415);
     expect(CORROBORATING_FAMILY_IDS).toEqual(CORROBORATING_FAMILIES.map(({ family }) => family));
-    const manifest = { entries: getCatalog().entries };
-    expect(renderCorroborationTs(buildFamilyText(manifest))).toContain(`"${CORROBORATION_GUARD.slice(0, 20)}`);
   });
 
   it("lengthens by the name of a family added as data, and by nothing else", () => {

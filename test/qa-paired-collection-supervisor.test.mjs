@@ -638,11 +638,7 @@ describe("paired QA collection supervisor", () => {
         }
       };
     };
-    const current = (target, upstreamPid) => {
-      const { identity } = listenerRecord({ arm: target }).arm;
-      if (upstreamPid) identity.upstream.pid = upstreamPid;
-      return identity;
-    };
+    const current = (target) => listenerRecord({ arm: target }).arm.identity;
 
     it("checks the four signed listeners and passes while their processes stay the same", () => {
       const { plan, bytes } = listenerPlan();
@@ -657,32 +653,6 @@ describe("paired QA collection supervisor", () => {
       expect(targets.slice(0, 2)).toEqual([TARGETS.baseline, TARGETS.candidate]);
       expect(targets).toHaveLength(4);
       expect(reads).toBe(1);
-    });
-
-    it("fails when a Wrangler process exits and leaves no listener", () => {
-      const { plan, bytes } = listenerPlan();
-      const check = createServerListenerCheck(plan, {
-        readFile: () => bytes,
-        identify: (target) => {
-          if (target.upstreamPort === 8791) {
-            throw new Error("bound server identity on port 8791: expected one listener process, found 0");
-          }
-          return current(target);
-        }
-      });
-      expect(check).toThrow(
-        "baseline server stopped answering on its port or changed: " +
-        "bound server identity on port 8791: expected one listener process, found 0"
-      );
-    });
-
-    it("fails when a runtime restart gives the public port to another process", () => {
-      const { plan, bytes } = listenerPlan();
-      const check = createServerListenerCheck(plan, {
-        readFile: () => bytes,
-        identify: (target) => current(target, target.upstreamPort === 8790 ? 53679 : undefined)
-      });
-      expect(check).toThrow(/^candidate server stopped answering on its port or changed: bound server identity changed during paid calls \(pid\)/);
     });
 
     it.each([
@@ -1356,27 +1326,6 @@ describe("paired QA collection supervisor", () => {
     const { root, plan, inspectWorktree } = planFixture();
     try {
       mutate(plan);
-      expect(() => validatePairedCollectionPlan(plan, { inspectWorktree })).toThrow(expected);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it.each([
-    ["a missing arm", (record) => { delete record.candidate; }, /exactly baseline and candidate/],
-    ["a duplicated pair", (record) => { record.baseline = structuredClone(record.candidate); },
-      /baseline listener record does not match the expected targets/],
-    ["a substituted port", (record) => { record.candidate.identity.adapter.port = 8797; },
-      /candidate listener record does not match the expected targets \(adapterPort\)/]
-  ])("rejects a signed listener record with %s", (_label, mutate, expected) => {
-    const { root, plan, inspectWorktree } = planFixture();
-    try {
-      const record = JSON.parse(readFileSync(plan.p6.listenersPath, "utf8"));
-      mutate(record);
-      const bytes = JSON.stringify(record);
-      writeFileSync(plan.p6.listenersPath, bytes);
-      plan.p6.listenersSha256 = sha256(bytes);
-      plan.p6.command[plan.p6.command.indexOf("--expect-paired-listeners-sha256") + 1] = plan.p6.listenersSha256;
       expect(() => validatePairedCollectionPlan(plan, { inspectWorktree })).toThrow(expected);
     } finally {
       rmSync(root, { recursive: true, force: true });

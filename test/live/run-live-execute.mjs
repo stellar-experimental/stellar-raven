@@ -14,7 +14,7 @@ function trim(s, n = 900) {
 
 export const CASES = [
   {
-    label: "1. fan-out: codemode.search + one free op per service + skill read",
+    label: "1. fan-out: codemode.search + scout, lumenloop, stellarDocs + skill read",
     code: `async () => {
       const discovery = await codemode.search({ query: "search stellar docs", limit: 3 });
       const [status, dir, docs, skill] = await Promise.all([
@@ -25,15 +25,29 @@ export const CASES = [
       ]);
       console.log("discovery top hit:", discovery.hits[0] && discovery.hits[0].id);
       return {
+        discoveryTop: discovery.hits[0]?.id ?? null,
         scoutApiVersion: status.ok ? status.data.apiVersion : status.error,
-        scoutProjects: status.ok ? status.data.sources.find(s => s.name === "projects").count : null,
+        scoutProjects: status.ok ? (status.data.sources.find(s => s.name === "projects")?.count ?? null) : null,
         lumenloopTotal: dir.ok ? dir.data.total : dir.error,
         lumenloopTop: dir.ok && dir.data.items[0] ? dir.data.items[0].slug : null,
         docsCandidates: docs.ok ? docs.data.candidates : docs.error,
-        docsTopUrl: docs.ok ? docs.data.hits[0].url : null,
+        docsTopUrl: docs.ok ? (docs.data.hits[0]?.url ?? null) : null,
         skillChars: skill.ok ? skill.data.content.length : skill.error
       };
-    }`
+    }`,
+    check: (text) => {
+      try {
+        const out = JSON.parse(text.split("\n", 1)[0]);
+        if (typeof out.discoveryTop !== "string") return `discovery failed: ${JSON.stringify(out.discoveryTop)}`;
+        if (typeof out.scoutApiVersion !== "string") return `scout failed: ${JSON.stringify(out.scoutApiVersion)}`;
+        if (typeof out.lumenloopTotal !== "number") return `lumenloop failed: ${JSON.stringify(out.lumenloopTotal)}`;
+        if (typeof out.docsCandidates !== "number") return `stellarDocs failed: ${JSON.stringify(out.docsCandidates)}`;
+        if (typeof out.skillChars !== "number" || out.skillChars <= 0) return `skill read failed: ${JSON.stringify(out.skillChars)}`;
+        return null;
+      } catch (e) {
+        return `unparseable fan-out result: ${e.message}`;
+      }
+    }
   },
   {
     label: "2. progression: broad projects_search → deeper projects_get(top slug)",

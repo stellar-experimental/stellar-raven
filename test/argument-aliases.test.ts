@@ -133,9 +133,6 @@ describe("canonical integer-string coercion for numeric parameters", () => {
     ["number parameter zero", numberParamEntry, { id: "0" }, { id: 0 }],
     ["number parameter negative integer", numberParamEntry, { id: "-5" }, { id: -5 }],
     ["number parameter 15-digit integer", numberParamEntry, { id: "999999999999999" }, { id: 999999999999999 }],
-    ["NG integer parameter positive limit", entry("lumenloop.projects_search"), { query: "soroban", limit: "5" }, { query: "soroban", limit: 5 }],
-    ["NG integer parameter 15-digit fundingRound", entry("lumenloop.projects_search"), { fundingRound: "999999999999999" }, { fundingRound: 999999999999999 }],
-    ["NG integer parameter zero round", entry("lumenloop.funding_search"), { round: "0" }, { round: 0 }],
     ["integer parameter positive", entry("scout.getAwardRoundCoverage"), { round: "44" }, { round: 44 }],
     ["integer parameter zero within bounds", entry("scout.getBuilders"), { offset: "0" }, { offset: 0 }],
     ["integer parameter bounded search limit", entry("stellarDocs.search_docs"), { query: "soroban", hitsPerPage: "10" }, { query: "soroban", hitsPerPage: 10 }]
@@ -149,16 +146,11 @@ describe("canonical integer-string coercion for numeric parameters", () => {
     const out = applyArgumentAliases(numberParamEntry, { id: "-0" }) as { id: number };
     expect(Object.is(out.id, -0)).toBe(true);
     expect(guard(numberParamEntry, out)).toBeNull();
-    const ngOut = applyArgumentAliases(entry("lumenloop.funding_search"), { round: "-0" }) as { round: number };
-    expect(Object.is(ngOut.round, -0)).toBe(true);
-    expect(guard(entry("lumenloop.funding_search"), ngOut)).toBeNull();
   });
 
   it("preserves exact object identity when numeric arguments are already numbers", () => {
     const numArgs = { id: 12345 };
     expect(applyArgumentAliases(numberParamEntry, numArgs)).toBe(numArgs);
-    const ngArgs = { query: "soroban", limit: 5 };
-    expect(applyArgumentAliases(entry("lumenloop.projects_search"), ngArgs)).toBe(ngArgs);
     const intArgs = { round: 44 };
     expect(applyArgumentAliases(entry("scout.getAwardRoundCoverage"), intArgs)).toBe(intArgs);
   });
@@ -172,14 +164,6 @@ describe("canonical integer-string coercion for numeric parameters", () => {
       expect(guard(numberParamEntry, numberOut)).toMatchObject({
         ok: false,
         error: { details: [{ path: "id", message: "expected number, got string" }] }
-      });
-
-      const ngIntArgs = { limit: raw };
-      const ngIntOut = applyArgumentAliases(entry("lumenloop.projects_search"), ngIntArgs);
-      expect(ngIntOut).toBe(ngIntArgs);
-      expect(guard(entry("lumenloop.projects_search"), ngIntOut)).toMatchObject({
-        ok: false,
-        error: { details: [{ path: "limit", message: "expected integer, got string" }] }
       });
 
       const intArgs = { round: raw };

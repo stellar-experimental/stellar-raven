@@ -19,6 +19,7 @@ import { extractRoutingExclusions, extractRoutingPhrases } from "../src/catalog/
 import { extractKeywords } from "../src/catalog/extract-keywords.ts";
 import {
   SCORED_DESCRIPTION_SOURCE_MAX_CHARS,
+  SCOUT_DESCRIPTION_NOTES,
   operationDescriptions,
   rewriteScoutRefs,
   scoutRefRewrites
@@ -44,8 +45,6 @@ describe("Lumenloop exposure lists cover every inventoried tool name", () => {
   it("stops the build on a private stub that no list names, so the text guard cannot miss its name", () => {
     const name = "projects_ledger_list";
     expect(EXCLUDED_LUMENLOOP_OPS.has(name)).toBe(false);
-    // Unlisted, the guard lets the bare name through emitted prose.
-    expect(() => assertNoNonExposedRefsInText(`Use ${name} for this.`, "fixture")).not.toThrow();
     expect(() => assertLumenloopExposureResolves(withTool(privateStub(name)))).toThrow(
       new RegExp(`neither admitted nor excluded: ${name}`)
     );
@@ -106,7 +105,8 @@ describe("operationDescriptions — one scored-versus-full rule for every servic
     const changed = structuredClone(SCOUT_INVENTORY);
     const operation = changed.openapi.paths["/api/hackathons"].get;
     operation.description = longDescription("Lists hackathon events.");
-    const entry = buildScout(changed).entries.find((entry) => entry.id === "scout.getHackathons");
+    const built = buildScout(changed);
+    const entry = built.entries.find((entry) => entry.id === "scout.getHackathons");
     const original = ORIGINAL_SCOUT.entries.find((entry) => entry.id === "scout.getHackathons");
 
     expect(entry.fullDescription).toContain(TAIL);
@@ -120,8 +120,8 @@ describe("operationDescriptions — one scored-versus-full rule for every servic
       ...original,
       fullDescription: undefined
     });
-    expect(buildScout(changed).entries.filter((other) => other.id !== entry.id))
-      .toEqual(ORIGINAL_SCOUT.entries.filter((other) => other.id !== entry.id));
+    expect(built.entries.filter((other) => other.fullDescription !== undefined).map((other) => other.id))
+      .toEqual(["scout.getHackathons"]);
     expect(() => assertNoNonExposedRefs([entry])).not.toThrow();
   });
 
@@ -129,7 +129,7 @@ describe("operationDescriptions — one scored-versus-full rule for every servic
     const changed = structuredClone(SCOUT_INVENTORY);
     changed.openapi.paths["/api/partners"].get.description = longDescription("Lists partner records.");
     const entry = buildScout(changed).entries.find((entry) => entry.id === "scout.getPartners");
-    const note = "Catalog note: this is the partner and service-provider DIRECTORY";
+    const note = SCOUT_DESCRIPTION_NOTES.getPartners;
     expect(entry.description).toContain(note);
     expect(entry.fullDescription).toContain(note);
     expect(entry.fullDescription).toContain(TAIL);
@@ -305,7 +305,6 @@ describe("assertNoNonExposedRefs — all emitted schema JSON follows ADR-0003", 
     const projects = MANIFEST_ENTRIES.find((entry) => entry.id === "scout.searchProjects");
     const schema = JSON.stringify(projects.outputSchema);
     expect(schema).not.toContain("POST /api/feedback");
-    expect(schema).toContain("Aggregated nightly from upstream feedback vote kinds.");
   });
 });
 
@@ -390,24 +389,17 @@ describe("Scout upstream prose follows ADR-0003 before extraction", () => {
     }
   });
 
-  it("drops excluded-name vocabulary from the live 1.9.116 compareHackathons description", () => {
+  it("drops excluded-name clauses from Scout descriptions before keyword extraction", () => {
     const changed = structuredClone(inventory);
     const operation = changed.openapi.paths["/api/hackathons/compare"].get;
-    operation.description =
-      "Side-by-side comparison of 2-5 hackathons by slug: prize pool, submissions, winners, prize per winner and, " +
-      "for every event with stored submissions, a `profile` (top categories, Stellar packages, repo activity after " +
-      "the event) counted like analyzeHackathonSubmissions. `deltas.facetShifts` names the category and package " +
-      "shares that moved most between the events. Curated events add cohort durability. Unresolved slugs return " +
-      "source:'not-found'; resolve slugs via getHackathons. Ecosystem-wide totals → use analyzeEcosystem.";
+    operation.description = "Counts like analyzeHackathonSubmissions. Resolve slugs via getHackathons.";
     const entry = buildScout(changed).entries.find((entry) => entry.id === "scout.compareHackathons");
-    expect(entry.description).toContain("resolve slugs via getHackathons.");
-    const cleanSource = [operation.summary, operation.description.replace("analyzeHackathonSubmissions", "")].join(". ");
-    const nameOnlyTokens = extractKeywords("analyzeHackathonSubmissions", { exclude: [cleanSource] });
-    expect(nameOnlyTokens).toEqual(["hackathon"]);
+    expect(entry.description).toContain("Resolve slugs via getHackathons.");
+    expect(entry.description).not.toContain("analyzeHackathonSubmissions");
+    expect(entry.description).not.toContain("upstream");
     const extracted = guardedExtractKeywords(entry.description);
     expect(extracted).not.toContain("upstream");
-    expect(extracted.filter((token) => nameOnlyTokens.includes(token))).toEqual([]);
-    expect(() => guardedExtractKeywords("event profile", { exclude: [entry.description] })).not.toThrow();
+    expect(extracted).not.toContain("submissions");
     expect(() => assertNoNonExposedRefs([entry])).not.toThrow();
   });
 

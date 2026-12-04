@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  RETIRED_MEASUREMENT_METRIC_KEYS,
   answeringModelComparabilityReasons,
   assertCollectionSourceIdentity,
   measuredAnsweringModel,
@@ -229,11 +228,6 @@ const CURRENT_MEASUREMENT_KEYS = [
   "gradedCoreAnswerNullCount",
   "coreAnswerVerdictCount"
 ];
-
-function expectNoRetiredMeasurementKeys(meta) {
-  expect(RETIRED_MEASUREMENT_METRIC_KEYS).toEqual(Object.keys(RETIRED_COVERAGE_META));
-  for (const key of RETIRED_MEASUREMENT_METRIC_KEYS) expect(meta).not.toHaveProperty(key);
-}
 
 describe("run-qa --judge-stored", () => {
   it("uses the active lifecycle denominator for stored panel limits", async () => {
@@ -593,7 +587,7 @@ describe("run-qa --judge-stored", () => {
       expect(output.metrics).toBeNull();
       expect(written.summary).toBeNull();
       expect(written.meta.aggregatesSuppressed).toBe(true);
-      expect(written.meta).not.toHaveProperty("strictCorrectShare");
+      for (const key of CURRENT_MEASUREMENT_KEYS) expect(written.meta).not.toHaveProperty(key);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -1054,19 +1048,28 @@ describe("run-qa --judge-stored", () => {
     const root = mkdtempSync(join(tmpdir(), "qa-judge-stored-"));
     try {
       const { resultsPath } = writeFixture(root);
+      const calls = [];
       const results = JSON.parse(readFileSync(resultsPath, "utf8"));
       results.meta.judgeModel = "some-other-judge";
       writeFileSync(resultsPath, JSON.stringify(results, null, 2));
       await expect(
-        judgeStoredResults(resultsPath, { judgeModel: "stub-judge", judge: stubJudge(), log: () => {} })
+        judgeStoredResults(resultsPath, { judgeModel: "stub-judge", judge: stubJudge(calls), log: () => {} })
       ).rejects.toThrow(/refusing to mix/);
 
       results.meta.judgeModel = null;
       results.meta.packVersion = "pack-v0-ancient";
       writeFileSync(resultsPath, JSON.stringify(results, null, 2));
       await expect(
-        judgeStoredResults(resultsPath, { judge: stubJudge(), log: () => {} })
+        judgeStoredResults(resultsPath, { judge: stubJudge(calls), log: () => {} })
       ).rejects.toThrow(/evidence pack/);
+
+      results.meta.packVersion = PACK_VERSION;
+      results.meta.judgeRubric = "v0-ancient";
+      writeFileSync(resultsPath, JSON.stringify(results, null, 2));
+      await expect(
+        judgeStoredResults(resultsPath, { judge: stubJudge(calls), log: () => {} })
+      ).rejects.toThrow(/under rubric/);
+      expect(calls).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -1167,7 +1170,7 @@ describe("run-qa --judge-stored", () => {
       expect(afterCrash.meta).not.toHaveProperty("strictCorrectShare");
       expect(afterCrash.meta).not.toHaveProperty("coreAnswerCorrectShare");
       // The mid-run suppressed write also drops the retired coverage keys.
-      expectNoRetiredMeasurementKeys(afterCrash.meta);
+      for (const key of Object.keys(RETIRED_COVERAGE_META)) expect(afterCrash.meta).not.toHaveProperty(key);
       // Only the row that actually reached a paid judge is recorded.
       expect(afterCrash.meta.judgeStored.judgedIds).toEqual(["q-fixture-answered"]);
       const originalHash = afterCrash.meta.judgeStored.sourceResultsSha256;
@@ -1184,6 +1187,7 @@ describe("run-qa --judge-stored", () => {
       // Provenance survives the resume: original collection hash kept, ids merged.
       expect(final.meta.judgeStored.sourceResultsSha256).toBe(originalHash);
       expect(final.meta.judgeStored.judgedIds).toEqual(["q-fixture-answered", "q-fixture-empty"]);
+      for (const key of Object.keys(RETIRED_COVERAGE_META)) expect(final.meta).not.toHaveProperty(key);
       expect(readdirSync(root).some((name) => name.endsWith(".tmp"))).toBe(false);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -1224,6 +1228,11 @@ describe("run-qa --judge-stored", () => {
     const root = mkdtempSync(join(tmpdir(), "qa-judge-stored-"));
     try {
       const { resultsPath } = writeFixture(root);
+      let judgeCalls = 0;
+      const forbidJudge = async () => {
+        judgeCalls += 1;
+        throw new Error("unexpected paid judge path");
+      };
       // Every row judged but the run died before stamping summary/provenance.
       const stuck = JSON.parse(readFileSync(resultsPath, "utf8"));
       stuck.meta.judgeModel = "stub-judge";
@@ -1235,53 +1244,15 @@ describe("run-qa --judge-stored", () => {
 
       const out = await judgeStoredResults(resultsPath, {
         judgeModel: "stub-judge",
-        judge: stubJudge(),
-        log: () => {}
-      });
-      expect(out.judgedCount).toBe(0);
-      const final = JSON.parse(readFileSync(resultsPath, "utf8"));
-      expect(final.summary.overall.total).toBe(2);
-      expect(final.meta.judgeStored.toolVersion).toBe("run-qa/judge-stored-v3");
-
-      // Now that it IS finalized, a further call refuses.
-      await expect(
-        judgeStoredResults(resultsPath, { judgeModel: "stub-judge", judge: stubJudge(), log: () => {} })
-      ).rejects.toThrow(/nothing to judge/);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("drops both retired coverage keys on a zero-call finalization of a pre-repair artifact", async () => {
-    const root = mkdtempSync(join(tmpdir(), "qa-judge-stored-"));
-    try {
-      const { resultsPath } = writeFixture(root);
-      // Inline run with all rows judged and a summary, but no judgeStored block.
-      const inline = JSON.parse(readFileSync(resultsPath, "utf8"));
-      inline.meta.judgeModel = "stub-judge";
-      inline.meta.judgeRubric = JUDGE_RUBRIC;
-      Object.assign(inline.meta, RETIRED_COVERAGE_META);
-      inline.rows[0].verdict = { ...stubVerdict };
-      inline.rows[1].verdict = { ...stubVerdict, costUsd: 0 };
-      inline.summary = { overall: { correct: 2, partial: 0, wrong: 0, error: 0, total: 2 } };
-      writeFileSync(resultsPath, JSON.stringify(inline, null, 2));
-
-      let judgeCalls = 0;
-      const out = await judgeStoredResults(resultsPath, {
-        judgeModel: "stub-judge",
-        judge: async () => {
-          judgeCalls += 1;
-          throw new Error("unexpected paid judge path");
-        },
+        judge: forbidJudge,
         log: () => {}
       });
       expect(out.judgedCount).toBe(0);
       expect(judgeCalls).toBe(0);
-
       const final = JSON.parse(readFileSync(resultsPath, "utf8"));
+      expect(final.summary.overall.total).toBe(2);
       expect(final.meta.judgeStored.toolVersion).toBe("run-qa/judge-stored-v3");
       expect(final.meta.aggregatesSuppressed).toBe(false);
-      expectNoRetiredMeasurementKeys(final.meta);
       for (const key of CURRENT_MEASUREMENT_KEYS) expect(final.meta).toHaveProperty(key);
       expect(out.metrics).toEqual({
         halfCreditShare: 1,
@@ -1290,39 +1261,25 @@ describe("run-qa --judge-stored", () => {
         gradedCoreAnswerNullCount: 0,
         coreAnswerVerdictCount: 2
       });
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
 
-  it("drops both retired coverage keys when aggregates stay suppressed", async () => {
-    const root = mkdtempSync(join(tmpdir(), "qa-judge-stored-"));
-    try {
-      const { resultsPath } = writeFixture(root);
-      const results = JSON.parse(readFileSync(resultsPath, "utf8"));
-      results.meta.completeness = {
-        expectedRows: 3,
-        collectedRows: 2,
-        judgedRows: 0,
-        complete: false,
-        aggregatesAllowed: false,
-        reasons: ["missing one collected row"]
-      };
-      results.meta.aggregatesSuppressed = true;
-      Object.assign(results.meta, RETIRED_COVERAGE_META);
-      writeFileSync(resultsPath, JSON.stringify(results, null, 2));
-
-      const output = await judgeStoredResults(resultsPath, {
+      // Non-null summary without judgeStored provenance also finalizes with zero judge calls.
+      const inline = JSON.parse(readFileSync(resultsPath, "utf8"));
+      delete inline.meta.judgeStored;
+      writeFileSync(resultsPath, JSON.stringify(inline, null, 2));
+      const inlineOut = await judgeStoredResults(resultsPath, {
         judgeModel: "stub-judge",
-        judge: stubJudge(),
+        judge: forbidJudge,
         log: () => {}
       });
-      const written = JSON.parse(readFileSync(resultsPath, "utf8"));
-      expect(output.metrics).toBeNull();
-      expect(written.summary).toBeNull();
-      expect(written.meta.aggregatesSuppressed).toBe(true);
-      expectNoRetiredMeasurementKeys(written.meta);
-      for (const key of CURRENT_MEASUREMENT_KEYS) expect(written.meta).not.toHaveProperty(key);
+      expect(inlineOut.judgedCount).toBe(0);
+      expect(judgeCalls).toBe(0);
+      expect(JSON.parse(readFileSync(resultsPath, "utf8")).meta.judgeStored.toolVersion).toBe("run-qa/judge-stored-v3");
+
+      // Now that it IS finalized, a further call refuses.
+      await expect(
+        judgeStoredResults(resultsPath, { judgeModel: "stub-judge", judge: forbidJudge, log: () => {} })
+      ).rejects.toThrow(/nothing to judge/);
+      expect(judgeCalls).toBe(0);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -1330,24 +1287,17 @@ describe("run-qa --judge-stored", () => {
 
   it("hashes every QA implementation input in the source identity", () => {
     const identity = sourceIdentity(null);
-    const qaImplementationRecords = readdirSync("eval/qa")
-      .filter((name) => name.endsWith(".mjs"))
-      .map((name) => ({ label: name, filePath: join("eval/qa", name) }))
-      .concat(
-        readdirSync("eval/lib")
-          .filter((name) => name.endsWith(".mjs"))
-          .map((name) => ({ label: `../lib/${name}`, filePath: join("eval/lib", name) }))
-      )
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map(({ label, filePath }) => `${label}\0${sha256(readFileSync(filePath, "utf8"))}`)
-      .join("\n");
-    expect(identity).toMatchObject({
-      runnerFileSha256: sha256(readFileSync("eval/qa/run-qa.mjs", "utf8")),
-      agentResultFileSha256: sha256(readFileSync("eval/qa/agent-result.mjs", "utf8")),
-      evidencePackFileSha256: sha256(readFileSync("eval/qa/evidence-pack.mjs", "utf8")),
-      judgeFileSha256: sha256(readFileSync("eval/qa/judge.mjs", "utf8")),
-      qaImplementationSha256: sha256(qaImplementationRecords)
-    });
+    for (const key of [
+      "qaImplementationSha256",
+      "manifestFileSha256",
+      "runnerFileSha256",
+      "agentResultFileSha256",
+      "evidencePackFileSha256",
+      "judgeFileSha256"
+    ]) {
+      expect(identity[key], key).toMatch(/^[0-9a-f]{64}$/);
+    }
+    expect(sourceIdentity(null)).toEqual(identity);
   });
 
   it("stops stored judging at the total cap and preserves unattempted IDs", async () => {

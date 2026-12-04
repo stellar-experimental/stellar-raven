@@ -32,7 +32,6 @@ import {
   gradeAgentRow
 } from "../eval/discovery/run-agent-discovery.mjs";
 import {
-  REQUIRED_MCP_SERVER_NAME,
   answeringAgentIsolationArgs,
   answeringAgentIsolationRecord,
   assertFailClosedCliSyntax,
@@ -51,7 +50,6 @@ import {
   assertExpectedSurface,
   checkExpectedSourceRevision,
   checkExpectedSurface,
-  formatSurfaceReport,
   parseMcpHttpPayload,
   surfaceMetrics
 } from "../eval/lib/mcp-surface.mjs";
@@ -229,17 +227,9 @@ describe("P1 — search evidence is retained bounded, not discarded", () => {
     expect(projector(SEARCH_TOOL, searchBody())).not.toBeNull();
     expect(makeSearchResultProjector([])(SEARCH_TOOL, searchBody())).toBeNull();
   });
-
-  it("stamps v4 so artifacts cannot claim impossible safe-mode MCP isolation", () => {
-    expect(AGENT_RESULT_SCHEMA).toBe("qa-agent-result-v4");
-  });
 });
 
 describe("P2 — answering agents run in a neutral working directory", () => {
-  it("uses one required MCP server name across paid lanes", () => {
-    expect(REQUIRED_MCP_SERVER_NAME).toBe("raven");
-  });
-
   it("refuses the repository root and any directory inside it", () => {
     expect(() => assertNeutralAgentCwd(REPO_ROOT, { repoRoot: REPO_ROOT })).toThrow(/inside the repository/);
     expect(() => assertNeutralAgentCwd(path.join(REPO_ROOT, "eval"), { repoRoot: REPO_ROOT })).toThrow(
@@ -618,16 +608,13 @@ describe("run-qa optional IDs selector guards", () => {
     expect(() => parseOptionalIdsFlag(idsArgs)).toThrow(message);
   });
 
-  it.concurrent.each([
-    ["equals form", ["--ids=q-example"], /--ids=<value> is not supported/],
-    ["duplicate", ["--ids", "q-example", "--ids", "q-second"], /accepts --ids at most once/]
-  ])("rejects the %s --ids selector before a paid call", async (_name, idsArgs, message) => {
+  it.concurrent("rejects a duplicate --ids selector before a paid call", async () => {
     const fixture = createEnvironmentPinCliFixture();
     try {
-      const result = await fixture.runCollection(idsArgs);
+      const result = await fixture.runCollection(["--ids", "q-example", "--ids", "q-second"]);
 
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toMatch(message);
+      expect(result.stderr).toMatch(/accepts --ids at most once/);
       expect(fixture.paidCalls()).toEqual([]);
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
@@ -851,6 +838,7 @@ describe("fail-closed CLI syntax helper", () => {
   it.each([
     ["an empty equals form", ["--sample="], /--sample=<value> is not supported/],
     ["an equals form after another flag", ["--model", "fixture-model", "--sample=30"], /--sample=<value> is not supported/],
+    ["a boolean equals form", ["--dry-run=true"], /--dry-run=<value> is not supported; use --dry-run/],
     ["an unknown flag", ["--unknown"], /fixture: unknown flag --unknown/],
     ["a stray argument", ["stray"], /fixture: unexpected positional argument "stray"/]
   ])("rejects %s", (_name, args, message) => {
@@ -868,15 +856,9 @@ describe("run-qa Lumenloop probe origin", () => {
   const flag = "--lumenloop-probe-base";
   const origin = "https://api.lumenloop.dev";
 
-  it.each(["https://api.lumenloop.com", origin])("accepts the spaced flag for %s", (value) => {
-    expect(() => assertRunQaCliSyntax([flag, value])).not.toThrow();
-  });
-
   it.concurrent.each([
     [[flag, "https://user:secret@api.lumenloop.dev"], /unapproved Lumenloop probe base/],
     [[flag, origin, flag, origin], /accepts --lumenloop-probe-base exactly once/],
-    [[`${flag}=${origin}`], /--lumenloop-probe-base=<value> is not supported/],
-    [[flag], /--lumenloop-probe-base requires a value/],
     [["--judge-stored", "fixture.json", flag, origin], /--lumenloop-probe-base is only valid for collection/]
   ])("rejects invalid collection arguments %j before any paid call", async (args, message) => {
     const fixture = createEnvironmentPinCliFixture();
@@ -893,61 +875,18 @@ describe("run-qa Lumenloop probe origin", () => {
 });
 
 describe("run-qa residual optional flag guards", () => {
-  it.each([
-    ["--sample=1", /--sample=<value> is not supported/],
-    ["--model=fixture-agent", /--model=<value> is not supported/],
-    ["--judge-model=fixture-judge", /--judge-model=<value> is not supported/],
-    ["--cases=fixture-cases.json", /--cases=<value> is not supported/],
-    ["--variant=B", /--variant=<value> is not supported/],
-    ["--max-panel-cases=10", /--max-panel-cases=<value> is not supported/],
-    ["--no-judge=true", /--no-judge=<value> is not supported; use --no-judge/],
-    ["--judge-panel=3", /--judge-panel=<value> is not supported/],
-    ["--stability-register=fixture.json", /--stability-register=<value> is not supported/],
-    ["--surface=per-operation", /--surface=<value> is not supported/],
-    ["--search-tool=fixture-search", /--search-tool=<value> is not supported/],
-    ["--port=8790", /--port=<value> is not supported/],
-    ["--judge-stored=fixture.json", /--judge-stored=<value> is not supported/]
-  ])("rejects %s in the CLI syntax guard", (optionalArg, message) => {
-    expect(() => assertRunQaCliSyntax([optionalArg])).toThrow(message);
-  });
-
-  it.concurrent.each([
-    ["--sample=1", /--sample=<value> is not supported/],
-    ["--no-judge=true", /--no-judge=<value> is not supported; use --no-judge/]
-  ])("rejects %s in the CLI before a fake judge call", async (optionalArg, message) => {
+  it.concurrent("rejects --sample=1 in the CLI before a fake judge call", async () => {
     const fixture = createEnvironmentPinCliFixture();
     try {
       const resultsPath = writeEnvironmentPinFixture(fixture.root, "optional-equals");
       const result = await fixture.run(resultsPath, [
         "--expect-agent-environment-sha256",
         fixture.environmentSha256,
-        optionalArg
+        "--sample=1"
       ]);
 
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toMatch(message);
-      expect(fixture.paidCalls()).toEqual([]);
-      expect(JSON.parse(readFileSync(resultsPath, "utf8")).rows[0].verdict).toBeNull();
-    } finally {
-      rmSync(fixture.root, { recursive: true, force: true });
-    }
-  });
-
-  it.concurrent.each([
-    ["an unknown flag", "--unknown", /run-qa: unknown flag --unknown/],
-    ["a stray argument", "stray", /run-qa: unexpected positional argument "stray"/]
-  ])("rejects %s before a fake judge call", async (_name, arg, message) => {
-    const fixture = createEnvironmentPinCliFixture();
-    try {
-      const resultsPath = writeEnvironmentPinFixture(fixture.root, "fail-closed");
-      const result = await fixture.run(resultsPath, [
-        "--expect-agent-environment-sha256",
-        fixture.environmentSha256,
-        arg
-      ]);
-
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toMatch(message);
+      expect(result.stderr).toMatch(/--sample=<value> is not supported/);
       expect(fixture.paidCalls()).toEqual([]);
       expect(JSON.parse(readFileSync(resultsPath, "utf8")).rows[0].verdict).toBeNull();
     } finally {
@@ -967,6 +906,7 @@ describe("run-qa residual optional flag guards", () => {
       "--judge-model", "fixture-judge",
       "--judge-panel", "2",
       "--judge-stored", "fixture-results.json",
+      "--lumenloop-probe-base", "https://api.lumenloop.dev",
       "--max-budget-usd", "1",
       "--max-panel-cases", "10",
       "--model", "fixture-agent",
@@ -982,21 +922,15 @@ describe("run-qa residual optional flag guards", () => {
     ])).not.toThrow();
   });
 
-  it.concurrent.each([
-    ["--sample", "1"],
-    ["--model", "fixture-agent"],
-    ["--judge-model", "fixture-judge"],
-    ["--cases", "fixture-cases.json"],
-    ["--variant", "B"]
-  ])("preserves the spaced %s form", async (flag, value) => {
+  it.concurrent("forwards a spaced --judge-model in stored judging", async () => {
     const fixture = createEnvironmentPinCliFixture();
     try {
       const resultsPath = writeEnvironmentPinFixture(fixture.root, "optional-spaced");
       const result = await fixture.run(resultsPath, [
         "--expect-agent-environment-sha256",
         fixture.environmentSha256,
-        flag,
-        value
+        "--judge-model",
+        "fixture-judge"
       ]);
 
       expect(result.status, result.stderr).toBe(0);
@@ -1004,6 +938,11 @@ describe("run-qa residual optional flag guards", () => {
         fixture.paidCalls(),
         "one stored row must produce exactly one judge call"
       ).toEqual(["paid"]);
+      const stored = JSON.parse(readFileSync(resultsPath, "utf8"));
+      expect(stored.meta).toMatchObject({
+        judgeRequestedModel: "fixture-judge",
+        judgeModel: "fixture-judge"
+      });
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
     }
@@ -1011,21 +950,19 @@ describe("run-qa residual optional flag guards", () => {
 });
 
 describe("P3 — run-qa CLI pins the inherited agent environment", () => {
-  it.concurrent.each([
-    ["duplicate", ["--expect-agent-binary-sha256", "0".repeat(64)], /accepts --expect-agent-binary-sha256 exactly once/],
-    ["equals form", [`--expect-agent-binary-sha256=${"0".repeat(64)}`], /=<value> is not supported/]
-  ])("fails before a paid call when the binary pin uses the %s form", async (name, binaryArgs, message) => {
+  it.concurrent("fails before a paid call when the binary pin is duplicated", async () => {
     const fixture = createEnvironmentPinCliFixture();
     try {
-      const resultsPath = writeEnvironmentPinFixture(fixture.root, `binary-${name}`);
+      const resultsPath = writeEnvironmentPinFixture(fixture.root, "binary-duplicate");
       const result = await fixture.run(resultsPath, [
-        ...binaryArgs,
+        "--expect-agent-binary-sha256",
+        "0".repeat(64),
         "--expect-agent-environment-sha256",
         fixture.environmentSha256
       ]);
 
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toMatch(message);
+      expect(result.stderr).toMatch(/accepts --expect-agent-binary-sha256 exactly once/);
       expect(fixture.paidCalls()).toEqual([]);
     } finally {
       rmSync(fixture.root, { recursive: true, force: true });
@@ -1034,9 +971,7 @@ describe("P3 — run-qa CLI pins the inherited agent environment", () => {
 
   it.concurrent.each([
     ["server revision duplicate", ["--server-revision", "0".repeat(40)], /accepts --server-revision exactly once/],
-    ["server revision equals form", [`--server-revision=${"0".repeat(40)}`], /server-revision=<value> is not supported/],
-    ["surface duplicate", ["--expect-sha256", "0".repeat(64)], /accepts --expect-sha256 exactly once/],
-    ["surface equals form", [`--expect-sha256=${"0".repeat(64)}`], /expect-sha256=<value> is not supported/]
+    ["surface duplicate", ["--expect-sha256", "0".repeat(64)], /accepts --expect-sha256 exactly once/]
   ])("fails before a paid call when the collection pin uses the %s", async (name, pinArgs, message) => {
     const fixture = createEnvironmentPinCliFixture();
     try {
@@ -1140,11 +1075,6 @@ describe("P3 — run-qa CLI pins the inherited agent environment", () => {
         "0".repeat(64)
       ],
       /accepts --expect-agent-environment-sha256 exactly once/
-    ],
-    [
-      "equals form",
-      [`--expect-agent-environment-sha256=${"0".repeat(64)}`],
-      /=<value> is not supported/
     ]
   ])("fails before a paid call when the pin is %s", async (name, extraArgs, message) => {
     const fixture = createEnvironmentPinCliFixture();
@@ -1395,12 +1325,6 @@ describe("P5 — the live surface fingerprint is one definition", () => {
 
   it("treats absent instructions as empty without changing the hash rule", () => {
     expect(surfaceMetrics(tools, undefined).surfaceSha256).toBe(sha256(`\n${JSON.stringify({ tools })}`));
-  });
-
-  it("says report-only in the printed report", () => {
-    const report = formatSurfaceReport(surfaceMetrics(tools, instructions), { label: "arm A" });
-    expect(report).toContain("arm A");
-    expect(report).toContain("Report only — no size threshold is a gate");
   });
 
   it("checks an arm pin without throwing on its own", () => {

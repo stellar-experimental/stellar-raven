@@ -36,19 +36,18 @@ function scan(files) {
 // load it fires as a flake while the same cases pass in isolation. The timeout still bounds a real
 // hang, just at a scale that matches the work.
 describe("gitleaks config semantics", { timeout: 30_000 }, () => {
-  if (!GITLEAKS_AVAILABLE) {
-    it.skip("requires gitleaks on PATH; CI may omit it", () => {});
-    return;
-  }
-
-  it("suppresses only bare register hashes while retaining default credential rules", () => {
-    expect(scan({
-      "eval/qa/consistency-register.json": `{"q-auth":"${HASH}"}\n`
-    })).toBe(0);
-    expect(scan({ "elsewhere.json": `{"q-auth":"${HASH}"}\n` })).toBe(1);
-    expect(scan({
-      "eval/qa/consistency-register.json": `${JSON.stringify({ accessKey: AWS_ACCESS_KEY })}\n`
-    })).toBe(1);
-    expect(scan({ "settings.toml": `credential = ${JSON.stringify(GENERIC_CREDENTIAL)}\n` })).toBe(1);
-  });
+  it.skipIf(!GITLEAKS_AVAILABLE && !process.env.CI)(
+    "suppresses only bare register hashes while retaining default credential rules",
+    () => {
+      expect(GITLEAKS_AVAILABLE, "gitleaks must be installed in CI").toBe(true);
+      expect(scan({
+        "eval/qa/consistency-register.json": `{"q-auth":"${HASH}"}\n`
+      })).toBe(0);
+      expect(scan({ "elsewhere.json": `{"q-auth":"${HASH}"}\n` })).toBe(1);
+      expect(scan({
+        "eval/qa/consistency-register.json": `${JSON.stringify({ accessKey: AWS_ACCESS_KEY })}\n`
+      })).toBe(1);
+      expect(scan({ "settings.toml": `credential = ${JSON.stringify(GENERIC_CREDENTIAL)}\n` })).toBe(1);
+    }
+  );
 });

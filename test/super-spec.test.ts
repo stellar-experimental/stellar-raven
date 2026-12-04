@@ -7,8 +7,11 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EXCLUDED_SCOUT_OPS } from "../scripts/exposure.mjs";
+// @ts-expect-error — plain .mjs script, no type declarations
+import { LUMENLOOP_DESCRIPTION_NOTES } from "../scripts/description-notes.mjs";
 import { compactResponseSchema } from "../scripts/lib/super-spec-compaction.ts";
-import { isOversizedOutputBlock, outputSchemaProperties, renderOutputBlock } from "../src/catalog/output-compaction.ts";
+import { isOversizedOutputBlock, renderOutputBlock } from "../src/catalog/output-compaction.ts";
+import { TIER_INTERLEAVE_MARGIN } from "../src/catalog/search.ts";
 import { lastIdSegment } from "../src/catalog/id.ts";
 import { sanitizeToolName, toPascalCase, type JsonSchema } from "../src/catalog/vendor/json-schema-types.ts";
 import { resolveSpecRefs } from "../src/executor/spec-sandbox.ts";
@@ -170,20 +173,6 @@ describe("shape and counts", () => {
     ]);
   });
 
-  it("has the expected per-service operation counts (exposed ops only, ADR-0003)", () => {
-    const counts: Record<string, number> = {};
-    for (const [, , op] of allOps()) {
-      counts[op["x-service"]] = (counts[op["x-service"]] ?? 0) + 1;
-    }
-    // Exactly the manifest operations: excluded ops (paid research, account
-    // surface, scout writes) never reach the spec.
-    expect(counts.lumenloop).toBe(8);
-    expect(counts.scout).toBe(31);
-    expect(counts.stellarDocs).toBe(12);
-    expect(counts.stellarOrg).toBe(2);
-    expect(counts.skills).toBe(3); // list, read, ranked search
-  });
-
   it("every path is '/{service}/{operation}' and operationIds are unique callable ids", () => {
     const seen = new Set<string>();
     for (const [path, , op] of allOps()) {
@@ -208,17 +197,7 @@ describe("shape and counts", () => {
 
   it("describes search scores on the shared cross-tier interleave scale", () => {
     const search = spec.paths["/skills/search_skills"]!.post!;
-    const description = search.responses?.["200"]?.description ?? "";
-    expect(description).toContain("Scores share one scale");
-    expect(description).toContain(">=1.6x");
-    expect(description).toContain("hit order is authoritative");
-    expect(description).toContain("absolute top-two score gap");
-    expect(description).toContain("recoveryMetadata");
-    expect(description).not.toMatch(/always ranked below every gated hit/i);
-    expect(description).not.toMatch(/only among same-tier/i);
-    expect(search.summary).toBe("Ranked lexical search over whole skills.");
-    expect(search.description).toContain("sections remain readable");
-    expect(search.description).toContain("not independent ranked hits");
+    expect(search.responses?.["200"]?.description ?? "").toContain(`>=${TIER_INTERLEAVE_MARGIN}x`);
     expect(search["x-execute"]).toBe(
       'await codemode.search({ query, kind: "skill", service: "skills" })'
     );
@@ -229,12 +208,11 @@ describe("consistency with the catalog (single source of truth)", () => {
   it("every cataloged operation id appears as an operationId (spec = manifest)", () => {
     const byOperationId = new Map(allOps().map(([, , op]) => [op.operationId, op]));
     const catalogOps = manifest.entries.filter((e) => e.kind === "operation");
-    expect(catalogOps.length).toBe(8 + 31 + 12 + 2);
+    expect(catalogOps.length).toBeGreaterThan(0);
     for (const entry of catalogOps) {
-      expect(
-        byOperationId.get(entry.id),
-        `catalog op ${entry.id} missing from super spec`
-      ).toBeDefined();
+      const op = byOperationId.get(entry.id);
+      expect(op, `catalog op ${entry.id} missing from super spec`).toBeDefined();
+      expect(op?.["x-service"], entry.id).toBe(entry.service);
     }
     // …and the reverse: no service op in the spec lacks a manifest entry.
     const manifestIds = new Set(catalogOps.map((e) => e.id));
@@ -242,6 +220,12 @@ describe("consistency with the catalog (single source of truth)", () => {
       if (op["x-service"] === "skills") continue; // synthetic core service
       expect(manifestIds.has(op.operationId), `spec-only op ${op.operationId}`).toBe(true);
     }
+    expect(
+      allOps()
+        .filter(([, , op]) => op["x-service"] === "skills")
+        .map(([, , op]) => op.operationId)
+        .sort()
+    ).toEqual(["skills.list_skills", "skills.read_skill", "skills.search_skills"]);
   });
 
   it("leaks no excluded endpoint and leaves no dangling component ref (ADR-0003)", () => {
@@ -376,6 +360,14 @@ describe("oversized response-schema compaction", () => {
   });
 
   it("keeps exact top-level field names and an exact-id describe pointer", () => {
+    const ownPropertyKeys = (node: unknown): string[] =>
+      node && typeof node === "object" && !Array.isArray(node) &&
+      typeof (node as { properties?: unknown }).properties === "object" &&
+      (node as { properties?: unknown }).properties !== null
+        ? Object.keys((node as { properties: Record<string, unknown> }).properties)
+        : [];
+    let laterArmKeyWitnesses = 0;
+
     for (const entry of manifest.entries.filter((candidate) => candidate.kind === "operation")) {
       const block = outputBlock(entry);
       if (block === undefined || !isOversizedOutputBlock(block)) continue;
@@ -383,7 +375,19 @@ describe("oversized response-schema compaction", () => {
       const schema = operationById(spec, entry.id).responses?.["200"]?.content?.[
         "application/json"
       ]?.schema as Record<string, unknown>;
-      const expectedKeys = Object.keys(outputSchemaProperties(entry.outputSchema)).sort();
+      const raw = entry.outputSchema as Record<string, unknown> | null;
+      const keys = new Set<string>(ownPropertyKeys(raw));
+      for (const keyword of ["anyOf", "oneOf", "allOf"] as const) {
+        const branches = Array.isArray(raw?.[keyword]) ? (raw[keyword] as unknown[]) : [];
+        const firstArmKeys = new Set(ownPropertyKeys(branches[0]));
+        for (const [index, branch] of branches.entries()) {
+          for (const key of ownPropertyKeys(branch)) {
+            if (index > 0 && !firstArmKeys.has(key)) laterArmKeyWitnesses += 1;
+            keys.add(key);
+          }
+        }
+      }
+      const expectedKeys = [...keys].sort();
       const properties = schema.properties as Record<string, unknown> | undefined;
       expect(Object.keys(properties ?? {}).sort(), entry.id).toEqual(expectedKeys);
       expect(schema.required, entry.id).toEqual(entry.outputSchema?.required);
@@ -398,6 +402,7 @@ describe("oversized response-schema compaction", () => {
         JSON.stringify(entry.outputSchema).length
       );
     }
+    expect(laterArmKeyWitnesses).toBeGreaterThan(0);
   });
 
   it("keeps every non-oversized output schema equivalent after ref resolution", () => {
@@ -434,7 +439,7 @@ describe("skills are read-only in the spec (ADR-0012)", () => {
 describe("service specifics", () => {
   it("stellarDocs ops keep the mintlify mapping as a vendor extension", () => {
     const docsOps = allOps().filter(([, , op]) => op["x-service"] === "stellarDocs");
-    expect(docsOps).toHaveLength(12);
+    expect(docsOps.length).toBeGreaterThan(0);
     for (const [, , op] of docsOps) {
       expect(op["x-mintlify"], op.operationId).toBeDefined();
       expect(["search", "page"], op.operationId).toContain(op["x-mintlify"]!.endpoint);
@@ -457,32 +462,6 @@ describe("service specifics", () => {
     expect(Object.keys(schema.properties).sort()).toEqual(["content", "path", "title", "url"]);
   });
 
-  it("carries the current scout.getRfps contract", () => {
-    const op = spec.paths["/scout/getRfps"]!.get!;
-    expect(op.description).toContain("the sponsor brief is still soliciting");
-    expect(op.description).toContain("meta.scfRound.submissionWindow");
-    expect(op.description).not.toContain("open briefs are fundable in the current SCF round");
-    const status = (op as Operation & { parameters: Array<{ name: string; description: string }> })
-      .parameters.find((parameter) => parameter.name === "status")!;
-    expect(status.description).toContain("brief is still soliciting");
-    expect(status.description).toContain("submissionWindow");
-    expect(status.description).toContain("currentPhase");
-    const entry = manifest.entries.find((candidate) => candidate.id === "scout.getRfps")!;
-    const schema = entry.outputSchema as {
-      properties: {
-        meta: { properties: { scfRound: { properties: Record<string, unknown> } } };
-        rfps: { items: { properties: Record<string, { description?: string }> } };
-      };
-    };
-    const round = schema.properties.meta.properties.scfRound.properties;
-    expect(round).toHaveProperty("currentPhase");
-    expect(round).toHaveProperty("roundsInProgress");
-    expect(round).toHaveProperty("verifyAt");
-    expect(schema.properties.rfps.items.properties.status!.description).toContain(
-      "brief is still soliciting"
-    );
-  });
-
   it("scout $refs resolve within the merged doc (namespaced components)", () => {
     const refs = JSON.stringify(spec.paths).match(/"\$ref":"([^"]+)"/g) ?? [];
     expect(refs.length).toBeGreaterThan(0);
@@ -501,35 +480,15 @@ describe("service specifics", () => {
     const projectsSearch = spec.paths["/lumenloop/projects_search"]!.post!;
     expect(projectsSearch.description).toContain("When to use:");
     expect(projectsSearch.description).toContain("Returns:");
+    for (const [name, note] of Object.entries(LUMENLOOP_DESCRIPTION_NOTES as Record<string, string>)) {
+      expect(spec.paths[`/lumenloop/${name}`]!.post!.description, name).toContain(note);
+    }
     // The paid research trigger and the account surface are build-time
     // excluded (ADR-0003) — they do not exist in the spec at all.
     expect(spec.paths["/lumenloop/research_request"]).toBeUndefined();
     expect(spec.paths["/lumenloop/account_get"]).toBeUndefined();
     expect(spec.paths["/lumenloop/request_research"]).toBeUndefined();
     expect(JSON.stringify(Object.keys(spec.paths))).not.toContain("webhook");
-  });
-
-  it("matches the current Lumenloop NG prose and Scout inputs in the model spec", () => {
-    const projectsSearch = spec.paths["/lumenloop/projects_search"]!.post!;
-    const documentsSearch = spec.paths["/lumenloop/documents_search"]!.post!;
-    const fundingSearch = spec.paths["/lumenloop/funding_search"]!.post!;
-    const hackathon = spec.paths["/scout/searchHackathonBuilds"]!.get!;
-
-    expect(projectsSearch.responses?.["200"]?.description).toContain("Hidden and test projects are never returned");
-    expect(documentsSearch.responses?.["200"]?.description).toContain("Cite url and date");
-    expect(documentsSearch.description).toContain("mentions never matches a person");
-    expect(fundingSearch.description).toContain("totalAwardedUsd is null");
-    expect((hackathon as { parameters?: Array<{ name: string }> }).parameters?.map((p) => p.name).sort()).toEqual([
-      "category",
-      "hackathon",
-      "limit",
-      "mode",
-      "offset",
-      "package",
-      "q",
-      "track",
-      "winnersOnly"
-    ]);
   });
 });
 

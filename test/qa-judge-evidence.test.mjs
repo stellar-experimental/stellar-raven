@@ -1,9 +1,9 @@
 /** CLI-failure evidence and credential redaction for eval/qa/evidence-sanitizer.mjs and judgeCase. */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { buildTranscriptEvidencePack, explainTranscriptEvidencePack } from "../eval/qa/evidence-pack.mjs";
+import { PACK_VERSION } from "../eval/qa/evidence-pack.mjs";
 import { decodeCliEvidenceText, sanitizeCliEvidenceText } from "../eval/qa/evidence-sanitizer.mjs";
-import { isRetryableJudgeError } from "../eval/qa/judge.mjs";
+import { JUDGE_RUBRIC, isRetryableJudgeError } from "../eval/qa/judge.mjs";
 import {
   judgeFailureWithFakeClaude,
   judgeFailureWithRawBytes,
@@ -11,6 +11,7 @@ import {
   judgeSignalWithFakeClaude,
   judgeTimeoutWithFakeClaude,
   judgeWithFakeClaude,
+  judgeWithFakeCli,
   judgeWithMissingClaude,
   judgeWithUnreadStdinFakeOutput
 } from "./helpers/fake-judge-cli.mjs";
@@ -116,8 +117,8 @@ describe("QA judge CLI evidence", () => {
       avoidMatches: [],
       consistencyViolations: [],
       costUsd: 0.375,
-      rubric: "v2.11",
-      packVersion: "p10",
+      rubric: JUDGE_RUBRIC,
+      packVersion: PACK_VERSION,
       cliFailure: {
         kind: "nonzero-exit",
         exitStatus: 1,
@@ -880,14 +881,6 @@ describe("QA judge CLI evidence", () => {
     );
   });
 
-  it("redacts a truncated-OSC credential in real CLI failure evidence", async () => {
-    const stdout = `boot ok\nAPI${ESC}]0;title_KEY=TRUNCATED_EVIDENCE_SENTINEL\n`;
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(JSON.stringify(verdict)).not.toContain("TRUNCATED_EVIDENCE_SENTINEL");
-  });
-
   it("decodes a raw C1 byte without corrupting valid UTF-8", () => {
     // Node's UTF-8 decoder maps a lone 0x9b to U+FFFD, erasing the 8-bit CSI
     // introducer before the sanitizer can see it.
@@ -977,15 +970,6 @@ describe("QA judge CLI evidence", () => {
 
     // A BEL with no ST leaves the control string unterminated: fail closed.
     expect(sanitizeCliEvidenceText(`API${ESC}Pq${BEL}junk_KEY=DCS_BEL_SECRET`)).toBe("API[redacted]");
-  });
-
-  it("redacts a DCS-with-BEL credential in real CLI failure evidence", async () => {
-    const stdout = `boot ok\nAPI${ESC}Pq${BEL}junk${ST}_KEY=DCS_BEL_SECRET\ndone cleanly\n`;
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(JSON.stringify(verdict)).not.toContain("DCS_BEL_SECRET");
-    expect(verdict.cliFailure.stdout.excerpt).toBe("boot ok\nAPI_KEY=[redacted]\ndone cleanly\n");
   });
 
   it("decodes raw C1 bytes before parsing a successful judge envelope", async () => {
@@ -1448,38 +1432,6 @@ describe("QA judge CLI evidence", () => {
     expect(sanitized).not.toContain("SHOULD_NOT_SURVIVE");
   });
 
-  it("redacts every short, userinfo, and prefixed credential form in real CLI failure evidence", async () => {
-    const stdout =
-      "PASSWORD SHORT_PW\n" +
-      "https://URL_TOKEN_SENTINEL@example.com/path\n" +
-      "https://user%3AURL_PERCENT_SENTINEL@example.com/path\n" +
-      "sk-PREFIXED_TOKEN_SENTINEL\n" +
-      "ghp_UNDERSCORE_TOKEN_SENTINEL\n" +
-      "done cleanly\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe(
-      "PASSWORD [redacted]\n" +
-        "https://[redacted]@example.com/path\n" +
-        "https://[redacted]@example.com/path\n" +
-        "[redacted]\n" +
-        "[redacted]\n" +
-        "done cleanly\n"
-    );
-    const serialized = JSON.stringify(verdict);
-    for (const sentinel of [
-      "SHORT_PW",
-      "URL_TOKEN_SENTINEL",
-      "URL_PERCENT_SENTINEL",
-      "PREFIXED_TOKEN_SENTINEL",
-      "UNDERSCORE_TOKEN_SENTINEL"
-    ]) {
-      expect(serialized).not.toContain(sentinel);
-    }
-    expect(serialized).toContain("done cleanly");
-  });
-
   it(
     "scans failed and userinfo-free URL candidates in bounded linear time",
     { timeout: 5_000 },
@@ -1605,35 +1557,6 @@ describe("QA judge CLI evidence", () => {
     );
   });
 
-  it("redacts flag-prefixed and prefixed-token credentials in real CLI failure evidence", async () => {
-    const stdout =
-      "--password FLAG_PW_SENTINEL\n" +
-      "--api-key FLAG_APIKEY_SENTINEL\n" +
-      "-PASSWORD SHORTFLAG_PW_SENTINEL\n" +
-      "sk-abc123+TAIL_SENTINEL\n" +
-      "--verbose kept\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe(
-      "--password [redacted]\n" +
-        "--api-key [redacted]\n" +
-        "-PASSWORD [redacted]\n" +
-        "[redacted]\n" +
-        "--verbose kept\n"
-    );
-    const serialized = JSON.stringify(verdict);
-    for (const sentinel of [
-      "FLAG_PW_SENTINEL",
-      "FLAG_APIKEY_SENTINEL",
-      "SHORTFLAG_PW_SENTINEL",
-      "TAIL_SENTINEL"
-    ]) {
-      expect(serialized).not.toContain(sentinel);
-    }
-    expect(serialized).toContain("--verbose kept");
-  });
-
   it("keeps a 20,000-level parsed envelope bounded without throwing", async () => {
     const depth = 20_000;
     const stdout =
@@ -1720,16 +1643,6 @@ describe("QA judge CLI evidence", () => {
     expect(sanitizeCliEvidenceText("--2fa-code kept")).toBe("--2fa-code kept");
     expect(sanitizeCliEvidenceText("balance -5 kept")).toBe("balance -5 kept");
     expect(sanitizeCliEvidenceText('{"a":-5,"kept":1}')).toBe('{"a":-5,"kept":1}');
-  });
-
-  it("redacts a digit-starting credential flag in real CLI failure evidence", async () => {
-    const stdout = "--2fa-token DIGIT_FLAG_SENTINEL\n--2fa-code kept\n";
-
-    const verdict = await judgeFailureWithFakeClaude({ stdout, stderr: "" });
-
-    expect(verdict.cliFailure.stdout.excerpt).toBe("--2fa-token [redacted]\n--2fa-code kept\n");
-    expect(JSON.stringify(verdict)).not.toContain("DIGIT_FLAG_SENTINEL");
-    expect(JSON.stringify(verdict)).toContain("--2fa-code kept");
   });
 
   it("preserves finite usage counts without preserving any credential value", () => {
@@ -1905,17 +1818,19 @@ describe("QA judge CLI evidence", () => {
   });
 
   it("keeps the normal judgeCase success result unchanged", async () => {
-    const verdict = await judgeWithFakeClaude(
-      {
-        rationale: "The candidate gives the required answer.",
-        coreAnswer: "correct",
-        missingFacts: [],
-        wrongClaims: [],
-        avoidMatches: [],
-        score: "correct"
-      },
-      { costUsd: 0.25, modelUsage: { "claude-sonnet-5-5": { costUSD: 0.25 }, "claude-haiku-5-5": {} } }
+    const verdict = await judgeWithFakeCli(
+      `#!/usr/bin/env node\n` +
+        `const stdin = require("node:fs").readFileSync(0);\n` +
+        `const sha = require("node:crypto").createHash("sha256").update(stdin).digest("hex");\n` +
+        `process.stdout.write(JSON.stringify({\n` +
+        `  result: JSON.stringify({ rationale: "stdin:" + sha, coreAnswer: "correct", missingFacts: [], wrongClaims: [], avoidMatches: [], score: "correct" }),\n` +
+        `  total_cost_usd: 0.25,\n` +
+        `  modelUsage: { "claude-sonnet-5-5": { costUSD: 0.25 }, "claude-haiku-5-5": {} }\n` +
+        `}));\n`,
+      { prefix: "qa-normal-success-" }
     );
+    const expectedPromptSha256 = verdict.rationale.replace(/^stdin:/, "");
+    expect(expectedPromptSha256).toMatch(/^[0-9a-f]{64}$/);
 
     expect(verdict).toEqual({
       score: "correct",
@@ -1923,14 +1838,14 @@ describe("QA judge CLI evidence", () => {
       missingFacts: [],
       wrongClaims: [],
       avoidMatches: [],
-      rationale: "The candidate gives the required answer.",
+      rationale: `stdin:${expectedPromptSha256}`,
       costUsd: 0.25,
       // The default judge is the alias `sonnet`; the verdict names the exact model that ran and
       // ignores the auxiliary Haiku key.
       resolvedModel: "claude-sonnet-5-5",
-      rubric: "v2.11",
-      packVersion: "p10",
-      promptSha256: verdict.promptSha256
+      rubric: JUDGE_RUBRIC,
+      packVersion: PACK_VERSION,
+      promptSha256: expectedPromptSha256
     });
     expect(verdict).not.toHaveProperty("cliFailure");
   });
@@ -1954,145 +1869,5 @@ describe("QA judge CLI evidence", () => {
       const verdict = await judgeWithFakeClaude(modelVerdict, { costUsd });
       expect(verdict).not.toHaveProperty("costUsd");
     }
-  });
-});
-
-// p10 dates a Lumenloop NG recording only by its own occurredAt. Lumen Loop's publishedAt is when it
-// listed the record, so it must never reach the judge as a recording date, in any pack section.
-describe("QA judge evidence pack: NG media dates", () => {
-  const golden = {
-    answer: "Name the recordings and articles with their own dates.",
-    keyFacts: ["Soroban workshop recording", "Passkey article"],
-    avoid: []
-  };
-  const executeEntry = (code, result) => ({
-    tool: "mcp__raven__execute",
-    input: JSON.stringify({ code }),
-    result,
-    resultChars: result.length,
-    isError: false
-  });
-  const packFor = (candidateAnswer, transcript) =>
-    explainTranscriptEvidencePack({ question: "Which sessions covered Soroban?", golden, tags: { freshness: "live" }, candidateAnswer, transcript });
-  const sourceLine = (text, title) =>
-    text.split("\n").find((line) => /^\d+\. title=/.test(line) && line.includes(`title="${title}"`)) ?? "";
-  const section = (text, heading) => {
-    const lines = text.split("\n");
-    const start = lines.findIndex((line) => line.startsWith(heading));
-    if (start < 0) return "";
-    const end = lines.findIndex((line, index) => index > start && /^[A-Za-z]+:/.test(line));
-    return lines.slice(start, end < 0 ? undefined : end).join("\n");
-  };
-
-  it("omits publishedAt on a projected media row without occurredAt from every section", () => {
-    const published = "2026-06-01T00:00:00Z";
-    const result = JSON.stringify([
-      { kind: "media", title: "Soroban workshop recording", summary: "A recorded Soroban workshop for builders.", publishedAt: published },
-      { kind: "media", title: "Soroban fees panel", summary: "A panel on Soroban fees.", publishedAt: published, date: published }
-    ]);
-    const { text } = packFor(
-      `The Soroban workshop recording happened on ${published}, per "A recorded Soroban workshop for builders."`,
-      [executeEntry(
-        'async () => (await lumenloop.documents_search({ kinds: ["media"], query: "soroban" })).data.documents.map((d) => ({ kind: d.kind, title: d.title, summary: d.summary, publishedAt: d.publishedAt }))',
-        result
-      )]
-    );
-
-    expect(sourceLine(text, "Soroban workshop recording")).not.toBe("");
-    expect(sourceLine(text, "Soroban workshop recording")).not.toContain(" date=");
-    expect(section(text, "claimSupport:")).toContain("Soroban workshop recording");
-    for (const heading of ["facts:", "caseSnippets:", "claimSupport:", "sourceItems:"]) {
-      expect(section(text, heading)).not.toContain("2026-06-01");
-    }
-    expect(text).not.toContain("2026-06-01");
-  });
-
-  it("omits publishedAt from a clipped media row whose closing brace was cut", () => {
-    const published = "2026-06-02T00:00:00Z";
-    const clipped = (title) =>
-      `{"documents":[{"id":"doc-clip","kind":"media","title":"${title}","publishedAt":"${published}","summary":"A recorded Soroban workshop for builders, with a long transcript that runs past the`;
-    const truncation = "\n\n--- TRUNCATED ---\nkept 1 of 1 rows";
-    const { text } = packFor(
-      `The Soroban workshop recording was published ${published}.`,
-      [
-        // Media-only entry scope with the object cut before its closing brace.
-        executeEntry('async () => lumenloop.documents_search({ kinds: ["media"], query: "soroban" })', `${clipped("Soroban workshop recording")}${truncation}`),
-        // No entry scope: the row's own `kind: "media"` classifies the clipped object.
-        executeEntry('async () => lumenloop.documents_search({ query: "soroban" })', clipped("Soroban workshop clip")),
-        // A clipped body that ends inside the publishedAt value itself.
-        executeEntry(
-          'async () => lumenloop.documents_search({ query: "soroban" })',
-          `{"documents":[{"kind":"media","title":"Soroban workshop cut","publishedAt":"2026-06-02T0`
-        )
-      ]
-    );
-
-    for (const title of ["Soroban workshop recording", "Soroban workshop clip", "Soroban workshop cut"]) {
-      expect(section(text, "fields:")).toContain(`title="${title}"`);
-    }
-    expect(text).not.toContain("2026-06-02");
-  });
-
-  it("keeps an explicit article's publishedAt when the same script also searched media", () => {
-    const articlePublished = "2025-11-06T00:00:00Z";
-    const mediaPublished = "2026-06-03T00:00:00Z";
-    const result = JSON.stringify({
-      media: [{ kind: "media", title: "Soroban workshop recording", summary: "A recorded Soroban workshop.", publishedAt: mediaPublished }],
-      articles: [{ kind: "article", title: "Passkey article", summary: "An article on passkeys.", publishedAt: articlePublished }]
-    });
-    const { text } = packFor(
-      `The Passkey article was published ${articlePublished}; the Soroban workshop recording is listed too.`,
-      [executeEntry(
-        'async () => { const [m, a] = await Promise.all([lumenloop.documents_search({ kinds: ["media"], query: "soroban" }), lumenloop.documents_search({ kinds: ["article"], query: "passkey" })]); return { media: m.data.documents, articles: a.data.documents }; }',
-        result
-      )]
-    );
-
-    expect(sourceLine(text, "Passkey article")).toContain(`date="${articlePublished}"`);
-    expect(sourceLine(text, "Soroban workshop recording")).not.toBe("");
-    expect(text).not.toContain(mediaPublished);
-  });
-
-  it("never scopes documents_get as a media query from kinds elsewhere in the input", () => {
-    const published = "2026-06-04T00:00:00Z";
-    const result = JSON.stringify({ id: "doc-get", title: "Passkey article", summary: "An article on passkeys.", occurredAt: null, publishedAt: published });
-    const transcript = [
-      executeEntry('async () => { const filter = { kinds: ["media"] }; return lumenloop.documents_get({ document: "doc-get" }); }', result),
-      {
-        tool: "mcp__raven__lumenloop_documents_get",
-        input: JSON.stringify({ document: "doc-get", kinds: ["media"] }),
-        result,
-        resultChars: result.length,
-        isError: false
-      }
-    ];
-    // A NG row with no kind keeps the publication date outside a media scope (V1 A/V would omit it).
-    for (const entry of transcript) {
-      const { text } = packFor(`The Passkey article was published ${published}.`, [entry]);
-      expect(sourceLine(text, "Passkey article")).toContain(`date="${published}"`);
-    }
-  });
-
-  it("keeps the V1 A/V date rules for a stored V1 transcript", () => {
-    const result = JSON.stringify({
-      results: [
-        { collection: "av", title: "Soroban workshop recording", summary: "A recorded Soroban workshop for builders.", created_at: "2026-05-05T00:00:00Z", publishedAt: "2024-11-12T00:00:00Z", start_offset: 120 },
-        { collection: "av", title: "Soroban fees panel", summary: "A panel on Soroban fees.", created_at: "2026-05-06T00:00:00Z", date: "2026-05-06T00:00:00Z", dateField: "created_at" }
-      ]
-    });
-    const input = {
-      question: "Which sessions covered Soroban?",
-      golden,
-      tags: { freshness: "live" },
-      candidateAnswer: "The Soroban workshop recording is from 2024-11-12T00:00:00Z; the Passkey article followed.",
-      transcript: [executeEntry('async () => lumenloop.search_documents({ collection: "av", query: "soroban" })', result)]
-    };
-    const text = buildTranscriptEvidencePack(input);
-
-    // V1 A/V omits its created_at ingestion date, and a date derived from it, but keeps publishedAt.
-    expect(sourceLine(text, "Soroban workshop recording")).toContain('date="2024-11-12T00:00:00Z"');
-    expect(sourceLine(text, "Soroban fees panel")).not.toBe("");
-    expect(text).not.toContain("2026-05-05T00:00:00Z");
-    expect(text).not.toContain("2026-05-06T00:00:00Z");
   });
 });

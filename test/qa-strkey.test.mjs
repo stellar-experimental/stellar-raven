@@ -1,9 +1,8 @@
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { validateCaseFile } from "../eval/qa/compile-qa.mjs";
+import { validateCase } from "../eval/qa/compile-qa.mjs";
 import { decodeStrkey, findStrkeyCandidates, strkeyFindings } from "../eval/qa/strkey.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -11,42 +10,8 @@ const ACCOUNT = "GBWMQUGPPLSC62YPGD5CEHATOQRQMNLNAV2TMEXJ4ZYOTY4TJD6J2P45";
 const CONTRACT = "CBQDK4Y3B2RYUSXE6JYYTHB6AIW655FPGE4OW7A2BWDZXZ5RALQ3UK3P";
 const SEP_ACCOUNT = "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ";
 const SEP_CONTRACT = "CA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJUWDA";
-const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
-function crc16XModem(bytes) {
-  let crc = 0;
-  for (const byte of bytes) {
-    crc ^= byte << 8;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = (crc & 0x8000) === 0 ? crc << 1 : (crc << 1) ^ 0x1021;
-      crc &= 0xffff;
-    }
-  }
-  return crc;
-}
-
-function base32Encode(bytes) {
-  let output = "";
-  let bits = 0;
-  let bitCount = 0;
-  for (const byte of bytes) {
-    bits = (bits << 8) | byte;
-    bitCount += 8;
-    while (bitCount >= 5) {
-      bitCount -= 5;
-      output += BASE32[(bits >> bitCount) & 0x1f];
-      bits &= (1 << bitCount) - 1;
-    }
-  }
-  if (bitCount > 0) output += BASE32[(bits << (5 - bitCount)) & 0x1f];
-  return output;
-}
-
-function encodeForVersion(version, payload) {
-  const body = Uint8Array.from([version, ...payload]);
-  const checksum = crc16XModem(body);
-  return base32Encode(Uint8Array.from([...body, checksum & 0xff, checksum >> 8]));
-}
+// Version byte 7 << 3 (56) over the SEP-23 32-byte payload with a valid CRC16-XMODEM checksum.
+const UNKNOWN_VERSION = "HA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVLHX";
 
 function mutate(text, index = 10) {
   const replacement = text[index] === "A" ? "B" : "A";
@@ -75,21 +40,10 @@ describe("QA strkey validation", () => {
     });
   });
 
-  it("derives the decoded type from a valid version byte and rejects an unknown version", () => {
-    const accountPayload = decodeStrkey(SEP_ACCOUNT).payload;
-    const contractPayload = decodeStrkey(SEP_CONTRACT).payload;
-
-    expect(decodeStrkey(encodeForVersion(2 << 3, accountPayload))).toMatchObject({
-      ok: true,
-      version: "contract"
-    });
-    expect(decodeStrkey(encodeForVersion(6 << 3, contractPayload))).toMatchObject({
-      ok: true,
-      version: "account"
-    });
-    expect(decodeStrkey(encodeForVersion(7 << 3, accountPayload))).toMatchObject({
+  it("rejects an unknown version byte with a valid checksum", () => {
+    expect(decodeStrkey(UNKNOWN_VERSION)).toEqual({
       ok: false,
-      reason: expect.stringMatching(/unknown version byte/)
+      reason: "unknown version byte 56"
     });
   });
 
@@ -109,29 +63,21 @@ describe("QA strkey validation", () => {
   });
 
   it("rejects a CRC-broken strkey through the case compiler hook", () => {
-    // Any valid battery case works; the test only needs the compiler to see a broken strkey.
-    const categoryDir = join(ROOT, "eval/qa/corpus/battery/defi-ecosystem");
-    const name = readdirSync(categoryDir).filter((item) => item.endsWith(".json")).sort()[0];
-    const kase = JSON.parse(readFileSync(join(categoryDir, name), "utf8"));
+    const fixturePath = "soroban/q-fixture-gospel.json";
+    const kase = JSON.parse(readFileSync(join(ROOT, "test/fixtures/qa-corpus/gospel-before.json"), "utf8"));
+    expect(validateCase(fixturePath, kase)).toBe(kase);
+
     const broken = mutate(ACCOUNT);
     kase.golden.answer = `The issuer account is ${broken}.`;
 
-    const tempRoot = mkdtempSync(join(tmpdir(), "qa-strkey-"));
-    const file = join(tempRoot, "defi-ecosystem", `${kase.id}.json`);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(kase, null, 2)}\n`);
-
+    let caught;
     try {
-      expect(() => validateCaseFile(file)).toThrow(
-        expect.objectContaining({
-          message: expect.stringContaining("invalid strkey at $.golden.answer (CRC16 checksum mismatch)")
-        })
-      );
-      expect(() => validateCaseFile(file)).toThrow(
-        expect.objectContaining({ message: expect.not.stringContaining(broken) })
-      );
-    } finally {
-      rmSync(tempRoot, { recursive: true, force: true });
+      validateCase(fixturePath, kase);
+    } catch (error) {
+      caught = error;
     }
+    expect(caught).toBeInstanceOf(Error);
+    expect(caught.message).toContain("invalid strkey at $.golden.answer (CRC16 checksum mismatch)");
+    expect(caught.message).not.toContain(broken);
   });
 });

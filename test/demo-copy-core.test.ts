@@ -163,22 +163,27 @@ describe("playground answer copy — attachment", () => {
     expect(attachCopyRow(doc, {}, bubble, "Half an ans")).toBeNull();
     expect(log.children.filter((n) => n.className === "answer-actions")).toHaveLength(1);
   });
-
-  it("keeps each answer's action row bound to its own answer", () => {
-    const log = new FakeNode("div");
-    const first = bubbleIn(log, "one");
-    const second = bubbleIn(log, "two");
-    attachCopyRow(doc, {}, first, "first answer");
-    attachCopyRow(doc, {}, second, "second answer");
-    expect(log.children.filter((n) => n.className === "answer-actions")).toHaveLength(2);
-    expect(first.nextSibling?.className).toBe("answer-actions");
-    expect(second.nextSibling?.className).toBe("answer-actions");
-  });
 });
 
 describe("playground answer copy — clipboard value and feedback", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it("keeps each answer's action row bound to its own answer", async () => {
+    const written: string[] = [];
+    const nav = { clipboard: { writeText: (s: string) => (written.push(s), Promise.resolve()) } };
+    const log = new FakeNode("div");
+    const first = bubbleIn(log, "one");
+    const second = bubbleIn(log, "two");
+    const firstRow = attachCopyRow(doc, nav, first, "first answer")!;
+    const secondRow = attachCopyRow(doc, nav, second, "second answer")!;
+    expect(first.nextSibling).toBe(firstRow);
+    expect(second.nextSibling).toBe(secondRow);
+    copyButton(firstRow).click();
+    copyButton(secondRow).click();
+    await vi.runAllTimersAsync();
+    expect(written).toEqual(["first answer", "second answer"]);
+  });
 
   it("copies the raw accumulated Markdown, not the rendered text", async () => {
     const written: string[] = [];

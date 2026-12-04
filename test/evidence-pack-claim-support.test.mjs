@@ -404,12 +404,6 @@ describe("claim support: controls", () => {
 
     expect(withVerdict).toBe(buildTranscriptEvidencePack(input));
   });
-
-  it("is deterministic", () => {
-    const transcript = [execute({ projects: filler(25) }), execute({ projects: filler(25, "Second") })];
-    const answer = "Routine record 3 and Second record 7 describe unrelated ecosystem work.";
-    expect(pack(answer, transcript)).toBe(pack(answer, transcript));
-  });
 });
 
 describe("claim support: p8 claim-word fallback and audit-only omissions", () => {

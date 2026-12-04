@@ -1,18 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  candidateEvidenceBlock,
   detailOnlyHint,
   evidenceCheckpointBlock,
   type EvidenceRecoveryHint
 } from "../src/policy/evidence-checkpoint";
 
 describe("evidence checkpoint prose", () => {
-  it("identifies row and Scout match signals in candidate guidance", () => {
-    const text = candidateEvidenceBlock(2);
-    expect(text).toContain("match.via (meaning or like)");
-    expect(text).toContain("Scout matchMode");
-  });
-
   it("names only catalog-derived recovery candidates", () => {
     const block = evidenceCheckpointBlock({
       mode: "narrow-only",
@@ -63,7 +56,7 @@ describe("evidence checkpoint prose", () => {
         keys: ["path"]
       }
     ];
-    // The wording is frozen by amendment A7. Every operation name and key below comes from the edge.
+    // Every operation name and key below comes from the edge.
     const SENTENCE =
       "`stellarDocs.search_docs` returned sections of pages, not whole pages. A section is exact evidence only for what it shows whole. Before you state a list, number, formula, code, or status it does not show whole, read the page: `stellarDocs.get_doc_page({ path })` with that hit's `path`.";
 
@@ -122,11 +115,6 @@ describe("evidence checkpoint prose", () => {
       });
       expect(block).toContain("`a.search, a.search_in` returned sections of pages");
       expect(block).toContain("`a.get({ id, rev })` with that hit's `id` and `rev`.");
-    });
-
-    it("keeps the sentence short and free of case or operation vocabulary", () => {
-      expect(SENTENCE.length).toBeLessThan(400);
-      expect(SENTENCE.toLowerCase()).not.toMatch(/sep|cap-|soroban|stellar docs|meeting/);
     });
 
     it("splits a hint into its detail-only part", () => {

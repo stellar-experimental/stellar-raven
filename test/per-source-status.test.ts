@@ -106,21 +106,11 @@ describe("per-call attempts and final status", () => {
   });
 
   it("records one HTTP 202 error and never polls an unexpected job", async () => {
-    const calls: OpLedgerCall[] = [];
-    const providers = buildSandbox({
-      ...catalog,
-      entries: [{
-        id: "lumenloop.projects_get", service: "lumenloop", kind: "operation", description: "Get project",
-        inputSchema: { type: "object", properties: {} }, outputSchema: null,
-        transport: { type: "http", path: "/v1/tools/projects_get" },
-        provenance: { source: "fixture", fetchedAt: "2026-01-01" }
-      }]
-    }, skillSource, env, {
-      fetchImpl: async () => Response.json({ success: true, data: { waiting: true } }, { status: 202 }),
-      onOpCall: (call) => calls.push(call)
-    });
-    const result = await fnsOf(providers, "lumenloop").projects_get!({});
+    const fetchImpl = vi.fn<FetchLike>(async () => Response.json({ success: true, data: { waiting: true } }, { status: 202 }));
+    const { calls, providers } = run(fetchImpl);
+    const result = await fnsOf(providers, "lumenloop").projects_get!({ project: "soroswap" });
     expect(result).toMatchObject({ ok: false, error: { kind: "error", status: 202 } });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ outcome: "error", finalStatus: "202", attempts: 1 });
     expect(calls[0]).not.toHaveProperty("observedAt");

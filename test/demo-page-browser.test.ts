@@ -2,6 +2,10 @@ import { expect, it, vi } from "vitest";
 import { Window, type HTMLAnchorElement, type HTMLButtonElement, type HTMLInputElement } from "happy-dom";
 import { demoPage } from "../src/demo/page";
 import { DEMO_CAPS } from "../src/demo/budget";
+import { encodeFrame, type DemoFrame } from "../src/demo/frames";
+
+const encoder = new TextEncoder();
+const encodeSse = (value: DemoFrame) => encoder.encode(encodeFrame(value));
 
 function createOfflineWindow() {
   // A separate window runs the complete emitted page, including its inline script.
@@ -27,7 +31,6 @@ function createOfflineWindow() {
 
 it("runs the Playground page through submit, streaming, copy, and length refusal offline", async () => {
   const window = createOfflineWindow();
-  const encoder = new TextEncoder();
   let controller!: ReadableStreamDefaultController<Uint8Array>;
   const stream = new ReadableStream<Uint8Array>({ start(value) { controller = value; } });
   const fetch = vi.fn(async () => new Response(stream, {
@@ -37,7 +40,6 @@ it("runs the Playground page through submit, streaming, copy, and length refusal
   // The page only needs the response's stream interface. Use Node's stream to
   // control chunk delivery independently from the DOM's event loop.
   Object.defineProperty(window, "fetch", { value: fetch });
-  const frame = (value: object) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
 
   try {
     window.document.write(demoPage({ authenticated: true }));
@@ -69,14 +71,14 @@ it("runs the Playground page through submit, streaming, copy, and length refusal
     submit();
     expect(fetch).toHaveBeenCalledTimes(1);
 
-    controller.enqueue(frame({ type: "ready" }));
-    controller.enqueue(frame({ type: "tool-start", id: "search-1", tool: "search", input: { query: "assets" } }));
-    controller.enqueue(frame({ type: "tool-result", id: "search-1", tool: "search", ok: true, output: { hits: [], total: 0 } }));
-    controller.enqueue(frame({ type: "tool-start", id: "execute-1", tool: "execute", input: { code: "return {};" } }));
+    controller.enqueue(encodeSse({ type: "ready" }));
+    controller.enqueue(encodeSse({ type: "tool-start", id: "search-1", tool: "search", input: { query: "assets" } }));
+    controller.enqueue(encodeSse({ type: "tool-result", id: "search-1", tool: "search", ok: true, output: { hits: [], total: 0 } }));
+    controller.enqueue(encodeSse({ type: "tool-start", id: "execute-1", tool: "execute", input: { code: "return {};" } }));
 
     const first = "**Stellar assets** 🌟\n\n";
     const last = "Use `trustlines` to hold an asset.";
-    const token = frame({ type: "token", text: first });
+    const token = encodeSse({ type: "token", text: first });
     // Split inside a UTF-8 character and before the SSE delimiter. This checks
     // the page's decoder and frame buffer, not a replacement stream parser.
     const split = token.indexOf(0xf0) + 2;
@@ -91,8 +93,8 @@ it("runs the Playground page through submit, streaming, copy, and length refusal
     expect(send.querySelector(".btn-label")?.textContent).toBe("Working…");
     expect(document.querySelector(".answer-actions")).toBeNull();
 
-    controller.enqueue(frame({ type: "token", text: last }));
-    controller.enqueue(frame({ type: "done", reason: "stop" }));
+    controller.enqueue(encodeSse({ type: "token", text: last }));
+    controller.enqueue(encodeSse({ type: "done", reason: "stop" }));
     controller.close();
     await vi.waitFor(() => expect(send.disabled).toBe(false));
     expect(send.classList.contains("is-loading")).toBe(false);
@@ -117,23 +119,43 @@ it("runs the Playground page through submit, streaming, copy, and length refusal
     });
     expect(document.querySelector("#sr")?.textContent).toBe("Reply finished");
 
+    const count = document.querySelector("#composer-count")!;
+    const sr = document.querySelector("#sr")!;
+    setInput("x".repeat(DEMO_CAPS.maxUserMessageChars - 1));
+    expect(count.textContent).toBe("7,999 / 8,000 characters");
+    expect(count.className).toBe("composer-count");
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+    expect(send.disabled).toBe(false);
+
     const tooLong = "x".repeat(DEMO_CAPS.maxUserMessageChars + 1);
     setInput(tooLong);
     expect(input.value).toBe(tooLong);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(send.disabled).toBe(true);
-    expect(document.querySelector("#composer-count")?.textContent).toContain("1 character over the limit");
-    expect(document.querySelector("#sr")?.textContent).toContain("Send is disabled.");
+    expect(count.className).toBe("composer-count over");
+    expect(count.textContent).toBe("8,001 / 8,000 characters — 1 character over the limit");
+    expect(sr.textContent).toBe("Message is 1 character over the 8,000-character limit. Send is disabled.");
     // Submit directly as well: the handler must reject excess text even when
     // a caller bypasses the disabled button (for example the Enter handler).
     submit();
+    expect(document.querySelector("#sysnote")?.className).toBe("sysnote err");
     expect(document.querySelector("#sysnote")?.textContent).toContain("Message is 1 character over");
     expect(input.value).toBe(tooLong);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll(".msg.user")).toHaveLength(1);
+    // Staying over-limit updates the pluralized counter without re-announcing #sr.
+    sr.textContent = "";
+    setInput("x".repeat(DEMO_CAPS.maxUserMessageChars + 2));
+    expect(count.textContent).toBe("8,002 / 8,000 characters — 2 characters over the limit");
+    expect(sr.textContent).toBe("");
     setInput("x".repeat(DEMO_CAPS.maxUserMessageChars));
+    expect(count.textContent).toBe("8,000 / 8,000 characters");
+    expect(count.className).toBe("composer-count");
     expect(input.getAttribute("aria-invalid")).toBe("false");
     expect(send.disabled).toBe(false);
+    // Re-crossing the limit announces on the transition again.
+    setInput(tooLong);
+    expect(sr.textContent).toBe("Message is 1 character over the 8,000-character limit. Send is disabled.");
   } finally {
     // Clear the page's copy-feedback timers even after a failed assertion.
     await window.happyDOM.close();
@@ -142,7 +164,6 @@ it("runs the Playground page through submit, streaming, copy, and length refusal
 
 it("shows a stream error, stalls the open tool card, and enables Send again", async () => {
   const window = createOfflineWindow();
-  const encoder = new TextEncoder();
   let controller!: ReadableStreamDefaultController<Uint8Array>;
   let cancelled = false;
   const stream = new ReadableStream<Uint8Array>({
@@ -153,7 +174,6 @@ it("shows a stream error, stalls the open tool card, and enables Send again", as
     headers: { "content-type": "text/event-stream" }
   }));
   Object.defineProperty(window, "fetch", { value: fetch });
-  const frame = (value: object) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
 
   try {
     window.document.write(demoPage({ authenticated: true }));
@@ -166,9 +186,9 @@ it("shows a stream error, stalls the open tool card, and enables Send again", as
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(send.disabled).toBe(true);
 
-    controller.enqueue(frame({ type: "tool-start", id: "search-error", tool: "search", input: { query: "assets" } }));
+    controller.enqueue(encodeSse({ type: "tool-start", id: "search-error", tool: "search", input: { query: "assets" } }));
     await vi.waitFor(() => expect(document.querySelector(".tcard .st")?.textContent).toBe("running"));
-    controller.enqueue(frame({ type: "error", message: "The test stream failed." }));
+    controller.enqueue(encodeSse({ type: "error", message: "The test stream failed." }));
     // The error frame itself finishes the turn and cancels the reader without waiting for EOF.
     await vi.waitFor(() => {
       expect(document.querySelector("#sysnote")?.textContent).toBe("The test stream failed.");
@@ -185,8 +205,6 @@ it("shows a stream error, stalls the open tool card, and enables Send again", as
 
 it("stops reading on a terminal frame so a previous turn cannot clear the next turn's loader", async () => {
   const window = createOfflineWindow();
-  const encoder = new TextEncoder();
-  const frame = (value: object) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
 
   let turnACancelled = false;
   let turnAReads = 0;
@@ -206,8 +224,8 @@ it("stops reading on a terminal frame so a previous turn cannot clear the next t
                   return Promise.resolve({
                     done: false,
                     value: new Uint8Array([
-                      ...frame({ type: "token", text: "First answer." }),
-                      ...frame({ type: "done", reason: "stop" })
+                      ...encodeSse({ type: "token", text: "First answer." }),
+                      ...encodeSse({ type: "done", reason: "stop" })
                     ])
                   });
                 }
@@ -251,7 +269,7 @@ it("stops reading on a terminal frame so a previous turn cannot clear the next t
     // User immediately sends Turn B; Turn B stays busy with no spurious warning.
     submitText("Second question");
     await vi.waitFor(() => expect(turnBController).toBeDefined());
-    turnBController.enqueue(frame({ type: "ready" }));
+    turnBController.enqueue(encodeSse({ type: "ready" }));
     await vi.waitFor(() => {
       expect(send.disabled).toBe(true);
       expect(send.classList.contains("is-loading")).toBe(true);
@@ -261,8 +279,8 @@ it("stops reading on a terminal frame so a previous turn cannot clear the next t
     expect(document.querySelector("#sysnote")?.textContent).toBe("");
 
     // Turn B finishes normally on its own done frame.
-    turnBController.enqueue(frame({ type: "token", text: "Second answer." }));
-    turnBController.enqueue(frame({ type: "done", reason: "stop" }));
+    turnBController.enqueue(encodeSse({ type: "token", text: "Second answer." }));
+    turnBController.enqueue(encodeSse({ type: "done", reason: "stop" }));
     await vi.waitFor(() => {
       expect(send.disabled).toBe(false);
       expect(send.classList.contains("is-loading")).toBe(false);

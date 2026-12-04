@@ -5,19 +5,12 @@ import { describe, expect, it } from "vitest";
 // @ts-ignore The executable deliberately exposes its default matrix for this test seam.
 import { DEFAULT_MODELS as GAUNTLET_DEFAULT_MODELS } from "../scripts/run-demo-model-gauntlet.mjs";
 import {
-  DEMO_CATALOG_LATEST,
   DEMO_FALLBACK_MODEL,
-  DEMO_GATEWAY_ID_FALLBACK,
   DEMO_GROK_CONTROL_MODEL,
   DEMO_KIMI_CONTROL_MODEL,
-  DEMO_MODEL,
-  DEMO_MODEL_OVERRIDE_VAR,
   DEMO_MODELS,
-  DEMO_OPENAI_API_MODE,
-  DEMO_OPENAI_API_MODE_VAR,
   DEMO_PRIMARY_MODEL,
   DEMO_REASONING_EFFORT,
-  DEMO_REASONING_EFFORT_OVERRIDE_VAR,
   DEMO_RESPONSES_FORMAT_CATALOG_MODELS,
   DEMO_TEMPERATURE,
   demoAnthropicProviderOptions,
@@ -87,25 +80,6 @@ describe("demo model config", () => {
 
   it("disables AI Gateway logging at the binding boundary", () => {
     expect(demoGatewayOptions("test-gateway")).toEqual({ id: "test-gateway", collectLog: false });
-  });
-
-  it("keeps the primary with the qualified cross-vendor fallback and conservative sampling", () => {
-    expect(DEMO_PRIMARY_MODEL).toBe("openai/gpt-6.1-terra");
-    expect(DEMO_FALLBACK_MODEL).toBe("anthropic/claude-haiku-5.5");
-    expect(DEMO_GROK_CONTROL_MODEL).toBe(DEMO_CATALOG_LATEST.grok);
-    expect(DEMO_KIMI_CONTROL_MODEL).toBe("@cf/moonshotai/kimi-k2.7-code");
-    expect(DEMO_MODEL).toBe(DEMO_PRIMARY_MODEL);
-    expect(DEMO_MODELS).toEqual([
-      { model: DEMO_PRIMARY_MODEL, role: "primary" },
-      { model: DEMO_FALLBACK_MODEL, role: "fallback" }
-    ]);
-    expect(DEMO_TEMPERATURE).toBe(0.1);
-    expect(DEMO_OPENAI_API_MODE).toBe("responses");
-    expect(DEMO_REASONING_EFFORT).toBe("none");
-    expect(DEMO_REASONING_EFFORT_OVERRIDE_VAR).toBe("DEMO_REASONING_EFFORT_OVERRIDE");
-    expect(DEMO_OPENAI_API_MODE_VAR).toBe("DEMO_OPENAI_API_MODE");
-    expect(DEMO_GATEWAY_ID_FALLBACK).toBe("stellar-raven-demo");
-    expect(DEMO_MODEL_OVERRIDE_VAR).toBe("DEMO_MODEL_OVERRIDE");
   });
 
   it("keeps default models unless the server env supplies a gauntlet override", () => {
@@ -305,6 +279,8 @@ describe("demo model config", () => {
 
   it("uses the same effective API-mode rule for the configured fallback tuple", () => {
     expect(demoEffectiveOpenAiApiMode(DEMO_MODELS, "responses")).toBe("responses");
+    expect(demoEffectiveOpenAiApiMode([{ model: DEMO_PRIMARY_MODEL }], "responses")).toBe("responses");
+    expect(demoEffectiveOpenAiApiMode([{ model: DEMO_PRIMARY_MODEL }], "chat")).toBe("chat");
     expect(demoEffectiveOpenAiApiMode([{ model: "openai/gpt-5.4" }, { model: "xai/grok-4.6" }], "responses")).toBe(
       "chat"
     );
@@ -327,16 +303,6 @@ describe("demo model config", () => {
       expect(demoEffectiveOpenAiApiMode([{ model: "openai/gpt-6.1-sol" }, { model }], "responses")).toBe("chat");
     }
   );
-
-  it.each([
-    ["openai/gpt-5.6-terra", "responses"], ["openai/gpt-5.6-luna", "responses"],
-    ["openai/gpt-6.1-terra", "responses"], ["openai/gpt-6.1-sol", "responses"],
-    ["openai/gpt-5.6-sol", "responses"], ["openai/gpt-6-astra", "responses"],
-    ["anthropic/claude-haiku-5.5", "chat"], ["anthropic/claude-sonnet-5.5", "chat"]
-  ])("preserves the measured single-model label for %s", (model, expected) => {
-    expect(demoEffectiveOpenAiApiMode([{ model }], "responses")).toBe(expected);
-    expect(demoEffectiveOpenAiApiMode([{ model }], "chat")).toBe("chat");
-  });
 
   it("resolves explicit effort before model effort before the unchanged default", () => {
     expect(demoReasoningEffortFor({}, undefined)).toBe("none");

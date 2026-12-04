@@ -62,9 +62,20 @@ describe("code scanning regressions", () => {
       copyFileSync(new URL("../scripts/refresh-inventory.mjs", import.meta.url), join(root, "scripts/refresh-inventory.mjs"));
       copyFileSync(new URL("../scripts/lib/shared.mjs", import.meta.url), join(root, "scripts/lib/shared.mjs"));
       const preload = join(root, "fetch-fixture.mjs");
-      writeFileSync(preload, `globalThis.fetch = async () => new Response(JSON.stringify({
-        success: false, error: ${JSON.stringify("upstream discovery unavailable | " + Object.values(fixtures).flatMap(forms).join(" | "))}
-      }), { status: 200 });`);
+      writeFileSync(preload, `globalThis.fetch = async (url, options = {}) => {
+        if (process.env.FAIL_AUTH_STAGE === "1") {
+          if (Object.hasOwn(options.headers ?? {}, "Authorization")) {
+            return Response.json({ success: false, code: "PRIVATE_CODE", error: "private-partner-detail" });
+          }
+          const { pathname } = new URL(url);
+          if (pathname === "/v1/openapi.json") return Response.json({ openapi: "3.1.0", paths: {} });
+          const key = pathname === "/v1/changelog" ? "entries" : pathname.split("/").pop();
+          return Response.json({ success: true, data: { [key]: [] } });
+        }
+        return new Response(JSON.stringify({
+          success: false, error: ${JSON.stringify("upstream discovery unavailable | " + Object.values(fixtures).flatMap(forms).join(" | "))}
+        }), { status: 200 });
+      };`);
       const run = (env, args = []) => spawnSync(process.execPath, ["--import", preload,
         join(root, "scripts/refresh-inventory.mjs"), "--service", "lumenloop", ...args], {
         encoding: "utf8", env: { ...process.env, ...fixtures, LUMENLOOP_API_BASE: "https://api.lumenloop.com", ...env }
@@ -83,6 +94,11 @@ describe("code scanning regressions", () => {
       const keyless = run({ LUMENLOOP_API_KEY: "" }, ["--keyless"]);
       expect(keyless.status).toBe(1);
       expect(keyless.stderr).toContain("lumenloop /tools: envelope error");
+      const authFail = run({ FAIL_AUTH_STAGE: "1" });
+      expect(authFail.status).toBe(1);
+      expect(authFail.stderr).toMatch(/refresh-inventory failed: lumenloop (?:\/v1|\/tools|\/skills): envelope error/);
+      expect(authFail.stderr + authFail.stdout).not.toContain("PRIVATE_CODE");
+      expect(authFail.stderr + authFail.stdout).not.toContain("private-partner-detail");
       expect(existsSync(join(root, "inventory", "lumenloop.json"))).toBe(false);
     } finally { rmSync(root, { recursive: true, force: true }); }
   });

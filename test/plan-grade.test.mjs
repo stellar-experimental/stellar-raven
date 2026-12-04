@@ -66,17 +66,22 @@ describe("matchPlanRule — ordered rules, first match wins", () => {
     expect(misc.plan.acceptable.sort()).toEqual(["lumenloop", "scout", "skills", "stellarDocs"]);
   });
 
-  it("every cases.json case matches some rule (catch-all guarantees totality)", () => {
-    const cases = JSON.parse(readFileSync(join(ROOT, "eval", "qa", "cases.json"), "utf8")).cases;
-    for (const c of cases) expect(() => matchPlanRule(c, rulesDoc)).not.toThrow();
+  it("validates every configured override comment, question regex, and unconditional catch-all", () => {
+    for (const id of Object.keys(rulesDoc.overrides ?? {})) {
+      expect(() => matchPlanRule({ id, question: "", tags: {} }, rulesDoc)).not.toThrow();
+    }
+    for (const rule of rulesDoc.rules) {
+      if (rule.match?.question !== undefined) expect(() => new RegExp(rule.match.question, "i")).not.toThrow();
+    }
+    expect(rulesDoc.rules.at(-1)?.match ?? {}).toEqual({});
   });
 });
 
 describe("extractExecuteOps — regex over stored execute inputs", () => {
   const code = [
     "const rfps = await scout.getRfps({ status: 'open' });",
-    "const subs = await lumenloop.find_similar_scf_submissions({ query: 'anchor' });",
-    "const detail = await lumenloop.get_scf_submissions({ project_slug: subs[0].slug });",
+    "const subs = await lumenloop.projects_search({ query: 'anchor' });",
+    "const detail = await lumenloop.projects_get({ slug: subs[0].slug });",
     "const hits = await codemode.search('scf audit skill');",
     "const skill = await codemode.skill.read('scf-submission-radar');",
     "const docs = await stellarDocs.search_docs({ query: 'SEP-8' });",
@@ -89,8 +94,8 @@ describe("extractExecuteOps — regex over stored execute inputs", () => {
     expect(truncated).toBe(false);
     expect(ops).toEqual([
       { service: "scout", op: "getRfps" },
-      { service: "lumenloop", op: "find_similar_scf_submissions" },
-      { service: "lumenloop", op: "get_scf_submissions" },
+      { service: "lumenloop", op: "projects_search" },
+      { service: "lumenloop", op: "projects_get" },
       { service: "meta-discovery", op: "search" },
       { service: "skills", op: "skill.read" },
       { service: "stellarDocs", op: "search_docs" }
@@ -100,7 +105,7 @@ describe("extractExecuteOps — regex over stored execute inputs", () => {
   it("flags legacy truncation: unparseable slices and exactly-600-char inputs", () => {
     const cut = input.slice(0, 180); // mid-token slice → invalid JSON
     expect(extractExecuteOps(cut).truncated).toBe(true);
-    const padded = JSON.stringify({ code: "x".repeat(600) }).slice(0, 600);
+    const padded = JSON.stringify({ code: "x".repeat(589) });
     expect(padded.length).toBe(600);
     expect(extractExecuteOps(padded).truncated).toBe(true);
     // still extracts what survives the cut
@@ -136,13 +141,15 @@ describe("detectProgression — broad must PRECEDE detail, per service", () => {
   it("progression is per-service — broad in one service doesn't cover another's detail", () => {
     const cross = detectProgression(
       [
-        { service: "lumenloop", op: "search_directory" },
+        { service: "lumenloop", op: "projects_search" },
         { service: "scout", op: "getPartner" }
       ],
       opClasses
     );
     expect(cross.progressionUsed).toBe(false);
     expect(cross.perService.scout.broadBeforeDetail).toBe(false);
+    expect(cross.perService.lumenloop.broadCalls).toBe(1);
+    expect(cross.perService.scout.detailCalls).toBe(1);
   });
 
   it("skills detail accepts an earlier discovery search as its broad half; meta ops never count", () => {
@@ -181,7 +188,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
       },
       {
         tool: "mcp__raven__execute",
-        input: JSON.stringify({ code: "return lumenloop.find_similar_scf_submissions({ query: 'audit' });" })
+        input: JSON.stringify({ code: "return lumenloop.documents_search({ query: 'audit' });" })
       }
     ]
   };
@@ -210,7 +217,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
         transcript: [
           {
             tool: "mcp__raven__execute",
-            input: JSON.stringify({ code: "return lumenloop.search_directory({ query: 'SCP' });" })
+            input: JSON.stringify({ code: "return lumenloop.projects_search({ query: 'SCP' });" })
           }
         ]
       },
@@ -236,7 +243,7 @@ describe("gradeRow — end-to-end over a realistic transcript", () => {
         transcript: [
           { tool: "mcp__raven__scout_getRfps", input: "{}" },
           { tool: "mcp__raven__scout_getHackathon", input: '{"slug":"demo"}' },
-          { tool: "mcp__raven__lumenloop_find_similar_scf_submissions", input: '{"query":"audit"}' }
+          { tool: "mcp__raven__lumenloop_documents_search", input: '{"query":"audit"}' }
         ]
       },
       rulesDoc,
@@ -260,10 +267,6 @@ describe("funding_search — a record-addressed call is the detail read", () => 
   });
   const execute = (code) => ({ tool: "mcp__raven__execute", input: JSON.stringify({ code }) });
   const plain = (args) => ({ tool: "mcp__raven__lumenloop_funding_search", input: JSON.stringify(args) });
-
-  it("keeps the generated default broad", () => {
-    expect(opClasses["lumenloop.funding_search"]).toBe("broad");
-  });
 
   it("grades list → record as broad-to-detail progression in both transcript formats", () => {
     const viaExecute = gradeRow(

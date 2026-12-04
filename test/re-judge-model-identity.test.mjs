@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { parseArgs, recordedJudgeModel, rejudgeRows, tupleGuard } from "../eval/qa/re-judge.mjs";
-import { JUDGE_MODEL } from "../eval/qa/judge.mjs";
+import { PACK_VERSION } from "../eval/qa/evidence-pack.mjs";
+import { JUDGE_RUBRIC } from "../eval/qa/judge.mjs";
 import { createModelPin } from "../eval/qa/model-identity.mjs";
 import { PLAYGROUND_ARTIFACT_CONTRACT } from "../eval/playground/artifact-contract.mjs";
 
@@ -20,17 +21,10 @@ describe("re-judge default judge", () => {
     expect(recordedJudgeModel({ meta: {} })).toBeNull();
   });
 
-  it("makes the tuple identical by construction when the default is the recorded judge", () => {
-    const source = { meta: { judgeModel: "claude-sonnet-5", judgeRubric: "v2.11", packVersion: "p10" } };
-    const guard = tupleGuard(source, recordedJudgeModel(source) ?? JUDGE_MODEL);
-    expect(guard.source.model).toBe("claude-sonnet-5");
-    expect(guard.current.model).toBe("claude-sonnet-5");
-  });
-
   it("reads a Playground artifact's resolved ID in preference to the requested alias", () => {
     const meta = {
       artifactContract: PLAYGROUND_ARTIFACT_CONTRACT,
-      judge: { model: "sonnet", resolvedModel: "claude-sonnet-5-5", rubric: "v2.11", packVersion: "p10" }
+      judge: { model: "sonnet", resolvedModel: "claude-sonnet-5-5" }
     };
     expect(recordedJudgeModel({ meta })).toBe("claude-sonnet-5-5");
     expect(tupleGuard({ meta }, "claude-sonnet-5-5").source.model).toBe("claude-sonnet-5-5");
@@ -39,7 +33,7 @@ describe("re-judge default judge", () => {
   it("treats a recorded Playground judge that a graded verdict contradicts as unknown, so the guard refuses", () => {
     const meta = {
       artifactContract: PLAYGROUND_ARTIFACT_CONTRACT,
-      judge: { model: "sonnet", resolvedModel: "claude-sonnet-5-6", rubric: "v2.11", packVersion: "p10" }
+      judge: { model: "sonnet", resolvedModel: "claude-sonnet-5-6", rubric: JUDGE_RUBRIC, packVersion: PACK_VERSION }
     };
     const results = { meta, rows: [{ id: "a", verdict: { score: "correct", resolvedModel: "claude-sonnet-5-5" } }] };
     expect(recordedJudgeModel(results)).toBeNull();
@@ -54,14 +48,14 @@ describe("re-judge default judge", () => {
   it("falls back to judge.model for a stored v3 artifact with no resolved ID", () => {
     const meta = {
       artifactContract: PLAYGROUND_ARTIFACT_CONTRACT,
-      judge: { model: "claude-sonnet-5", rubric: "v2.11", packVersion: "p10" }
+      judge: { model: "claude-sonnet-5" }
     };
     expect(recordedJudgeModel({ meta })).toBe("claude-sonnet-5");
   });
 });
 
 describe("same-judge guard needs known exact IDs", () => {
-  const source = (judgeModel) => ({ meta: { judgeModel, judgeRubric: "v2.11", packVersion: "p10" } });
+  const source = (judgeModel) => ({ meta: { judgeModel, judgeRubric: JUDGE_RUBRIC, packVersion: PACK_VERSION } });
 
   it("does not match two nulls, two aliases, or an alias against its own resolution", () => {
     expect(tupleGuard(source(null), null).matches).toBe(false);
@@ -77,7 +71,7 @@ describe("same-judge guard needs known exact IDs", () => {
 
   it("reads a recorded alias, legacy or Playground, as unknown", () => {
     expect(recordedJudgeModel({ meta: { judgeModel: "sonnet" } })).toBeNull();
-    const playground = { meta: { artifactContract: PLAYGROUND_ARTIFACT_CONTRACT, judge: { model: "sonnet", rubric: "v2.11", packVersion: "p10" } } };
+    const playground = { meta: { artifactContract: PLAYGROUND_ARTIFACT_CONTRACT, judge: { model: "sonnet", rubric: JUDGE_RUBRIC, packVersion: PACK_VERSION } } };
     expect(recordedJudgeModel(playground)).toBeNull();
     expect(tupleGuard(playground, "sonnet").matches).toBe(false);
   });

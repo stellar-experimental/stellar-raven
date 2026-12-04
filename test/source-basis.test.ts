@@ -245,10 +245,14 @@ describe("source-basis manifest", () => {
   it.each([true, false])("preserves NG provenance and words_only when later calls are omitted (truncated %s)", (truncated) => {
     const text = buildSourceBasisManifest({
       shape: validObjectShape,
-      calls: [...calls(45), { op: "lumenloop.documents_search", outcome: "ok", ms: 3,
-        untrustedData: true, wordsOnlyFallback: true }],
+      calls: [
+        ...calls(45).map((call) => (truncated ? call : { ...call, outcome: "ok" as const })),
+        { op: "lumenloop.documents_search", outcome: "ok", ms: 3,
+          untrustedData: true, wordsOnlyFallback: true }
+      ],
       truncated
     });
+    expect(text.includes("\nshape: ")).toBe(truncated);
     expect(text).toContain("untrusted third-party data");
     expect(text).toContain("words_only fallback to lexical search");
     expect(text).not.toContain("lumenloop.documents_search=ok");

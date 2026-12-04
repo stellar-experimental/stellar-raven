@@ -53,11 +53,10 @@ export class MemoryR2Bucket {
   async head(key: string): Promise<R2Object | null> {
     const stored = this.objects.get(key);
     if (!stored) return null;
-    return new MemoryR2Object(
+    return {
       key,
-      stored.body,
-      stored.customMetadata,
-      stored.httpMetadata
-    ) as unknown as R2Object;
+      customMetadata: stored.customMetadata,
+      httpMetadata: stored.httpMetadata
+    } as unknown as R2Object;
   }
 }

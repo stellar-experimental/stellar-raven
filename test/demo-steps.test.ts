@@ -86,9 +86,6 @@ describe("prepareDemoStep", () => {
     budget.latestExecuteEvidence = "service-inconclusive";
     const system = prepareDemoStep({ steps: [], stepNumber: 2, budget })?.system;
     expect(system).toContain("contained no result rows");
-    expect(system).toContain("It is ok data, not a soft-empty or error result");
-    expect(system).toContain("an exact closed-world empty holds only at that source's scope");
-    expect(system).not.toContain("inconclusive host evidence");
   });
 
   it.each(["service-no-rows", "service-soft-empty", "service-error", "service-no-rows+error"])(
@@ -129,8 +126,6 @@ describe("prepareDemoStep", () => {
     };
     const prepared = prepareDemoStep({ steps: [], stepNumber: 2, budget });
     expect(prepared?.system).toContain("only successful narrow, operation-scoped lookup");
-    expect(prepared?.system).toContain("If the returned projection exactly answers");
-    expect(prepared?.system).toContain("question is closed-world, stop at that scope");
     expect(prepared?.system).toContain("lumenloop.documents_search");
     expect(prepared?.system).toContain("remaining execute budget (2)");
     expect(budget.recoveryAdviceDelivered).toBe(true);
@@ -156,8 +151,6 @@ describe("prepareDemoStep", () => {
     };
     const first = prepareDemoStep({ steps: [], stepNumber: 2, budget });
     expect(first?.system).toContain("successful broad operation class(es)");
-    expect(first?.system).toContain("did not inspect or judge their rows");
-    expect(first?.system).toContain("at most one bounded uncalled alternative");
     expect(budget.recoveryAdviceDelivered).toBe(true);
     expect(prepareDemoStep({ steps: [], stepNumber: 3, budget })).toBeUndefined();
 

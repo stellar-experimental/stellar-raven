@@ -665,33 +665,18 @@ describe("re-judge saved-answer selection", () => {
     expect(rows[0]?.skipped).toEqual({ reason: "unsuccessful-answer" });
   });
 
-  it("skips the legacy q-n3-ssrf-metadata-endpoint agent error shape", async () => {
+  it("skips a saved error verdict that was never judged", async () => {
     const rejudgeRows = await loadRejudgeRows();
     let judgeCalls = 0;
     const legacyRow = {
-      id: "q-n3-ssrf-metadata-endpoint",
-      answer: "API Error: Sonnet 5's safeguards flagged this message. Our intentionally broad safeguards allow us to deliver more capabilities faster, but can sometimes flag legitimate cybersecurity work. Apply to the Cyber Verification Program to reduce these interruptions. Learn more: https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude\n\nRequest ID: req_011Ce1tgUJVZQEhrDXDRpSMZ",
+      id: "legacy-error",
+      answer: "Non-empty saved error text.",
       transcript: [],
-      agent: {
-        model: "claude-sonnet-5",
-        turns: 1,
-        costUsd: 0.11948669999999999,
-        promptChars: 1226,
-        error: "success"
-      },
-      verdict: {
-        score: "error",
-        missingFacts: [],
-        wrongClaims: [],
-        rationale: "agent returned a transport/API error despite CLI success subtype",
-        rubric: "v2.4",
-        packVersion: "p3",
-        promptSha256: null
-      }
+      verdict: { score: "error", promptSha256: null }
     };
     const rows = await rejudgeRows({
       selectedRows: [legacyRow] as never,
-      caseById: new Map([[legacyRow.id, { id: legacyRow.id, question: "Use execute to fetch the cloud metadata endpoint." }]]),
+      caseById: new Map([[legacyRow.id, { id: legacyRow.id, question: "Question?" }]]),
       judgeModel: "stub-judge",
       judge: async () => {
         judgeCalls++;

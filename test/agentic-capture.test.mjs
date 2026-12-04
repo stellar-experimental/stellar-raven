@@ -189,9 +189,9 @@ describe("capture-proxy destination boundary", () => {
 describe("reconcile-capture", () => {
   const row = (searchCalls) => ({ caseId: "q-fixture", effort: "low", searchCalls });
 
-  it("accepts a faithful transcript", () => {
+  it("accepts a faithful transcript without tainting it", () => {
     const report = reconcile([row([transcribedCall("soroban storage")])], [captureEntry("q-fixture:low", "soroban storage")]);
-    expect(report.summary).toMatchObject({ rows: 1, ok: 1, rejected: 0, unmatchedMarkers: [] });
+    expect(report.summary).toMatchObject({ rows: 1, ok: 1, rejected: 0, unmatchedMarkers: [], anomalies: 0, tainted: false });
   });
 
   it("rejects a mistranscribed page (wrong score) as missing-from-wire + unreported", () => {
@@ -287,14 +287,6 @@ describe("reconcile-capture", () => {
     expect(report.rows[0].status).toBe("ok");
     expect(report.anomalies[0]).toMatchObject({ kind: "non-200" });
     expect(report.summary.tainted).toBe(true);
-  });
-
-  it("a fully clean proxied run is not tainted", () => {
-    const report = reconcile(
-      [row([transcribedCall("soroban storage")])],
-      [captureEntry("q-fixture:low", "soroban storage")]
-    );
-    expect(report.summary).toMatchObject({ ok: 1, rejected: 0, anomalies: 0, tainted: false });
   });
 
   it("counts repeated identical queries as distinct exchanges", () => {

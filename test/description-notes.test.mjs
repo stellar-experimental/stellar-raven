@@ -168,12 +168,21 @@ describe("Scout schema descriptions remove excluded operation names", () => {
 
   it.each([...EXCLUDED_SCOUT_OPS])("uses a static path label for %s", (signature) => {
     const path = signature.slice(signature.indexOf(" ") + 1);
-    const label = path.split("/").filter((part) => part && !/^\{.*\}$/.test(part)).at(-1).replaceAll("-", " ");
     for (const reference of [signature, path]) {
       const scrubbed = scrubNonExposedScoutSchemaRefs({ description: `See ${reference}.` });
-      expect(scrubbed).toEqual({ description: `See upstream ${label}.` });
+      expect(() => assertNoNonExposedRefsInText(scrubbed.description, signature)).not.toThrow();
+      expect(scrubbed.description).not.toContain(path);
       expect(scrubbed.description).not.toMatch(/[{}]/);
+      expect(scrubbed.description).toMatch(/^See upstream [a-z][a-z ]+\.$/);
     }
+  });
+
+  it.each([
+    ["POST /api/partners/submit-listing", "See upstream submit listing."],
+    ["GET /api/hackathons/builds/{id}", "See upstream builds."]
+  ])("formats hyphenated and templated excluded paths into static labels: %s", (reference, expected) => {
+    expect(scrubNonExposedScoutSchemaRefs({ description: `See ${reference}.` }))
+      .toEqual({ description: expected });
   });
 
   it.each([...NON_EXPOSED_SCOUT_OP_NAMES])("removes empty list spacing for %s", (name) => {
