@@ -5,7 +5,8 @@ import { ALLOWED_SERVICES, listFindingFiles, parseFinding, ROOT } from "./improv
 import { parseEnvFile } from "./lib/shared.mjs";
 
 const AUTH_PROBE_HOSTS = {
-  LUMENLOOP_API_KEY: "api.lumenloop.com",
+  // Keep .dev until the api.lumenloop.com DNS cutover (Trigger 3).
+  LUMENLOOP_API_KEY: ["api.lumenloop.com", "api.lumenloop.dev"],
 };
 
 // Same .env overlay as scripts/refresh-inventory.mjs and scripts/check-skills-drift.mjs.
@@ -79,9 +80,9 @@ async function runProbe(probe) {
   if (probe.type !== "http-text") throw new Error(`unsupported probe type ${probe.type}`);
   const headers = { "user-agent": "stellar-raven-improvements-probe" };
   if (probe.authEnv) {
-    const expectedHost = AUTH_PROBE_HOSTS[probe.authEnv];
+    const expectedHosts = Object.hasOwn(AUTH_PROBE_HOSTS, probe.authEnv) && AUTH_PROBE_HOSTS[probe.authEnv];
     const target = new URL(probe.url);
-    if (!expectedHost || target.origin !== `https://${expectedHost}`) {
+    if (!expectedHosts || !expectedHosts.some((host) => target.origin === `https://${host}`)) {
       throw new Error(`auth probe target is not approved for ${probe.authEnv}`);
     }
     const token = ENV[probe.authEnv];

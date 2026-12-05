@@ -4,12 +4,15 @@ service: lumenloop
 status: reported-upstream
 discovered: 2026-07-10
 evidence:
+  - "2026-12-05 NG recheck: the real-world-assets project tag recovers Benji, WisdomTree, Figure, Spiko and Etherfuse. The original broad query still misses them in its first 20 default or forced-meaning hits, and NG gives no typed product deployment state."
   - live broad search_directory query for real-world assets returned 10 rows
   - broad results included planned DTCC while omitting several primary-confirmed live issuers/products
   - exact-name probes could retrieve Benji, WisdomTree, Figure, Spiko, and Etherfuse records
   - Solo scratchpad 575 GT-11 primary process 3231
   - https://github.com/lumenloop/lumenloop-backend/issues/29
 recurrences:
+  - date: 2026-12-05
+    evidence: "2026-12-05T13:30:27.976Z NG projects_search(terms=[real-world-assets],limit=50) returned 61 total and all five issuer controls on the first page alongside planned DTCC. Broad default and forced-meaning project searches still missed those controls. DTCC describes H1 2027 in prose."
   - date: 2026-11-20
     evidence: "POST /v1/tools/search_directory {query: 'real-world assets', limit: 10} still returns agama, archax, borderdollar, centrifuge, dtcc ahead of major live issuers; issue #29 remains open."
   - date: 2026-11-09
@@ -26,36 +29,28 @@ recurrences:
 
 ## Finding
 
-Broad Lumenloop RWA discovery mixes planned and live product states and has
-weak recall for major currently live Stellar products. A live broad
-search_directory query for real-world assets returned ten rows and included
-planned DTCC work, while omitting several headline live issuers/products that
-exact-name probes can retrieve.
-
-The omitted broad-query set includes primary-confirmed current examples such as
-Benji/Franklin Templeton, WisdomTree, Figure YLDS, Spiko/Amundi, and Etherfuse
-Stablebonds. Directory inclusion also does not distinguish an entity from a
-specific live Stellar-issued product.
+NG can retrieve the named live RWA issuers through its curated
+`real-world-assets` tag. The broad natural-language query still misses those
+issuers on its first page. The tagged list mixes live issuers with planned
+integrations and has no typed, product-level Stellar deployment state.
 
 ## Evidence
 
-- Live `search_directory({query: "real-world assets", limit: 10})` returns `agama`, `archax`, `borderdollar`, `centrifuge`, `dtcc`, and five other rows while omitting Benji/Franklin Templeton, WisdomTree, Figure, Spiko, and Etherfuse, all of which exact-name calls recover (confirmed 2026-11-09 and 2026-11-20). DTCC's primary record targets H1 2027.
-- Exact-product lookup: `CRDT` and `CRDYX` return no exact directory or article match while `https://stellar.wisdomtree.com/.well-known/stellar.toml` names `CRDT` (anchored to `CRDYX`).
+On 2026-12-05, `projects_search({"terms":["real-world-assets"],"limit":50})`
+returned 61 matches in total. Its first page includes Benji, WisdomTree,
+Figure, Spiko and Etherfuse, as well as DTCC. The original query
+`"real-world assets on Stellar"` at limit 20 omits all five controls with
+both default matching and explicit `match: "meaning"`. A more specific
+meaning query for tokenized treasury funds and issuers finds Spiko,
+Etherfuse and Benji.
 
-This is a search/state-model finding, not proof that the omitted records are
-absent from Lumenloop.
+DTCC's exact profile describes expected H1 2027 availability in prose.
+The tag results provide no typed deployment state, source date or product-level
+basis for comparing this plan with assets already issued. WisdomTree product
+coverage is tracked in `ll-030`.
 
 ## Recommendation
 
-Improve RWA synonym/semantic recall and expose product-level network deployment
-state with asOf and primary provenance. Broad results should distinguish:
-
-- live issued products;
-- announced/planned integrations;
-- stablecoins;
-- infrastructure/tooling; and
-- unverified/RWA-adjacent candidates.
-
-Add a regression query for "real-world assets on Stellar." It should retrieve
-multiple primary-confirmed live issuers while labeling DTCC planned, and must
-not imply exhaustive coverage from a ten-row directory result.
+Return a product's Stellar deployment state, as-of date and source. Test
+broad discovery against the curated RWA tag and exact profiles, including
+live products and planned DTCC coverage.

@@ -21,7 +21,8 @@ import {
 } from "./improvements-lib.mjs";
 
 const AUTH_PROBE_HOSTS = {
-  LUMENLOOP_API_KEY: "api.lumenloop.com",
+  // Keep .dev until the api.lumenloop.com DNS cutover (Trigger 3).
+  LUMENLOOP_API_KEY: ["api.lumenloop.com", "api.lumenloop.dev"],
 };
 
 const live = process.argv.includes("--live");
@@ -36,7 +37,7 @@ const statusRank = {
 const REQUIRED_SECTIONS = ["Finding", "Evidence", "Recommendation"];
 // Findings filed before the body-section rule that carry their evidence only in frontmatter. Add
 // a `## Evidence` section to one and drop its ID here; the lint fails an ID that no longer needs it.
-const LEGACY_NO_EVIDENCE_SECTION = new Set(["ll-015", "ll-016", "ll-018", "ll-019", "sls-039"]);
+const LEGACY_NO_EVIDENCE_SECTION = new Set(["ll-016", "sls-039"]);
 
 const errors = [];
 const dateRe = /^\d{4}-\d{2}-\d{2}$/;
@@ -228,11 +229,12 @@ function validateProbe(label, probe) {
     errors.push(`${label}: probe.method must be GET or POST`);
   }
   if (probe.authEnv !== undefined) {
-    const expectedHost = AUTH_PROBE_HOSTS[probe.authEnv];
-    if (!expectedHost) {
+    const expectedHosts = Object.hasOwn(AUTH_PROBE_HOSTS, probe.authEnv) && AUTH_PROBE_HOSTS[probe.authEnv];
+    if (!expectedHosts) {
       errors.push(`${label}: probe.authEnv is not an approved probe credential`);
-    } else if (parsedUrl && parsedUrl.origin !== `https://${expectedHost}`) {
-      errors.push(`${label}: probe.authEnv ${probe.authEnv} may only target https://${expectedHost}`);
+    } else if (parsedUrl && !expectedHosts.some((host) => parsedUrl.origin === `https://${host}`)) {
+      const origins = expectedHosts.map((host) => `https://${host}`).join(" or ");
+      errors.push(`${label}: probe.authEnv ${probe.authEnv} may only target ${origins}`);
     }
   }
   if (probe.body !== undefined) {

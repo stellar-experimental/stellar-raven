@@ -4,6 +4,7 @@ service: lumenloop
 status: reported-upstream
 discovered: 2026-07-03
 evidence:
+  - "2026-12-05 NG recheck: Bhopal and Jabalpur no longer report July 27. Jaipur details and current Luma schedule agree on August 21–25, but NG still serves its Jaipur title under the Goa slug."
   - live search_content_semantic events probe (2026-07-03 evening, production)
   - 2 of ~14 India event rows affected (Bhopal + Jabalpur "Build On Stellar" workshops)
   - Solo project 49, todo 807, scratchpad 521
@@ -11,6 +12,8 @@ evidence:
   - live re-verified 2026-07-09: authenticated event semantic search returned ids 1597/1598 with start_at 2026-06-27T05:30/06:30Z while both summaries still say July 27
   - filed 2026-07-13: https://github.com/lumenloop/lumenloop-backend/issues/20
 recurrences:
+  - date: 2026-12-05
+    evidence: "2026-12-05T13:28:07.238Z NG documents_get events 1597, 1598 and 1444: June 27 structure for both workshops and no July 27 wording. Event 1444 still uses stellar-builders-camp-goa-edition with Jaipur title and location. A 2026-12-05T13:32:07.914Z public Luma check confirmed the August 21–25 schedule."
   - date: 2026-11-20
     evidence: "npm run improvements:probes: POST https://api.lumenloop.com/v1/tools/search_content_semantic HTTP 200 still returns events 1597 and 1598 with 2026-06-27 start_at and July 27 summary prose."
   - date: 2026-11-09
@@ -27,46 +30,37 @@ recurrences:
     evidence: "POST /v1/tools/search_content_semantic {query: Stellar Builders Camp Jaipur, types: [events]} at 2026-11-02T17:18:48Z returned id 1444 with title \"Stellar Builders Camp - Jaipur Edition\" and start_at 2026-08-21T09:30:00.000Z, but slug stellar-builders-camp-goa-edition and a summary that begins \"5-day immersive builder residency in Goa\". Golden case: q-scf-regional-india."
 probe:
   type: http-text
-  url: https://api.lumenloop.com/v1/tools/search_content_semantic
+  url: https://api.lumenloop.dev/v1/tools/documents_get
   method: POST
   authEnv: LUMENLOOP_API_KEY
-  body: '{"query":"Bhopal Jabalpur Build On Stellar workshop","types":["events"],"date_start":"2026-06-01","limit":100}'
+  body: '{"collection":"events","id":1444}'
   expect:
     status: 200
     contains:
-      - '"id":"1597"'
-      - '"start_at":"2026-06-27T05:30:00.000Z"'
-      - 'July 27 in Bhopal'
-      - '"id":"1598"'
-      - '"start_at":"2026-06-27T06:30:00.000Z"'
-      - 'Jabalpur, July 27'
+      - '"title":"Stellar Builders Camp - Jaipur Edition"'
+      - '"slug":"stellar-builders-camp-goa-edition"'
 ---
 
 ## Finding
 
-Event summary prose can contradict the structured `start_at` field. The
-Bhopal and Jabalpur "Build On Stellar" workshop rows say "July 27" in
-their summary text while `start_at` is 2026-06-27 — a month off, likely a
-summarizer date-extraction slip (day/month transposition against a source
-that said 27 June). 2 of the ~14 India event rows probed this round are
-affected; not yet observed elsewhere, so prevalence beyond this cluster
-is unknown.
-
-GT-39 independently reproduced the same root class on a third India event:
-the structured record and direct Luma page identify Jaipur, August 14–18,
-2026, while generated summary/slug material still identifies Goa. This
-extends the defect from date prose alone to event identity/location.
+NG's Jaipur Builders Camp event still uses the Goa slug
+`stellar-builders-camp-goa-edition`. The event's title, location and summary
+now identify Jaipur. The public slug and citation URL still give readers a
+conflicting location.
 
 ## Evidence
 
-Live probes (production, free ops):
-`search_content_semantic({query: "Bhopal Jabalpur Build On Stellar workshop", types: ["events"], date_start: "2026-06-01", limit: 100})` returns both rows (`1597`, `1598`) with `start_at: 2026-06-27` and "July 27" in the summary prose.
-`search_content_semantic({query: "Stellar Builders Camp Jaipur", types: ["events"]})` returns event `1444` with title "Stellar Builders Camp - Jaipur Edition", slug `stellar-builders-camp-goa-edition`, and Goa summary prose.
+On 2026-12-05, `documents_get({"collection":"events","id":1444})` and a Jaipur
+event search returned the Goa slug alongside the Jaipur title. The structured
+location and prose both say Jaipur. The current [Luma event](https://luma.com/ajcns4mc)
+also agrees with the NG August 21–25 schedule.
+
+The original Bhopal and Jabalpur workshop records (1597 and 1598) now give
+June 27 structured dates without the earlier July 27 prose. The older Jaipur
+prose and schedule observations remain in the historical receipts.
 
 ## Recommendation
 
-Add a consistency check in the event summarization pipeline: if the
-summary prose contains a date that disagrees with `start_at` by more than
-a day, flag or regenerate. Consumers reading only summaries (common for
-LLM agents) will report wrong event dates while the structured field is
-correct.
+Use a Jaipur identifier for the current event and preserve earlier citations
+through a redirect. Check generated prose and citation identifiers against the
+structured event date and location before publishing.
