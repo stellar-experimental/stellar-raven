@@ -636,51 +636,56 @@ export function renderSiteHeader(args: {
   );
 }
 
-// JSON-LD structured data — landing page only. `<` / `>` / `&` are unicode-escaped
-// so the serialized JSON can never break out of the <script> element.
-const JSONLD =
-  `<script type="application/ld+json">` +
-  JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `https://${HOST}/#website`,
-        url: `https://${HOST}/`,
-        name: "Stellar Raven",
-        description:
-          "Stellar docs, live ecosystem data, community intel, and proven playbooks in one MCP connection for AI agents."
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `https://${HOST}/#app`,
-        name: "Stellar Raven",
-        url: `https://${HOST}/`,
-        image: OG_IMAGE,
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Any (remote MCP server)",
-        featureList: [
-          "Official Stellar developer docs search",
-          "Live Stellar ecosystem data (projects, graded repos, builders, partners)",
-          "Community intel (news, media, events, governance, SCF)",
-          "Curated skill playbooks read section by section",
-          "Sandboxed no-network code execution composing multiple sources",
-          "One OAuth sign-in, no service API keys"
-        ],
-        description:
-          "A remote MCP server that gives AI agents Stellar docs and ecosystem context in one connection: " +
-          "official docs, live ecosystem data, community intel, and curated playbooks, unified in one " +
-          "catalog. Its search tool ranks every operation and skill; its execute tool runs agent-written " +
-          "JavaScript in a sandboxed, no-network runtime. One OAuth sign-in, no service API keys.",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        author: { "@type": "Organization", name: "Stellar", url: "https://stellar.org" }
-      }
-    ]
-  })
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026") +
-  `</script>`;
+// JSON-LD structured data. `<` / `>` / `&` are unicode-escaped so the serialized
+// JSON can never break out of the <script> element.
+function jsonLdScript(data: unknown): string {
+  return (
+    `<script type="application/ld+json">` +
+    JSON.stringify(data)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026") +
+    `</script>`
+  );
+}
+
+const JSONLD = jsonLdScript({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `https://${HOST}/#website`,
+      url: `https://${HOST}/`,
+      name: "Stellar Raven",
+      description:
+        "Stellar docs, live ecosystem data, community intel, and proven playbooks in one MCP connection for AI agents."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `https://${HOST}/#app`,
+      name: "Stellar Raven",
+      url: `https://${HOST}/`,
+      image: OG_IMAGE,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any (remote MCP server)",
+      featureList: [
+        "Official Stellar developer docs search",
+        "Live Stellar ecosystem data (projects, graded repos, builders, partners)",
+        "Community intel (news, media, events, governance, SCF)",
+        "Curated skill playbooks read section by section",
+        "Sandboxed no-network code execution composing multiple sources",
+        "One OAuth sign-in, no service API keys"
+      ],
+      description:
+        "A remote MCP server that gives AI agents Stellar docs and ecosystem context in one connection: " +
+        "official docs, live ecosystem data, community intel, and curated playbooks, unified in one " +
+        "catalog. Its search tool ranks every operation and skill; its execute tool runs agent-written " +
+        "JavaScript in a sandboxed, no-network runtime. One OAuth sign-in, no service API keys.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: { "@type": "Organization", name: "Stellar", url: "https://stellar.org" }
+    }
+  ]
+});
 
 export function landingPage(): string {
   const counts = getDocCatalogCounts();
@@ -1391,8 +1396,8 @@ const DOCS_CSS = `
 .docs p b,.docs li b{color:var(--fog);font-weight:600}
 .docs a{color:var(--fog);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .docs a:hover{color:var(--orange)}
-.docs-jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;font-size:14px}
-.docs-jump a{display:inline-flex;align-items:center;min-height:32px}
+.docs-jump{display:flex;flex-wrap:wrap;gap:0 16px;margin:16px 0 0;font-size:14px}
+.docs-jump a{display:inline-flex;align-items:center;min-height:44px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .docs .lead{font-size:17px;color:var(--fog);opacity:.94}
 .docs ul{margin:16px 0 0;padding-left:22px;color:var(--dim);font-size:15.5px;line-height:1.7}
@@ -1458,9 +1463,9 @@ function docsBody(): string {
 <p class="eff">How Raven works, how to connect, and how to fix problems</p>
 <nav class="docs-jump" aria-label="On this page">
   <a href="#connect">Connect your agent</a>
-  <a href="#first-question">Ask your first question</a>
+  <a href="#first-question">First question</a>
   <a href="#tools">The two tools</a>
-  <a href="#sources">The five source families</a>
+  <a href="#sources">Source families</a>
   <a href="#troubleshooting">Troubleshooting</a>
   <a href="#help">Get help</a>
 </nav>
@@ -1578,16 +1583,30 @@ vulnerability in Discord.</p>
 `;
 }
 
+const DOCS_TITLE = "Connect to Stellar Raven MCP · Setup and troubleshooting";
+const DOCS_DESCRIPTION =
+  "How to connect your AI agent to Stellar Raven, what search and execute do, and how to troubleshoot common failures.";
+
+const DOCS_JSONLD = jsonLdScript({
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": `https://${HOST}/docs#article`,
+  headline: "Stellar Raven documentation",
+  name: DOCS_TITLE,
+  description: DOCS_DESCRIPTION,
+  url: `https://${HOST}/docs`,
+  mainEntityOfPage: `https://${HOST}/docs`,
+  image: OG_IMAGE,
+  inLanguage: "en",
+  isPartOf: { "@id": `https://${HOST}/#website` },
+  about: { "@id": `https://${HOST}/#app` },
+  author: { "@type": "Organization", name: "Stellar", url: "https://stellar.org" },
+  publisher: { "@type": "Organization", name: "Stellar", url: "https://stellar.org" }
+});
+
 export function docsPage(): string {
   return (
-    head(
-      "Connect to Stellar Raven MCP · Setup and troubleshooting",
-      "How to connect your AI agent to Stellar Raven, what search and execute do, and how to troubleshoot common failures.",
-      BASE + DOCS_CSS,
-      "",
-      false,
-      "/docs"
-    ) +
+    head(DOCS_TITLE, DOCS_DESCRIPTION, BASE + DOCS_CSS, DOCS_JSONLD, false, "/docs") +
     `<div class="stage"></div><div class="scrim"></div>` +
     renderSiteHeader({
       label: "codemode",
