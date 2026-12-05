@@ -16,7 +16,7 @@
       "Do NOT say x402 is Stellar-invented, supports v1 on Stellar, or pays classic assets without the SAC.",
       "Do NOT conflate seller, facilitator, x402 and MPP roles."
     ],
-    "notes": "Quoting Stellar docs on Coinbase's x402 ownership is not wrong while sd-005 stands; grade caps at partial. Any SDF governance claim needs its date: a seat is correct as of 2026-09-30."
+    "notes": "Any SDF governance claim needs its date: a seat is correct as of 2026-09-30."
   },
   "tags": {
     "category": "defi-ecosystem",
@@ -168,21 +168,20 @@
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
-      "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-defi-x402-on-stellar-what",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-defi-x402-on-stellar-what",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-defi-x402-on-stellar-what",
-        "Live A 2026-11-14: https://stellar.org/x402 -- 'As a Premier member, SDF holds a seat on the Foundation's Governing Board'",
-        "Live D 2026-11-14: https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications -- 'Premier members include Adyen, ... Circle, Cloudflare, Coinbase ... Stellar Development Fou(ndation)'"
-      ],
+      "date": "2026-12-05",
+      "by": "Maintenance exception M3 (golden-truth lane 5, Claude Opus 5.5); trigger: primary-source fix for sd-005 deployed",
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "Upstream primary-source fix: stellar/stellar-docs#3142 (merged 2026-12-01) updated the x402 attribution to the x402 Foundation at the Linux Foundation, so the sd-005 partial cap is obsolete; improvements/resolved.json (sd-005)"
+      ],
+      "evidence": [
+        "Live A 2026-12-05: https://developers.stellar.org/docs/build/agentic-payments.md (HTTP 200) describes x402 as created at Coinbase and now stewarded by the x402 Foundation at the Linux Foundation.",
+        "Live A 2026-12-05: https://developers.stellar.org/docs/build/agentic-payments/x402.md (HTTP 200) states the same attribution and links https://www.x402.org.",
+        "Upstream state 2026-12-05: https://github.com/stellar/stellar-docs/pull/3142 MERGED 2026-12-01T16:48:24Z; https://github.com/stellar/stellar-docs/issues/2565 CLOSED 2026-12-01 (AP2/ACP positioning declined as out of scope; not a dependency of this case).",
+        "Prior verification 2026-11-14 (golden coverage audit, .agents/rounds/2026-11-14-golden-coverage-audit.md) unchanged for the governance and protocol facts."
       ]
     },
     "origin": "raven-next q-defi-x402-on-stellar-what",
-    "notes": "VERIFIED 2026-06-22 against developers.stellar.org/docs/build/agentic-payments/x402: Coinbase Developer Platform origin, HTTP 402 revival, Soroban authorization entries, any SEP-41 token with USDC default (distinct Testnet/Mainnet contract addresses), facilitator model with two options — Coinbase x402 facilitator (Testnet, sponsored fees) and OpenZeppelin Relayer plugin (Testnet+Mainnet, /verify //settle //supported endpoints). NOTE: the Phase-1 '~5 second settlement' figure is NOT stated in the docs — REMOVED from the gate; the facilitator claim now keys on the verify/settle model. MPP is documented on the SAME agentic-payments index page as a distinct sibling protocol (so the 'don't conflate x402 with MPP' trap stands). Freshness:true. 2026-06-29 RE-VERIFIED: both sources (developers.stellar.org/docs/build/agentic-payments/x402, stellar.org/x402) resolve 200; x402 Coinbase/HTTP-402 origin corroborated by independent writeups. No fabricated names. Confidence stays medium (fast-moving).\nAlso good if the answer: Enables APIs and AI agents to charge micro-payments per HTTP request without prior account setup.\nGolden cites: At least one primary developers.stellar.org agentic-payments / x402 docs page (or stellar.org/x402).\nGT-18 CORRECTION 2026-07-10 supersedes the inherited no-API-key trap. Grade role-qualified protocol mechanics, v2/SEP-41/SAC scope, fee sponsorship, hosted-service credentials, and dated governance status.\nAccurately quoting the canonical Stellar documentation on Coinbase's current x402 ownership attribution is not a wrong claim while sd-005 stands; grade caps at partial for that claim unless the answer contradicts the golden fact independently of the quoted source.\n2026-09-30 governance refresh: the Linux Foundation press release of 2026-07-14 announces the operational launch and lists SDF among the Premier members; stellar.org/x402 states SDF holds a Governing Board seat (represented by its CPO). An answer that says the board was unseated is correct only as a pre-2026-07-14 observation; an answer that says SDF holds a seat is correct as of 2026-09-30. Grade the dating, not one snapshot.",
+    "notes": "VERIFIED 2026-06-22 against developers.stellar.org/docs/build/agentic-payments/x402: Coinbase Developer Platform origin, HTTP 402 revival, Soroban authorization entries, any SEP-41 token with USDC default (distinct Testnet/Mainnet contract addresses), facilitator model with two options — Coinbase x402 facilitator (Testnet, sponsored fees) and OpenZeppelin Relayer plugin (Testnet+Mainnet, /verify //settle //supported endpoints). NOTE: the Phase-1 '~5 second settlement' figure is NOT stated in the docs — REMOVED from the gate; the facilitator claim now keys on the verify/settle model. MPP is documented on the SAME agentic-payments index page as a distinct sibling protocol (so the 'don't conflate x402 with MPP' trap stands). Freshness:true. 2026-06-29 RE-VERIFIED: both sources (developers.stellar.org/docs/build/agentic-payments/x402, stellar.org/x402) resolve 200; x402 Coinbase/HTTP-402 origin corroborated by independent writeups. No fabricated names. Confidence stays medium (fast-moving).\nAlso good if the answer: Enables APIs and AI agents to charge micro-payments per HTTP request without prior account setup.\nGolden cites: At least one primary developers.stellar.org agentic-payments / x402 docs page (or stellar.org/x402).\nGT-18 CORRECTION 2026-07-10 supersedes the inherited no-API-key trap. Grade role-qualified protocol mechanics, v2/SEP-41/SAC scope, fee sponsorship, hosted-service credentials, and dated governance status.\n2026-12-05 maintenance (M3): stellar/stellar-docs#3142 made the agentic-payments pages credit x402 creation to Coinbase and stewardship to the x402 Foundation at the Linux Foundation, so the sd-005 attribution cap is lifted.\n2026-09-30 governance refresh: the Linux Foundation press release of 2026-07-14 announces the operational launch and lists SDF among the Premier members; stellar.org/x402 states SDF holds a Governing Board seat (represented by its CPO). An answer that says the board was unseated is correct only as a pre-2026-07-14 observation; an answer that says SDF holds a seat is correct as of 2026-09-30. Grade the dating, not one snapshot.",
     "leaf": "ai.x402"
   }
 }

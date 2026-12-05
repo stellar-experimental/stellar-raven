@@ -1554,7 +1554,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-x402-on-stellar-what.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "02bdcb227590ced44b56ede82e8fd56f9b2df98e5f1737ac20856498ff63fc57"
+      "caseContentSha256": "98a077b66b1ba640975df9d4cb355bf4edc504fe4b7068f14325fc4b0b22284b"
     },
     {
       "id": "q-eco-defi-market-map",
@@ -4228,7 +4228,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-cli-bindings.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "4990891ecb3ad17042879ee285ca286fb69d35c2ed8dd2c524ef71339fe6e416"
+      "caseContentSha256": "cdabe3ff36425c11da2ca6e4b592f0102af1bb77fb9dc03d247963148355a8cf"
     },
     {
       "id": "q-soroban-constructor-lifecycle",
