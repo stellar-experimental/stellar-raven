@@ -24,11 +24,12 @@ The exact Zipper guide retrieval still returns pre-vote article 8084 without
 an explicit link to the correct post-vote activation state. The guide alone
 cannot establish whether the July 8 vote passed or when Mainnet activated.
 
-The corpus is no longer limited to scheduling information: on 2026-11-06 a broad
-search finds post-vote research 141. Its July 9 activation date is separately
-tracked as incorrect by ll-015. The remaining request here is a source-backed
-relation from the historical guide to the current state, not a claim that no
-post-vote record exists anywhere in Lumenloop.
+The corpus is no longer limited to scheduling information: on NG (verified
+2026-12-05), a knowledge note records the corrected July 8 17:00:10 UTC Mainnet
+activation and ledger 63386819, and legacy research 141 is retired (`ll-015`,
+receipt in `improvements/resolved.json`). The remaining request here is a
+source-backed relation from the historical guide to the current state, not a
+claim that no post-vote record exists anywhere in Lumenloop.
 
 ## Evidence
 
@@ -41,8 +42,7 @@ unknown.
 
 ## Recommendation
 
-Link the historical guide to a post-vote record backed by the correct July 8
-activation evidence. Distinguish `scheduledAt`, `voteResult`, and `activatedAt`
-where supported, and direct current-status queries to the later state without
-deleting or rewriting the historical guide. Correct research 141's wrong date
-under ll-015; merely linking an incorrect post-vote record is insufficient.
+Link the historical guide to the post-vote knowledge note backed by the July 8
+activation evidence (`ledger 63386819`). Distinguish `scheduledAt`, `voteResult`,
+and `activatedAt` where supported, and direct current-status queries to the
+later state without deleting or rewriting the historical guide.

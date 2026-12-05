@@ -64,7 +64,7 @@ describe("upstreamTitle contract (unit)", () => {
 // intake that covers every service, and an INDEX.md rendered from the same lib.
 function withLintTree<T>(
   finding: string,
-  body: (run: () => ReturnType<typeof spawnSync>) => T,
+  body: (run: (script?: string) => ReturnType<typeof spawnSync>) => T,
   relFinding = "improvements/stellar-docs/sd-998-lint-fixture.md",
   intakeFindings: Record<string, unknown> = {},
   resolvedEntries: Record<string, unknown>[] = [],
@@ -72,7 +72,7 @@ function withLintTree<T>(
   const dir = mkdtempSync(path.join(FIXTURE_ROOT, "improvements-lint-test-"));
   try {
     mkdirSync(path.join(dir, "scripts", "lib"), { recursive: true });
-    for (const rel of ["improvements-lint.mjs", "improvements-lib.mjs"]) {
+    for (const rel of ["improvements-lint.mjs", "improvements-lib.mjs", "improvements-run-probes.mjs"]) {
       cpSync(path.join(ROOT, "scripts", rel), path.join(dir, "scripts", rel));
     }
     cpSync(path.join(ROOT, "scripts", "lib", "shared.mjs"), path.join(dir, "scripts", "lib", "shared.mjs"));
@@ -95,8 +95,12 @@ function withLintTree<T>(
     writeFileSync(path.join(dir, "improvements", "resolved.json"), JSON.stringify({ entries: resolvedEntries }));
     // INDEX.md must byte-match the rendered index or an unrelated staleness error fires first.
     writeFileSync(path.join(dir, "improvements", "INDEX.md"), renderIndex([parseFinding(path.join(dir, relFinding))]));
-    const run = () =>
-      spawnSync(process.execPath, ["scripts/improvements-lint.mjs"], { cwd: dir, encoding: "utf8" });
+    const run = (script = "improvements-lint.mjs") =>
+      spawnSync(process.execPath, [`scripts/${script}`], {
+        cwd: dir,
+        encoding: "utf8",
+        env: { ...process.env, LUMENLOOP_API_KEY: "" },
+      });
     return body(run);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -125,6 +129,42 @@ ${frontmatter}
 
 ${body}`;
 }
+
+describe("authenticated improvements probe origins", { timeout: 30_000 }, () => {
+  test.each([
+    ["https://api.lumenloop.com", true],
+    ["https://api.lumenloop.dev", true],
+    ["http://api.lumenloop.dev", false],
+    ["https://api.lumenloop.dev:444", false],
+    ["https://api.lumenloop.dev.example.com", false],
+  ])("checks %s in both lint and the probe runner", (origin, approved) => {
+    withLintTree(
+      fixtureFinding(`status: verified
+discovered: 2026-12-05
+upstreamTitle: Check authenticated probe origin
+evidence:
+  - live re-check note
+probe:
+  type: http-text
+  url: ${origin}/v1/tools/terms_list
+  authEnv: LUMENLOOP_API_KEY
+  expect:
+    status: 200`),
+      (run) => {
+        const lint = run();
+        const probe = run("improvements-run-probes.mjs");
+        expect(lint.status).toBe(approved ? 0 : 1);
+        expect(probe.status).toBe(approved ? 0 : 1);
+        if (approved) {
+          expect(probe.stdout).toContain("missing host credential LUMENLOOP_API_KEY");
+        } else {
+          expect(lint.stderr).toContain("may only target https://api.lumenloop.com or https://api.lumenloop.dev");
+          expect(probe.stderr).toContain("auth probe target is not approved");
+        }
+      },
+    );
+  });
+});
 
 describe("improvements lint wiring", { timeout: 30_000 }, () => {
   test("flags a verified record with no filed ref and no upstreamTitle", () => {

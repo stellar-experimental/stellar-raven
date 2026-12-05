@@ -321,37 +321,28 @@ Recheck only when the named trigger fires (full per-finding tables in the
   verify both skill URLs and preserve preview deployments.
 - **Coins.ph (not filed):** Scout partner profile describes current PHP ramps while marked `aging` /
   `isCurrent: false`. File only if it drops that flag while keeping the claim.
-- **Lumenloop NG post-launch & post-cutover sweep (PR #604):** PR #604 switches production Raven
-  live to `https://api.lumenloop.dev` first while `api.lumenloop.com` continues serving V1. Per
-  2026-12-03 staging probes against `api.lumenloop.dev` and `#5627` dispositions, the 38 open `ll-*`
-  findings break down into:
-  - *16 fixed on NG (retire after live prod verification):* `ll-003`, `ll-004`, `ll-005`,
-    `ll-006`, `ll-007`, `ll-013`, `ll-018`, `ll-019`, `ll-028`, `ll-029`, `ll-031`, `ll-032`,
-    `ll-034`, `ll-035`, `ll-036`, `ll-037`.
-  - *4 partially fixed:* `ll-008` (`lobstr` fixed; MoneyGram scope open), `ll-011` (knowledge notes
-    right; carried article framing open), `ll-012` (recall fixed; live-vs-planned unmarked),
-    `ll-014` (`match.via` added; matched span absent).
-  - *4 obsolete as written:* `ll-001`, `ll-009`, `ll-010`, `ll-015` (weekly roundup format retired;
-    re-check on production once live on NG).
-  - *14 still applicable (do not close as fixed):* directory/coverage items (`ll-002`, `ll-030`
-    WisdomTree sub-products, `ll-033` Slender, `ll-038` xBull, `ll-039` NBU) and
-    structured-metadata requests (`ll-016`, `ll-017`, `ll-020`, `ll-022`–`ll-027`), plus `ll-008`'s
-    remaining MoneyGram scope tracked in the partial bucket above. `sk-030` also still reproduces,
-    and `projects_get` returns empty `knowledge`/`parts` even where standalone `knowledge_search`
-    notes exist.
-  - *Settled intake target:* Repoint `improvements/intake.json` at `lumenloop/lumenloop-ng` and
-    keep `#5627` as the active thread once live on NG (or at `.com` flip).
+- **Lumenloop NG post-launch & post-cutover sweep (PR #604):** PR #604 switched production Raven
+  live to `https://api.lumenloop.dev` ahead of `api.lumenloop.com` DNS cutover.
   - *Trigger 1 (PR #604 Rung 2 paired A/B — checked 2026-12-04):* Instrument C recorded 1
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Trigger 2 (at `api.lumenloop.com` flip, or earlier if `api.lumenloop.dev` is added to the
-    auth-host maps in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`):*
-    Run an `improvements-pipeline` retirement sweep to live-verify and retire the 16 fixed `ll-*`
-    findings, re-check the 4 partial and 4 obsolete items, keep the 14 still-applicable findings
-    (including `ll-002`, `ll-016`, `ll-020`, `ll-022`–`ll-027`, and Owner decision #1's `ll-039`)
-    active until verified fixed, and repoint `improvements/intake.json` to `lumenloop/lumenloop-ng`
-    (`#5627`).
+  - *Trigger 2 (completed 2026-12-05 against `api.lumenloop.dev`; ledger
+    [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md)):*
+    Added temporary `api.lumenloop.dev` origin support to `AUTH_PROBE_HOSTS` in
+    `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`, repointed
+    `improvements/intake.json` to `lumenloop/lumenloop-ng` (`#5627`), posted a consolidated NG
+    recap in `lumenloop/lumenloop-ng#5627#issuecomment-7439208399`, and retired **18** findings
+    (**13 fixed**: `ll-003`, `ll-005`, `ll-006`, `ll-018`, `ll-019`, `ll-028`, `ll-029`, `ll-031`,
+    `ll-032`, `ll-034`, `ll-035`, `ll-036`, `ll-037`; **5 obsolete on NG**: `ll-001`, `ll-004`,
+    `ll-009`, `ll-010`, `ll-015`). Two fixed-on-NG candidates were held and narrowed as partial
+    after live verification (`ll-007` Jaipur event slug still `stellar-builders-camp-goa-edition`;
+    `ll-013` LOBSTR `totalAwardedUsd` still reports paid total `267462.64` vs SCF `232000` and
+    per-submission paid amounts remain absent), alongside the 4 narrowed partials (`ll-008`,
+    `ll-011`, `ll-012`, `ll-014`) and 14 still-applicable findings (`ll-002`, `ll-016`, `ll-017`,
+    `ll-020`, `ll-022`–`ll-027`, `ll-030`, `ll-033`, `ll-038`, `ll-039`; plus `sk-030`).
+    `projects_get` still returns empty `knowledge`/`parts` where standalone `knowledge_search`
+    notes exist.
   - *Trigger 3 (post-`api.lumenloop.com` DNS cutover):* Switch `LUMENLOOP_API_BASE` defaults back
     from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
     comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
@@ -359,10 +350,11 @@ Recheck only when the named trigger fires (full per-finding tables in the
     (`DEFAULT_LUMENLOOP_PROBE_BASE`), docs (`inventory/README.md`, `eval/qa/README.md`), and the
     default-origin test assertions (`test/adapters.test.ts`, `test/smoke/executor.test.ts`,
     `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
-    `test/qa-remote-identity-probe.test.mjs`); remove any temporary `.dev` entry from probe
-    auth-host maps if added in Trigger 2; confirm `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS`
-    (`https://api.lumenloop.com/v1/docs`) now serves NG docs; and retire `.dev` from
-    allowlists/canonicalization once decommissioned.
+    `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from
+    `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`
+    (and update `ll-007`'s probe URL back to `.com`); confirm `src/mcp/tools.ts`
+    `UPSTREAM_DOC_LINKS` (`https://api.lumenloop.com/v1/docs`) now serves NG docs; and retire
+    `.dev` from allowlists/canonicalization once decommissioned.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.

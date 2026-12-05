@@ -4,6 +4,7 @@ service: lumenloop
 status: reported-upstream
 discovered: 2026-07-10
 evidence:
+  - "2026-12-05 NG recheck: research 66 is absent and article 6520 corrects the XLM unit and pool identity. The article retains its source headline and historical recovery framing, while a knowledge note links back and explains the later governance outcome."
   - live get_document on research id 66 and article id 6520
   - summaries describe $61 million or $61M XLM and blur attempted incident, affected Blend/YieldBlox component, and containment status
   - primary operator/on-chain evidence establishes a completed 2026-02-22 drain, distinct quarantine, remediation, and unproven attacker recovery
@@ -12,6 +13,8 @@ evidence:
   - 2026-08-04 exact live get_document recurrence: article 6520 still says "$61M XLM" in its short summary, while research 66 now says a "$10 million" Blend attack and that quarantine prevented full exfiltration; the two summaries still conflict on unit, affected component, completed loss, and containment status
   - https://github.com/lumenloop/lumenloop-backend/issues/24
 recurrences:
+  - date: 2026-12-05
+    evidence: "2026-12-05T13:28:07.380Z NG documents_get (research 66 and articles 6520) returned document:null and a corrected 61.25M XLM summary, respectively. At 13:30:27.813Z knowledge_get (01a22ec4-ca3e-7af2-8b77-6f18455502b5) returned the dated SLP-6 quarantine outcome."
   - date: 2026-11-09
     evidence: "2026-11-09 sweep at 2026-11-09T20:30:50.665456+00:00: still-repro. Article6520 short summary still says borrowed $61M XLM; long summary separately gives 61M XLM and 1M USDC from the YieldBlox community pool. Research66 retains broad Blend identity and preventing full fund exfiltration, and its body still uses $61 million in XLM. Unit, affected-component, and containment wording remain inconsistent. Read-only exact requests and response hashes: research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md; upstream issue state/comments freshly read; no maintainer comments or claimed fix."
   - date: 2026-11-06
@@ -26,37 +29,29 @@ recurrences:
 
 ## Finding
 
-Lumenloop's YieldBlox incident summaries repeat material unit, identity, and
-status errors. The current research document 66 calls it a "$10 million"
-Blend attack and says quarantine prevented full exfiltration. Article 6520's
-long summary is more specific, while its short summary still says "$61M XLM."
-Earlier research wording also used the mixed "$61 million in XLM" unit.
-
-The underlying quantity is 61,249,278.3064502 XLM, not a dollar-denominated
-asset amount. The event was a completed drain from a community-managed
-YieldBlox Blend V2 pool. About 48 million XLM was later quarantined, while
-supplier and backstop remediation occurred separately; quarantine and
-remediation are not proof of attacker-fund recovery.
+The carried Blockaid article still leads with “Contained a $10M” and describes
+additional recovery as being pursued. Its summary is a historical account and
+gives no direct hand-off to the later SLP-6 status. A reader taking it as the
+current incident outcome can conflate containment of quarantined funds with
+recovery after the completed YieldBlox community-pool drain.
 
 ## Evidence
 
-Live read-only get_document calls for research id 66 and article id 6520 were
-run again on 2026-08-04. Their summaries were compared with Script3/YieldBlox
-operator notices and postmortem, Reflector disclosures, remediation records,
-independent Blockaid/BlockSec reporting, and representative on-chain
-transactions.
+On 2026-12-05, NG `documents_get({"collection":"research","id":66})` returned
+`document: null`. `documents_get({"collection":"articles","id":6520})`
+returned the original source title and corrected short and long summaries.
+They identify the YieldBlox DAO community Blend pool and report about 61.25M
+XLM and 1M USDC borrowed, with about 48M XLM quarantined.
 
-The evidence supports a manipulated USTRY/USDC SDEX trade propagated through
-Reflector Pulse and accepted by the pool. It does not establish a Blend core,
-Reflector contract, or Stellar protocol exploit.
+`knowledge_get({"note":"01a22ec4-ca3e-7af2-8b77-6f18455502b5"})` describes
+the later SLP-6 freeze of three accounts holding about 48.07M XLM as of
+November 30, 2026. The knowledge note links back to the article with
+`derived_from`. The article response provides no reciprocal typed link to
+that status note. The historical source headline and outstanding recovery
+language are still returned to a caller who reads the article alone.
 
 ## Recommendation
 
-Correct or supersede the published summaries. Store event date separately from
-newsletter/article publication date, keep asset quantities separate from USD
-valuations, identify the YieldBlox community pool rather than Blend broadly,
-and separate completed drain, validator quarantine, remediation, and
-attacker-fund recovery.
-
-Add a factual-conflict regression that rejects "$61M XLM," May as the event
-date, attempted/contained-before-loss framing, and quarantine-as-recovery.
+Preserve the publisher's headline. Date the recovery language to the article
+snapshot and link the later governance note from the article so callers can
+separate the drain, quarantine, and confirmed recovery.

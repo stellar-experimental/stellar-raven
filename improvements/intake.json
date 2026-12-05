@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "updated": "2026-11-23",
+  "updated": "2026-12-05",
   "notes": [
-    "Verified with gh on 2026-07-13. Lumenloop API/content-pipeline issues belong in lumenloop/lumenloop-backend; directory-record corrections belong in lumenloop/stellar-ecosystem-db.",
-    "Verified 2026-11-02 (sd-059 filed as stellar/stellar-docs#2995). developers.stellar.org runs on Mintlify, and the docs team owns both its content and its search; content and search findings file in stellar/stellar-docs."
+    "Verified with gh on 2026-07-13. Lumenloop V1 API and content-pipeline issues belonged in lumenloop/lumenloop-backend. Committed directory-record corrections belong in lumenloop/stellar-ecosystem-db.",
+    "Verified 2026-11-02 (sd-059 filed as stellar/stellar-docs#2995). developers.stellar.org runs on Mintlify, and the docs team owns both its content and its search; content and search findings file in stellar/stellar-docs.",
+    "Verified 2026-12-05. Lumenloop NG maintainer confirmed #5627 as the shared Raven thread. Historical lumenloop-backend issue links remain in the finding evidence."
   ],
   "services": {
     "skills": {
@@ -39,9 +40,10 @@
     },
     "lumenloop": {
       "type": "github-issues",
-      "repo": "lumenloop/lumenloop-backend",
+      "repo": "lumenloop/lumenloop-ng",
+      "activeThread": "https://github.com/lumenloop/lumenloop-ng/issues/5627",
       "directoryRepo": "lumenloop/stellar-ecosystem-db",
-      "rule": "File API and content-pipeline findings in lumenloop/lumenloop-backend. Use lumenloop/stellar-ecosystem-db only for committed directory-record corrections."
+      "rule": "Follow up on Raven API and content-pipeline findings in lumenloop/lumenloop-ng#5627. Use lumenloop/stellar-ecosystem-db only for committed directory-record corrections."
     },
     "workers-ai-provider": {
       "type": "github-issues",
@@ -54,65 +56,45 @@
     }
   },
   "findings": {
+    "cs-001": {
+      "repo": "cloudflare/agents",
+      "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; searchConnectors lives in packages/codemode."
+    },
+    "cs-004": {
+      "repo": "circlefin/stellar-cctp",
+      "reason": "developers.circle.com has no public content repository. circlefin/stellar-cctp is Circle's public, issue-enabled repository for the Stellar CCTP contracts that the page documents."
+    },
+    "cs-005": {
+      "repo": "circlefin/stellar-cctp",
+      "reason": "developers.circle.com has no public content repository. circlefin/stellar-cctp is Circle's public, issue-enabled repository for Stellar CCTP."
+    },
+    "cs-006": {
+      "intake": "unclear",
+      "reason": "Paxos serves the stellar.toml from token-metadata.paxos.com; no public paxosglobal repository holds it (checked 2026-11-02). The file names support@paxos.com as ORG_OFFICIAL_EMAIL."
+    },
+    "cs-007": {
+      "repo": "trionlabs/stellar-8004",
+      "reason": "trionlabs/stellar-8004 owns README.md and has issues enabled."
+    },
+    "cs-010": {
+      "repo": "cloudflare/agents",
+      "reason": "The agents package metadata (npm view agents@0.32.0 repository bugs) names cloudflare/agents as its issue owner; createAI lives in packages/agents/src/models."
+    },
+    "cs-012": {
+      "repo": "cloudflare/agents",
+      "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; DynamicWorkerExecutor lives in packages/codemode/src/executor.ts."
+    },
     "ll-008": {
       "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record coverage and region correction."
+      "reason": "Committed projects/moneygram.yaml coverage wording still needs Stellar-rail scope."
     },
-    "ll-013": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
+    "ll-033": {
+      "repo": "lumenloop/stellar-ecosystem-db",
+      "reason": "Committed directory-record correction to the slender project record (collateral model)."
     },
-    "ll-015": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-016": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-017": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-018": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-019": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-020": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-022": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-023": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-024": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-025": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-026": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-027": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "Lumenloop API/content-pipeline owner confirmed 2026-07-13."
-    },
-    "ll-028": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "list_documents query-parameter validation is API behavior, not a committed directory record."
+    "ll-038": {
+      "repo": "lumenloop/stellar-ecosystem-db",
+      "reason": "Committed directory-record correction to projects/xbull.yaml."
     },
     "sd-004": {
       "repo": "stellar/stellar-docs",
@@ -138,6 +120,34 @@
       "repo": "stellar/stellar-docs",
       "reason": "The Client & XDR SDKs page prose is developers.stellar.org content owned by the docs repository."
     },
+    "sd-077": {
+      "intake": "unclear",
+      "reason": "Both pages are stellar.org program pages, not developers.stellar.org content, so stellar/stellar-docs does not own them. The stellar.org page copy has no public issue tracker (checked 2026-11-02)."
+    },
+    "sd-081": {
+      "repo": "stellar/stellar-docs",
+      "reason": "restore-contract-js.mdx and state-archival.mdx are source content owned by stellar/stellar-docs."
+    },
+    "sd-096": {
+      "repo": "stellar/stellar-docs",
+      "reason": "redirects.json at the stellar/stellar-docs repository root owns the wildcard redirect rules."
+    },
+    "sd-108": {
+      "repo": "stellar/stellar-docs",
+      "reason": "Docs content gap: the wallet and signing guides under docs/build are owned by stellar/stellar-docs."
+    },
+    "sd-111": {
+      "intake": "unclear",
+      "reason": "The audit register is stellar.org page data, not developers.stellar.org content, so stellar/stellar-docs does not own it. The stellar.org page copy has no public issue tracker (checked 2026-11-17)."
+    },
+    "sd-112": {
+      "repo": "stellar/stellar-docs",
+      "reason": "Mintlify search ranking for developers.stellar.org: the docs team owns the Mintlify project (rankingRule)."
+    },
+    "sd-114": {
+      "repo": "stellar/stellar-docs",
+      "reason": "Mintlify search ranking for developers.stellar.org: the docs team owns the Mintlify project (rankingRule)."
+    },
     "sk-004": {
       "repo": "lumenloop/lumenloop-skills"
     },
@@ -159,57 +169,13 @@
       "repo": "OpenZeppelin/openzeppelin-skills",
       "reason": "The stale upgrade-stellar-contracts API guidance is owned by the OpenZeppelin skills repository."
     },
-    "sls-039": {
-      "repo": "Stellar-Light/stellarlight",
-      "reason": "Project TVL rows expose a point but no history/method URL or metric decomposition for current-versus-trend/peak/record questions."
-    },
     "sk-025": {
       "repo": "Trustless-Work/trustlesswork-skill",
       "reason": "The upstream beta skill owns its authentication guidance and shares the existing version-profile issue."
     },
-    "cs-001": {
-      "repo": "cloudflare/agents",
-      "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; searchConnectors lives in packages/codemode."
-    },
-    "cs-004": {
-      "repo": "circlefin/stellar-cctp",
-      "reason": "developers.circle.com has no public content repository. circlefin/stellar-cctp is Circle's public, issue-enabled repository for the Stellar CCTP contracts that the page documents."
-    },
-    "cs-005": {
-      "repo": "circlefin/stellar-cctp",
-      "reason": "developers.circle.com has no public content repository. circlefin/stellar-cctp is Circle's public, issue-enabled repository for Stellar CCTP."
-    },
-    "cs-006": {
-      "intake": "unclear",
-      "reason": "Paxos serves the stellar.toml from token-metadata.paxos.com; no public paxosglobal repository holds it (checked 2026-11-02). The file names support@paxos.com as ORG_OFFICIAL_EMAIL."
-    },
-    "cs-007": {
-      "repo": "trionlabs/stellar-8004",
-      "reason": "trionlabs/stellar-8004 owns README.md and has issues enabled."
-    },
     "sk-029": {
       "repo": "Trustless-Work/trustlesswork-skill",
       "reason": "Trustless Work owns the Core API skill error-link template and the docs-site redirects that serve its problem type URLs; it resolved sk-026 through that repository."
-    },
-    "ll-037": {
-      "repo": "lumenloop/lumenloop-backend",
-      "reason": "get_related_projects not-found semantics are Lumenloop API behavior; lumenloop/lumenloop-backend owns the API."
-    },
-    "ll-038": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record correction to projects/xbull.yaml."
-    },
-    "sd-077": {
-      "intake": "unclear",
-      "reason": "Both pages are stellar.org program pages, not developers.stellar.org content, so stellar/stellar-docs does not own them. The stellar.org page copy has no public issue tracker (checked 2026-11-02)."
-    },
-    "ll-032": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record correction to the freighter project record (Varial rename)."
-    },
-    "ll-033": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record correction to the slender project record (collateral model)."
     },
     "sk-030": {
       "repo": "lumenloop/lumenloop-skills",
@@ -219,37 +185,9 @@
       "repo": "stellar/stellar-dev-skill",
       "reason": "stellar/stellar-dev-skill owns the skill set that skills.stellar.org serves."
     },
-    "sd-081": {
-      "repo": "stellar/stellar-docs",
-      "reason": "restore-contract-js.mdx and state-archival.mdx are source content owned by stellar/stellar-docs."
-    },
-    "cs-010": {
-      "repo": "cloudflare/agents",
-      "reason": "The agents package metadata (npm view agents@0.32.0 repository bugs) names cloudflare/agents as its issue owner; createAI lives in packages/agents/src/models."
-    },
-    "cs-012": {
-      "repo": "cloudflare/agents",
-      "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; DynamicWorkerExecutor lives in packages/codemode/src/executor.ts."
-    },
-    "sd-096": {
-      "repo": "stellar/stellar-docs",
-      "reason": "redirects.json at the stellar/stellar-docs repository root owns the wildcard redirect rules."
-    },
-    "sd-108": {
-      "repo": "stellar/stellar-docs",
-      "reason": "Docs content gap: the wallet and signing guides under docs/build are owned by stellar/stellar-docs."
-    },
-    "sd-111": {
-      "intake": "unclear",
-      "reason": "The audit register is stellar.org page data, not developers.stellar.org content, so stellar/stellar-docs does not own it. The stellar.org page copy has no public issue tracker (checked 2026-11-17)."
-    },
-    "sd-112": {
-      "repo": "stellar/stellar-docs",
-      "reason": "Mintlify search ranking for developers.stellar.org: the docs team owns the Mintlify project (rankingRule)."
-    },
-    "sd-114": {
-      "repo": "stellar/stellar-docs",
-      "reason": "Mintlify search ranking for developers.stellar.org: the docs team owns the Mintlify project (rankingRule)."
+    "sls-039": {
+      "repo": "Stellar-Light/stellarlight",
+      "reason": "Project TVL rows expose a point but no history/method URL or metric decomposition for current-versus-trend/peak/record questions."
     }
   }
 }

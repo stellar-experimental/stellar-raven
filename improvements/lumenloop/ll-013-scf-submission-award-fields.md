@@ -4,6 +4,7 @@ service: lumenloop
 status: reported-upstream
 discovered: 2026-07-10
 evidence:
+  - "2026-12-05 NG recheck: funding_search reports separate award status and USD amount, including Blend's $50,000 award. LOBSTR's project profile still labels its $267,462.64 paid total as awarded. Official SCF reports $232,000 awarded and $267,462.64 paid."
   - "Coordinator published the new LOBSTR awarded-versus-paid evidence and verified the posted body: https://github.com/lumenloop/lumenloop-backend/issues/26#issuecomment-5707452339"
   - https://github.com/lumenloop/lumenloop-backend/issues/26
   - live lumenloop.get_scf_submissions({slug:"blend"}) response asOf 2026-07-10
@@ -14,6 +15,8 @@ evidence:
   - GT-38 recurrence: Aquarius submissions exposed four bare budgets totaling $391K without statuses while the project summary returned the three-Awarded-row $291K basis; Blend and Soroswap still required official status/paid fields
   - GT-37 recurrence: oracle/passkey/payroll rows exposed populated budgets without awarded/paid status, including partial-payment and non-awarded fixtures
 recurrences:
+  - date: 2026-12-05
+    evidence: "2026-12-05T13:30:31.518Z NG projects_get with project lobstr and fundingRecords returned SCF totalAwardedUsd and totalPaidUsd both 267462.64. At 13:32:07.463Z the official SCF project payload returned totalAwarded 232000 and totalPaid 267462.64. NG funding_search attributes the 35462.64 difference to the legacy round 2 award, whose source row has no budget. NG also has no per-submission paid amount."
   - date: 2026-11-14
     evidence: "2026-11-14T02:36:36Z POST https://api.lumenloop.com/v1/tools/get_scf_submissions {slug:'blend'} returns one row (recRSgNDEycVg2xG8, round 'Liquidity Award - '24 Q1', award_type 'Liquidity Award', budget '50000'). Row keys: application, architecture_url, award_type, budget, category, description, github_url, linked_project_slug, linked_project_slugs, project, round, round_number, slug, submission_url, title, website. No award status, awarded or paid amount, currency, amount basis, source URL or as-of. Still reproduces."
   - date: 2026-11-09
@@ -36,53 +39,29 @@ recurrences:
 
 ## Finding
 
-`lumenloop.get_scf_submissions({slug:"blend"})` links the correct Blend Capital
-submission and returns `round`, `award_type`, and `budget: "50000"`, but the
-live response does not expose a currency-qualified awarded amount, award
-status, paid amount, or amount basis. The current official SCF project payload
-for the same record reports $50K, `Awarded`, `totalAwarded=50000`, and
-`totalPaid=50000`.
-
-A consumer cannot tell from the Lumenloop response alone whether `budget`
-means requested budget, approved award, displayed project amount, or paid
-amount. This can turn a correct link into either an underclaim ("status
-unknown") or an unsupported overclaim ("budget means awarded and paid").
+NG distinguishes approved awards from funding status on submission rows.
+LOBSTR's project profile still labels the same $267,462.64 as awarded and
+paid. The official SCF project record reports $232,000 awarded and
+$267,462.64 paid. Individual NG funding rows provide no paid amount to help
+callers reconcile the two totals.
 
 ## Evidence
 
-The live read on 2026-07-10 returned the Blend submission
-`recRSgNDEycVg2xG8`, round `Liquidity Award - '24 Q1`, award type `Liquidity
-Award`, and `budget: "50000"`. Independent extraction of the current official
-SCF payload resolved the missing semantics and was reproduced by the GT-14
-blind reviewer.
+On 2026-12-05, `funding_search({"project":"blend"})` returned
+`status: "awarded"`, `awarded: true`, and `totalAwardedUsd: 50000` for
+`recRSgNDEycVg2xG8`. Aquarius's pending row has a null award amount, and
+Soroswap's four awarded rows carry their individual amounts.
 
-The finding concerns normalized response fields. It does not require Lumenloop
-to merge older Script3/OptionBlox/YieldBlox team-lineage awards into Blend.
-
-GT-17 reproduced the ambiguity across RWA/tokenization results. Official pages
-showed several Awarded submissions, but also Talwex at Test Transaction, Lend
-tokenized real estate at Ready for Payment, and TERWA Wine Asset Vault at
-Information Collection despite populated Build/amount fields. The normalized
-discovery result cannot safely answer "was funded" without official status.
+`projects_get({"project":"lobstr","include":["fundingRecords"]})` returned
+the same number under `totalAwardedUsd` and `totalPaidUsd`. The LOBSTR
+submission search attaches $35,462.64 to legacy round 2 as approved.
+The [official SCF project](https://communityfund.stellar.org/project/lobstr-gcn)
+reports $232,000 awarded and $267,462.64 paid. Its round 2 submission has no
+published budget in that project payload.
 
 ## Recommendation
 
-Expose source-provenance fields per submission/project:
-
-- `awardStatus`;
-- `awardedAmount` and `paidAmount`;
-- `currency`;
-- `amountBasis` (`requested-budget`, `displayed-award`, `project-total`, or
-  reconstruction);
-- `sourceUrl` and `asOf`;
-- separate project totals from team/predecessor lineage.
-
-Add a Blend regression fixture that returns the official Q1-2024 award/status
-fields without inferring them from bare `budget`.
-
-Add RWA cross-status fixtures so semantic similarity, `award_type`, and a
-populated amount never substitute for the source submission's current status.
-
-Add a Soroswap fixture for SCF #15/#17/#21 plus the Q1-2024 Liquidity Award.
-It should expose four Awarded submissions totaling $346,750 while preserving
-that there are three numbered rounds and a separate supporting-program award.
+Preserve the official awarded and paid bases separately at project level.
+Return the paid amount where the source publishes it for a submission. Keep
+unknown approved amounts explicit, and test the LOBSTR legacy award where
+the public project totals differ.

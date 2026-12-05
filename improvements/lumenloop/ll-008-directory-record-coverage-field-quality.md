@@ -4,6 +4,7 @@ service: lumenloop
 status: reported-upstream
 discovered: 2026-07-03
 evidence:
+  - "2026-12-05 NG recheck: MoneyGram still places its 200-plus-country corporate footprint beside its Stellar cash conversion integration without rail scope or an as-of date. LOBSTR no longer matches the Indonesia filter."
   - live production execute 2026-07-03 (lumenloop.get_project on lobstr and moneygram; Solo scratchpad 521 follow-up, todo 826 comment 2224)
   - consumer-side workaround shipped in the goldens: q-crp-anchors-by-corridor concrete trap on the footprint conflation, q-eco-lobstr-wallet golden.notes caution (owned cases under eval/qa/corpus/battery/)
   - live re-verified 2026-07-06 (eval round todo 846): lobstr still operating_region ["Indonesia"] / based_in "Estonia"; moneygram description still "over 200 countries and territories" with no rail-vs-footprint distinction or as-of date
@@ -11,6 +12,8 @@ evidence:
   - GT-18 recurrence 2026-07-10: Soroswap resolves as Financial Protocols in Lumenloop while sibling Scout records use Protocol/Contract and DEX type fields
   - https://github.com/lumenloop/stellar-ecosystem-db/issues/3
 recurrences:
+  - date: 2026-12-05
+    evidence: "2026-12-05T13:28:07.380Z NG projects_get(project=moneygram) returns the unqualified 200-plus-country profile. At 13:31:56.124Z, projects_search(query=Lobstr, match=words, limit=10) with region=indonesia returns ultra-stellar but not lobstr; region=estonia returns lobstr."
   - date: 2026-11-14
     evidence: "2026-11-14T02:36:36Z POST https://api.lumenloop.com/v1/tools/get_project: slug lobstr still returns based_in 'Estonia' with operating_region ['Indonesia']; slug moneygram still describes 'operating in over 200 countries and territories' with no Stellar-rail scope or date. Still reproduces."
   - date: 2026-11-09
@@ -23,44 +26,25 @@ recurrences:
 
 ## Finding
 
-Directory records carry misleading region/coverage values, two live instances:
-
-1. **lobstr**: `operating_region: ["Indonesia"]` while `based_in: "Estonia"` —
-   implausible for a global consumer wallet; looks like a mis-mapped field.
-2. **moneygram**: description states "over 200 countries and territories" —
-   MoneyGram's *corporate money-transfer* footprint — with no distinction from
-   the *Stellar USDC off-ramp* coverage (~170–174 countries per Scout and the
-   MoneyGram developer docs) and no as-of date. Any consumer quoting the
-   record inherits the conflation; the same corpus disagrees with itself
-   (Scout "170+ cash-out countries", a third record says "185+").
-
-Related but distinct from ll-003 (region *vocabulary* is free-text): these are
-wrong/unqualified *values*, which a controlled vocabulary alone wouldn't fix.
-
-GT-18 found a taxonomy-provenance variant: the live Lumenloop Soroswap record
-uses category `Financial Protocols`, while Scout siblings expose
-`Protocol/Contract` and DEX type fields. Neither taxonomy is necessarily wrong,
-but consumers cannot safely merge them into one purported source record.
+MoneyGram's NG profile puts its corporate reach of more than 200 countries and
+territories beside its Stellar cash-to-crypto and crypto-to-cash integration.
+It gives no separate Stellar-rail coverage, supported cash directions, or as-of
+date. A reader can mistake the corporate footprint for Stellar cash availability.
 
 ## Evidence
 
-Live 2026-07-03, production `execute`: `get_project({slug:"lobstr"})` and
-`get_project({slug:"moneygram"})` returned the values quoted above; the Scout
-counterpart figures were fetched in the same probe session for comparison.
+On 2026-12-05, NG `projects_get({"project":"moneygram"})` returned the two claims
+together. The committed `projects/moneygram.yaml` carries the same wording.
+This check concerns the missing scope of the claim and does not set a current
+country count.
 
-Live 2026-07-10 recurrence: the MoneyGram project description still carried
-the unscoped 200+ footprint. Current MoneyGram operator surfaces distinguish
-170+/174-country cash coverage and mark bank, mobile-wallet, and card rails as
-coming soon. The stale directory wording therefore continues to support both
-coverage inflation and product-rail conflation.
+The original LOBSTR region problem did not carry over to NG. The profile returns
+`basedIn.value: "EE"`. A words search for LOBSTR returns the exact record with
+`region: ["estonia"]` and excludes it with `region: ["indonesia"]`. The older
+region and taxonomy evidence remains in the history above.
 
 ## Recommendation
 
-(1) Fix the lobstr `operating_region` mapping (spot-audit the field across
-records — one implausible value in a two-record sample suggests more). (2) For
-coverage claims in descriptions, distinguish corporate footprint from
-Stellar-rail coverage and date the figure; the eval corpus shows the 200+
-figure actively propagating into wrong answers about the Stellar off-ramp.
-For cross-service fields, return a source-qualified taxonomy name and stable
-semantic role so a consumer can preserve the original value instead of silently
-substituting another service's category.
+Give the corporate reach and the Stellar cash-in and cash-out coverage
+separate scope and source dates in the MoneyGram profile. Link the operator's
+current Stellar coverage source for the supported cash directions.
