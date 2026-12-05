@@ -18,7 +18,7 @@
     "build:usage": "cd usage && wrangler deploy --config wrangler.jsonc --dry-run --outdir ../dist/usage",
     "predeploy": "node scripts/deploy-preflight.mjs",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.smoke.json && tsc --noEmit -p tsconfig.vitest.json",
     "test": "vitest run",
     "test:smoke": "vitest run --config test/smoke/vitest.config.ts",
     "typegen": "wrangler types --include-runtime=false env.d.ts",
