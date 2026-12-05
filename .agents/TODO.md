@@ -1090,7 +1090,8 @@ accepts it, or a reviewed change omits `strict` for that transport.
 ### Execute Option C Phase B: post-Dec-11 prune and TypeScript-everywhere migration
 
 Owner approved **Option C** (Node 24 + npm + Vitest + strict erasable TypeScript everywhere; Bun
-rejected after the 2026-12-05 spike). Full decision, Phase A waves (`P0`, `P1`, `P2`, `T0`), and
+rejected after the 2026-12-05 spike). **Phase A is complete** (`#629` `P2`, `#630` `T0`, `#631` `P0`,
+`#632` `P1` — 168 uncited Tier A round files pruned); full decision, merged Phase A record, and
 Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
 
 Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
