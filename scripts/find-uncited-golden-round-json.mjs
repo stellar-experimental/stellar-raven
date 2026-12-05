@@ -1,25 +1,37 @@
 #!/usr/bin/env node
 /**
- * Token-only citation scanner for the two golden-round folders.
+ * Token-only citation scanner for `.agents/rounds/` files against protected case and
+ * `improvements/` scopes.
  *
- * Lists every JSON file under the two golden round folders
- * (`.agents/rounds/2026-11-02-golden-audit` and `.agents/rounds/2026-11-14-golden-coverage-audit`)
- * and checks whether the case folders, QA companion artifacts, or `improvements/` cite each file
- * (either directly by round-relative file path or via a round-anchored ancestor directory path).
+ * Default mode (no `--paths-file`):
+ * - Lists every JSON file under the two golden round folders
+ *   (`.agents/rounds/2026-11-02-golden-audit` and `.agents/rounds/2026-11-14-golden-coverage-audit`)
+ *   and checks whether the case folders, QA companion artifacts, or `improvements/` cite each file
+ *   (either directly by round-relative file path or via a round-anchored ancestor directory path).
+ *
+ * Generalized mode (`--paths-file <file>` [--json-key <dot.path>]):
+ * - Reads an explicit list of `.agents/rounds/...` candidate file paths (JSON array of strings,
+ *   JSON object field addressed via `--json-key`, or newline-delimited paths) of any extension —
+ *   both top-level round ledgers (`.agents/rounds/<file>`) and nested round files
+ *   (`.agents/rounds/<round>/<rel>`).
+ * - Matches each candidate by its round-anchored path (`<file>` or `<round>/<rel>`) on path/token
+ *   boundaries and checks every round-anchored ancestor directory (`<round>/`, `<round>/<sub>/`, ...)
+ *   across all protected case scopes (including `eval/.ignore` files) and `improvements/`.
  *
  * Hard boundary:
- * - Never opens or reads any candidate JSON file under the golden round folders.
+ * - Never opens or reads any candidate file under `.agents/rounds/` or any protected case file.
  * - Searches only with `rg --hidden -g !.git --with-filename --count-matches` against explicit
  *   target paths (no `-u`, no `--no-ignore`, no positive globs).
- * - Prints only golden-round JSON file paths, ancestor directory tokens, scope names, and numeric
- *   counts — never file content and never individual case paths.
+ * - Prints only candidate paths, ancestor directory tokens, scope names, and numeric counts —
+ *   never file content and never individual case paths.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const ROUND_PREFIX = ".agents/rounds/";
 
 export const DEFAULT_ROUND_DIRS = [
   ".agents/rounds/2026-11-02-golden-audit",
@@ -39,8 +51,15 @@ export const DEFAULT_SEARCH_SCOPES = [
   "improvements",
 ];
 
+export const DEFAULT_PATHS_SEARCH_SCOPES = [
+  ...DEFAULT_SEARCH_SCOPES,
+  "eval/holdout-cases.json",
+  "eval/protocol-history-blind-cases.json",
+  "eval/protocol-history-blind-cases-v2.json",
+];
+
 const USAGE =
-  "Usage: node scripts/find-uncited-golden-round-json.mjs [--repo <dir>] [--uncited|--cited|--json] [--check]";
+  "Usage: node scripts/find-uncited-golden-round-json.mjs [--repo <dir>] [--paths-file <file> [--json-key <dot.path>]] [--uncited|--cited|--json] [--check]";
 
 function toPosix(filePath) {
   return filePath.replaceAll("\\", "/");
@@ -88,6 +107,143 @@ export function ancestorRoundDirs(candidate) {
     dirs.push(prefix);
   }
   return dirs;
+}
+
+/**
+ * Return every round-anchored ancestor directory for a round-anchored path (`<file>` or `<round>/<rel>`).
+ * Top-level files directly under `.agents/rounds/` (e.g. `2026-08-29-golden-truth-session-3.md`)
+ * have no round-folder ancestor and return `[]`; nested files return every ancestor folder starting
+ * at the top-level round directory (e.g. `2026-10-28-routing-repair/verify/final.md` returns
+ * `["2026-10-28-routing-repair", "2026-10-28-routing-repair/verify"]`).
+ */
+export function ancestorRoundDirsForPath(roundAnchoredPath) {
+  const parts = roundAnchoredPath.split("/");
+  if (parts.length <= 1) return [];
+  const dirs = [];
+  let prefix = "";
+  for (let i = 0; i < parts.length - 1; i++) {
+    prefix = prefix ? `${prefix}/${parts[i]}` : parts[i];
+    dirs.push(prefix);
+  }
+  return dirs;
+}
+
+/**
+ * Validate a candidate path from `--paths-file` without echoing raw untrusted input on errors.
+ * Every candidate must be a `.agents/rounds/...` file path with no `..` traversal, `.` segments,
+ * empty segments, backslashes, or control characters, and must not resolve to a directory or
+ * symlink when present on disk. Returns `{ path, matchToken }` where `matchToken` is the
+ * round-anchored path (`<file>` or `<round>/<rel>`).
+ */
+export function validateRoundCandidatePath(rawPath, repoDir = REPO_ROOT, entryLabel = "entry") {
+  if (typeof rawPath !== "string") {
+    throw new Error(`invalid round candidate path at ${entryLabel}: expected a string`);
+  }
+  if (rawPath.length === 0 || rawPath !== rawPath.trim()) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: empty or whitespace-padded path`);
+  }
+  if (/[\x00-\x1f\x7f\\]/.test(rawPath)) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: backslashes and control characters are not allowed`);
+  }
+  if (rawPath.split("/").includes("..")) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: path traversal ("..") is not allowed`);
+  }
+  if (!rawPath.startsWith(ROUND_PREFIX)) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: must start with "${ROUND_PREFIX}"`);
+  }
+
+  const matchToken = rawPath.slice(ROUND_PREFIX.length);
+  if (matchToken.length === 0 || matchToken.endsWith("/")) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: must name a file under "${ROUND_PREFIX}"`);
+  }
+
+  const segments = matchToken.split("/");
+  if (segments.some((seg) => seg === "" || seg === ".")) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: empty or "." path segments are not allowed`);
+  }
+
+  const roundsRoot = resolve(repoDir, ".agents/rounds");
+  const absPath = resolve(repoDir, rawPath);
+  if (!absPath.startsWith(`${roundsRoot}${sep}`)) {
+    throw new Error(`invalid round candidate path at ${entryLabel}: resolved path escapes "${ROUND_PREFIX}"`);
+  }
+
+  if (existsSync(absPath)) {
+    const stat = lstatSync(absPath);
+    if (stat.isSymbolicLink()) {
+      throw new Error(`invalid round candidate path at ${entryLabel}: symlinks are not allowed`);
+    }
+    if (stat.isDirectory()) {
+      throw new Error(`invalid round candidate path at ${entryLabel}: expected a file, not a directory`);
+    }
+  }
+
+  return { path: rawPath, matchToken };
+}
+
+/**
+ * Load raw candidate path strings from a `--paths-file` (JSON array of strings, JSON object field
+ * addressed by `--json-key`, or newline-delimited list ignoring blank lines and `#` comments).
+ * Never echoes raw file content in error messages.
+ */
+export function loadCandidatePathsFile(pathsFile, { jsonKey } = {}) {
+  if (!existsSync(pathsFile)) {
+    throw new Error(`paths file does not exist: ${pathsFile}`);
+  }
+  let raw;
+  try {
+    raw = readFileSync(pathsFile, "utf8");
+  } catch (error) {
+    throw new Error(`failed to read paths file: ${error instanceof Error ? error.code ?? "read error" : "read error"}`);
+  }
+
+  const trimmed = raw.trim();
+  const isJson = Boolean(jsonKey) || pathsFile.toLowerCase().endsWith(".json") || trimmed.startsWith("[") || trimmed.startsWith("{");
+
+  let rawPaths;
+  if (isJson) {
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error("failed to parse JSON paths file");
+    }
+
+    if (jsonKey) {
+      const segments = jsonKey.split(".");
+      if (segments.some((seg) => seg.length === 0)) {
+        throw new Error(`invalid --json-key: "${jsonKey}"`);
+      }
+      let current = parsed;
+      for (const seg of segments) {
+        if (!current || typeof current !== "object" || Array.isArray(current) || !Object.hasOwn(current, seg)) {
+          throw new Error(`JSON paths file does not contain key "${jsonKey}"`);
+        }
+        current = current[seg];
+      }
+      if (!Array.isArray(current)) {
+        throw new Error(`JSON paths file value at "${jsonKey}" is not an array`);
+      }
+      rawPaths = current;
+    } else {
+      if (!Array.isArray(parsed)) {
+        throw new Error("JSON paths file must be a JSON array of strings (or pass --json-key)");
+      }
+      rawPaths = parsed;
+    }
+  } else {
+    rawPaths = [];
+    for (const line of raw.split(/\r?\n/)) {
+      const cleaned = line.trim();
+      if (!cleaned || cleaned.startsWith("#")) continue;
+      rawPaths.push(cleaned);
+    }
+  }
+
+  if (rawPaths.length === 0) {
+    throw new Error("paths file contained no candidate paths");
+  }
+  return rawPaths;
 }
 
 /**
@@ -196,6 +352,76 @@ function countCitationsWithRg(repoDir, pattern, scopes) {
   return { totalFiles, totalMatches, byScope };
 }
 
+function validateSearchScopes(repoDir, searchScopes) {
+  const normalizedScopes = searchScopes.map((scope) => toPosix(scope).replace(/\/+$/, ""));
+  if (normalizedScopes.length === 0) {
+    throw new Error("no search scopes were configured");
+  }
+  const missingScopes = normalizedScopes.filter((scope) => !existsSync(resolve(repoDir, scope)));
+  if (missingScopes.length > 0) {
+    throw new Error(`missing search scopes: ${missingScopes.join(", ")}`);
+  }
+  return normalizedScopes;
+}
+
+function runCitationScan({ repoDir, normalizedScopes, candidates, getPattern, getAncestorDirs, buildEntry }) {
+  // Scan each distinct round-anchored ancestor directory once so a directory-level provenance
+  // citation (e.g. `2026-11-14-golden-coverage-audit/gap/` or `2026-10-08-routing-repair/`)
+  // protects every candidate file inside it.
+  const uniqueAncestorDirs = new Set();
+  for (const candidate of candidates) {
+    for (const dir of getAncestorDirs(candidate)) {
+      uniqueAncestorDirs.add(dir);
+    }
+  }
+  const dirCountsMap = new Map();
+  for (const dir of [...uniqueAncestorDirs].sort()) {
+    const counts = countCitationsWithRg(repoDir, directoryCitationPattern(dir), normalizedScopes);
+    if (counts.totalFiles > 0) {
+      dirCountsMap.set(dir, counts);
+    }
+  }
+
+  const cited = [];
+  const uncited = [];
+
+  for (const candidate of candidates) {
+    const counts = countCitationsWithRg(repoDir, getPattern(candidate), normalizedScopes);
+    const dirCitations = [];
+    for (const dir of getAncestorDirs(candidate)) {
+      const dirCounts = dirCountsMap.get(dir);
+      if (dirCounts) {
+        dirCitations.push({
+          dir: `${dir}/`,
+          totalFiles: dirCounts.totalFiles,
+          totalMatches: dirCounts.totalMatches,
+          byScope: dirCounts.byScope,
+        });
+      }
+    }
+
+    const entry = buildEntry(candidate, counts, dirCitations);
+
+    if (counts.totalFiles > 0 || dirCitations.length > 0) {
+      cited.push(entry);
+    } else {
+      uncited.push(entry);
+    }
+  }
+
+  return {
+    summary: {
+      total: candidates.length,
+      cited: cited.length,
+      citedDirect: cited.filter((entry) => entry.totalFiles > 0).length,
+      citedDirectoryOnly: cited.filter((entry) => entry.totalFiles === 0 && entry.dirCitations.length > 0).length,
+      uncited: uncited.length,
+    },
+    cited,
+    uncited,
+  };
+}
+
 /**
  * Classify every JSON file under `roundDirs` as cited or uncited across `searchScopes`.
  * Fails closed if any search scope or round directory is missing so a path move cannot silently
@@ -215,78 +441,91 @@ export function scanGoldenRoundJson({
     throw new Error(`missing golden round directories: ${missingRounds.join(", ")}`);
   }
 
-  const normalizedScopes = searchScopes.map((scope) => toPosix(scope).replace(/\/+$/, ""));
-  if (normalizedScopes.length === 0) {
-    throw new Error("no search scopes were configured");
-  }
-  const missingScopes = normalizedScopes.filter((scope) => !existsSync(resolve(repoDir, scope)));
-  if (missingScopes.length > 0) {
-    throw new Error(`missing search scopes: ${missingScopes.join(", ")}`);
-  }
-
+  const normalizedScopes = validateSearchScopes(repoDir, searchScopes);
   const candidates = listRoundJsonFiles(repoDir, normalizedRounds);
-
-  // Scan each distinct round-anchored ancestor directory once so a directory-level provenance
-  // citation (e.g. `2026-11-14-golden-coverage-audit/gap/`) protects every JSON file inside it.
-  const uniqueAncestorDirs = new Set();
-  for (const candidate of candidates) {
-    for (const dir of ancestorRoundDirs(candidate)) {
-      uniqueAncestorDirs.add(dir);
-    }
-  }
-  const dirCountsMap = new Map();
-  for (const dir of [...uniqueAncestorDirs].sort()) {
-    const counts = countCitationsWithRg(repoDir, directoryCitationPattern(dir), normalizedScopes);
-    if (counts.totalFiles > 0) {
-      dirCountsMap.set(dir, counts);
-    }
-  }
-
-  const cited = [];
-  const uncited = [];
-
-  for (const candidate of candidates) {
-    const pattern = citationPattern(candidate.roundRelative);
-    const counts = countCitationsWithRg(repoDir, pattern, normalizedScopes);
-    const dirCitations = [];
-    for (const dir of ancestorRoundDirs(candidate)) {
-      const dirCounts = dirCountsMap.get(dir);
-      if (dirCounts) {
-        dirCitations.push({
-          dir: `${dir}/`,
-          totalFiles: dirCounts.totalFiles,
-          totalMatches: dirCounts.totalMatches,
-          byScope: dirCounts.byScope,
-        });
-      }
-    }
-
-    const entry = {
+  const { summary, cited, uncited } = runCitationScan({
+    repoDir,
+    normalizedScopes,
+    candidates,
+    getPattern: (candidate) => citationPattern(candidate.roundRelative),
+    getAncestorDirs: (candidate) => ancestorRoundDirs(candidate),
+    buildEntry: (candidate, counts, dirCitations) => ({
       path: candidate.path,
       roundRelative: candidate.roundRelative,
       totalFiles: counts.totalFiles,
       totalMatches: counts.totalMatches,
       byScope: counts.byScope,
       dirCitations,
-    };
-
-    if (counts.totalFiles > 0 || dirCitations.length > 0) {
-      cited.push(entry);
-    } else {
-      uncited.push(entry);
-    }
-  }
+    }),
+  });
 
   return {
     rounds: normalizedRounds,
     scopes: normalizedScopes,
-    summary: {
-      total: candidates.length,
-      cited: cited.length,
-      citedDirect: cited.filter((entry) => entry.totalFiles > 0).length,
-      citedDirectoryOnly: cited.filter((entry) => entry.totalFiles === 0 && entry.dirCitations.length > 0).length,
-      uncited: uncited.length,
-    },
+    summary,
+    cited,
+    uncited,
+  };
+}
+
+/**
+ * Classify an explicit list of `.agents/rounds/...` candidate paths (of any file extension,
+ * top-level ledgers or nested files) as cited or uncited across protected `searchScopes`.
+ *
+ * Matches each candidate by its round-anchored path (`<file>` or `<round>/<rel>`) on path/token
+ * boundaries and checks every round-anchored ancestor directory (`<round>/`, `<round>/<sub>/`, ...).
+ * Fails closed on invalid/traversal paths or missing search scopes.
+ */
+export function scanRoundPaths({
+  repoDir = REPO_ROOT,
+  paths,
+  pathsFile,
+  jsonKey,
+  searchScopes = DEFAULT_PATHS_SEARCH_SCOPES,
+} = {}) {
+  if (paths && pathsFile) {
+    throw new Error("provide either paths or pathsFile, not both");
+  }
+  if (!paths && !pathsFile) {
+    throw new Error("either paths or pathsFile is required");
+  }
+
+  const normalizedScopes = validateSearchScopes(repoDir, searchScopes);
+  const rawPaths = pathsFile ? loadCandidatePathsFile(pathsFile, { jsonKey }) : paths;
+  if (!Array.isArray(rawPaths) || rawPaths.length === 0) {
+    throw new Error("no candidate paths were provided");
+  }
+
+  const seen = new Set();
+  const candidates = [];
+  for (let i = 0; i < rawPaths.length; i++) {
+    const validated = validateRoundCandidatePath(rawPaths[i], repoDir, `entry #${i + 1}`);
+    if (seen.has(validated.path)) continue;
+    seen.add(validated.path);
+    candidates.push(validated);
+  }
+  candidates.sort((a, b) => a.path.localeCompare(b.path));
+
+  const { summary, cited, uncited } = runCitationScan({
+    repoDir,
+    normalizedScopes,
+    candidates,
+    getPattern: (candidate) => citationPattern(candidate.matchToken),
+    getAncestorDirs: (candidate) => ancestorRoundDirsForPath(candidate.matchToken),
+    buildEntry: (candidate, counts, dirCitations) => ({
+      path: candidate.path,
+      matchToken: candidate.matchToken,
+      totalFiles: counts.totalFiles,
+      totalMatches: counts.totalMatches,
+      byScope: counts.byScope,
+      dirCitations,
+    }),
+  });
+
+  return {
+    mode: "paths-file",
+    scopes: normalizedScopes,
+    summary,
     cited,
     uncited,
   };
@@ -315,6 +554,8 @@ function formatCitationDetails(item) {
 export function parseArgs(argv) {
   const options = {
     repoDir: REPO_ROOT,
+    pathsFile: null,
+    jsonKey: null,
     mode: "summary",
     check: false,
     help: false,
@@ -339,6 +580,18 @@ export function parseArgs(argv) {
         throw new Error("--repo requires a directory path");
       }
       options.repoDir = resolve(next);
+    } else if (arg === "--paths-file") {
+      const next = argv[++i];
+      if (!next || next.startsWith("-")) {
+        throw new Error("--paths-file requires a file path");
+      }
+      options.pathsFile = resolve(next);
+    } else if (arg === "--json-key") {
+      const next = argv[++i];
+      if (!next || next.startsWith("-")) {
+        throw new Error("--json-key requires a dot-separated key path");
+      }
+      options.jsonKey = next;
     } else if (arg === "--uncited") {
       setMode("uncited");
     } else if (arg === "--cited") {
@@ -351,6 +604,9 @@ export function parseArgs(argv) {
       throw new Error(`unknown argument: ${arg}`);
     }
   }
+  if (options.jsonKey && !options.pathsFile) {
+    throw new Error("--json-key requires --paths-file");
+  }
   return options;
 }
 
@@ -361,7 +617,13 @@ function main(argv) {
     return;
   }
 
-  const report = scanGoldenRoundJson({ repoDir: options.repoDir });
+  const report = options.pathsFile
+    ? scanRoundPaths({
+        repoDir: options.repoDir,
+        pathsFile: options.pathsFile,
+        jsonKey: options.jsonKey ?? undefined,
+      })
+    : scanGoldenRoundJson({ repoDir: options.repoDir });
 
   if (options.mode === "json") {
     console.log(JSON.stringify(report, null, 2));
@@ -373,8 +635,9 @@ function main(argv) {
     }
   } else {
     const { total, cited, citedDirect, citedDirectoryOnly, uncited } = report.summary;
+    const label = options.pathsFile ? "Round candidate files" : "Golden-round JSON files";
     console.log(
-      `Golden-round JSON files: ${total} total, ${cited} cited (${citedDirect} direct, ${citedDirectoryOnly} directory-only), ${uncited} uncited`,
+      `${label}: ${total} total, ${cited} cited (${citedDirect} direct, ${citedDirectoryOnly} directory-only), ${uncited} uncited`,
     );
     console.log(`Scopes searched: ${report.scopes.join(", ")}`);
     if (report.cited.length > 0) {

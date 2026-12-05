@@ -13,12 +13,17 @@ import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { IGNORE_FILES } from "../scripts/agent-hooks/case-search-guard.mjs";
 import {
+  DEFAULT_PATHS_SEARCH_SCOPES,
   DEFAULT_SEARCH_SCOPES,
   ancestorRoundDirs,
+  ancestorRoundDirsForPath,
   citationPattern,
   directoryCitationPattern,
   listRoundJsonFiles,
+  loadCandidatePathsFile,
   scanGoldenRoundJson,
+  scanRoundPaths,
+  validateRoundCandidatePath,
 } from "../scripts/find-uncited-golden-round-json.mjs";
 
 const REPO = join(import.meta.dirname, "..");
@@ -302,5 +307,357 @@ describe("find-uncited-golden-round-json on a synthetic repository", () => {
     } finally {
       rmSync(stubBin, { recursive: true, force: true });
     }
+  });
+});
+
+describe("generalized --paths-file validation and loading", () => {
+  let root;
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "round-paths-unit-"));
+    mkdirSync(join(root, ".agents/rounds/2026-10-08-routing-repair"), { recursive: true });
+    writeFileSync(join(root, ".agents/rounds/2026-08-29-golden-truth-session-3.md"), "ledger\n");
+    writeFileSync(join(root, ".agents/rounds/2026-10-08-routing-repair/report.md"), "report\n");
+    symlinkSync("report.md", join(root, ".agents/rounds/2026-10-08-routing-repair/link.md"));
+  });
+
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("computes ancestor directories for nested paths and empty array for top-level files", () => {
+    expect(ancestorRoundDirsForPath("2026-08-29-golden-truth-session-3.md")).toEqual([]);
+    expect(ancestorRoundDirsForPath("2026-10-28-routing-repair/foo.md")).toEqual(["2026-10-28-routing-repair"]);
+    expect(ancestorRoundDirsForPath("2026-10-28-routing-repair/verify/final.md")).toEqual([
+      "2026-10-28-routing-repair",
+      "2026-10-28-routing-repair/verify",
+    ]);
+  });
+
+  it("validates round candidate paths and rejects traversal, non-round paths, directories, and symlinks without echoing content", () => {
+    expect(validateRoundCandidatePath(".agents/rounds/2026-08-29-golden-truth-session-3.md", root)).toEqual({
+      path: ".agents/rounds/2026-08-29-golden-truth-session-3.md",
+      matchToken: "2026-08-29-golden-truth-session-3.md",
+    });
+    expect(validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/report.md", root)).toEqual({
+      path: ".agents/rounds/2026-10-08-routing-repair/report.md",
+      matchToken: "2026-10-08-routing-repair/report.md",
+    });
+
+    const LINE_CANARY = "SYNTHETIC_LINE_CANARY_77f2";
+    const traversalCases = [
+      ".agents/rounds/../eval/qa/cases.json",
+      ".agents/rounds/2026-10-08-routing-repair/../../eval/holdout-cases.json",
+      "../.agents/rounds/2026-08-29-golden-truth-session-3.md",
+    ];
+    for (const bad of traversalCases) {
+      expect(() => validateRoundCandidatePath(bad, root, "entry #1")).toThrow(/path traversal \("\.\."\) is not allowed/);
+    }
+
+    const nonRoundCases = [
+      "eval/qa/cases.json",
+      "/etc/passwd",
+      ".agents/TODO.md",
+      `not a path ${LINE_CANARY}`,
+    ];
+    for (const bad of nonRoundCases) {
+      let caught = null;
+      try {
+        validateRoundCandidatePath(bad, root, "entry #1");
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect(caught.message).toMatch(/must start with "\.agents\/rounds\/"/);
+      expect(caught.message.includes(LINE_CANARY)).toBe(false);
+    }
+
+    expect(() => validateRoundCandidatePath(".agents/rounds/", root)).toThrow(/must name a file/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/", root)).toThrow(/must name a file/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair", root)).toThrow(/expected a file, not a directory/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/link.md", root)).toThrow(/symlinks are not allowed/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/a//b.md", root)).toThrow(/empty or "\." path segments/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/./b.md", root)).toThrow(/empty or "\." path segments/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/a\\b.md", root)).toThrow(/backslashes and control characters/);
+    expect(() => validateRoundCandidatePath(" .agents/rounds/a.md ", root)).toThrow(/empty or whitespace-padded/);
+    expect(() => validateRoundCandidatePath(42, root)).toThrow(/expected a string/);
+  });
+
+  it("loads newline, JSON-array, and JSON-key paths files and fails closed without leaking content", () => {
+    const txtFile = join(root, "paths.txt");
+    writeFileSync(
+      txtFile,
+      "# comment line\n\n.agents/rounds/2026-08-29-golden-truth-session-3.md\n  .agents/rounds/2026-10-08-routing-repair/report.md  \n",
+    );
+    expect(loadCandidatePathsFile(txtFile)).toEqual([
+      ".agents/rounds/2026-08-29-golden-truth-session-3.md",
+      ".agents/rounds/2026-10-08-routing-repair/report.md",
+    ]);
+
+    const arrFile = join(root, "paths-array.json");
+    writeFileSync(arrFile, JSON.stringify([".agents/rounds/2026-08-29-golden-truth-session-3.md"]));
+    expect(loadCandidatePathsFile(arrFile)).toEqual([".agents/rounds/2026-08-29-golden-truth-session-3.md"]);
+
+    const objFile = join(root, "paths-object.json");
+    writeFileSync(
+      objFile,
+      JSON.stringify({ prune_tiers: { "A-closed-rounds": [".agents/rounds/2026-10-08-routing-repair/report.md"] } }),
+    );
+    expect(loadCandidatePathsFile(objFile, { jsonKey: "prune_tiers.A-closed-rounds" })).toEqual([
+      ".agents/rounds/2026-10-08-routing-repair/report.md",
+    ]);
+    expect(() => loadCandidatePathsFile(objFile)).toThrow(/JSON array of strings/);
+    expect(() => loadCandidatePathsFile(objFile, { jsonKey: "prune_tiers.missing" })).toThrow(/does not contain key/);
+    expect(() => loadCandidatePathsFile(objFile, { jsonKey: "prune_tiers" })).toThrow(/is not an array/);
+
+    const BAD_JSON_CANARY = "SYNTHETIC_BROKEN_JSON_BODY_991a";
+    const brokenJson = join(root, "broken.json");
+    writeFileSync(brokenJson, `{"payload": "${BAD_JSON_CANARY}`);
+    let caught = null;
+    try {
+      loadCandidatePathsFile(brokenJson);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(Error);
+    expect(caught.message).toBe("failed to parse JSON paths file");
+    expect(caught.message.includes(BAD_JSON_CANARY)).toBe(false);
+
+    const emptyFile = join(root, "empty.txt");
+    writeFileSync(emptyFile, "# only comments\n\n");
+    expect(() => loadCandidatePathsFile(emptyFile)).toThrow(/no candidate paths/);
+  });
+});
+
+describe("generalized --paths-file mode on a synthetic repository", () => {
+  const CASE_CANARY = "SYNTHETIC_PATHS_CASE_CANARY_3f8a";
+  const ROUND_CANARY = "SYNTHETIC_PATHS_ROUND_CANARY_6d2c";
+  let root;
+  let pathsTxt;
+  let pathsJsonArray;
+  let pathsJsonObj;
+  let pathsCitedOnly;
+  let pathsTraversal;
+
+  const write = (relPath, content) => {
+    mkdirSync(dirname(join(root, relPath)), { recursive: true });
+    writeFileSync(join(root, relPath), content);
+  };
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "round-paths-scan-"));
+
+    for (const ignoreFile of IGNORE_FILES) {
+      write(ignoreFile, readFileSync(join(REPO, ignoreFile)));
+    }
+
+    for (const scope of DEFAULT_PATHS_SEARCH_SCOPES) {
+      if (scope.endsWith(".json")) {
+        write(scope, "{}\n");
+      } else {
+        mkdirSync(join(root, scope), { recursive: true });
+      }
+    }
+
+    // Candidate files of multiple extensions, all carrying ROUND_CANARY to prove they are never read.
+    const candidates = [
+      ".agents/rounds/2026-08-28-eval-block2.md",
+      ".agents/rounds/2026-08-29-golden-truth-session-3.md",
+      ".agents/rounds/2026-10-01-backlog/README.md",
+      ".agents/rounds/2026-10-01-backlog/REPORT.md",
+      ".agents/rounds/2026-10-02-routing/unused.mjs",
+      ".agents/rounds/2026-10-08-routing-repair/comparison-summary.json",
+      ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt",
+      ".agents/rounds/2026-10-09-backlog/other.mjs",
+      ".agents/rounds/2026-10-09-backlog/routing-design/diff.patch",
+      ".agents/rounds/2026-10-28-routing-repair/foo.md",
+    ];
+    for (const rel of candidates) {
+      write(rel, `UNREAD_CANDIDATE ${ROUND_CANARY}\n`);
+    }
+
+    // Protected citations across eval/qa/corpus, eval/holdout-cases.json, and eval/protocol-history-blind-cases-v2.json.
+    write(
+      "eval/qa/corpus/battery/b/q-secret-paths-case.json",
+      JSON.stringify({
+        id: "q-secret-paths-case",
+        golden: CASE_CANARY,
+        provenance: [
+          "See .agents/rounds/2026-08-29-golden-truth-session-3.md.",
+          "Folder citation: .agents/rounds/2026-10-08-routing-repair/",
+          "Generic refs that must NOT false-match: README.md, other-round/REPORT.md, and .agents/rounds/ generally.",
+        ],
+      }),
+    );
+    write(
+      "eval/holdout-cases.json",
+      JSON.stringify({
+        note: CASE_CANARY,
+        ref: "2026-10-28-routing-repair/foo.md#summary",
+      }),
+    );
+    write(
+      "eval/protocol-history-blind-cases-v2.json",
+      JSON.stringify({
+        note: CASE_CANARY,
+        dirRef: ".agents/rounds/2026-10-09-backlog/routing-design/",
+      }),
+    );
+
+    pathsTxt = join(root, "candidates.txt");
+    writeFileSync(pathsTxt, `# Tier A synthetic candidates\n${candidates.join("\n")}\n`);
+
+    pathsJsonArray = join(root, "candidates.json");
+    writeFileSync(pathsJsonArray, JSON.stringify(candidates, null, 2));
+
+    pathsJsonObj = join(root, "manifest.json");
+    writeFileSync(pathsJsonObj, JSON.stringify({ prune_tiers: { "A-closed-rounds": candidates } }, null, 2));
+
+    pathsCitedOnly = join(root, "cited-only.json");
+    writeFileSync(
+      pathsCitedOnly,
+      JSON.stringify([
+        ".agents/rounds/2026-08-29-golden-truth-session-3.md",
+        ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt",
+        ".agents/rounds/2026-10-28-routing-repair/foo.md",
+      ]),
+    );
+
+    pathsTraversal = join(root, "traversal.txt");
+    writeFileSync(pathsTraversal, ".agents/rounds/../eval/qa/cases.json\n");
+
+    spawnSync("git", ["init", "-q"], { cwd: root });
+  });
+
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it.skipIf(!hasRg && !process.env.CI)(
+    "classifies top-level ledgers, nested files, ancestor-dir citations, and zero-citation candidates without generic-basename false positives",
+    () => {
+      expect(hasRg, "ripgrep must be installed in CI").toBe(true);
+      const report = scanRoundPaths({ repoDir: root, pathsFile: pathsJsonArray });
+      expect(report.mode).toBe("paths-file");
+      expect(report.summary).toEqual({
+        total: 10,
+        cited: 5,
+        citedDirect: 2,
+        citedDirectoryOnly: 3,
+        uncited: 5,
+      });
+
+      expect(report.uncited.map((entry) => entry.path)).toEqual([
+        ".agents/rounds/2026-08-28-eval-block2.md",
+        ".agents/rounds/2026-10-01-backlog/README.md",
+        ".agents/rounds/2026-10-01-backlog/REPORT.md",
+        ".agents/rounds/2026-10-02-routing/unused.mjs",
+        ".agents/rounds/2026-10-09-backlog/other.mjs",
+      ]);
+
+      const topLedger = report.cited.find((e) => e.path === ".agents/rounds/2026-08-29-golden-truth-session-3.md");
+      expect(topLedger.matchToken).toBe("2026-08-29-golden-truth-session-3.md");
+      expect(topLedger.byScope).toEqual({ "eval/qa/corpus": { files: 1, matches: 1 } });
+      expect(topLedger.dirCitations).toEqual([]);
+
+      const holdoutNested = report.cited.find((e) => e.path === ".agents/rounds/2026-10-28-routing-repair/foo.md");
+      expect(holdoutNested.byScope).toEqual({ "eval/holdout-cases.json": { files: 1, matches: 1 } });
+      expect(holdoutNested.dirCitations).toEqual([]);
+
+      const folderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt");
+      expect(folderProtected.totalFiles).toBe(0);
+      expect(folderProtected.dirCitations).toEqual([
+        {
+          dir: "2026-10-08-routing-repair/",
+          totalFiles: 1,
+          totalMatches: 1,
+          byScope: { "eval/qa/corpus": { files: 1, matches: 1 } },
+        },
+      ]);
+
+      const subFolderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-09-backlog/routing-design/diff.patch");
+      expect(subFolderProtected.totalFiles).toBe(0);
+      expect(subFolderProtected.dirCitations).toEqual([
+        {
+          dir: "2026-10-09-backlog/routing-design/",
+          totalFiles: 1,
+          totalMatches: 1,
+          byScope: { "eval/protocol-history-blind-cases-v2.json": { files: 1, matches: 1 } },
+        },
+      ]);
+    },
+  );
+
+  it.skipIf(!hasRg && !process.env.CI)(
+    "supports newline, JSON array, and --json-key CLI modes with --check and zero content/case-path leakage",
+    { timeout: 30_000 },
+    () => {
+      expect(hasRg, "ripgrep must be installed in CI").toBe(true);
+      const invocations = [
+        { args: ["--repo", root, "--paths-file", pathsTxt], expectedStatus: 0 },
+        { args: ["--repo", root, "--paths-file", pathsTxt, "--uncited"], expectedStatus: 0 },
+        { args: ["--repo", root, "--paths-file", pathsJsonArray, "--cited"], expectedStatus: 0 },
+        { args: ["--repo", root, "--paths-file", pathsJsonObj, "--json-key", "prune_tiers.A-closed-rounds", "--json"], expectedStatus: 0 },
+        { args: ["--repo", root, "--paths-file", pathsJsonArray, "--check"], expectedStatus: 1 },
+        { args: ["--repo", root, "--paths-file", pathsCitedOnly, "--check"], expectedStatus: 0 },
+      ];
+
+      for (const { args, expectedStatus } of invocations) {
+        const cli = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+        expect(cli.status, args.join(" ")).toBe(expectedStatus);
+        const combined = `${cli.stdout}\n${cli.stderr}`;
+        expect(combined.includes(CASE_CANARY), `case canary leaked for ${args.join(" ")}`).toBe(false);
+        expect(combined.includes(ROUND_CANARY), `round canary leaked for ${args.join(" ")}`).toBe(false);
+        expect(combined.includes("q-secret-paths-case"), `case filename leaked for ${args.join(" ")}`).toBe(false);
+      }
+
+      const jsonRun = spawnSync(
+        process.execPath,
+        [SCRIPT, "--repo", root, "--paths-file", pathsJsonObj, "--json-key", "prune_tiers.A-closed-rounds", "--json"],
+        { encoding: "utf8" },
+      );
+      const parsed = JSON.parse(jsonRun.stdout);
+      expect(parsed.summary).toEqual({
+        total: 10,
+        cited: 5,
+        citedDirect: 2,
+        citedDirectoryOnly: 3,
+        uncited: 5,
+      });
+
+      const summaryRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", pathsCitedOnly, "--check"], {
+        encoding: "utf8",
+      });
+      expect(summaryRun.status).toBe(0);
+      expect(summaryRun.stdout).toContain("Round candidate files: 3 total, 3 cited (2 direct, 1 directory-only), 0 uncited");
+    },
+  );
+
+  it("rejects traversal paths, malformed --paths-file/--json-key flags, and missing protected scopes via CLI", () => {
+    const traversalRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", pathsTraversal], {
+      encoding: "utf8",
+    });
+    expect(traversalRun.status).toBe(1);
+    expect(traversalRun.stderr).toMatch(/path traversal \("\.\."\) is not allowed/);
+
+    for (const args of [
+      ["--paths-file"],
+      ["--paths-file", "--json"],
+      ["--json-key", "prune_tiers.A-closed-rounds"],
+      ["--paths-file", pathsJsonObj, "--json-key"],
+      ["--paths-file", pathsJsonObj, "--json-key", "--json"],
+    ]) {
+      const cli = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
+      expect(cli.status, args.join(" ")).toBe(1);
+      expect(cli.stderr).toMatch(/^find-uncited-golden-round-json failed:/);
+    }
+
+    expect(() =>
+      scanRoundPaths({
+        repoDir: root,
+        paths: [".agents/rounds/2026-08-28-eval-block2.md"],
+        searchScopes: ["eval/qa/corpus", "eval/does-not-exist.json"],
+      }),
+    ).toThrow(/missing search scopes: eval\/does-not-exist\.json/);
   });
 });
