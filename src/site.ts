@@ -1422,6 +1422,11 @@ const DOCS_CSS = `
    that wide is clipped rather than scrolled. Below 400px the spans wrap
    instead; wider viewports keep them on one line. */
 @media (max-width:400px){.docs code{white-space:pre-wrap;overflow-wrap:anywhere}}
+/* The trace scripts run to ~650px of monospace. On phones the horizontal
+   scroll box reads as a clipped right edge, so below 600px the trace lines
+   wrap inside the card instead. */
+@media (max-width:600px){.trace pre.code{white-space:pre-wrap;overflow-wrap:anywhere;
+  overflow-x:visible;touch-action:auto;max-width:100%}}
 `;
 
 function docTrace(): string {
