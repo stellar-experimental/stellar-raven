@@ -1,23 +1,6 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2022",
-    "lib": ["es2022"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    // catalog/manifest.json is imported as a module by src/mcp/tools.ts
-    // (wrangler/esbuild bundles JSON natively).
-    "resolveJsonModule": true,
-    // src/catalog/** uses explicit .ts extensions so the frozen search
-    // contract (src/catalog/search.ts) loads under plain Node type stripping
-    // for the eval CLI. Legal because noEmit is on.
-    "allowImportingTsExtensions": true,
-    "noUncheckedIndexedAccess": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "noEmit": true,
     // vitest-plugin/types declares the `cloudflare:test` module used
     // by the workerd smoke lane (test/smoke/); it types against the
     // Cloudflare.Env namespace from env.d.ts (wrangler typegen).

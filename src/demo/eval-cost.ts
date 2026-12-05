@@ -76,7 +76,7 @@ export function createEvalCostBinding(ai: Ai, gatewayId: string, maxBudgetUsd: n
           return;
         }
       } catch { /* A delayed or absent log is an unknown cost, never zero. */ }
-      finally { clearTimeout(timer); }
+      finally { if (timer !== undefined) clearTimeout(timer); }
       if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
     }
     error = "missing-answer-cost";

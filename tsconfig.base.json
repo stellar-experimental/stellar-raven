@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    // catalog/manifest.json is imported as a module by src/mcp/tools.ts
+    // (wrangler/esbuild bundles JSON natively).
+    "resolveJsonModule": true,
+    // src/catalog/** uses explicit .ts extensions so the frozen search
+    // contract (src/catalog/search.ts) loads under plain Node type stripping
+    // for the eval CLI. Legal because noEmit is on.
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  }
+}
