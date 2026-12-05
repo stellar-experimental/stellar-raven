@@ -544,7 +544,8 @@ describe("WorkOSAuthHandler", () => {
     const page = await response.text();
     expect(page).toContain("Stellar Raven documentation");
     expect(response.headers.get("content-security-policy")).not.toContain("script-src");
-    expect(page).not.toContain("<script");
+    // The only script element is the inert JSON-LD data block; /docs ships no executable JS.
+    expect(page.match(/<script\b[^>]*>/g)).toEqual(['<script type="application/ld+json">']);
   });
 
   it("HEAD /docs matches GET /docs status and public headers", async () => {

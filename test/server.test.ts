@@ -255,6 +255,23 @@ describe("public page metadata", () => {
     expect(page).not.toContain('<meta name="robots" content="noindex"/>');
   });
 
+  it("emits TechArticle JSON-LD on /docs tied to the landing graph", () => {
+    const page = docsPage();
+    const raw = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    expect(raw).toBeDefined();
+    const data = JSON.parse(raw!) as Record<string, unknown>;
+    expect(data["@type"]).toBe("TechArticle");
+    expect(data.url).toBe("https://raven.stellar.org/docs");
+    expect(data.description).toBe(
+      page.match(/<meta name="description" content="([^"]*)"/)?.[1]
+    );
+    expect(data.isPartOf).toEqual({ "@id": "https://raven.stellar.org/#website" });
+    expect(data.about).toEqual({ "@id": "https://raven.stellar.org/#app" });
+    const landing = landingPage();
+    expect(landing).toContain('"@id":"https://raven.stellar.org/#website"');
+    expect(landing).toContain('"@id":"https://raven.stellar.org/#app"');
+  });
+
   it("lists /docs in the sitemap next to /terms", () => {
     const sitemap = sitemapXml();
 
