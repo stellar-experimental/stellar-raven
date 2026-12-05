@@ -137,6 +137,27 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/5d7a4f880b77cc8cb0f26cad26b56e5ac85a6dbd/improvements/stellar-docs/sd-003-rpc-method-reference-pages-unindexed.md"
     },
     {
+      "id": "sd-005",
+      "title": "The docs' agentic-payments coverage credits x402 to Coinbase Developer Platform instead of the x402 Foundation under the Linux Foundation,…",
+      "service": "stellar-docs",
+      "discovered": "2026-07-06",
+      "resolved": "2026-12-05",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/599",
+        "https://github.com/stellar/stellar-docs/issues/2565",
+        "https://github.com/stellar/stellar-docs/pull/3142"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/599",
+        "https://github.com/stellar/stellar-docs/pull/3142"
+      ],
+      "liveRecheck": "2026-12-05T13:26:04Z GET https://developers.stellar.org/docs/build/agentic-payments.md (HTTP 200, 1,428 bytes, sha256 9c7a8b4c6b6b...) and https://developers.stellar.org/docs/build/agentic-payments/x402.md (HTTP 200, 10,034 bytes, sha256 2395b4a50866...): \"from the Coinbase Developer Platform\" absent; line 11 of each says x402 was created at Coinbase and is now stewarded by the x402 Foundation at the Linux Foundation. x402/quickstart-guide.md line 332 and x402/built-on-stellar.md line 190 link github.com/x402-foundation/x402; \"Coinbase x402 ecosystem\" and github.com/coinbase/x402 are absent. Remaining five Coinbase mentions name Coinbase's facilitator or CDP docs. Optional AP2/ACP positioning subsection declined as out of scope at https://github.com/stellar/stellar-docs/issues/2565#issuecomment-7322556484. Resolved by stellar/stellar-docs#3142 (caa639f8c66afedae4b0b62c452d169b66ac4e98).",
+      "reviewEvidence": "Author Claude Fable 5.2 (claude-fable-5-2, high effort) and distinct reviewer Codex workhorse gpt-6.2-sol (high effort) independently rechecked all four agentic-payments pages, the 8-page build index, and issue #2565 closure on 2026-12-05; q-defi-x402-on-stellar-what partial cap lifted in #626; verdict RETIRE. Record: .agents/rounds/2026-12-05-issues-and-improvements/review-lane3-sol.md. Resolution comment posted and read back: https://github.com/stellar/stellar-docs/issues/2565#issuecomment-7322556484 (upstream) and https://github.com/stellar/stellar-docs/issues/2565#issuecomment-7438997365 (Raven resolution reply)",
+      "sourceCommit": "2e0119d1cf7161d512cce926874d0963a6fa8b85",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/stellar-docs/sd-005-agentic-payments-no-landscape-positioning.md"
+    },
+    {
       "id": "sd-006",
       "title": "The Algolia crawler for developers.stellar.org strips code blocks, so the index carries the prose around commands but never the commands.…",
       "service": "stellar-docs",
@@ -1817,6 +1838,27 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/stellar-docs/sd-106-tier-1-page-names-no-organizations.md"
     },
     {
+      "id": "sd-107",
+      "title": "Stellar Docs do not state what happens when a contract is built for a newer protocol than the network runs",
+      "service": "stellar-docs",
+      "discovered": "2026-11-14",
+      "resolved": "2026-12-05",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/598",
+        "https://github.com/stellar/stellar-docs/issues/3145",
+        "https://github.com/stellar/stellar-docs/pull/3149"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/598",
+        "https://github.com/stellar/stellar-docs/pull/3149"
+      ],
+      "liveRecheck": "2026-12-05T13:26:03Z GET https://developers.stellar.org/docs/learn/fundamentals/contract-development/overview.md returned HTTP 200 (12,701 bytes, sha256 97a3530edc71...). \"should match the version\" absent; line 71 (Environment Meta) states that the network accepts current/older-protocol contracts and rejects newer-protocol uploads with contract protocol number is newer than host. tools/sdks/build-your-own.md lines 69-75 state the same rule with pre-release conditions for older/equal protocols, and networks/software-versions.md line 13 states Mainnet upgrades after Testnet. Quoted error matches stellar/rs-soroban-env main (cacb0a9324ec193ea66926e8eb5cc921b06a0066) parsed_module.rs line 382. Resolved by stellar/stellar-docs#3149 (cc90e2329fb037ef9c53e8c76c666f0cbcf6da7a).",
+      "reviewEvidence": "Author Claude Fable 5.2 (claude-fable-5-2, high effort) and distinct reviewer Codex workhorse gpt-6.2-sol (high effort) independently rechecked overview.md, build-your-own.md, software-versions.md, and rs-soroban-env parsed_module.rs on 2026-12-05; scoped corpus grep confirmed zero golden references; verdict RETIRE. Record: .agents/rounds/2026-12-05-issues-and-improvements/review-lane3-sol.md. Resolution comment posted and read back: https://github.com/stellar/stellar-docs/issues/3145#issuecomment-7438997107",
+      "sourceCommit": "bb557d11cd48329aa917be24cf0ca33bd1e32908",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/bb557d11cd48329aa917be24cf0ca33bd1e32908/improvements/stellar-docs/sd-107-newer-protocol-contract-rejection-undocumented.md"
+    },
+    {
       "id": "sd-109",
       "title": "The passkeys prerequisites page says that Friendbot cannot fund a contract address. That is not true. The Testnet and Futurenet Friendbots…",
       "service": "stellar-docs",
@@ -1836,6 +1878,27 @@
       "reviewEvidence": "Author Claude Fable 5.2 (claude-fable-5-2, high, hc t2p2) and distinct reviewer Codex frontier (gpt-6.2-astra, high, hc t2p6) independently rechecked passkeys-prerequisites.md, networks.md, and faucet.md, and removed the lifted sd-109 partial cap on q-infra-testnet-vs-futurenet under the maintenance exception; verdict RETIRE. Record: .agents/rounds/2026-11-27-issue-pr-triage/review-handoffs-astra.md. Resolution comment posted and read back: https://github.com/stellar/stellar-docs/issues/3150#issuecomment-7229315188",
       "sourceCommit": "2e0119d1cf7161d512cce926874d0963a6fa8b85",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/stellar-docs/sd-109-passkeys-page-says-friendbot-cannot-fund-contracts.md"
+    },
+    {
+      "id": "sd-110",
+      "title": "The Lab Contract Explorer page gives a wrong list of Stellar CLI binding languages. It says the CLI generates bindings in \"TypeScript,…",
+      "service": "stellar-docs",
+      "discovered": "2026-11-14",
+      "resolved": "2026-12-05",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/597",
+        "https://github.com/stellar/stellar-docs/issues/3151",
+        "https://github.com/stellar/stellar-docs/pull/3153"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/597",
+        "https://github.com/stellar/stellar-docs/pull/3153"
+      ],
+      "liveRecheck": "2026-12-05T13:26:02Z GET https://developers.stellar.org/docs/tools/lab/smart-contracts/contract-explorer.md returned HTTP 200 (9,527 bytes, sha256 dc88669791e9...). \"TypeScript, JSON, Rust, Python, and Java\" absent; line 84 says the Stellar CLI generates Rust bindings, the CLI's TypeScript command is deprecated in favor of the JavaScript Stellar SDK generator, and Python, Java, and other languages need an external plugin. Matches stellar 30.0.1 run locally (bindings --help; python and java exit 1; json exit 2). build/guides/dapps/frontend-guide.md line 373 and learn/fundamentals/contract-development/overview.md line 126 name stellar contract info interface with --output json. Lab Bindings.tsx also updated in stellar/laboratory#2279. Resolved by stellar/stellar-docs#3153 (a8487fb8f5e4557ff68471ee9b6ab958d789897d).",
+      "reviewEvidence": "Author Claude Fable 5.2 (claude-fable-5-2, high effort) and distinct reviewer Codex workhorse gpt-6.2-sol (high effort) independently rechecked all docs pages, stellar 30.0.1 CLI output, and Lab Bindings.tsx on 2026-12-05; q-soroban-cli-bindings partial cap lifted in #626; verdict RETIRE. Record: .agents/rounds/2026-12-05-issues-and-improvements/review-lane3-sol.md. Resolution comment posted and read back: https://github.com/stellar/stellar-docs/issues/3151#issuecomment-7438996757",
+      "sourceCommit": "2e0119d1cf7161d512cce926874d0963a6fa8b85",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/stellar-docs/sd-110-lab-contract-explorer-bindings-language-list.md"
     },
     {
       "id": "sk-001",

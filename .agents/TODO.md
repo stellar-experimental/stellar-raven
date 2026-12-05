@@ -204,10 +204,12 @@ The owner adopted the maintenance exception (2026-11-17; rule in
 dated runs keep their narrow scope: a run closes its reopened register entries all or none, and
 closes none when it could not read every member (orchestrator's answer 2 (1) in
 [`QUESTION.md`](rounds/2026-11-16-next-phase/items/1.4/QUESTION.md)). Such an entry stays at
-`reopen`. Count left open so far: 26 (before run 2.2c, 20: 17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
+`reopen`. Count left open so far: 29 (before run 2.2c, 20: 17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
 `cluster-066` reopened 2026-11-27 when `sd-105`/`sd-109` partial caps were lifted; all at `reopen`
 with no `reSwept` written). Run 2.2a adds 0 (it closed none; its reopened entries were already
-counted). Run 2.2c adds 6 (it closed none). Each dated run adds its count here.
+counted). Run 2.2c adds 6 (it closed none). Maintenance Exception `M2` (#624) adds 0 (both entries
+already reopened). Maintenance Exception `M3` (#626, lifting `sd-110`/`sd-005` partial caps) adds 3
+(`cluster-095`, `cluster-103`, `cluster-125`). Each dated run adds its count here.
 
 Next, after round item 2.2c (starts with the 2.2c close-out, no later than 2026-12-11): one
 maintenance lane under the exception reads every member of each left-open entry and closes or
@@ -310,13 +312,6 @@ Recheck only when the named trigger fires (full per-finding tables in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
   [continuation table](rounds/2026-11-06-remaining-sweep/docs.md). Recheck pages after deployment
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
-- **Software Versions (not filed).** The live
-  https://developers.stellar.org/docs/networks/software-versions.md page now lists Smart Contract
-  Rust SDK `30.0.0` (`stellar/stellar-docs#3198` closed 2026-12-01; sentinel drift issue #602
-  open), so nothing goes upstream. Next: an isolated Maintenance Exception PR (`M2`) refreshes
-  `q-infra-software-versions-current-protocol` (due 2027-02-08) and re-anchors both P30 sentinels
-  (`software-versions-protocol-30-mainnet`, `software-versions-p30-mainnet-rust-sdk`). File a
-  finding only if the page regresses.
 - **ll-022, ll-023, ll-024:** original records lack reproducible errors; obtain original/corrected
   records or an owner explanation before closure or renewal
   ([table](rounds/2026-11-05-truth-maintenance/other.md)).
@@ -786,10 +781,8 @@ cleared the `.dev` launch and queued these for after it. None blocks the launch.
   removed `match.passage.startOffset` (changelog `334`, absorbed in #618). Still to file: Scout
   `explainRepo` gives a phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on
   `stellar/stellar-horizon`), and the SCF #46 one-day deadline delta (Scout `2026-11-09`, Lumenloop
-  machine note November 8; deferred until the `.com` cutover or Trigger 2). The `[upstream-ready]`
-  Docs retirements #597 (`sd-110`), #598 (`sd-107`), and #599 (`sd-005`) await owner approval of the
-  outward comment and a golden-cap sync for `sd-110`/`sd-107`. Reserve an id range and merge
-  `origin/main` first.
+  machine note November 8; deferred until the `.com` cutover or Trigger 2). Reserve an id range and
+  merge `origin/main` first.
 - **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
   still says "Freighter wallet"; SDF renamed it Varial. A plain `Freighter → Varial` rename fails
   the holdout gate (`top3 15→13`, `top5 16→15`), so it waits for a dedicated small PR with a full
