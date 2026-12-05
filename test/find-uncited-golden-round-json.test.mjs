@@ -23,6 +23,7 @@ import {
   loadCandidatePathsFile,
   scanGoldenRoundJson,
   scanRoundPaths,
+  siblingCitationPattern,
   validateRoundCandidatePath,
 } from "../scripts/find-uncited-golden-round-json.mjs";
 
@@ -315,10 +316,12 @@ describe("generalized --paths-file validation and loading", () => {
 
   beforeAll(() => {
     root = mkdtempSync(join(tmpdir(), "round-paths-unit-"));
-    mkdirSync(join(root, ".agents/rounds/2026-10-08-routing-repair"), { recursive: true });
-    writeFileSync(join(root, ".agents/rounds/2026-08-29-golden-truth-session-3.md"), "ledger\n");
-    writeFileSync(join(root, ".agents/rounds/2026-10-08-routing-repair/report.md"), "report\n");
-    symlinkSync("report.md", join(root, ".agents/rounds/2026-10-08-routing-repair/link.md"));
+    mkdirSync(join(root, ".agents/rounds/2026-10-08-synthetic-round"), { recursive: true });
+    writeFileSync(join(root, ".agents/rounds/2026-08-29-demo.md"), "ledger\n");
+    writeFileSync(join(root, ".agents/rounds/2026-10-08-synthetic-round/report.md"), "report\n");
+    symlinkSync("report.md", join(root, ".agents/rounds/2026-10-08-synthetic-round/link.md"));
+    symlinkSync("missing-target.md", join(root, ".agents/rounds/2026-10-08-synthetic-round/dangling.md"));
+    symlinkSync("2026-10-08-synthetic-round", join(root, ".agents/rounds/2026-10-08-symlink-dir"));
   });
 
   afterAll(() => {
@@ -326,29 +329,45 @@ describe("generalized --paths-file validation and loading", () => {
   });
 
   it("computes ancestor directories for nested paths and empty array for top-level files", () => {
-    expect(ancestorRoundDirsForPath("2026-08-29-golden-truth-session-3.md")).toEqual([]);
-    expect(ancestorRoundDirsForPath("2026-10-28-routing-repair/foo.md")).toEqual(["2026-10-28-routing-repair"]);
-    expect(ancestorRoundDirsForPath("2026-10-28-routing-repair/verify/final.md")).toEqual([
-      "2026-10-28-routing-repair",
-      "2026-10-28-routing-repair/verify",
+    expect(ancestorRoundDirsForPath("2026-08-29-demo.md")).toEqual([]);
+    expect(ancestorRoundDirsForPath("2026-10-28-synthetic-repair/foo.md")).toEqual(["2026-10-28-synthetic-repair"]);
+    expect(ancestorRoundDirsForPath("2026-10-28-synthetic-repair/verify/final.md")).toEqual([
+      "2026-10-28-synthetic-repair",
+      "2026-10-28-synthetic-repair/verify",
     ]);
   });
 
-  it("validates round candidate paths and rejects traversal, non-round paths, directories, and symlinks without echoing content", () => {
-    expect(validateRoundCandidatePath(".agents/rounds/2026-08-29-golden-truth-session-3.md", root)).toEqual({
-      path: ".agents/rounds/2026-08-29-golden-truth-session-3.md",
-      matchToken: "2026-08-29-golden-truth-session-3.md",
+  it("matches same-line sibling citations without matching path-prefixed unrelated files", () => {
+    expect(siblingCitationPattern("2026-08-29-demo.md")).toBeNull();
+    const sibRe = (token) => new RegExp(siblingCitationPattern(token));
+
+    const review2 = sibRe("2026-10-13-synthetic-followup/review-rs2.md");
+    expect(review2.test("Records: .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md and review-rs2.md.")).toBe(true);
+    expect(review2.test("See review-rs2.md alongside .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md")).toBe(true);
+    expect(review2.test("Records: .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md and other/review-rs2.md")).toBe(false);
+    expect(review2.test("Records: .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md and xreview-rs2.md")).toBe(false);
+    expect(review2.test("Records: .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md and review-rs2.md.bak")).toBe(false);
+
+    const helper = sibRe("2026-11-02-synthetic-migration/helper.mjs");
+    expect(helper.test(".agents/rounds/2026-11-02-synthetic-migration/rank.json (script helper.mjs)")).toBe(true);
+    expect(helper.test("Unrelated round 2026-11-03-other/rank.json (script helper.mjs)")).toBe(false);
+  });
+
+  it("validates round candidate paths and rejects traversal, whitespace, non-round paths, directories, and symlinks without echoing content", () => {
+    expect(validateRoundCandidatePath(".agents/rounds/2026-08-29-demo.md", root)).toEqual({
+      path: ".agents/rounds/2026-08-29-demo.md",
+      matchToken: "2026-08-29-demo.md",
     });
-    expect(validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/report.md", root)).toEqual({
-      path: ".agents/rounds/2026-10-08-routing-repair/report.md",
-      matchToken: "2026-10-08-routing-repair/report.md",
+    expect(validateRoundCandidatePath(".agents/rounds/2026-10-08-synthetic-round/report.md", root)).toEqual({
+      path: ".agents/rounds/2026-10-08-synthetic-round/report.md",
+      matchToken: "2026-10-08-synthetic-round/report.md",
     });
 
     const LINE_CANARY = "SYNTHETIC_LINE_CANARY_77f2";
     const traversalCases = [
       ".agents/rounds/../eval/qa/cases.json",
-      ".agents/rounds/2026-10-08-routing-repair/../../eval/holdout-cases.json",
-      "../.agents/rounds/2026-08-29-golden-truth-session-3.md",
+      ".agents/rounds/2026-10-08-synthetic-round/../../eval/holdout-cases.json",
+      "../.agents/rounds/2026-08-29-demo.md",
     ];
     for (const bad of traversalCases) {
       expect(() => validateRoundCandidatePath(bad, root, "entry #1")).toThrow(/path traversal \("\.\."\) is not allowed/);
@@ -358,7 +377,7 @@ describe("generalized --paths-file validation and loading", () => {
       "eval/qa/cases.json",
       "/etc/passwd",
       ".agents/TODO.md",
-      `not a path ${LINE_CANARY}`,
+      `not-a-path-${LINE_CANARY}`,
     ];
     for (const bad of nonRoundCases) {
       let caught = null;
@@ -372,13 +391,31 @@ describe("generalized --paths-file validation and loading", () => {
       expect(caught.message.includes(LINE_CANARY)).toBe(false);
     }
 
+    // Embedded whitespace / free text and Unicode line separators must be rejected without echoing.
+    for (const bad of [
+      `.agents/rounds/2026-10-08-synthetic-round/report.md ${LINE_CANARY}`,
+      `.agents/rounds/2026-10-08-synthetic-round/report.md\u2028${LINE_CANARY}`,
+      ".agents/rounds/a\\b.md",
+    ]) {
+      let caught = null;
+      try {
+        validateRoundCandidatePath(bad, root, "entry #1");
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect(caught.message).toMatch(/whitespace, backslashes, and control characters/);
+      expect(caught.message.includes(LINE_CANARY)).toBe(false);
+    }
+
     expect(() => validateRoundCandidatePath(".agents/rounds/", root)).toThrow(/must name a file/);
-    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/", root)).toThrow(/must name a file/);
-    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair", root)).toThrow(/expected a file, not a directory/);
-    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-routing-repair/link.md", root)).toThrow(/symlinks are not allowed/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-synthetic-round/", root)).toThrow(/must name a file/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-synthetic-round", root)).toThrow(/expected a file, not a directory/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-synthetic-round/link.md", root)).toThrow(/symlinks are not allowed/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-synthetic-round/dangling.md", root)).toThrow(/symlinks are not allowed/);
+    expect(() => validateRoundCandidatePath(".agents/rounds/2026-10-08-symlink-dir/report.md", root)).toThrow(/symlinks are not allowed/);
     expect(() => validateRoundCandidatePath(".agents/rounds/a//b.md", root)).toThrow(/empty or "\." path segments/);
     expect(() => validateRoundCandidatePath(".agents/rounds/./b.md", root)).toThrow(/empty or "\." path segments/);
-    expect(() => validateRoundCandidatePath(".agents/rounds/a\\b.md", root)).toThrow(/backslashes and control characters/);
     expect(() => validateRoundCandidatePath(" .agents/rounds/a.md ", root)).toThrow(/empty or whitespace-padded/);
     expect(() => validateRoundCandidatePath(42, root)).toThrow(/expected a string/);
   });
@@ -387,24 +424,24 @@ describe("generalized --paths-file validation and loading", () => {
     const txtFile = join(root, "paths.txt");
     writeFileSync(
       txtFile,
-      "# comment line\n\n.agents/rounds/2026-08-29-golden-truth-session-3.md\n  .agents/rounds/2026-10-08-routing-repair/report.md  \n",
+      "# comment line\n\n.agents/rounds/2026-08-29-demo.md\n  .agents/rounds/2026-10-08-synthetic-round/report.md  \n",
     );
     expect(loadCandidatePathsFile(txtFile)).toEqual([
-      ".agents/rounds/2026-08-29-golden-truth-session-3.md",
-      ".agents/rounds/2026-10-08-routing-repair/report.md",
+      ".agents/rounds/2026-08-29-demo.md",
+      ".agents/rounds/2026-10-08-synthetic-round/report.md",
     ]);
 
     const arrFile = join(root, "paths-array.json");
-    writeFileSync(arrFile, JSON.stringify([".agents/rounds/2026-08-29-golden-truth-session-3.md"]));
-    expect(loadCandidatePathsFile(arrFile)).toEqual([".agents/rounds/2026-08-29-golden-truth-session-3.md"]);
+    writeFileSync(arrFile, JSON.stringify([".agents/rounds/2026-08-29-demo.md"]));
+    expect(loadCandidatePathsFile(arrFile)).toEqual([".agents/rounds/2026-08-29-demo.md"]);
 
     const objFile = join(root, "paths-object.json");
     writeFileSync(
       objFile,
-      JSON.stringify({ prune_tiers: { "A-closed-rounds": [".agents/rounds/2026-10-08-routing-repair/report.md"] } }),
+      JSON.stringify({ prune_tiers: { "A-closed-rounds": [".agents/rounds/2026-10-08-synthetic-round/report.md"] } }),
     );
     expect(loadCandidatePathsFile(objFile, { jsonKey: "prune_tiers.A-closed-rounds" })).toEqual([
-      ".agents/rounds/2026-10-08-routing-repair/report.md",
+      ".agents/rounds/2026-10-08-synthetic-round/report.md",
     ]);
     expect(() => loadCandidatePathsFile(objFile)).toThrow(/JSON array of strings/);
     expect(() => loadCandidatePathsFile(objFile, { jsonKey: "prune_tiers.missing" })).toThrow(/does not contain key/);
@@ -461,30 +498,31 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
 
     // Candidate files of multiple extensions, all carrying ROUND_CANARY to prove they are never read.
     const candidates = [
-      ".agents/rounds/2026-08-28-eval-block2.md",
-      ".agents/rounds/2026-08-29-golden-truth-session-3.md",
-      ".agents/rounds/2026-10-01-backlog/README.md",
-      ".agents/rounds/2026-10-01-backlog/REPORT.md",
-      ".agents/rounds/2026-10-02-routing/unused.mjs",
-      ".agents/rounds/2026-10-08-routing-repair/comparison-summary.json",
-      ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt",
-      ".agents/rounds/2026-10-09-backlog/other.mjs",
-      ".agents/rounds/2026-10-09-backlog/routing-design/diff.patch",
-      ".agents/rounds/2026-10-28-routing-repair/foo.md",
+      ".agents/rounds/2026-08-28-synthetic-uncited.md",
+      ".agents/rounds/2026-08-29-demo.md",
+      ".agents/rounds/2026-10-01-synthetic-backlog/README.md",
+      ".agents/rounds/2026-10-01-synthetic-backlog/REPORT.md",
+      ".agents/rounds/2026-10-02-synthetic-routing/unused.mjs",
+      ".agents/rounds/2026-10-08-synthetic-round/comparison-summary.json",
+      ".agents/rounds/2026-10-08-synthetic-round/sub/notes.txt",
+      ".agents/rounds/2026-10-09-synthetic-backlog/other.mjs",
+      ".agents/rounds/2026-10-09-synthetic-backlog/routing-design/diff.patch",
+      ".agents/rounds/2026-10-13-synthetic-followup/review-rs2.md",
+      ".agents/rounds/2026-10-28-synthetic-repair/foo.md",
     ];
     for (const rel of candidates) {
       write(rel, `UNREAD_CANDIDATE ${ROUND_CANARY}\n`);
     }
 
-    // Protected citations across eval/qa/corpus, eval/holdout-cases.json, and eval/protocol-history-blind-cases-v2.json.
+    // Protected citations across eval/qa/corpus, eval/holdout-cases.json, eval/protocol-history-blind-cases-v2.json, and improvements/.
     write(
       "eval/qa/corpus/battery/b/q-secret-paths-case.json",
       JSON.stringify({
         id: "q-secret-paths-case",
         golden: CASE_CANARY,
         provenance: [
-          "See .agents/rounds/2026-08-29-golden-truth-session-3.md.",
-          "Folder citation: .agents/rounds/2026-10-08-routing-repair/",
+          "See .agents/rounds/2026-08-29-demo.md.",
+          "Folder citation: .agents/rounds/2026-10-08-synthetic-round/",
           "Generic refs that must NOT false-match: README.md, other-round/REPORT.md, and .agents/rounds/ generally.",
         ],
       }),
@@ -493,14 +531,21 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
       "eval/holdout-cases.json",
       JSON.stringify({
         note: CASE_CANARY,
-        ref: "2026-10-28-routing-repair/foo.md#summary",
+        ref: "2026-10-28-synthetic-repair/foo.md#summary",
       }),
     );
     write(
       "eval/protocol-history-blind-cases-v2.json",
       JSON.stringify({
         note: CASE_CANARY,
-        dirRef: ".agents/rounds/2026-10-09-backlog/routing-design/",
+        dirRef: ".agents/rounds/2026-10-09-synthetic-backlog/routing-design/",
+      }),
+    );
+    write(
+      "improvements/resolved.json",
+      JSON.stringify({
+        note: "Records: .agents/rounds/2026-10-13-synthetic-followup/review-rs1.md and review-rs2.md.",
+        also: "Also cites .agents/rounds/2026-08-29-demo.md.",
       }),
     );
 
@@ -517,9 +562,10 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
     writeFileSync(
       pathsCitedOnly,
       JSON.stringify([
-        ".agents/rounds/2026-08-29-golden-truth-session-3.md",
-        ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt",
-        ".agents/rounds/2026-10-28-routing-repair/foo.md",
+        ".agents/rounds/2026-08-29-demo.md",
+        ".agents/rounds/2026-10-08-synthetic-round/sub/notes.txt",
+        ".agents/rounds/2026-10-13-synthetic-followup/review-rs2.md",
+        ".agents/rounds/2026-10-28-synthetic-repair/foo.md",
       ]),
     );
 
@@ -534,52 +580,60 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
   });
 
   it.skipIf(!hasRg && !process.env.CI)(
-    "classifies top-level ledgers, nested files, ancestor-dir citations, and zero-citation candidates without generic-basename false positives",
+    "classifies top-level ledgers, nested files, sibling citations, ancestor-dir citations, and zero-citation candidates with sorted byScope keys",
     () => {
       expect(hasRg, "ripgrep must be installed in CI").toBe(true);
       const report = scanRoundPaths({ repoDir: root, pathsFile: pathsJsonArray });
       expect(report.mode).toBe("paths-file");
       expect(report.summary).toEqual({
-        total: 10,
-        cited: 5,
-        citedDirect: 2,
+        total: 11,
+        cited: 6,
+        citedDirect: 3,
         citedDirectoryOnly: 3,
         uncited: 5,
       });
 
       expect(report.uncited.map((entry) => entry.path)).toEqual([
-        ".agents/rounds/2026-08-28-eval-block2.md",
-        ".agents/rounds/2026-10-01-backlog/README.md",
-        ".agents/rounds/2026-10-01-backlog/REPORT.md",
-        ".agents/rounds/2026-10-02-routing/unused.mjs",
-        ".agents/rounds/2026-10-09-backlog/other.mjs",
+        ".agents/rounds/2026-08-28-synthetic-uncited.md",
+        ".agents/rounds/2026-10-01-synthetic-backlog/README.md",
+        ".agents/rounds/2026-10-01-synthetic-backlog/REPORT.md",
+        ".agents/rounds/2026-10-02-synthetic-routing/unused.mjs",
+        ".agents/rounds/2026-10-09-synthetic-backlog/other.mjs",
       ]);
 
-      const topLedger = report.cited.find((e) => e.path === ".agents/rounds/2026-08-29-golden-truth-session-3.md");
-      expect(topLedger.matchToken).toBe("2026-08-29-golden-truth-session-3.md");
-      expect(topLedger.byScope).toEqual({ "eval/qa/corpus": { files: 1, matches: 1 } });
+      const topLedger = report.cited.find((e) => e.path === ".agents/rounds/2026-08-29-demo.md");
+      expect(topLedger.matchToken).toBe("2026-08-29-demo.md");
+      expect(Object.keys(topLedger.byScope)).toEqual(["eval/qa/corpus", "improvements"]);
+      expect(topLedger.byScope).toEqual({
+        "eval/qa/corpus": { files: 1, matches: 1 },
+        improvements: { files: 1, matches: 1 },
+      });
       expect(topLedger.dirCitations).toEqual([]);
 
-      const holdoutNested = report.cited.find((e) => e.path === ".agents/rounds/2026-10-28-routing-repair/foo.md");
+      const siblingCited = report.cited.find((e) => e.path === ".agents/rounds/2026-10-13-synthetic-followup/review-rs2.md");
+      expect(siblingCited.totalFiles).toBe(1);
+      expect(siblingCited.byScope).toEqual({ improvements: { files: 1, matches: 1 } });
+
+      const holdoutNested = report.cited.find((e) => e.path === ".agents/rounds/2026-10-28-synthetic-repair/foo.md");
       expect(holdoutNested.byScope).toEqual({ "eval/holdout-cases.json": { files: 1, matches: 1 } });
       expect(holdoutNested.dirCitations).toEqual([]);
 
-      const folderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-08-routing-repair/sub/notes.txt");
+      const folderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-08-synthetic-round/sub/notes.txt");
       expect(folderProtected.totalFiles).toBe(0);
       expect(folderProtected.dirCitations).toEqual([
         {
-          dir: "2026-10-08-routing-repair/",
+          dir: "2026-10-08-synthetic-round/",
           totalFiles: 1,
           totalMatches: 1,
           byScope: { "eval/qa/corpus": { files: 1, matches: 1 } },
         },
       ]);
 
-      const subFolderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-09-backlog/routing-design/diff.patch");
+      const subFolderProtected = report.cited.find((e) => e.path === ".agents/rounds/2026-10-09-synthetic-backlog/routing-design/diff.patch");
       expect(subFolderProtected.totalFiles).toBe(0);
       expect(subFolderProtected.dirCitations).toEqual([
         {
-          dir: "2026-10-09-backlog/routing-design/",
+          dir: "2026-10-09-synthetic-backlog/routing-design/",
           totalFiles: 1,
           totalMatches: 1,
           byScope: { "eval/protocol-history-blind-cases-v2.json": { files: 1, matches: 1 } },
@@ -589,7 +643,7 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
   );
 
   it.skipIf(!hasRg && !process.env.CI)(
-    "supports newline, JSON array, and --json-key CLI modes with --check and zero content/case-path leakage",
+    "supports newline, JSON array, --json-key, and symlinked script invocation with --check and zero content/case-path leakage",
     { timeout: 30_000 },
     () => {
       expect(hasRg, "ripgrep must be installed in CI").toBe(true);
@@ -611,6 +665,20 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
         expect(combined.includes("q-secret-paths-case"), `case filename leaked for ${args.join(" ")}`).toBe(false);
       }
 
+      // Invoking the script through a symlinked path must still execute main() (never fail open).
+      const linkDir = mkdtempSync(join(tmpdir(), "round-script-link-"));
+      try {
+        const symlinkedScript = join(linkDir, "scanner-link.mjs");
+        symlinkSync(SCRIPT, symlinkedScript);
+        const viaLink = spawnSync(process.execPath, [symlinkedScript, "--repo", root, "--paths-file", pathsJsonArray, "--check"], {
+          encoding: "utf8",
+        });
+        expect(viaLink.status).toBe(1);
+        expect(viaLink.stdout).toContain("Round candidate files: 11 total, 6 cited (3 direct, 3 directory-only), 5 uncited");
+      } finally {
+        rmSync(linkDir, { recursive: true, force: true });
+      }
+
       const jsonRun = spawnSync(
         process.execPath,
         [SCRIPT, "--repo", root, "--paths-file", pathsJsonObj, "--json-key", "prune_tiers.A-closed-rounds", "--json"],
@@ -618,9 +686,9 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
       );
       const parsed = JSON.parse(jsonRun.stdout);
       expect(parsed.summary).toEqual({
-        total: 10,
-        cited: 5,
-        citedDirect: 2,
+        total: 11,
+        cited: 6,
+        citedDirect: 3,
         citedDirectoryOnly: 3,
         uncited: 5,
       });
@@ -629,16 +697,63 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
         encoding: "utf8",
       });
       expect(summaryRun.status).toBe(0);
-      expect(summaryRun.stdout).toContain("Round candidate files: 3 total, 3 cited (2 direct, 1 directory-only), 0 uncited");
+      expect(summaryRun.stdout).toContain("Round candidate files: 4 total, 4 cited (3 direct, 1 directory-only), 0 uncited");
     },
   );
 
-  it("rejects traversal paths, malformed --paths-file/--json-key flags, and missing protected scopes via CLI", () => {
+  it("invokes rg without -u, --no-ignore, or positive globs in both modes", () => {
+    const stubBin = mkdtempSync(join(tmpdir(), "rg-args-log-"));
+    const logFile = join(stubBin, "rg-args.log");
+    try {
+      const stubRg = join(stubBin, "rg");
+      writeFileSync(
+        stubRg,
+        `#!/bin/sh\nprintf '%s\\n' "$*" >> "${logFile}"\nexit 1\n`,
+      );
+      chmodSync(stubRg, 0o755);
+
+      const env = { ...process.env, PATH: `${stubBin}:${process.env.PATH ?? ""}` };
+      const pathsRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", pathsCitedOnly], {
+        encoding: "utf8",
+        env,
+      });
+      expect(pathsRun.status).toBe(0);
+
+      const logged = readFileSync(logFile, "utf8").trim().split("\n");
+      expect(logged.length).toBeGreaterThan(0);
+      for (const line of logged) {
+        expect(line).toMatch(/^--hidden -g !\.git --with-filename --count-matches --color never -e /);
+        expect(line).not.toMatch(/(^| )(-u|--unrestricted|--no-ignore)/);
+      }
+    } finally {
+      rmSync(stubBin, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects traversal paths, protected --paths-file targets, malformed flags, and missing protected scopes via CLI", () => {
     const traversalRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", pathsTraversal], {
       encoding: "utf8",
     });
     expect(traversalRun.status).toBe(1);
     expect(traversalRun.stderr).toMatch(/path traversal \("\.\."\) is not allowed/);
+
+    // Direct or symlinked --paths-file pointing at a protected case path must be rejected before reading.
+    const protectedTarget = join(root, "eval/holdout-cases.json");
+    const protectedRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", protectedTarget], {
+      encoding: "utf8",
+    });
+    expect(protectedRun.status).toBe(1);
+    expect(protectedRun.stderr).toMatch(/must not point inside a protected case or golden-round path/);
+    expect(protectedRun.stderr.includes(CASE_CANARY)).toBe(false);
+
+    const symlinkToProtected = join(root, "sneaky-paths.json");
+    symlinkSync(protectedTarget, symlinkToProtected);
+    const symlinkProtectedRun = spawnSync(process.execPath, [SCRIPT, "--repo", root, "--paths-file", symlinkToProtected], {
+      encoding: "utf8",
+    });
+    expect(symlinkProtectedRun.status).toBe(1);
+    expect(symlinkProtectedRun.stderr).toMatch(/must not point inside a protected case or golden-round path/);
+    expect(symlinkProtectedRun.stderr.includes(CASE_CANARY)).toBe(false);
 
     for (const args of [
       ["--paths-file"],
@@ -655,7 +770,7 @@ describe("generalized --paths-file mode on a synthetic repository", () => {
     expect(() =>
       scanRoundPaths({
         repoDir: root,
-        paths: [".agents/rounds/2026-08-28-eval-block2.md"],
+        paths: [".agents/rounds/2026-08-28-synthetic-uncited.md"],
         searchScopes: ["eval/qa/corpus", "eval/does-not-exist.json"],
       }),
     ).toThrow(/missing search scopes: eval\/does-not-exist\.json/);
