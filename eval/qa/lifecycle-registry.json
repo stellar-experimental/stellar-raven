@@ -2369,7 +2369,7 @@
       "path": "eval/qa/corpus/battery/tooling-infra/q-infra-software-versions-current-protocol.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "4665240fb7a2d5fa683b3d62fe9d355953045e29086f352b06f3d68b5fae2fae"
+      "caseContentSha256": "38d0929d669579579395d7ae9e671e826e8db5e0710e1bf338f139808353e10d"
     },
     {
       "id": "q-infra-testnet-reset-schedule-recovery",
