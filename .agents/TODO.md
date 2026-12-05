@@ -1131,6 +1131,14 @@ OpenAI domain challenge. Owner asked (2026-10-25) whether fewer would do. Answer
 
 Done when: owner accepts and ships a reviewed design note, or keeps the split and deletes this item.
 
+### Revisit Lumenloop `projects_analytics_get` and `projects_tokens_history_get`
+
+Excluded as name-only stubs in `scripts/exposure.mjs` (#623) because both reads require sign-in and are omitted from keyless discovery and keyless OpenAPI (`lumenloop/lumenloop-ng#5728`).
+
+Trigger: Lumen Loop lists either tool in keyless discovery and keyless OpenAPI. Before admission, verify read-only/no-spend metadata, measure a multi-token project against the 24,000-character return boundary, retain StellarExpert source credit, and demonstrate distinct daily-series coverage against Scout with zero routing or holdout regressions. Refs #623.
+
+Done when: admitted via reviewed PR with passing routing/holdout gates, or explicitly kept excluded after keyless listing.
+
 ### Measure long-horizon codegen with Raven installed
 
 No instrument exists; the only evidence is n=1
