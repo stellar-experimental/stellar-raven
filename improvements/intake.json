@@ -118,10 +118,6 @@
       "repo": "stellar/stellar-docs",
       "reason": "Docs wording/content correction."
     },
-    "sd-005": {
-      "repo": "stellar/stellar-docs",
-      "reason": "Docs content gap."
-    },
     "sd-009": {
       "repo": "stellar/stellar-docs",
       "reason": "Developer docs omit the canonical SEP-6 interactive-component deprecation status."
@@ -239,17 +235,9 @@
       "repo": "stellar/stellar-docs",
       "reason": "redirects.json at the stellar/stellar-docs repository root owns the wildcard redirect rules."
     },
-    "sd-107": {
-      "repo": "stellar/stellar-docs",
-      "reason": "The Environment Meta section of docs/learn/fundamentals/contract-development/overview.mdx is source content owned by stellar/stellar-docs."
-    },
     "sd-108": {
       "repo": "stellar/stellar-docs",
       "reason": "Docs content gap: the wallet and signing guides under docs/build are owned by stellar/stellar-docs."
-    },
-    "sd-110": {
-      "repo": "stellar/stellar-docs",
-      "reason": "Docs content correction: docs/tools/lab/smart-contracts/contract-explorer.mdx is owned by stellar/stellar-docs; the same sentence in stellar/laboratory Bindings.tsx is named in the recommendation."
     },
     "sd-111": {
       "intake": "unclear",
