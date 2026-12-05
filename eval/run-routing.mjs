@@ -2,15 +2,14 @@
 /**
  * Grade `searchCatalog()` routing accuracy against compiled cases (`eval/routing-cases.json`)
  * plus runtime-loaded lanes (`eval/skills-cases.json`, `eval/holdout-cases.json`,
- * `eval/build-question-overlay.json`, `eval/protocol-history-cases.json`). See `eval/README.md`.
+ * `eval/build-question-overlay.json`, `eval/protocol-history-cases.json`). See `eval/EVALS.md`.
  *
  * Lanes never merge into the legacy 338 strict aggregate. Writes `eval/results/routing-<ts>.json`;
  * console prints aggregates only (pass `--rows` for holdout/protocol-history rows; `--dump-ranked
  * <file>` writes top-5 hit IDs per case excluding holdout; `--gate` exits 1 on `eval/gates.json` breach or
  * denominator drift; `--manifest <path>` grades an alternate manifest).
  *
- * Imports `src/catalog/search.ts` via native TS type-stripping, falling back to `typescript`
- * transpilation into `eval/.build/`.
+ * Imports `src/catalog/search.ts` directly via Node 24 native TypeScript type-stripping.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -54,59 +53,7 @@ const DUMP_RANKED_PATH = (() => {
 
 async function loadSearchModule() {
   if (!existsSync(SEARCH_TS)) throw new Error(`missing ${SEARCH_TS} — run from a complete checkout`);
-  try {
-    return await import(pathToFileURL(SEARCH_TS).href);
-  } catch (directErr) {
-    try {
-      return await transpileFallback();
-    } catch (fallbackErr) {
-      throw new Error(
-        `could not import search.ts.\n  direct import: ${directErr.message}\n  tsc fallback: ${fallbackErr.message}`,
-      );
-    }
-  }
-}
-
-/** Transpile src/catalog/search.ts and its relative-import graph into eval/.build/*.mjs. */
-async function transpileFallback() {
-  const ts = (await import(pathToFileURL(join(REPO, "node_modules", "typescript", "lib", "typescript.js")).href)).default;
-  const buildDir = join(EVAL_DIR, ".build");
-  mkdirSync(buildDir, { recursive: true });
-  const done = new Map(); // abs .ts path -> abs .mjs path
-
-  const resolveRel = (fromDir, spec) => {
-    for (const cand of [spec, `${spec}.ts`, `${spec}/index.ts`, spec.replace(/\.js$/, ".ts")]) {
-      const p = resolve(fromDir, cand);
-      if (p.endsWith(".ts") && existsSync(p)) return p;
-    }
-    throw new Error(`cannot resolve relative import "${spec}" from ${fromDir}`);
-  };
-
-  const transpile = (tsPath) => {
-    if (done.has(tsPath)) return done.get(tsPath);
-    const outName = tsPath.slice(REPO.length + 1).replace(/[\\/]/g, "__").replace(/\.ts$/, ".mjs");
-    const outPath = join(buildDir, outName);
-    done.set(tsPath, outPath);
-    let src = readFileSync(tsPath, "utf8");
-    // Rewrite relative import/export specifiers to the transpiled .mjs siblings.
-    src = src.replace(
-      /(from\s+|import\s*\(\s*)(["'])(\.{1,2}\/[^"']+)\2/g,
-      (_m, lead, q, spec) => {
-        const depTs = resolveRel(dirname(tsPath), spec);
-        const depOut = transpile(depTs);
-        return `${lead}${q}./${depOut.slice(buildDir.length + 1)}${q}`;
-      },
-    );
-    const out = ts.transpileModule(src, {
-      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-      fileName: tsPath,
-    });
-    writeFileSync(outPath, out.outputText);
-    return outPath;
-  };
-
-  const entry = transpile(SEARCH_TS);
-  return import(pathToFileURL(entry).href);
+  return await import(pathToFileURL(SEARCH_TS).href);
 }
 
 async function main() {
@@ -158,7 +105,7 @@ async function main() {
     r.any1 === undefined ? r : { expected_service: r.expected_service, top1: r.any1, top3: r.any3, top5: r.any5, cardHit5: r.cardHit5 };
 
   // --- legacy compiled cases: strict v3 (the gate) -------------------------------------
-  // Rows whose question matches a QA headline question are tagged confirmation-only (eval/README.md):
+  // Rows whose question matches a QA headline question are tagged confirmation-only (eval/routing-qa-overlap.json):
   // the aggregates below still count them, and the console prints no per-row outcome for them.
   const perCase = tagRows(compiled.cases.map(runCase), confirmationOnlyFor("legacy", compiled.cases.map((c) => c.id)));
   const agg = aggregate(perCase);

@@ -58,9 +58,9 @@ State and rules:
 - A golden-maintenance lane may open and edit a held-out or reserve case without moving it, under
   the conditions in the README's "Held-out split" ("Maintenance exception").
 - Routing and discovery rows whose question matches a QA headline question are confirmation-only:
-  [`eval/routing-qa-overlap.json`](../eval/routing-qa-overlap.json) lists them, and no lane tunes
-  on them or reads their per-row output ([`eval/README.md`](../eval/README.md), "Confirmation-only
-  rows").
+  [`eval/routing-qa-overlap.json`](../eval/routing-qa-overlap.json) (`$comment`) lists them and
+  states the rule, and [`eval/lib/confirmation-only.mjs`](../eval/lib/confirmation-only.mjs)
+  enforces counts-only output; no lane tunes on them or reads their per-row output.
 
 ## Caps audit follow-ups
 
@@ -437,10 +437,10 @@ Held by this item:
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious
   schema/substring admission; measure all 544 rows on current and fresh sources (helper:
   `rounds/2026-10-09-followup/routing-step1/acceptance.mjs`, measuring its own baseline).
-- **Optional no-loss lane (64 FAM dev rows):** archived in agentpc bundle
-  `~/backups/raven-next-phase/raven-branches-2026-11-16.bundle` (`refs/heads/exp/family-decider`,
-  `.agents/rounds/2026-11-14-family-decider/sets/fam.development.discovery.json`) and
-  `~/backups/fd-2026-11-14/split/` (Mac copy held by orchestrator), SHA-256
+- **Optional no-loss lane (64 FAM dev rows; [audit](../research/audits/2026-11-14-family-decider.md)):**
+  archived in agentpc bundle `~/backups/raven-next-phase/raven-branches-2026-11-16.bundle`
+  (`refs/heads/exp/family-decider`, archived `fam.development.discovery.json`, not tracked on
+  `main`) and `~/backups/fd-2026-11-14/split/` (Mac copy held by orchestrator), SHA-256
   `0246ad022163f1d67247671b8ed640d7bb61f1aec6cad65a937ffa33b56cf89c`. Move into `eval/discovery/`
   only as part of that attempt.
 
@@ -991,15 +991,17 @@ tests are updated.
 `eval/lib/confirmation-only.mjs`. `eval/discovery/run-agent-discovery.mjs` (prints per-row stdout),
 `eval/discovery/classify-misses.mjs` (stdout is `{ outPath, counts }` only; JSON writes untagged
 `rows`), and `eval/agentic/{workflow-agentic-routing.js,capture-proxy.mjs,reconcile-capture.mjs}`
-do not, though both guides ([`eval/discovery/README.md`](../eval/discovery/README.md),
-[`eval/agentic/README.md`](../eval/agentic/README.md)) mandate counts-only reporting.
+do not, though the confirmation-only rule
+([`eval/routing-qa-overlap.json`](../eval/routing-qa-overlap.json) `$comment`,
+[`eval/lib/confirmation-only.mjs`](../eval/lib/confirmation-only.mjs)) mandates counts-only
+reporting.
 
 Held: neither paid diagnostic is scheduled and `classify-misses.mjs` stdout is counts-only. Trigger:
 before the next paid run of `run-agent-discovery.mjs` or the agentic workflow, or before inspecting
-per-row `classify-misses.mjs` output (unless owner accepts the guide rule). Wire
+per-row `classify-misses.mjs` output (unless owner accepts the counts-only policy rule). Wire
 `confirmation-only.mjs` fail-closed so listed rows print `confirmation-only`.
 
-Done when: every runner replaying listed rows tags them, or owner accepts the guide rule.
+Done when: every runner replaying listed rows tags them, or owner accepts the counts-only policy rule.
 
 ### Bump the Playground catalog IDs when the AI Gateway lists a newer model
 
@@ -1008,8 +1010,9 @@ Grok (no provider offers a family alias).
 
 Trigger: AI Gateway lists a newer Terra, Haiku, or Grok (owner: orchestrator on next catalog read).
 Bump the constant and check `DEMO_ANTHROPIC_5X_MODEL` (matches gen 5 only; an unmatched Claude ID
-silently drops adaptive thinking). Run the Playground gauntlet first for any new primary/fallback
-(`eval/playground/README.md`).
+silently drops adaptive thinking). Run the Playground gauntlet (`scripts/run-demo-model-gauntlet.mjs`; see
+[`eval/EVALS.md#model-call-billing`](../eval/EVALS.md#model-call-billing)) first for any new
+primary/fallback.
 
 Done when: no trigger remains open (delete and re-add at next trigger).
 
@@ -1083,6 +1086,23 @@ Trigger & done when: before the next Grok control-model lane, the gauntlet (`--m
 accepts it, or a reviewed change omits `strict` for that transport.
 
 ## Deferred programs
+
+### Execute Option C Phase B: post-Dec-11 prune and TypeScript-everywhere migration
+
+Owner approved **Option C** (Node 24 + npm + Vitest + strict erasable TypeScript everywhere; Bun
+rejected after the 2026-12-05 spike). Full decision, Phase A waves (`P0`, `P1`, `P2`, `T0`), and
+Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
+
+Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
+lane and folded four-finding golden check) and `systemctl --user list-timers` on agentpc shows no
+`raven-dated` or `raven-watchdog` unit. Run Phase B waves `P3`–`P4` (Tier B/C rounds prune),
+Priority 3 (`eval/qa/compiled/` case-file move, opening the QA comparison epoch), and strict
+erasable TS migration waves `T1`–`T8` (including updating `qaImplementationSha256` and deleting the
+three test-only `eval/qa/` helpers `diagnose-stable-evidence.mjs`, `planning-text.mjs`, and
+`cluster-missing-facts.mjs` in QA epoch `T7`).
+
+Done when: `P3`–`P4`, the `eval/qa/compiled/` move, and `T1`–`T8` merge with independent reviews and
+green baseline/eval gates.
 
 ### Write ADRs for the per-origin OAuth design and the stellar.org admission
 
