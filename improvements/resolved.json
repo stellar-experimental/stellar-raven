@@ -168,6 +168,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/lumenloop/ll-006-article-ranking-freshness.md"
     },
     {
+      "id": "ll-007",
+      "title": "NG's Jaipur Builders Camp event still uses the Goa slug stellar-builders-camp-goa-edition. The event's title, location and summary now…",
+      "service": "lumenloop",
+      "discovered": "2026-07-03",
+      "resolved": "2026-12-06",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/20"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627",
+        "https://github.com/lumenloop/lumenloop-ng/pull/5754"
+      ],
+      "liveRecheck": "2026-12-06T01:12:20-21Z on api.lumenloop.dev. Documents_get for event 1444 returned slug stellar-builders-camp-jaipur-edition with Jaipur title, URL, location, and August 21-25 dates; Bhopal 1597 and Jabalpur 1598 held June 27 dates with no July 27 prose; /events/stellar-builders-camp-goa-edition returned document:null (intentional no-redirect in PR #5754, 0 Raven citations).",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-06T01:12-01:13Z (lead Gemini Neon): re-derived documents_get for events 1444/1597/1598 and Goa/Jaipur paths live, verified source SHA 063dede277dc349703c31f5460ea0c2d7e4e5b61 and zero golden/code/test consumers, and returned RETIRE. Durable record: .agents/rounds/2026-12-05-issues-and-improvements/review-ll007-ll013-opus.md. Upstream confirmation posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7449028930",
+      "sourceCommit": "063dede277dc349703c31f5460ea0c2d7e4e5b61",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/063dede277dc349703c31f5460ea0c2d7e4e5b61/improvements/lumenloop/ll-007-event-summary-date-prose-mismatch.md"
+    },
+    {
       "id": "ll-009",
       "title": "Lumenloop's editorial content misattributes two headline statistics to \"Messari's State of Stellar Q1 2026 report\":",
       "service": "lumenloop",
@@ -202,6 +221,25 @@
       "reviewEvidence": "Independent Claude Opus 5.5 review on 2026-12-05. The first pass repeated 14 live NG reads at 13:34:58–59Z and passed 26 targeted tests. The handoff pass independently matched all 20 source SHAs and upstream ref sets to Git, verified all 38 dispositions, and repeated all 18 resolver dry-runs successfully. Reconciliation retained ll-007, ll-011, ll-013 and ll-039, classified ll-004 obsolete on NG and limited ll-032 retirement to the deployed NG directory. Durable review records: .agents/rounds/2026-12-05-issues-and-improvements/review-lane4-opus.md and review-lane4-final-opus.md. Consolidated upstream NG resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7439208399",
       "sourceCommit": "aaf8963a319c9a7b2aeadc84fbac3eb426d920fd",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/lumenloop/ll-010-roundup-rwa-milestones-unscoped.md"
+    },
+    {
+      "id": "ll-013",
+      "title": "NG distinguishes approved awards from funding status on submission rows. LOBSTR's project profile still labels the same $267,462.64 as…",
+      "service": "lumenloop",
+      "discovered": "2026-07-10",
+      "resolved": "2026-12-06",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/26"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627",
+        "https://github.com/lumenloop/lumenloop-ng/pull/5754"
+      ],
+      "liveRecheck": "2026-12-06T01:12:21-45Z on api.lumenloop.dev and communityfund.stellar.org/project/lobstr-gcn. Per-submission totalPaidUsd is now returned by projects_get({project:\"lobstr\",include:[\"fundingRecords\"]}) and funding_search across lobstr, blend, aquarius, and soroswap (Aquarius pending row keeps null awarded and paid). Upstream comment 7441667149 ruled LOBSTR project totalAwardedUsd 267462.64 intended (SCF #2 Legacy v1.0 XLM paid 35462.64 + #17 144000 + #22 88000 = 267462.64; #17+#22 = 232000).",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-06T01:12-01:13Z (lead Gemini Neon): re-derived projects_get for lobstr, funding_search across lobstr/blend/aquarius/soroswap, and official SCF lobstr-gcn HTML arithmetic live, verified source SHA 063dede277dc349703c31f5460ea0c2d7e4e5b61 and zero golden/code/test consumers, and returned RETIRE. Durable record: .agents/rounds/2026-12-05-issues-and-improvements/review-ll007-ll013-opus.md. Upstream confirmation posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7449028930",
+      "sourceCommit": "063dede277dc349703c31f5460ea0c2d7e4e5b61",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/063dede277dc349703c31f5460ea0c2d7e4e5b61/improvements/lumenloop/ll-013-scf-submission-award-fields.md"
     },
     {
       "id": "ll-015",

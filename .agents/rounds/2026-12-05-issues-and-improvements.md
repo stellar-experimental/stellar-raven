@@ -11,7 +11,7 @@
 
 ## Outcome
 
-Retained as the permanent review index cited by `improvements/resolved.json` receipts (`sd-110`, `sd-107`, `sd-005`, and the 18 retired `ll-*` entries) and `.agents/TODO.md` Trigger 2.
+Retained as the permanent index for the review records cited by `improvements/resolved.json` receipts (`sd-110`, `sd-107`, `sd-005`, the 18 retired `ll-*` entries, and the 2026-12-06 follow-up retirements `ll-007` and `ll-013`) and `.agents/TODO.md` Trigger 2.
 
 | Lane | Scope | Author | Independent Reviewer | PR / Merge | Issues / Outward Replies |
 |---|---|---|---|---|---|
@@ -19,8 +19,10 @@ Retained as the permanent review index cited by `improvements/resolved.json` rec
 | Lane 2 | `#602` Isolated Maintenance Exception (`M2`): `q-infra-software-versions-current-protocol` + P30 sentinels (`30.0.0`) | Claude Opus (`claude-opus-5-5`) | Codex frontier (`gpt-6.2-astra`) — APPROVE | [#624](https://github.com/stellar-experimental/stellar-raven/pull/624) (`f01d848e`) | `#602` closed (24/24 sentinels hold; non-blocking note on heading rollover sentinel kept here) |
 | Lane 5 | Isolated Maintenance Exception (`M3`): lift `sd-110` (`q-soroban-cli-bindings`) & `sd-005` (`q-defi-x402-on-stellar-what`) partial caps; `sd-107` zero corpus refs | Claude Opus (`claude-opus-5-5`) | Codex frontier (`gpt-6.2-astra`) — APPROVE | [#626](https://github.com/stellar-experimental/stellar-raven/pull/626) (`61ac32be`) | Refs `#597`, `#598`, `#599` (3 register clusters newly reopened: `cluster-095`, `cluster-103`, `cluster-125`; open total 26 → 29) |
 | Lane 3 | `#597`–`#599` Retire `sd-110`, `sd-107`, `sd-005` to `improvements/resolved.json` | Claude Fable (`claude-fable-5-2`) | Codex workhorse (`gpt-6.2-sol`) — APPROVE / RETIRE (`review-lane3-sol.md`) | [#627](https://github.com/stellar-experimental/stellar-raven/pull/627) (`5ef92f13`) | Closed `#597`, `#598`, `#599`; upstream replies `stellar-docs#3151#issuecomment-7438996757`, `#3145#issuecomment-7438997107`, `#2565#issuecomment-7438997365` |
-| Lane 4 | Lumenloop NG Trigger 2: temporary `.dev` auth-host support + tests, live-verify 38 `ll-*` findings, retire 18 (13 fixed, 5 obsolete), narrow 6 partial (`ll-007`, `ll-008`, `ll-011`, `ll-012`, `ll-013`, `ll-014`), repoint `intake.json` to `lumenloop/lumenloop-ng#5627` | Codex workhorse (`gpt-6.2-sol`) | Claude Opus (`claude-opus-5-5`) ×2 (`review-lane4-opus.md`, `review-lane4-final-opus.md`) — reconciled all findings | This PR | Consolidated NG recap + `anonymous_mcp: true` note: `lumenloop/lumenloop-ng#5627#issuecomment-7439208399` |
+| Lane 4 | Lumenloop NG Trigger 2: temporary `.dev` auth-host support + tests, live-verify 38 `ll-*` findings, retire 18 (13 fixed, 5 obsolete), narrow 6 partial (`ll-007`, `ll-008`, `ll-011`, `ll-012`, `ll-013`, `ll-014`), repoint `intake.json` to `lumenloop/lumenloop-ng#5627` | Codex workhorse (`gpt-6.2-sol`) | Claude Opus (`claude-opus-5-5`) ×2 (`review-lane4-opus.md`, `review-lane4-final-opus.md`) — reconciled all findings | [#628](https://github.com/stellar-experimental/stellar-raven/pull/628) (`063dede2`) | Consolidated NG recap + `anonymous_mcp: true` note: `lumenloop/lumenloop-ng#5627#issuecomment-7439208399` |
+| Follow-up (2026-12-06) | Retire `ll-007` and `ll-013` after `lumenloop/lumenloop-ng#5754` + `#5627#issuecomment-7441667149`; confirm `anonymous_mcp` fix (`#5754`) and `projects_tokens_history_get` removal (`#5767`) | Antigravity (Gemini Neon, high) | Claude Opus (`claude-opus-5-5`, high) — RETIRE / VERIFIED (`review-ll007-ll013-opus.md`) | `chore/retire-ll007-ll013` | Confirmation posted & read back: `lumenloop/lumenloop-ng#5627#issuecomment-7449028930` |
 
 ## Retained review records in this folder
 - `review-lane3-sol.md` — independent live verification for `sd-110`, `sd-107`, `sd-005`
 - `review-lane4-opus.md` & `review-lane4-final-opus.md` — independent live verification and handoff audit for the 18 retired and 6 narrowed `ll-*` findings
+- `review-ll007-ll013-opus.md` — independent live verification for retiring `ll-007` and `ll-013`, confirming the `#5754` `anonymous_mcp` fix, and confirming `#5767` removed `projects_tokens_history_get`
