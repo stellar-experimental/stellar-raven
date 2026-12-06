@@ -335,12 +335,13 @@ Recheck only when the named trigger fires (full per-finding tables in the
     recap in `lumenloop/lumenloop-ng#5627#issuecomment-7439208399`, and retired **18** findings
     (**13 fixed**: `ll-003`, `ll-005`, `ll-006`, `ll-018`, `ll-019`, `ll-028`, `ll-029`, `ll-031`,
     `ll-032`, `ll-034`, `ll-035`, `ll-036`, `ll-037`; **5 obsolete on NG**: `ll-001`, `ll-004`,
-    `ll-009`, `ll-010`, `ll-015`). Two fixed-on-NG candidates were held and narrowed as partial
-    after live verification (`ll-007` Jaipur event slug still `stellar-builders-camp-goa-edition`;
-    `ll-013` LOBSTR `totalAwardedUsd` still reports paid total `267462.64` vs SCF `232000` and
-    per-submission paid amounts remain absent), alongside the 4 narrowed partials (`ll-008`,
-    `ll-011`, `ll-012`, `ll-014`) and 14 still-applicable findings (`ll-002`, `ll-016`, `ll-017`,
-    `ll-020`, `ll-022`–`ll-027`, `ll-030`, `ll-033`, `ll-038`, `ll-039`; plus `sk-030`).
+    `ll-009`, `ll-010`, `ll-015`). On 2026-12-06, a follow-up pass independently verified and
+    retired the two Trigger 2 held partials (`ll-007` fixed by `lumenloop/lumenloop-ng#5754`,
+    `ll-013` answered as intended in `#5627#issuecomment-7441667149` with per-submission
+    `totalPaidUsd` added by `#5754`; confirmation posted in `#5627#issuecomment-7449028930`,
+    bringing total retirements to **20**), leaving the 4 narrowed partials (`ll-008`, `ll-011`,
+    `ll-012`, `ll-014`) and 14 still-applicable findings (`ll-002`, `ll-016`, `ll-017`, `ll-020`,
+    `ll-022`–`ll-027`, `ll-030`, `ll-033`, `ll-038`, `ll-039`; plus `sk-030`).
     `projects_get` still returns empty `knowledge`/`parts` where standalone `knowledge_search`
     notes exist.
   - *Trigger 3 (post-`api.lumenloop.com` DNS cutover):* Switch `LUMENLOOP_API_BASE` defaults back
@@ -351,8 +352,8 @@ Recheck only when the named trigger fires (full per-finding tables in the
     default-origin test assertions (`test/adapters.test.ts`, `test/smoke/executor.test.ts`,
     `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
     `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from
-    `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`
-    (and update `ll-007`'s probe URL back to `.com`); confirm `src/mcp/tools.ts`
+    `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`;
+    confirm `src/mcp/tools.ts`
     `UPSTREAM_DOC_LINKS` (`https://api.lumenloop.com/v1/docs`) now serves NG docs; and retire
     `.dev` from allowlists/canonicalization once decommissioned.
 
@@ -1139,7 +1140,7 @@ Done when: owner accepts and ships a reviewed design note, or keeps the split an
 
 ### Revisit Lumenloop `projects_analytics_get` and `projects_tokens_history_get`
 
-Excluded as name-only stubs in `scripts/exposure.mjs` (#623) because both reads require sign-in and are omitted from keyless discovery and keyless OpenAPI (`lumenloop/lumenloop-ng#5728`).
+Excluded as name-only stubs in `scripts/exposure.mjs` (#623) when both reads required sign-in and were omitted from keyless discovery and keyless OpenAPI (`lumenloop/lumenloop-ng#5728`). On 2026-12-05, `lumenloop/lumenloop-ng#5754` fixed `anonymous_mcp: false` on `projects_analytics_get` (still sign-in-only) and `#5767` removed `projects_tokens_history_get` from the public API (drop its stub in `EXCLUDED_LUMENLOOP_OPS` / `inventory/lumenloop.json` on the next Lumenloop drift refresh).
 
 Trigger: Lumen Loop lists either tool in keyless discovery and keyless OpenAPI. Before admission, verify read-only/no-spend metadata, measure a multi-token project against the 24,000-character return boundary, retain StellarExpert source credit, and demonstrate distinct daily-series coverage against Scout with zero routing or holdout regressions. Refs #623.
 
