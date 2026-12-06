@@ -1138,11 +1138,11 @@ OpenAI domain challenge. Owner asked (2026-10-25) whether fewer would do. Answer
 
 Done when: owner accepts and ships a reviewed design note, or keeps the split and deletes this item.
 
-### Revisit Lumenloop `projects_analytics_get` and `projects_tokens_history_get`
+### Revisit Lumenloop `projects_analytics_get`
 
-Excluded as name-only stubs in `scripts/exposure.mjs` (#623) when both reads required sign-in and were omitted from keyless discovery and keyless OpenAPI (`lumenloop/lumenloop-ng#5728`). On 2026-12-05, `lumenloop/lumenloop-ng#5754` fixed `anonymous_mcp: false` on `projects_analytics_get` (still sign-in-only) and `#5767` removed `projects_tokens_history_get` from the public API (drop its stub in `EXCLUDED_LUMENLOOP_OPS` / `inventory/lumenloop.json` on the next Lumenloop drift refresh).
+Excluded as a name-only stub in `scripts/exposure.mjs` (#623) alongside `projects_tokens_history_get` when both reads required sign-in and were omitted from keyless discovery and keyless OpenAPI (`lumenloop/lumenloop-ng#5728`). On 2026-12-05, `lumenloop/lumenloop-ng#5754` fixed `anonymous_mcp: false` on `projects_analytics_get` (still sign-in-only) and `#5767` removed `projects_tokens_history_get` from the public API. On 2026-12-06, the Lumenloop `.dev` 471 drift refresh dropped `projects_tokens_history_get` from `inventory/lumenloop.json` (10 tools: 9 public + 1 stub) while retaining its name in `EXCLUDED_LUMENLOOP_OPS` as a retired-name emitted-text guard target.
 
-Trigger: Lumen Loop lists either tool in keyless discovery and keyless OpenAPI. Before admission, verify read-only/no-spend metadata, measure a multi-token project against the 24,000-character return boundary, retain StellarExpert source credit, and demonstrate distinct daily-series coverage against Scout with zero routing or holdout regressions. Refs #623.
+Trigger: Lumen Loop lists `projects_analytics_get` in keyless discovery and keyless OpenAPI. Before admission, verify read-only/no-spend metadata, measure a multi-token project against the 24,000-character return boundary, retain upstream source credit, and demonstrate distinct daily-series coverage against Scout with zero routing or holdout regressions. Refs #623.
 
 Done when: admitted via reviewed PR with passing routing/holdout gates, or explicitly kept excluded after keyless listing.
 

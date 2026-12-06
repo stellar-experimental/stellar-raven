@@ -467,16 +467,13 @@
                           }
                         ]
                       },
-                      "location": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "x-lumenloop-content": "untrusted_source_data"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
+                      "locations": {
+                        "description": "Each place the job is posted in, as the listing states it, in its order; empty when none is stated.",
+                        "items": {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        "type": "array"
                       },
                       "remote": {
                         "description": "Null when the job does not say.",
@@ -499,7 +496,7 @@
                     },
                     "required": [
                       "company",
-                      "location",
+                      "locations",
                       "remote",
                       "compensation",
                       "department",
@@ -775,6 +772,76 @@
                     ],
                     "description": "Its source's own title, when its content is not in English and title is its English title."
                   },
+                  "placeholder": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "height": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "origin": {
+                            "description": "series: its series' image; host: the logo of the project it is by; source: the image for where it was collected from.",
+                            "enum": [
+                              "series",
+                              "host",
+                              "source"
+                            ],
+                            "type": "string"
+                          },
+                          "overrides": {
+                            "description": "Whether it is shown in place of the event's own image (a series override).",
+                            "type": "boolean"
+                          },
+                          "shape": {
+                            "description": "How the site frames the image: square, like a Luma cover, or wide.",
+                            "enum": [
+                              "square",
+                              "wide"
+                            ],
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "width",
+                          "height",
+                          "shape",
+                          "origin",
+                          "overrides"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What to show for an event in place of a picture of its own: never the event's own image, and never for a share card (og:image) or structured data, which keep image. Null when the event shows its own image or has nothing to show."
+                  },
                   "projects": {
                     "description": "The public projects, organisations and networks it is linked to: its publisher first, then those it is about, then those it names.",
                     "items": {
@@ -890,32 +957,12 @@
                               },
                               "issuer": {
                                 "type": "string"
-                              },
-                              "rating": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ]
-                              },
-                              "trustlines": {
-                                "anyOf": [
-                                  {
-                                    "maximum": 9007199254740991,
-                                    "minimum": -9007199254740991,
-                                    "type": "integer"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
                               }
                             },
                             "required": [
                               "code",
                               "issuer",
                               "homeDomain",
-                              "trustlines",
-                              "rating",
                               "brief"
                             ],
                             "type": "object"
@@ -1269,6 +1316,7 @@
                   "originalTitle",
                   "readMinutes",
                   "fromOwner",
+                  "placeholder",
                   "votes",
                   "confirmedBy"
                 ],
@@ -1286,7 +1334,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -1690,7 +1738,7 @@
             "type": "array"
           },
           "jobLocation": {
-            "description": "With kinds ['job_listing']: jobs whose location is any of these, as each job states it.",
+            "description": "With kinds ['job_listing']: jobs posted in any of these places, each place as the job states it.",
             "items": {
               "maxLength": 200,
               "minLength": 1,
@@ -2952,16 +3000,13 @@
                         }
                       ]
                     },
-                    "location": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "x-lumenloop-content": "untrusted_source_data"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
+                    "locations": {
+                      "description": "Each place the job is posted in, as the listing states it, in its order; empty when none is stated.",
+                      "items": {
+                        "type": "string",
+                        "x-lumenloop-content": "untrusted_source_data"
+                      },
+                      "type": "array"
                     },
                     "remote": {
                       "description": "Null when the job does not say.",
@@ -2984,7 +3029,7 @@
                   },
                   "required": [
                     "company",
-                    "location",
+                    "locations",
                     "remote",
                     "compensation",
                     "department",
@@ -3288,6 +3333,76 @@
                     "string",
                     "null"
                   ]
+                },
+                "placeholder": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "height": {
+                          "anyOf": [
+                            {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "origin": {
+                          "description": "series: its series' image; host: the logo of the project it is by; source: the image for where it was collected from.",
+                          "enum": [
+                            "series",
+                            "host",
+                            "source"
+                          ],
+                          "type": "string"
+                        },
+                        "overrides": {
+                          "description": "Whether it is shown in place of the event's own image (a series override).",
+                          "type": "boolean"
+                        },
+                        "shape": {
+                          "description": "How the site frames the image: square, like a Luma cover, or wide.",
+                          "enum": [
+                            "square",
+                            "wide"
+                          ],
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "anyOf": [
+                            {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "width",
+                        "height",
+                        "shape",
+                        "origin",
+                        "overrides"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What to show for an event in place of a picture of its own: never the event's own image, and never for a share card (og:image) or structured data, which keep image. Null when the event shows its own image or has nothing to show."
                 },
                 "projects": {
                   "description": "The public projects, organisations and networks it is linked to: its publisher first, then those it is about, then those it names.",
@@ -3687,6 +3802,7 @@
                 "originalTitle",
                 "readMinutes",
                 "fromOwner",
+                "placeholder",
                 "aspect",
                 "knowledgeCount",
                 "votes",
@@ -3923,7 +4039,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -4452,6 +4568,13 @@
                         "null"
                       ]
                     },
+                    "totalPaidUsd": {
+                      "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "websiteUrl": {
                       "anyOf": [
                         {
@@ -4474,6 +4597,7 @@
                     "awarded",
                     "awardType",
                     "totalAwardedUsd",
+                    "totalPaidUsd",
                     "applicationAvailable",
                     "application",
                     "submissionUrl",
@@ -4701,6 +4825,13 @@
                           "null"
                         ]
                       },
+                      "totalPaidUsd": {
+                        "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
                       "websiteUrl": {
                         "anyOf": [
                           {
@@ -4723,6 +4854,7 @@
                       "awarded",
                       "awardType",
                       "totalAwardedUsd",
+                      "totalPaidUsd",
                       "applicationAvailable",
                       "application",
                       "submissionUrl",
@@ -5128,7 +5260,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -5540,7 +5672,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -6750,7 +6882,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -7059,21 +7191,12 @@
                         "string",
                         "null"
                       ]
-                    },
-                    "tags": {
-                      "description": "Stellar Expert's directory tags for it.",
-                      "items": {
-                        "type": "string",
-                        "x-lumenloop-content": "untrusted_source_data"
-                      },
-                      "type": "array"
                     }
                   },
                   "required": [
                     "contractId",
                     "label",
                     "kind",
-                    "tags",
                     "refreshedAt"
                   ],
                   "type": "object"
@@ -7581,16 +7704,13 @@
                             }
                           ]
                         },
-                        "location": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "x-lumenloop-content": "untrusted_source_data"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
+                        "locations": {
+                          "description": "Each place the job is posted in, as the listing states it, in its order; empty when none is stated.",
+                          "items": {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          "type": "array"
                         },
                         "remote": {
                           "description": "Null when the job does not say.",
@@ -7613,7 +7733,7 @@
                       },
                       "required": [
                         "company",
-                        "location",
+                        "locations",
                         "remote",
                         "compensation",
                         "department",
@@ -7917,6 +8037,76 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "placeholder": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "height": {
+                              "anyOf": [
+                                {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "origin": {
+                              "description": "series: its series' image; host: the logo of the project it is by; source: the image for where it was collected from.",
+                              "enum": [
+                                "series",
+                                "host",
+                                "source"
+                              ],
+                              "type": "string"
+                            },
+                            "overrides": {
+                              "description": "Whether it is shown in place of the event's own image (a series override).",
+                              "type": "boolean"
+                            },
+                            "shape": {
+                              "description": "How the site frames the image: square, like a Luma cover, or wide.",
+                              "enum": [
+                                "square",
+                                "wide"
+                              ],
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "anyOf": [
+                                {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "width",
+                            "height",
+                            "shape",
+                            "origin",
+                            "overrides"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What to show for an event in place of a picture of its own: never the event's own image, and never for a share card (og:image) or structured data, which keep image. Null when the event shows its own image or has nothing to show."
                     },
                     "projects": {
                       "description": "The public projects, organisations and networks it is linked to: its publisher first, then those it is about, then those it names.",
@@ -8316,6 +8506,7 @@
                     "originalTitle",
                     "readMinutes",
                     "fromOwner",
+                    "placeholder",
                     "aspect",
                     "knowledgeCount",
                     "votes",
@@ -8633,6 +8824,13 @@
                         "number",
                         "null"
                       ]
+                    },
+                    "totalPaidUsd": {
+                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -8643,6 +8841,7 @@
                     "title",
                     "awardType",
                     "totalAwardedUsd",
+                    "totalPaidUsd",
                     "applicationAvailable"
                   ],
                   "type": "object"
@@ -9623,16 +9822,13 @@
                     "id": {
                       "type": "string"
                     },
-                    "location": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "x-lumenloop-content": "untrusted_source_data"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
+                    "locations": {
+                      "description": "Each place the job is posted in, as the listing states it, in its order; empty when none is stated.",
+                      "items": {
+                        "type": "string",
+                        "x-lumenloop-content": "untrusted_source_data"
+                      },
+                      "type": "array"
                     },
                     "remote": {
                       "type": [
@@ -9676,7 +9872,7 @@
                     "url",
                     "sourceUrl",
                     "fromOwner",
-                    "location",
+                    "locations",
                     "remote"
                   ],
                   "type": "object"
@@ -10706,13 +10902,6 @@
                 "items": {
                   "additionalProperties": false,
                   "properties": {
-                    "assetCreatedAt": {
-                      "description": "The day it was created, as YYYY-MM-DD in UTC.",
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
                     "code": {
                       "type": "string"
                     },
@@ -10742,39 +10931,13 @@
                         }
                       ]
                     },
-                    "priceUsd": {
-                      "type": [
-                        "number",
-                        "null"
-                      ]
-                    },
                     "primary": {
                       "type": "boolean"
                     },
                     "refreshedAt": {
-                      "description": "When Lumen Loop last read its trustlines and volume from Stellar Expert, daily; its price is read hourly. Null before it has.",
+                      "description": "When Lumen Loop last read it from Stellar Expert, daily. Null before it has.",
                       "type": [
                         "string",
-                        "null"
-                      ]
-                    },
-                    "trustlines": {
-                      "anyOf": [
-                        {
-                          "maximum": 9007199254740991,
-                          "minimum": -9007199254740991,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "How many accounts hold a trustline to it."
-                    },
-                    "volume7dUsd": {
-                      "description": "What traded in it over the seven days to refreshedAt, in US dollars.",
-                      "type": [
-                        "number",
                         "null"
                       ]
                     }
@@ -10784,10 +10947,6 @@
                     "issuer",
                     "name",
                     "domain",
-                    "trustlines",
-                    "priceUsd",
-                    "volume7dUsd",
-                    "assetCreatedAt",
                     "primary",
                     "refreshedAt"
                   ],
@@ -10867,7 +11026,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -10918,7 +11077,7 @@
     {
       "cardCaveat": "A match.via meaning or like row is a lead, not identity. Vocab: terms_list({vocabulary}); detail: projects_get({project: row.slug}).",
       "description": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network).\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.",
-      "fullDescription": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects most like one you name, at no cost: the nearest in meaning, weighing ahead the tags they share with it (a rarer tag counts for more), and taking in those of its category that hold one of its rarer tags; a hit's `match.score` stays its closeness in meaning. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values, a region matching its countries: the regions and countries a project operates in and the country it is based in; a value no region or country holds is refused, naming the nearest), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` take `relevance` alone: `match: 'meaning'` leads with a project the query names exactly (its `match.via` is `words`), then the nearest in meaning, and `like` weighs the tags each shares with the one you name. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. A `category` or `terms` value its vocabulary does not hold is refused, naming the nearest terms. What a project is (a wallet, an oracle, an exchange) is a tag or a category more than a word: `include: ['counts']` names the tags a words search's matches carry in `counts.terms`, and `terms` lists every project holding one. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nReturns: Hidden and test projects are never returned.\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.\n\nFollow-up calls: lumenloop.projects_get({ project: row.slug }) reads one project whole, and lumenloop.terms_list({ vocabulary }) lists the values a filter accepts.",
+      "fullDescription": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects most like one you name, at no cost: the nearest in meaning, weighing ahead the tags they share with it (a rarer tag counts for more), and taking in those of its category that hold one of its rarer tags; a hit's `match.score` stays its closeness in meaning. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values, a region matching its countries: the regions and countries a project operates in and the country it is based in; a value no region or country holds is refused, naming the nearest), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` take `relevance` alone: `match: 'meaning'` leads with a project the query names exactly (its `match.via` is `words`), then the nearest in meaning, and `like` weighs the topics each shares with the one you name and the articles and media that name both. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. A `category` or `terms` value its vocabulary does not hold is refused, naming the nearest terms. What a project is (a wallet, an oracle, an exchange) is a tag or a category more than a word: `include: ['counts']` names the tags a words search's matches carry in `counts.terms`, and `terms` lists every project holding one. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nReturns: Hidden and test projects are never returned.\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.\n\nFollow-up calls: lumenloop.projects_get({ project: row.slug }) reads one project whole, and lumenloop.terms_list({ vocabulary }) lists the values a filter accepts.",
       "id": "lumenloop.projects_search",
       "inputSchema": {
         "additionalProperties": false,
@@ -13608,7 +13767,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -14085,7 +14244,7 @@
         "type": "object"
       },
       "provenance": {
-        "fetchedAt": "2026-12-05T13:28:33.331Z",
+        "fetchedAt": "2026-12-06T02:07:53.915Z",
         "source": "https://api.lumenloop.com/v1/tools",
         "tier": "guest"
       },
@@ -43881,6 +44040,6 @@
       }
     }
   ],
-  "generatedAt": "2026-12-05T13:28:33.331Z",
+  "generatedAt": "2026-12-06T02:07:53.915Z",
   "version": 1
 }
