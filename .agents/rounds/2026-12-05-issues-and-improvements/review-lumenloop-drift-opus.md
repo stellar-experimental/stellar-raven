@@ -93,3 +93,8 @@ Keeping the name, rather than following the old TODO's "drop its stub in `EXCLUD
 - I removed the three `eval/results/routing-*.json` traces my own runs created. These were gitignored, and the author's `routing-2026-12-06T02-09-28-745Z.json` is untouched. The three `02-13-28-*` traces were written while my `npm test` run was going; I left them in place (gitignored).
 - `tmp/review-lumenloop-drift-opus.json` already existed as an empty file (created 21:12, before this review). I left it untouched.
 - The round ledger `.agents/rounds/2026-12-05-issues-and-improvements.md` has no row for this lane yet. The lead should add it, together with this review record, when merging.
+
+## Postscript (2026-12-06, post-merge assurance reconciliation)
+- **Line 61 (`scripts/exposure.mjs`):** Applied to the reviewed pre-reconciliation working tree; the merged PR #635 (`0b10b53f`) includes the post-review L3 comment update at `scripts/exposure.mjs:28`.
+- **Line 67 (upstream PR attribution):** `#5771`/`#5778` were design-site consumer pins; the API producer PRs were `lumenloop/lumenloop-ng#5761` (`6e149cf4`, `job.locations`) and `#5782` (event `placeholder`).
+- **Line 79 (routing comparison):** The 484-case `--dump-ranked` + holdout aggregate check above was subsequently corroborated by Codex Astra (`gpt-6.2-astra`) via full serialized per-lane SHA-256 digests across all 514 rows (legacy 338, extended 122, skills 12, holdout 30, protocol-history 12), confirming exact row equality across both revisions.

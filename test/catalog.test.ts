@@ -10,13 +10,15 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   describeOutputSchema,
+  fitEntryOutputSchema,
   loadManifest,
   renderSignature,
   searchCatalogPage,
   type Catalog,
   type CatalogEntry
 } from "../src/catalog/search.ts";
-import { fitOutputSchema, renderOutputBlock } from "../src/catalog/output-compaction.ts";
+import { fitOutputSchema, renderOutputBlock, renderableSchema } from "../src/catalog/output-compaction.ts";
+import Ajv2020 from "ajv/dist/2020.js";
 import { validateArgs } from "../src/policy/validate.ts";
 // Import-safe: build-catalog.mjs is main-guarded (see its footer).
 import {
@@ -818,6 +820,225 @@ describe("output schema fitting keeps what a valid response can be", () => {
     const emptyBranch = branches.find((branch) => branch.properties?.items?.maxItems === 0);
     expect(emptyBranch).toBeDefined();
     expect(renderOutputBlock(emptyBranch as never, "Empty")).toMatch(/\bitems\??: \[\];/);
+  });
+
+  it("keeps lumenloop.documents_get at depth 4 and lumenloop.documents_search at full field prose without placeholder", () => {
+    const docGet = fitEntryOutputSchema(entryOf("lumenloop.documents_get"));
+    expect(docGet).toBeDefined();
+    expect(docGet!.maxDepth).toBe(4);
+    expect(docGet!.block.length).toBeLessThanOrEqual(10_000);
+    expect(docGet!.block).not.toContain("placeholder");
+
+    const docSearch = fitEntryOutputSchema(entryOf("lumenloop.documents_search"));
+    expect(docSearch).toBeDefined();
+    expect(docSearch!.block.length).toBeLessThanOrEqual(10_000);
+    expect(docSearch!.block).not.toContain("placeholder");
+    // Unclipped 100-char prose budget preserves field descriptions longer than the 60-char fallback.
+    expect(docSearch!.block).toContain("The day it is about, in ISO 8601: an event's start; a proposal's date (when its vote opens");
+  });
+
+  it("deduplicates and widens collapsed oneOf branches so valid confirmations pass Ajv", () => {
+    const ajv = new Ajv2020({ strict: false, validateFormats: false, allErrors: true });
+    const samples = [
+      { kind: "lumenloop" },
+      { kind: "project", slug: "lobstr", name: "LOBSTR" }
+    ];
+    const docSearchItems = (describeOutputSchema(entryOf("lumenloop.documents_search")) as Node)
+      .properties.documents.items.properties.confirmedBy.items;
+    const projGetItems = (describeOutputSchema(entryOf("lumenloop.projects_get")) as Node)
+      .properties.item.anyOf[0].properties.confirmedBy.items;
+
+    for (const schema of [docSearchItems, projGetItems]) {
+      expect(schema.oneOf).toBeUndefined();
+      const validate = ajv.compile(schema);
+      for (const sample of samples) expect(validate(sample)).toBe(true);
+    }
+
+    // Synthetic mixed widening at depth 3 (> DESCRIBE_MIN_DEPTH = 2): oneOf collapsing into
+    // overlapping {type:"object"} and {type:["object","null"]} arms must widen to anyOf so a value
+    // matching both arms still validates under Ajv.
+    const mixedSchema = {
+      type: "object",
+      properties: {
+        rows: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              entry: {
+                oneOf: [
+                  { type: "object", properties: { a: { type: "string" } }, required: ["a"] },
+                  { type: ["object", "null"], properties: { b: { type: "number" } }, required: ["b"] }
+                ]
+              }
+            },
+            required: ["entry"]
+          }
+        }
+      },
+      required: ["rows"]
+    };
+    const fitted = fitOutputSchema(mixedSchema as never, "Mixed", 0).schema as Node;
+    const entrySchema = fitted.properties.rows.items.properties.entry;
+    expect(entrySchema.oneOf).toBeUndefined();
+    expect(Array.isArray(entrySchema.anyOf)).toBe(true);
+    const validateMixed = ajv.compile(fitted);
+    expect(validateMixed({ rows: [{ entry: { a: "x" } }] })).toBe(true);
+    expect(validateMixed({ rows: [{ entry: null }] })).toBe(true);
+
+    // Literal `description` keys inside `const`/`enum` values are data, not schema prose, so
+    // deduplicating widened unions after clipping a shared property's prose keeps both arms intact.
+    const literalConstSchema = {
+      type: "object",
+      properties: {
+        tag: {
+          anyOf: [
+            {
+              type: "object",
+              properties: {
+                v: { const: { description: "a" }, description: "A very long schema description that gets clipped during fitting to trigger union change." }
+              },
+              required: ["v"]
+            },
+            {
+              type: "object",
+              properties: {
+                v: { const: { description: "b" }, description: "A very long schema description that gets clipped during fitting to trigger union change." }
+              },
+              required: ["v"]
+            }
+          ]
+        }
+      },
+      required: ["tag"]
+    };
+    const fittedLiterals = renderableSchema(literalConstSchema as never, { maxDepth: 4, docChars: 20 }) as Node;
+    expect(fittedLiterals.properties.tag.anyOf).toHaveLength(2);
+    const validateLiterals = ajv.compile(fittedLiterals);
+    expect(validateLiterals({ tag: { v: { description: "a" } } })).toBe(true);
+    expect(validateLiterals({ tag: { v: { description: "b" } } })).toBe(true);
+
+    // Trigger key named `description` inside `dependentRequired` is a property name, not prose,
+    // so clipping property prose at a retained depth must keep both arms distinct even when both
+    // arms declare identical property schemas and differ only in `dependentRequired`.
+    const depProps = {
+      description: { type: "string", description: "Long prose that gets clipped at a retained depth to trigger arm mutation." },
+      a: { type: "number" },
+      b: { type: "number" }
+    };
+    const depSchema = {
+      type: "object",
+      properties: {
+        item: {
+          anyOf: [
+            { type: "object", properties: depProps, dependentRequired: { description: ["a"] } },
+            { type: "object", properties: depProps, dependentRequired: { description: ["b"] } }
+          ]
+        }
+      },
+      required: ["item"]
+    };
+    const fittedDep = renderableSchema(depSchema as never, { maxDepth: 4, docChars: 20 }) as Node;
+    expect(fittedDep.properties.item.anyOf).toHaveLength(2);
+    const validateDep = ajv.compile(fittedDep);
+    expect(validateDep({ item: { description: "trigger", b: 1 } })).toBe(true);
+
+    // Root schema with simultaneous `anyOf` and `oneOf` keeps their conjunction under default 10k fitting.
+    const rootConjSchema = {
+      anyOf: [{ type: "object", properties: { b: { type: "string", description: "x".repeat(4000) } }, required: ["b"] }],
+      oneOf: [
+        { type: "object", properties: { a: { type: "number", description: "y".repeat(4000) } }, required: ["a"] },
+        { type: "object", properties: { a: { type: "string", description: "z".repeat(4000) } }, required: ["a"] }
+      ]
+    };
+    const fittedRootConj = fitOutputSchema(rootConjSchema as never, "RootConj").schema as Node;
+    const validateRootConj = ajv.compile(fittedRootConj);
+    expect(validateRootConj({ a: 1, b: "ok" })).toBe(true);
+    expect(validateRootConj({ a: 1 })).toBe(false);
+
+    const conjSchema = {
+      type: "object",
+      properties: {
+        rows: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              v: {
+                anyOf: [{ required: ["mustKeep"] }],
+                oneOf: [
+                  { type: "object", properties: { a: { type: "string" } } },
+                  { type: ["object", "null"], properties: { b: { type: "number" } } }
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+    const fittedConj = fitOutputSchema(conjSchema as never, "Conj", 0).schema as Node;
+    const validateConj = ajv.compile(fittedConj);
+    expect(validateConj({ rows: [{ v: { mustKeep: 1, a: "ok" } }] })).toBe(true);
+    expect(validateConj({ rows: [{ v: { a: "missing-mustKeep" } }] })).toBe(false);
+  });
+
+  it("renders union-typed arrays as Array<...> across every catalog signature and keeps validateArgs aligned", () => {
+    for (const entry of catalog.entries) {
+      if (!entry.inputSchema) continue;
+      const sig = renderSignature(entry, { inputOnly: true });
+      expect(sig, entry.id).not.toMatch(/"[^"]*"\s*\|\s*"[^"]*"\[\]/);
+    }
+    const projGet = entryOf("lumenloop.projects_get");
+    const sig = renderSignature(projGet, { inputOnly: true });
+    expect(sig).toContain('include?: Array<"coverage" | "fundingRecords"');
+    expect(validateArgs(projGet.inputSchema as never, { project: "lobstr", include: ["coverage", "jobs"] })).toEqual([]);
+    expect(validateArgs(projGet.inputSchema as never, { project: "lobstr", include: "coverage" }).length).toBeGreaterThan(0);
+
+    // Preserves $defs refs (including defs containing arrays of refs), root JSON pointers, @format,
+    // sibling allOf applicators, literal marker-shaped strings, and linear speed on deep inferred objects.
+    const edgeRendered = renderOutputBlock(
+      {
+        type: "object",
+        $defs: {
+          Tag: { enum: ["x", "y"] },
+          Item: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+          List: { type: "array", items: { $ref: "#/$defs/Item" } }
+        },
+        properties: {
+          value: { type: "number" },
+          refTags: { type: "array", items: { $ref: "#/$defs/Tag" }, format: "tag-list" },
+          refList: { $ref: "#/$defs/List" },
+          refPointerUnion: { type: "array", items: { anyOf: [{ $ref: "#/properties/value" }, { type: "string" }] } },
+          withAllOf: { type: "array", items: { enum: ["a", "b"] }, allOf: [{ items: { const: "a" } }] },
+          literalMarker0: { const: "codemode-array-type:0" },
+          literalMarker3: { const: "codemode-array-type:3" },
+          "codemode-array-type:0": { type: "boolean" }
+        }
+      } as never,
+      "EdgeArrays"
+    );
+    expect(edgeRendered).toContain('refTags?: Array<"x" | "y">;');
+    expect(edgeRendered).toContain("@format tag-list");
+    expect(edgeRendered).toContain("refList?: {");
+    expect(edgeRendered).toContain("refPointerUnion?: Array<number | string>;");
+    expect(edgeRendered).toContain('literalMarker0?: "codemode-array-type:0";');
+    expect(edgeRendered).toContain('literalMarker3?: "codemode-array-type:3";');
+    expect(edgeRendered).toContain('"codemode-array-type:0"?: boolean;');
+    expect(edgeRendered).not.toContain('withAllOf?: Array<"a" | "b">;');
+
+    // Deeply nested inferred-object arrays stay linear (< 50 ms, no exponential re-rendering).
+    let deepObj: Node = { type: "string" };
+    for (let i = 0; i < 18; i += 1) deepObj = { type: "array", items: { properties: { child: deepObj } } };
+    const t0 = performance.now();
+    const deepBlock = renderOutputBlock(deepObj as never, "DeepObj");
+    expect(deepBlock).toContain("child?:");
+    expect(performance.now() - t0).toBeLessThan(100);
+  });
+
+  it("rejects documents_placeholders_preview in emitted catalog text", () => {
+    expect(() =>
+      assertNoNonExposedRefs([{ id: "lumenloop.documents_search", description: "See documents_placeholders_preview." }])
+    ).toThrow(/documents_placeholders_preview/);
   });
 });
 

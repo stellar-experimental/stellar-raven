@@ -53,7 +53,7 @@ Passwords, API keys, and OAuth tokens are absent from the evidence and upload ZI
 The official [joint OptionBlox and YieldBlox record](https://communityfund.stellar.org/submissions/rec5uH1bD72BKoRPI) confirms `Awarded` status.
 Its serialized page data reports `budget`, `totalAwarded`, and `totalPaid` as `320972`.
 This follow-up confirms the amount stated in the lending answer.
-The known Lumenloop amount/status limitation remains tracked in [ll-013](../../improvements/lumenloop/ll-013-scf-submission-award-fields.md).
+The known Lumenloop amount/status limitation was tracked in [ll-013](https://github.com/stellar-experimental/stellar-raven/blob/063dede277dc349703c31f5460ea0c2d7e4e5b61/improvements/lumenloop/ll-013-scf-submission-award-fields.md) (later retired to `improvements/resolved.json` on 2026-12-06 after Lumenloop NG `#5754` added per-submission `totalPaidUsd`).
 The tests did not resolve that upstream response-contract issue.
 
 ## Verification and limits

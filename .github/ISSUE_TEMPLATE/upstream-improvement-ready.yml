@@ -11,7 +11,7 @@ body:
     id: finding_id
     attributes:
       label: Finding ID
-      description: The exact Raven finding id, such as sls-024 or ll-013.
+      description: The exact Raven finding id, such as sls-024 or ll-008.
       placeholder: sls-024
     validations:
       required: true

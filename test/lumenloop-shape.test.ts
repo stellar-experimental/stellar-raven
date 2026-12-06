@@ -107,8 +107,8 @@ describe("native Lumenloop schemas and results", () => {
     });
   });
 
-  it("removes caller fields from each row shape, including coverage.items, and keeps the input intact", () => {
-    const row = { id: "a", mine: { owner: true } };
+  it("removes caller and placeholder fields from each row shape, including coverage.items, and keeps the input intact", () => {
+    const row = { id: "a", mine: { owner: true }, placeholder: { width: 1200, height: 630 } };
     const rows = [row, null, "b", 0, ["c"]];
     const data = {
       items: rows,
@@ -117,7 +117,7 @@ describe("native Lumenloop schemas and results", () => {
       document: row,
       similar: { items: rows, total: 5 },
       coverage: { items: rows, total: 2 },
-      events: { items: [{ id: "e", mine: { rsvp: true } }], total: 1 },
+      events: { items: [{ id: "e", mine: { rsvp: true }, placeholder: null }], total: 1 },
       candidates: [{ slug: "public-handle" }]
     };
     const before = structuredClone(data);
@@ -138,6 +138,57 @@ describe("native Lumenloop schemas and results", () => {
       candidates: data.candidates
     });
     expect(data).toEqual(before);
+
+    const docSchema = {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        slug: { type: "string" },
+        placeholder: { type: ["object", "null"] }
+      },
+      required: ["id", "placeholder"],
+      dependentRequired: {
+        id: ["placeholder", "slug"],
+        placeholder: ["id"],
+        slug: ["placeholder"]
+      }
+    };
+    expect(lumenloopOutputSchema("lumenloop.documents_get", docSchema)).toEqual({
+      type: "object",
+      properties: { id: { type: "string" }, slug: { type: "string" } },
+      required: ["id"],
+      dependentRequired: { id: ["slug"] }
+    });
+
+    const literalSchema = {
+      type: "object",
+      const: { id: "x", placeholder: null, mine: { liked: true } },
+      enum: [{ id: "x", placeholder: { w: 1 } }, { required: ["placeholder"] }],
+      dependencies: { id: ["placeholder", "slug"], placeholder: ["id"] },
+      dependentSchemas: {
+        const: { type: "object", properties: { id: { type: "string" }, placeholder: { type: "null" } }, required: ["id", "placeholder"] },
+        placeholder: { type: "object" }
+      }
+    };
+    expect(lumenloopOutputSchema("lumenloop.documents_get", literalSchema)).toEqual({
+      type: "object",
+      const: { id: "x" },
+      enum: [{ id: "x" }, { required: ["placeholder"] }],
+      dependencies: { id: ["slug"] },
+      dependentSchemas: {
+        const: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }
+      }
+    });
+
+    const overlappingOneOf = {
+      oneOf: [
+        { const: { id: "x", placeholder: null } },
+        { const: { id: "x", placeholder: "other" } }
+      ]
+    };
+    expect(lumenloopOutputSchema("lumenloop.documents_get", overlappingOneOf)).toEqual({
+      anyOf: [{ const: { id: "x" } }, { const: { id: "x" } }]
+    });
   });
 
   it("filters empty.next arrays and nulls disallowed dossier section .next pointers", () => {

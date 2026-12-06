@@ -10,7 +10,9 @@
  *   2. `generateTypesFromJsonSchema` IS exported upstream, but only through
  *      that Workers-only entry; the underlying chunk is not a public export.
  *
- * Changes from upstream: TypeScript annotations added; no behavior changes.
+ * Changes from upstream: TypeScript annotations added; array item types that are unions or
+ * literals wrap in `Array<T>` (`formatArrayType`) instead of bare `T[]` so union arrays
+ * never render as `"a" | "b"[]` (2026-12-06 assurance remediation).
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -133,6 +135,15 @@ type Ctx = { root: any; depth: number; seen: Set<object>; maxDepth: number };
  * Convert a JSON Schema to a TypeScript type string.
  * This is a direct conversion without going through Zod.
  */
+function formatArrayType(type: string, indent: string): string {
+  const close = `\n${indent}}`;
+  const oneTerm =
+    /^[\w$.]+(?:<[\w$., ]+>)?(?:\[\])*$/.test(type) ||
+    type === "{}" ||
+    (type.startsWith("{\n") && type.endsWith(close) && !type.slice(0, -close.length).includes(close));
+  return oneTerm ? `${type}[]` : `Array<${type}>`;
+}
+
 export function jsonSchemaToTypeString(schema: JsonSchema, indent: string, ctx: Ctx): string {
   if (typeof schema === "boolean") return schema ? "unknown" : "never";
   if (ctx.depth >= ctx.maxDepth) return "unknown";
@@ -209,7 +220,10 @@ export function jsonSchemaToTypeString(schema: JsonSchema, indent: string, ctx: 
         );
       }
       if (schema.items) {
-        return applyNullable(`${jsonSchemaToTypeString(schema.items, indent, nextCtx)}[]`, schema);
+        return applyNullable(
+          formatArrayType(jsonSchemaToTypeString(schema.items, indent, nextCtx), indent),
+          schema
+        );
       }
       return applyNullable("unknown[]", schema);
     }
