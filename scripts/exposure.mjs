@@ -25,7 +25,7 @@ export const LUMENLOOP_ALLOWANCE_READ_OPS = new Set([
 export const DEFERRED_LUMENLOOP_OPS = new Set(["projects_readings_list"]);
 
 // The caller's tool list and exclusions together name the external wire surface.
-// Retired paid names remain guard targets in case upstream prose still names them.
+// Retired names remain guard targets in case upstream prose still names them.
 export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "account_authority_get",
   "account_budget_request",
