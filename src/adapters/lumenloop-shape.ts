@@ -18,7 +18,8 @@ function stripOutputSchema(value: unknown, stripRootCandidates: boolean, atRoot:
   }
   const node = record(value);
   if (!node) return value;
-  const drop = (key: string) => key === "mine" || (atRoot && stripRootCandidates && key === "candidates");
+  const drop = (key: string) =>
+    key === "mine" || key === "placeholder" || (atRoot && stripRootCandidates && key === "candidates");
   let changed = false;
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(node)) {
@@ -53,9 +54,98 @@ function stripOutputSchema(value: unknown, stripRootCandidates: boolean, atRoot:
         continue;
       }
     }
+    if (key === "dependentSchemas") {
+      const deps = record(item);
+      if (deps) {
+        let depsChanged = false;
+        const nextDeps: Record<string, unknown> = {};
+        for (const [depKey, depVal] of Object.entries(deps)) {
+          if (drop(depKey)) {
+            depsChanged = true;
+            continue;
+          }
+          const nextSchema = stripOutputSchema(depVal, stripRootCandidates, atRoot);
+          if (nextSchema !== depVal) depsChanged = true;
+          nextDeps[depKey] = nextSchema;
+        }
+        if (depsChanged) {
+          changed = true;
+          if (Object.keys(nextDeps).length > 0) out[key] = nextDeps;
+        } else {
+          out[key] = item;
+        }
+        continue;
+      }
+    }
+    if (key === "dependentRequired" || key === "dependencies") {
+      const deps = record(item);
+      if (deps) {
+        let depsChanged = false;
+        const nextDeps: Record<string, unknown> = {};
+        for (const [depKey, depVal] of Object.entries(deps)) {
+          if (drop(depKey)) {
+            depsChanged = true;
+            continue;
+          }
+          if (Array.isArray(depVal)) {
+            const filtered = depVal.filter((req) => !(typeof req === "string" && drop(req)));
+            if (filtered.length !== depVal.length) depsChanged = true;
+            if (filtered.length > 0) nextDeps[depKey] = filtered;
+            else depsChanged = true;
+          } else if (key === "dependencies" && record(depVal)) {
+            const nextSchema = stripOutputSchema(depVal, stripRootCandidates, atRoot);
+            if (nextSchema !== depVal) depsChanged = true;
+            nextDeps[depKey] = nextSchema;
+          } else {
+            nextDeps[depKey] = depVal;
+          }
+        }
+        if (depsChanged) {
+          changed = true;
+          if (Object.keys(nextDeps).length > 0) out[key] = nextDeps;
+        } else {
+          out[key] = item;
+        }
+        continue;
+      }
+    }
+    if (key === "const") {
+      const projected = stripValue(item, stripRootCandidates && atRoot);
+      if (projected !== item) changed = true;
+      out[key] = projected;
+      continue;
+    }
+    if (key === "enum" && Array.isArray(item)) {
+      let enumChanged = false;
+      const nextEnum = item.map((entry) => {
+        const projected = stripValue(entry, stripRootCandidates && atRoot);
+        if (projected !== entry) enumChanged = true;
+        return projected;
+      });
+      if (enumChanged) changed = true;
+      out[key] = enumChanged ? nextEnum : item;
+      continue;
+    }
     const childAtRoot = atRoot && (key === "anyOf" || key === "oneOf");
     const nextItem = stripOutputSchema(item, stripRootCandidates, childAtRoot);
-    if (nextItem !== item) changed = true;
+    if (nextItem !== item) {
+      changed = true;
+      if (key === "oneOf" && Array.isArray(nextItem)) {
+        // Stripping fields can collapse distinct exclusive arms into overlapping ones; widen to anyOf
+        // (preserving conjunction via allOf if anyOf is already present on this node).
+        if (Array.isArray(node.anyOf)) {
+          const existingAllOf = Array.isArray(out.allOf) ? (out.allOf as unknown[]) : [];
+          out.allOf = [...existingAllOf, { anyOf: nextItem }];
+        } else {
+          out.anyOf = nextItem;
+        }
+        continue;
+      }
+    }
+    if (key === "allOf" && Array.isArray(out.allOf) && Array.isArray(nextItem)) {
+      out.allOf = [...nextItem, ...out.allOf];
+      continue;
+    }
     out[key] = nextItem;
   }
   return changed ? out : value;
@@ -65,11 +155,11 @@ export function lumenloopOutputSchema(operationId: string, upstream: unknown): u
   return stripOutputSchema(upstream, operationId === "lumenloop.projects_search", true);
 }
 
-function stripMine(value: unknown): unknown {
+function stripFilteredFields(value: unknown): unknown {
   if (Array.isArray(value)) {
     let changed = false;
     const next = value.map((item) => {
-      const updated = stripMine(item);
+      const updated = stripFilteredFields(item);
       if (updated !== item) changed = true;
       return updated;
     });
@@ -80,26 +170,28 @@ function stripMine(value: unknown): unknown {
   let changed = false;
   const out: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(object)) {
-    if (key === "mine") {
+    if (key === "mine" || key === "placeholder") {
       changed = true;
       continue;
     }
-    const nextItem = stripMine(item);
+    const nextItem = stripFilteredFields(item);
     if (nextItem !== item) changed = true;
     out[key] = nextItem;
   }
   return changed ? out : value;
 }
 
-export function normalizeLumenloopOutput(operationId: string, data: unknown): unknown {
-  const cleaned = stripMine(data);
+function stripValue(value: unknown, stripRootCandidates: boolean): unknown {
+  const cleaned = stripFilteredFields(value);
+  if (!stripRootCandidates) return cleaned;
   const payload = record(cleaned);
-  if (!payload) return cleaned;
-  if (operationId === "lumenloop.projects_search" && Object.hasOwn(payload, "candidates")) {
-    const { candidates: _candidates, ...rest } = payload;
-    return rest;
-  }
-  return payload;
+  if (!payload || !Object.hasOwn(payload, "candidates")) return cleaned;
+  const { candidates: _candidates, ...rest } = payload;
+  return rest;
+}
+
+export function normalizeLumenloopOutput(operationId: string, data: unknown): unknown {
+  return stripValue(data, operationId === "lumenloop.projects_search");
 }
 
 export function filterLumenloopNextTools(data: unknown, allowed: ReadonlySet<string>): unknown {

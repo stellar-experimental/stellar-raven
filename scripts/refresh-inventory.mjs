@@ -295,10 +295,22 @@ export async function captureLumenloopInventory({ origin = LUMENLOOP_ACTIVE_ORIG
   });
 }
 
+export function assertExpectedLumenloopAccess(access, { allowNonGuest = false } = {}) {
+  if (access == null || allowNonGuest) return;
+  if (access.tier !== "guest") {
+    throw new Error(
+      `lumenloop keyed refresh expected guest-tier service credential (service:raven), got tier "${access.tier}" (set ALLOW_NON_GUEST_LUMENLOOP_KEY=1 to override)`
+    );
+  }
+}
+
 async function refreshLumenloop({ keyless = false } = {}) {
   const inventory = await captureLumenloopInventory({
     origin: ENV.LUMENLOOP_API_BASE,
     apiKey: keyless ? undefined : requireEnv("LUMENLOOP_API_KEY"),
+  });
+  assertExpectedLumenloopAccess(inventory.access, {
+    allowNonGuest: ENV.ALLOW_NON_GUEST_LUMENLOOP_KEY === "1",
   });
   writeInventory("lumenloop.json", inventory);
   return inventory;

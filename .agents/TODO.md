@@ -348,7 +348,7 @@ Recheck only when the named trigger fires (full per-finding tables in the
     from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
     comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
     `.github/workflows/refresh.yml` (env + comment), `eval/qa/remote-identity-guard.mjs`
-    (`DEFAULT_LUMENLOOP_PROBE_BASE`), docs (`inventory/README.md`, `eval/qa/README.md`), and the
+    (`DEFAULT_LUMENLOOP_PROBE_BASE`), docs (`eval/qa/README.md`, ADR-0013), and the
     default-origin test assertions (`test/adapters.test.ts`, `test/smoke/executor.test.ts`,
     `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
     `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from

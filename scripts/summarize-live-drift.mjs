@@ -400,8 +400,8 @@ function contentHashForJsonFile(path, { omitFetchedAt = true } = {}) {
 
 const ANCHOR_PATH = "src/adapters/stellar-docs-anchors.json";
 const INVENTORY_GENERATED_PATHS = ["inventory", "catalog", "specs", ANCHOR_PATH];
-// Only these inventory snapshots feed catalog/manifest.json and specs/super-spec.json
-// (see inventory/README.md). Anchors, stellar-docs backend, and stellar-org are drift
+// Only these inventory snapshots feed catalog/manifest.json and specs/super-spec.json.
+// Anchors, stellar-docs backend, and stellar-org are drift
 // evidence / adapter-only and cannot explain a catalog/specs diff.
 const CATALOG_FEEDING_SOURCES = new Set(["lumenloop", "stellar-light", "stellar-docs-titles"]);
 
@@ -510,8 +510,7 @@ export function collectInventoryDrift() {
   }
 
   // Emit a derived-only item whenever catalog/specs artifacts changed without a
-  // change in any catalog-feeding inventory snapshot. Ignore documentation files
-  // like inventory/README.md.
+  // change in any catalog-feeding inventory snapshot (ignoring non-JSON files).
   if (!sourceItems.some((item) => CATALOG_FEEDING_SOURCES.has(item.source))) {
     const derivedFiles = generatedChanged.filter(
       (file) => !handled.has(file) && (file.startsWith("catalog/") || file.startsWith("specs/")) && file.endsWith(".json")

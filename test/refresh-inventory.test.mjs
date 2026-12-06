@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  assertExpectedLumenloopAccess,
   captureLumenloopInventory,
   docsPathFromLlmsUrl,
   normalizeScoutStatus,
@@ -117,6 +118,15 @@ describe("Lumenloop NG inventory", () => {
       { ...publicSkill, files: ["SKILL.md", "z.md"] },
     ]);
     expect(JSON.stringify(keyed)).not.toMatch(/private fixture|volatile fixture|body fixture|api\.lumenloop\.dev/);
+  });
+
+  it("rejects non-guest Lumenloop access tiers by default in CLI refresh unless explicitly overridden", () => {
+    expect(() => assertExpectedLumenloopAccess(null)).not.toThrow();
+    expect(() => assertExpectedLumenloopAccess({ tier: "guest", lane: "external" })).not.toThrow();
+    expect(() => assertExpectedLumenloopAccess({ tier: "partner", lane: "external" })).toThrow(/guest-tier/);
+    expect(() =>
+      assertExpectedLumenloopAccess({ tier: "partner", lane: "external" }, { allowNonGuest: true })
+    ).not.toThrow();
   });
 
   it("rejects a staging hostname that survives URL normalization", async () => {

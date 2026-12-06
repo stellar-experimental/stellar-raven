@@ -57,6 +57,7 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "assistant_tools_manifest_get",
   "documents_confirm",
   "documents_hide",
+  "documents_placeholders_preview",
   "documents_propose",
   "documents_report",
   "documents_suggest",

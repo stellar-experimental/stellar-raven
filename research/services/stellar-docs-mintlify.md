@@ -157,8 +157,7 @@ snippet highlighting, and the `clientFiltered` count caveat in its current form.
 - Tests: `test/adapters.test.ts`, `test/algolia-rule-canary.test.mjs`,
   `test/eval-algolia-raven.test.ts`, `test/policy.test.ts`, `test/catalog.test.ts`, and CI's
   placeholder `.dev.vars` line.
-- Docs: `docs/stellar-docs.md` (rewrite), `ARCHITECTURE.md`, `README.md`, `PLAN.md`,
-  `inventory/README.md`.
+- Docs: `docs/stellar-docs.md` (rewrite), `ARCHITECTURE.md`, `README.md`, `PLAN.md`.
 - Routing: the catalog descriptions and title vocabulary change, so `npm run eval:routing -- --gate`
   must pass, and the QA docs goldens need a measurement before the cutover ships.
 

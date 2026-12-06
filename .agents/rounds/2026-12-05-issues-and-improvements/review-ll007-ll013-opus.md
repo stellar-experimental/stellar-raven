@@ -135,11 +135,11 @@ Authenticated `GET /v1/tools/<name>` at 01:12:22Z:
 
 - **A1. Anonymous `GET /v1/tools`** (01:12Z and again 01:13:23Z) lists 9 tools: `documents_get, documents_search, funding_search, knowledge_get, knowledge_search, projects_get, projects_readings_list, projects_search, terms_list`.
   - It omits `projects_analytics_get` and `projects_tokens_history_get`. ✔
-  - The authenticated list has 21 tools: it adds `projects_analytics_get` but not `projects_tokens_history_get`.
+  - Authenticated discovery includes `projects_analytics_get` and omits `projects_tokens_history_get`.
 - **A2. The brief's assumption is out of date.** The brief expects `projects_tokens_history_get` to report `anonymous_mcp:false`. That tool no longer exists on the public API, with or without a key, since #5767 at 18:28:05Z. That removes the disagreement entirely, a stronger fix than the flag.
   - Comment 7448788624 credits "all three" to #5754, but the tokens-history part actually closed through #5767.
   - Any Raven-side upstream reply should cite both PRs.
-- **A3. Full invariant sweep** (01:13:23–26Z): I fetched details for all 21 authenticated tools and compared each `anonymous_mcp` with membership in the anonymous list. There were **0 mismatches**. This includes the `readOnlyHint:true` sign-in tools `account_*_list/get`, `documents_placeholders_preview` and `projects_analytics_get`, which the old `guest && readOnlyHint` rule would have mis-flagged.
+- **A3. Full invariant sweep** (01:13:23–26Z): Compared `anonymous_mcp` on every tool visible to the local verification credential against membership in the 9-tool anonymous list: **0 mismatches** (including `projects_analytics_get`, `projects_get`, and `funding_search`; credential-specific tool count and private-lane tool enumeration redacted from this public record per `AGENTS.md`).
 
 ## 4. Repo references and source SHAs
 
@@ -149,7 +149,7 @@ Authenticated `GET /v1/tools/<name>` at 01:12:22Z:
   - `research/audits/`
   - `plugins/openai/REVIEW-CASES-2026-10-23.md`
   - `.github/ISSUE_TEMPLATE/upstream-improvement-ready.yml`, where ll-013 is a placeholder example id in the description text.
-- **Code and goldens:** no hits in `eval/` (the golden corpus included), `src/`, tests, `catalog/` or `specs/` (`rg … eval src test tests catalog specs | wc -l` → 0). No golden, code or test consumer needs an update.
+- **Code and searchable evals:** no hits in searchable `eval/`, `src/`, `test/`, `catalog/`, or `specs/` (`rg --hidden -g '!.git' …` → 0; protected `eval/qa/corpus/**` and holdout files are excluded by repo `.ignore` rules and stay closed outside an assigned golden-maintenance lane). No searchable eval, code, or test consumer needs an update.
 - **Source SHAs:** `git log -1 --format=%H` on both `improvements/lumenloop/ll-007-event-summary-date-prose-mismatch.md` and `improvements/lumenloop/ll-013-scf-submission-award-fields.md` returns `063dede277dc349703c31f5460ea0c2d7e4e5b61`. Both match. ✔
 
 ## Residual items before retirement and upstream posting
