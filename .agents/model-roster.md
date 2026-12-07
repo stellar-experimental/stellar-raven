@@ -1,9 +1,9 @@
 # Agent model roster
 
-`AGENTS.md` names role tiers and the eval and test model set by family. This file maps each family
-to how a launch line selects its newest model. Nothing here pins a version: a run takes the
-family's newest model and records the exact ID it resolved. A run on a different resolved model is
-a different measurement.
+This file is the authoritative family-to-launch-line map for repo-work tiers and the eval/test
+model set, paired with the review-independence and spend rules in `AGENTS.md`. Nothing here pins a
+version: a run takes the family's newest model and records the exact ID it resolved. A run on a
+different resolved model is a different measurement.
 
 ## Repo-work tiers
 
@@ -20,7 +20,7 @@ a different measurement.
 - Claude Code resolves family aliases directly. Codex and Grok use `scripts/latest-model.mjs <family>`, which reads the CLI's offline catalog cache, prints one ID (and `fetched_at` on stderr when present), and exits non-zero if missing or unmatched.
 - **Record the resolved ID for every run and review gate.** Claude: `modelUsage` key of `--output-format json` or `model` on stream-json `system/init`. Codex: resolver output. Grok: resolver output plus reported `modelUsage` key (which can be a server-side name).
 - `ultra` delegates to subagents; it is a separate execution system, not a higher effort.
-- Unlisted catalog entries are not tiers until `AGENTS.md` names them.
+- Unlisted catalog entries are not tiers until this roster names them.
 
 ## Models for evals and tests
 
@@ -52,7 +52,7 @@ M=$(agy models | awk '{print $1}' | grep -E '^gemini-[0-9.]+-neon-high$' | sort 
 
 - **Codex**: needs `--no-daemon` under `hc`. `workspace-write` cannot write under `.agents/` or commit to shared `.git` (have it write findings to ignored `tmp/`, then copy and commit yourself). `-a never` cannot approve MCP tool calls. Before a paid lane, confirm `codex login status` prints "Logged in using ChatGPT" and keep `OPENAI_API_KEY` unset. `--dangerously-bypass-hook-trust` enables `.codex/hooks.json` (the case-search guard) without `/hooks` approval. Antigravity (`agy`) runs `.agents/hooks.json` with no extra flag; Grok runs `.grok/hooks/` in a trusted folder.
 - **Antigravity**: headless `-p` runs one task and exits, so a lane must run long gates in the foreground (it exits if it goes idle while a background command runs). Resume a lane with `--conversation <conversation_id>` from its JSON output. On agentpc wrap it in `systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0`. The Neon resolver needs GNU `sort -V`.
-- **Grok**: no offline login check; establish SuperGrok login interactively and keep `XAI_API_KEY` unset. If a Claude Code auto-mode orchestrator rejects `--always-approve`, do not retry—use the `AGENTS.md` tier fallback or ask the owner to launch it.
+- **Grok**: no offline login check; establish SuperGrok login interactively and keep `XAI_API_KEY` unset. If a Claude Code auto-mode orchestrator rejects `--always-approve`, do not retry—switch to another independent family in this roster or ask the owner to launch it.
 
 ## How to re-verify
 

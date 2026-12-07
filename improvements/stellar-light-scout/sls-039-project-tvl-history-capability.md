@@ -34,6 +34,16 @@ This extends the methodology problem in sls-031 and is distinct from sls-038's
 missing ecosystem-analyze TVL response: the project row exists, but its history
 and metric decomposition do not.
 
+## Evidence
+
+Live Scout API reads for Blend and Soroswap (verified through 2026-11-09; receipts in
+`research/audits/2026-11-09-improvements-sweep/lane-scout.md`) return current `tvlUSD`, `tvlAsOf`,
+`llamaSlugs`, and `tvlMethodUrl` (shipped in spec 1.7.20 / PR #530), with no in-API time series,
+peak, record, or metric decomposition. The provider series (`https://api.llama.fi/protocol/blend`,
+889 Stellar points) supplies historical points directly. Upstream issue
+`https://github.com/Stellar-Light/stellarlight/issues/522` closed with provider-hosted history
+accepted as the upstream design boundary.
+
 ## Recommendation
 
 Provider/methodology URL and refresh time are live and need no further action.

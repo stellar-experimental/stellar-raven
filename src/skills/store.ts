@@ -1,5 +1,5 @@
 /**
- * Exact-ID reads over pinned ecosystem skills (`codemode.skill.read`; src/skills/README.md).
+ * Exact-ID reads over pinned ecosystem skills (`codemode.skill.read`; see `ARCHITECTURE.md` and `ecosystem-skills/README.md`).
  * Fetches verified, scrubbed Markdown via `source.ts`, addresses `##` sections or `file:<relpath>`
  * companions, refuses uncataloged headings on section reads, and fails whole reads on heading/catalog drift.
  */

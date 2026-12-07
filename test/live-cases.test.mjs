@@ -26,7 +26,7 @@ describe("manual live case contracts (offline)", () => {
     }
   );
 
-  it.each(specCases)("executes with the committed spec: $label", async ({ code, label }) => {
+  it.each(specCases)("executes with the committed spec: $label", async ({ id, code, check }) => {
     const result = await runInNewContext(`(${code})()`, {
       codemode: { spec: async () => spec },
       lumenloop: {},
@@ -36,25 +36,33 @@ describe("manual live case contracts (offline)", () => {
         })
       }
     });
-    if (label.startsWith("1.")) {
-      const expected = { skills: { callable: 3 } };
+    if (id === "services-summary") {
+      const expectedSkillOps = Object.values(spec.paths)
+        .flatMap((methods) => Object.values(methods))
+        .filter((op) => op["x-service"] === "skills").length;
+      const expected = { skills: { callable: expectedSkillOps } };
       for (const entry of manifest.entries) {
         if (entry.kind === "operation") (expected[entry.service] ??= { callable: 0 }).callable += 1;
       }
       expect(result.services).toEqual(expected);
       expect(result.hasLumenloopGlobal).toBe(true);
-    } else if (label.startsWith("2.")) {
+    } else if (id === "sep24-ops") {
       expect(result.searchOps.lumenloop).toEqual(
         expect.arrayContaining(["lumenloop.documents_search", "lumenloop.projects_search"])
       );
       expect(result.direct.map((hit) => hit.op)).toContain("stellarDocs.search_anchor_sep_docs");
-    } else if (label.startsWith("3.")) {
+    } else if (id === "skills-index-grep") {
       expect(result.hits.map((hit) => hit.id)).toContain("skills.stellar-dev.standards");
-    } else if (label.startsWith("4.")) {
-      expect(result).toBe(spec);
-    } else {
+    } else if (id === "oversized-spec-truncation") {
+      expect(JSON.stringify(result).length).toBeGreaterThan(24_000);
+      expect(check?.(`${"x".repeat(1000)}\n--- SOURCE BASIS ---\nok`)).toBeNull();
+      expect(check?.(`${"x".repeat(25_000)}\n--- SOURCE BASIS ---\nok`)).toMatch(/within 24000 chars/);
+      expect(check?.("x\n--- TRUNCATED ---\n--- SOURCE BASIS ---")).toMatch(/unexpected raw --- TRUNCATED ---/);
+    } else if (id === "spec-to-call") {
       expect(result.specOps).toContain("stellarDocs.search_anchor_sep_docs");
       expect(result.candidates).toBe(1);
+    } else {
+      throw new Error(`unhandled specCase id: ${id}`);
     }
   });
 

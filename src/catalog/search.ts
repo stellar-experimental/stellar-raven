@@ -1154,7 +1154,7 @@ function prioritizeDatedSemanticForFreshness(
 }
 
 /**
- * Ranked catalog search with pagination facts (`src/catalog/README.md`).
+ * Ranked catalog search with pagination facts (`ARCHITECTURE.md` Component boundaries).
  * Fixes page membership (gated + tier-2 backfill / targeted replacements) before
  * tier interleaving and freshness ordering, so hit order — not raw score — is authoritative.
  */

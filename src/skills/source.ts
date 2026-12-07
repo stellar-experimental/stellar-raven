@@ -1,5 +1,5 @@
 /**
- * Live pinned retrieval for ecosystem skill bodies (serve-don't-store; src/skills/README.md).
+ * Live pinned retrieval for ecosystem skill bodies (serve-don't-store; see `ARCHITECTURE.md` and `ecosystem-skills/README.md`).
  * Fetches commit-pinned `raw.githubusercontent.com` URLs, verifies both SHA-256 (integrity)
  * and git blob SHA-1 (provenance), and applies `scrubNonExposedRefs`.
  * Memo keys include `(url, sha256, sha)`; colo cache hits are re-verified on every read

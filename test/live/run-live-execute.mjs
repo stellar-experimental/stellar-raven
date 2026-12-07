@@ -75,6 +75,7 @@ export const CASES = [
     }
   },
   {
+    id: "catalog-overview",
     label: "3. catalog() as data: arbitrary filtering (service/kind counts; all callable)",
     code: `async () => {
       const cat = await codemode.catalog();
@@ -84,19 +85,30 @@ export const CASES = [
         policyFieldsPresent: cat.entries.some(e => "policy" in e || "cost" in e || "auth" in e),
         operations: cat.entries.filter(e => e.kind === "operation").length
       };
-    }`
+    }`,
+    check: (text) => {
+      try {
+        const out = JSON.parse(text.split("\n", 1)[0]);
+        if (out.policyFieldsPresent !== false) return "catalog entries exposed internal policy/cost/auth fields";
+        if (typeof out.total !== "number" || out.total <= 0) return `unexpected catalog total: ${JSON.stringify(out.total)}`;
+        if (typeof out.operations !== "number" || out.operations <= 0) return `unexpected operations count: ${JSON.stringify(out.operations)}`;
+        for (const svc of ["lumenloop", "scout", "stellarDocs", "stellarOrg", "skills"]) {
+          if (!(out.byService?.[svc] > 0)) return `catalog missing service ${svc}`;
+        }
+        return null;
+      } catch (e) {
+        return `unparseable catalog() result: ${e.message}`;
+      }
+    }
   },
   {
-    label: "4. build-excluded op does not exist in the sandbox (unknown name fails loudly)",
-    expect: '"threw":true',
-    code: `async () => {
-      try {
-        await scout.submitPartnerListing({ orgName: "Test Org", contactEmail: "test@example.com" });
-        return { threw: false };
-      } catch (e) {
-        return { threw: true, message: String(e.message).slice(0, 120) };
-      }
-    }`
+    id: "excluded-op-absent",
+    label: "4. build-excluded op does not exist in the sandbox (non-mutating own-property check)",
+    expect: '"excludedPresent":false,"exposedPresent":true',
+    code: `async () => ({
+      excludedPresent: Object.prototype.hasOwnProperty.call(scout, "submitPartnerListing"),
+      exposedPresent: Object.prototype.hasOwnProperty.call(scout, "getStatus")
+    })`
   },
   {
     label: "5. fetch() throws (globalOutbound: null)",

@@ -6,7 +6,7 @@ documentation. Upstream service defects go to [`improvements/`](../improvements/
 Add an item when you find work you are not doing now; delete it when done (git history is the
 archive). State what is wrong, current state, next step or trigger, and "done when". Keep history in
 the linked ledger. Every item follows the spend rules in
-[`AGENTS.md`](../AGENTS.md#spend-and-evidence).
+[`AGENTS.md`](../AGENTS.md#spend-evals-and-case-text-privacy).
 
 ## Priorities
 
@@ -67,7 +67,7 @@ State and rules:
 Source: [caps audit](../research/audits/2026-11-14-caps-audit.md) and round items
 [3.1](rounds/2026-11-16-next-phase/items/3.1/EXEC.md) /
 [3.2](rounds/2026-11-16-next-phase/items/3.2/REPORT.md). Standing limits live in
-[`ARCHITECTURE.md`](../ARCHITECTURE.md) §7 (`EXECUTE_TIMEOUT_MS` stays 60s on rate grounds per
+`src/executor/run.ts` (`EXECUTE_TIMEOUT_MS` stays 60s on rate grounds per
 the [2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)).
 
 ### Re-verify each external client limit before changing model-facing text
@@ -120,8 +120,9 @@ Trigger: the next 58-row panel run. Done when: it reports coverage against 55/58
 ### Test the `stellarOrg` result rule for the corroboration guard
 
 `stellarOrg` stays outside the corroborating families (each result carries the guard line;
+unit coverage lives in `test/corroboration-guard.test.ts`;
 `eval/qa/claim-read-brief.md` treats `get_page` as class 2 for SDF programmes and class 3 for
-governance/incidents). Neither the rule nor its over-hedging risk is tested (0 claim statements in
+governance/incidents). Neither the rule nor its over-hedging risk is tested on judged answers (0 claim statements in
 P2/R rested on `stellarOrg`).
 
 Held: the [12-case provenance diagnostic](rounds/2026-11-20-stellar-org-answer-provenance.md)
@@ -166,25 +167,15 @@ evidence. Keep both operations. The diagnostic measured source use on the shippe
 ### Re-verify the event-tied goldens after SCF #46 Panel Review and the Bell vote
 
 `npm run eval:qa:lint -- --stale --enforce-floors` fails every pull request once a `reverifyBy`
-date passes. Two cases still keep dates before 2027 (Run 2.1 moved four Bell/quantum cases into 2027):
+date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protocol 30 cases into 2027):
 
-- **SCF.** Run 2.2c (2026-12-04, outcome X) extended `q-scf-current-round` to 2026-12-11 with no
+- **SCF.** Run 2.2c (2026-12-04, outcome X, merged in #610) extended `q-scf-current-round` to 2026-12-11 with no
   judge-facing change: at 2026-12-04T19:24Z the official awards page contradicted itself (the SCF
   #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
   mirrors that page, and no second independent class pinned a clean phase. The post-2.2c
   maintenance lane (due 2026-12-11) re-probes and pins the observed phase; the orchestrator or owner
-  owns that follow-up (no timer was scheduled). The RFP Scout-lag check is done: the audit retired
-  five of the six RFP cases, and the survivor (due 2027-01-28) records that Scout and the official
-  page both listed the two Q4 briefs on 2026-11-14.
-- **Bell/P30 Mainnet vote, 2026-11-23 17:00 UTC.** Run 2.1 (#553, `bdf810ef`) recorded the activation: Mainnet
-  moved to Protocol 30 at ledger 65633432 (closed 2026-11-23T17:00:06Z). `q-edge-fresh-latest-protocol-version`
-  is now due 2027-02-15, `q-pc-protocol-upgrade-timing` 2027-02-22, `q-protocol-version-history-list`
-  2027-03-01 and `q-hist-quantum-preparedness-plan` 2027-03-08 (so 2.2b on 2026-12-01 will exit
-  "already done" if that date holds). The source sentinels now check Protocol 30, and the register's
-  Bell trap carries the dated disposition. Run 2.2a (2026-11-30) moves
-  `q-infra-software-versions-current-protocol` to the Protocol 30 Mainnet set the Software Versions
-  page lists, due 2027-02-08, with sentinels `software-versions-protocol-30-mainnet` and
-  `software-versions-p30-mainnet-rust-sdk` (merged in #580).
+  owns that follow-up (no timer was scheduled). (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
+- **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
 Round items carry the work. Item 1.4 staged it as timer-started dated runs
 ([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553 and
@@ -217,7 +208,7 @@ accepts it. Its brief must claim the exception and name the trigger (a register 
 edit reopened). It must also override the "Never open a held-out or reserve QA case" rule in
 `ITEM-LEAD.md`.
 
-Folded retired-finding golden handoff (`improvements-pipeline` step 7; deferred from #557 with Astra
+Folded retired-finding golden handoff (`improvements-pipeline` golden follow-up; deferred from #557 with Astra
 and Fable plan-review approval): the post-2.2c maintenance lead also owns checking the corpus cases
 linked by the four retired findings `sls-117`, `sls-118`, `sls-119`, and `sk-027` (derive the exact
 case paths from the archived records `git show 392c0276^:improvements/...` and receipts in
@@ -308,7 +299,7 @@ Recheck only when the named trigger fires (full per-finding tables in the
 [2026-11-05 ledger](rounds/2026-11-05-truth-maintenance.md)).
 
 - **Docs pull requests:** unmerged PRs, blockers, and triggers (including draft2752 and
-  author-owned protocol PR2059; generated-skill PR3069 merged 2026-11-06) live in the
+  author-owned protocol PR2059) live in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
   [continuation table](rounds/2026-11-06-remaining-sweep/docs.md). Recheck pages after deployment
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
@@ -327,23 +318,12 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Trigger 2 (completed 2026-12-05 against `api.lumenloop.dev`; ledger
-    [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md)):*
-    Added temporary `api.lumenloop.dev` origin support to `AUTH_PROBE_HOSTS` in
-    `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`, repointed
-    `improvements/intake.json` to `lumenloop/lumenloop-ng` (`#5627`), posted a consolidated NG
-    recap in `lumenloop/lumenloop-ng#5627#issuecomment-7439208399`, and retired **18** findings
-    (**13 fixed**: `ll-003`, `ll-005`, `ll-006`, `ll-018`, `ll-019`, `ll-028`, `ll-029`, `ll-031`,
-    `ll-032`, `ll-034`, `ll-035`, `ll-036`, `ll-037`; **5 obsolete on NG**: `ll-001`, `ll-004`,
-    `ll-009`, `ll-010`, `ll-015`). On 2026-12-06, a follow-up pass independently verified and
-    retired the two Trigger 2 held partials (`ll-007` fixed by `lumenloop/lumenloop-ng#5754`,
-    `ll-013` answered as intended in `#5627#issuecomment-7441667149` with per-submission
-    `totalPaidUsd` added by `#5754`; confirmation posted in `#5627#issuecomment-7449028930`,
-    bringing total retirements to **20**), leaving the 4 narrowed partials (`ll-008`, `ll-011`,
-    `ll-012`, `ll-014`) and 14 still-applicable findings (`ll-002`, `ll-016`, `ll-017`, `ll-020`,
-    `ll-022`–`ll-027`, `ll-030`, `ll-033`, `ll-038`, `ll-039`; plus `sk-030`).
-    `projects_get` still returns empty `knowledge`/`parts` where standalone `knowledge_search`
-    notes exist.
+  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`; ledger
+    [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
+    active findings in [`improvements/INDEX.md`](../improvements/INDEX.md) and retirements in
+    `improvements/resolved.json`):* 20 Lumenloop findings retired across `#634` and earlier
+    Trigger 2 passes; `projects_get` still returns empty `knowledge`/`parts` where standalone
+    `knowledge_search` notes exist (see `inventory/lumenloop.json` for current tool counts).
   - *Trigger 3 (post-`api.lumenloop.com` DNS cutover):* Switch `LUMENLOOP_API_BASE` defaults back
     from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
     comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
@@ -353,9 +333,8 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
     `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from
     `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`;
-    confirm `src/mcp/tools.ts`
-    `UPSTREAM_DOC_LINKS` (`https://api.lumenloop.com/v1/docs`) now serves NG docs; and retire
-    `.dev` from allowlists/canonicalization once decommissioned.
+    confirm `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS` (`https://api.lumenloop.com/v1/docs`) now
+    serves NG docs; and retire `.dev` from allowlists/canonicalization once decommissioned.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
@@ -436,8 +415,8 @@ Held by this item:
 - **Known test/selector traps from prior rounds:** `test/search.test.ts` (`rfp` case) relies on
   schema-only `scout.getRfps` admission; check 11 is a selector gap in `src/catalog/search.ts`
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious
-  schema/substring admission; measure all 544 rows on current and fresh sources (helper:
-  `rounds/2026-10-09-followup/routing-step1/acceptance.mjs`, measuring its own baseline).
+  schema/substring admission; measure the current 514-row routing gate (historical helper
+  `rounds/2026-10-09-followup/routing-step1/acceptance.mjs` predates the 544 → 514 ADR-0012 corpus split).
 - **Optional no-loss lane (64 FAM dev rows; [audit](../research/audits/2026-11-14-family-decider.md)):**
   archived in agentpc bundle `~/backups/raven-next-phase/raven-branches-2026-11-16.bundle`
   (`refs/heads/exp/family-decider`, archived `fam.development.discovery.json`, not tracked on
@@ -454,18 +433,18 @@ Acceptance checks:
 5. `has` cannot match inside the schema keyword `phase`.
 6. Strong Docs evidence remains eligible after five weak gated Scout candidates.
 7. All eight regression rows meet their clean grades.
-8. A general RWA query reaches `scout.getRwaAssets`, while unrelated Friendbot, RPC, WASM,
+8. A general RWA query reaches `scout.getRwaAssets` *(currently excluded in `src/policy/scout-exposure.ts`; applies on re-exposure)*, while unrelated Friendbot, RPC, WASM,
    simulation, and balance questions do not capture it.
 9. The leaderboard and RFP improvements remain.
 10. The legacy, skills, and holdout routing gates pass, with no extended-diagnostic regression.
 11. A controlled-vocabulary operation reaches the top five for general directory-taxonomy queries.
 12. On a fresh Scout snapshot (1.9.71+), the four real 1.9.71 regressions meet main grades,
-    `reviewSubmission` does not rank on non-hackathon questions, and absorb needs only a
+    `reviewSubmission` *(currently excluded in `src/policy/scout-exposure.ts`; applies on re-exposure)* does not rank on non-hackathon questions, and absorb needs only a
     manifest-fingerprint re-baseline.
 
 Done when: all twelve checks pass in a reviewed general scoring/builder change, and
-`analyzeHackathonSubmissions`, `getHackathonSubmission`, and `searchHackathonBuilds` no longer enter
-non-hackathon pages in the 544-row corpus or the verify lane's 22 hackathon negative probes, with no
+`analyzeHackathonSubmissions`, `getHackathonSubmission` *(both currently excluded in `src/policy/scout-exposure.ts`; applies on re-exposure)*, and `searchHackathonBuilds` no longer enter
+non-hackathon pages in the current 514-row routing gate (historical 544-row helper epoch) or the verify lane's 22 hackathon negative probes, with no
 graded loss.
 
 ### `search` does not surface the research lane for protocol-history questions
@@ -630,7 +609,7 @@ reopen `#3170`, and `sd-114` stays active as `reported-upstream`).
 Held: holdout top1, top3 and forbidden captures sit on their gate limits, and per-query exceptions
 are banned. Trigger: the general routing repair ("Preserve structured routing intent across
 extraction caps and gate tiers") gains headroom. Then add routing cases for both pages first; a fix
-must be general and pass a free retrieval A/B ([`docs/stellar-docs.md`](../docs/stellar-docs.md#maintenance))
+must be general and pass a free retrieval A/B ([`docs/stellar-docs.md`](../docs/stellar-docs.md))
 and `npm run eval:routing -- --gate`.
 
 Done when: for both questions, the top-ranked operation can return the canonical page.
@@ -664,11 +643,7 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
   `detail-only` and `narrow-only`; zero on `ok = false` or zero-`ok`-op runs). Next: decide
   whether to test limiting `recoveryHint` to empty, thin, or conflicting results (model-facing
   change — requires measured verification before shipping) or record "no change".
-- **Client loops (2026-11-30 user-agent read):**
-  - **Copilot CLI 404 loop (absent in this window — no change):** zero `404`s from `copilot-cli` on
-    `/mcp` or `/.well-known/*`; active successful `POST /mcp` (`200`) and
-    `/.well-known/oauth-protected-resource/mcp` (`200`) traffic. Observed `/mcp` `404`s came from
-    `undici`, not Copilot CLI.
+- **Client loops (2026-11-30 user-agent read; Copilot CLI 404 closed — zero observed):**
   - **Grok CLI 401 loop:** `grok-cli` logged low-volume `POST /mcp` `401`s with zero `200`s (no
     flood in this window, and low-volume `401`s alone cannot separate a retry loop from an
     uncompleted OAuth sign-in; `grok-connectors-manager` and `Grok` `/token` succeeded; local
@@ -690,26 +665,18 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
 
 Done when: each bullet has a merged fix or a recorded "no change" decision.
 
-### Explain the soft-empty and skipped-write anomalies from the production read
+### Explain the soft-empty anomalies from the production read
 
 From round item 3.1 and the
 [2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
-(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`):
+(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`; `artifact_write` `ok = false` closed as expected ownerless `/playground/chat` behavior):
 
-- **`artifact_write` `ok = false` (resolved — no change needed):** zero `/mcp` write failures in
-  this window, zero `size-cap` skips, and zero thrown errors (`errorName` absent). Every `ok = false`
-  event occurred on `/playground/chat` with `skipped = "unavailable"`, by design because
-  `src/demo/tools.ts:461` calls `(opts.runExecute ?? getRunner(env))(args.code)` without
-  `context.artifactOwner`, hitting `src/executor/run.ts:547, 597-604` (API-key `/mcp` calls are
-  also ownerless at `src/server.ts:81-83`). Documented in
-  `.agents/skills/cloudflare-observability-review/SKILL.md` under Measurement traps.
-- **Soft-empty `op` calls (still open):** `lumenloop.get_scf_submissions` remained the dominant
-  `soft-empty` operation server-wide and `scout.getRepoTrust` still returned `soft-empty` on a
+- **Soft-empty `op` calls (still open):** `scout.getRepoTrust` returned `soft-empty` on a
   meaningful minority of calls (`caveat` is emitted only on `outcome = "ok"` by design in
-  `src/executor/providers.ts`).
+  `src/executor/providers.ts`). *(Historical V1 `lumenloop.get_scf_submissions` retired in #604.)*
 
-Next: check triggering arguments for `lumenloop.get_scf_submissions` and `scout.getRepoTrust` via
-live probes (query text is not logged) and decide whether hints should suggest a broader call.
+Next: check triggering arguments for `scout.getRepoTrust` via live probes (query text is not logged)
+and decide whether hints should suggest a broader call.
 
 Done when: the soft-empty item has a cause and a merged fix or recorded "no change" decision.
 
@@ -767,15 +734,11 @@ cleared the `.dev` launch and queued these for after it. None blocks the launch.
   uses the NG-only `service:raven` key, so `wrangler rollback e20098b0-7598-4455-8abd-ea22cd92abe6`
   stays viable while that pre-rotation version's bound V1 key remains valid upstream (only restore
   a V1 key manually if that version lacks a usable key).
-- **`improvements/` filings:** four Lumenloop NG bugs are verified fixed live on
-  `api.lumenloop.dev` and need no filing (`documents_search` `match: "meaning"` `limit`-dependence,
-  the `software-wallet` alias, `terms_list` `topics` with `knowledge_search.topic` absorbed in #611,
-  and cross-field `data.next`); upstream declined E1 media timestamps and has since
-  removed `match.passage.startOffset` (changelog `334`, absorbed in #618). Still to file: Scout
-  `explainRepo` gives a phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on
-  `stellar/stellar-horizon`), and the SCF #46 one-day deadline delta (Scout `2026-11-09`, Lumenloop
-  machine note November 8; deferred until the `.com` cutover or Trigger 2). Reserve an id range and
-  merge `origin/main` first.
+- **`improvements/` filings (trigger met — re-probe and file or retire):** Trigger 2 completed on
+  2026-12-05, so these two queued items are ready for a live re-probe: Scout `explainRepo`
+  phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on `stellar/stellar-horizon`), and the
+  SCF #46 one-day deadline delta (Scout `2026-11-09` vs Lumenloop machine note November 8 —
+  re-probe live and file or retire with a reason). Reserve an id range and merge `origin/main` first.
 - **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
   still says "Freighter wallet"; SDF renamed it Varial. A plain `Freighter → Varial` rename fails
   the holdout gate (`top3 15→13`, `top5 16→15`), so it waits for a dedicated small PR with a full
@@ -895,9 +858,9 @@ cannot settle). Steps under a cap:
 
 Done when: calibration passes with a clean after-run check, or the decision settles without it.
 
-### Close the remaining claim-support gaps of judge pack p9
+### Close the remaining claim-support gaps of judge pack p10
 
-Pack `p9` ([result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) has known limits:
+Pack `p10` (inherited from `p9`, [result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) has known limits:
 
 - **Long-list truncation:** an 85-row tag list clipped to 82 rows in the Nov 3 sweep
   ([ledger](rounds/2026-11-03-playground-model-sweep.md)); before another model-selection round,
@@ -917,11 +880,11 @@ Pack `p9` ([result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) has known lim
   without grading unsupported claims up).
 
 Held: no pack revision is scheduled. Trigger: before another model-selection round (to inspect the
-rendered pack and repair confirmed truncation), next deliberate `p9` revision, revival of a
+rendered pack and repair confirmed truncation), next deliberate `p10` revision, revival of a
 non-`execute` prototype, or a cited-fact dispute on the committed judge.
 
 Done when: a reviewed, measured later pack closes these gaps, or the owner accepts them as standing
-`p9` limits.
+`p10` limits.
 
 ### Decide whether a sourced summary error matches must-avoid "unsupported memory"
 
@@ -931,8 +894,8 @@ unsupported memory is a source-supported current observation" (forcing `wrong` u
 is a judging-semantics change (paid 7-call self-test, independent review, paired re-judge).
 
 Held: single historical row, not worth a standalone rubric change. Trigger: next deliberate revision
-to rubric `v2.11` or judge pack `p9` (alongside "Close the remaining claim-support gaps of judge
-pack p9"), or another judged run matching a sourced misread to unsupported memory.
+to rubric `v2.11` or judge pack `p10` (alongside "Close the remaining claim-support gaps of judge
+pack p10"), or another judged run matching a sourced misread to unsupported memory.
 
 Done when: a reviewed decision is recorded, with measurement if the rubric changes.
 
@@ -1034,7 +997,7 @@ list" point 3 in
 - O-30 (move `wrangler kv` rules to `docs/operations.md`), O-32–O-38 (move/reword orchestrator
   handoff rules in `AGENTS.md`). O-40 is moot: the Solo rule was removed on 2026-11-20.
 - C-17: document the playground gauntlet's per-model Wrangler exception or let it reuse a server.
-- "File and response size come second" in `AGENTS.md` "Spend and evidence".
+- "File and response size come second" in `AGENTS.md` "Spend, evals, and case-text privacy".
 - B-13, B-14, "Raven scoping" in `improvements-pipeline`, and `golden-truth` lifecycle overlap
   (B-12 declined as superseded).
 - O-12: split `eval/qa/README.md` (operator guide, repo-wide rules, pack internals, dated results).

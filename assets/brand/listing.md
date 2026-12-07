@@ -15,9 +15,9 @@ artboards, the three logo artboards, and the brand tokens.
 | Served file | Slot | Source |
 |---|---|---|
 | `/listing/logo-header-tile.svg` | Logo URL | `tools/outline_logos.py` (`raven-logo-header-tile.svg`). 422×96. |
-| `/listing/logo-header-tile@2x.png` | Logo URL, PNG fallback | Paper export of the tile artboard, 844×192, transparent corners. |
+| `/listing/logo-header-tile@2x.png` (direct-200 URL: `/listing/logo-header-tile%402x.png`) | Logo URL, PNG fallback | Paper export of the tile artboard, 844×192, transparent corners. Cloudflare Assets 307-redirects unencoded `@` to `%40`. |
 | `/listing/carousel-{1,2,3}-*.png` | Carousel images 1–3 | Paper artboards, 1920×1080. |
-| `/listing/pattern.svg`, `/listing/pattern@2x.png` | Header background pattern | `tools/make_pattern.py` (`raven-pattern.svg`, `raven-pattern@2x.png`). |
+| `/listing/pattern.svg`, `/listing/pattern@2x.png` (direct-200 URL: `/listing/pattern%402x.png`) | Header background pattern | `tools/make_pattern.py` (`raven-pattern.svg`, `raven-pattern@2x.png`). |
 | `/raven-logo-dark.svg`, `/raven-logo-light.svg` | Site logos (existing use) | `tools/outline_logos.py` (`raven-logo-{dark,light}-outlined.svg`). 360×72. |
 
 The icon slot uses `/raven-icon.svg`. The orange mark reads on light and dark grounds.
