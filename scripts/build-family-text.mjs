@@ -12,7 +12,10 @@
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertNoNonExposedRefsInText } from "./emitted-text-guard.mjs";
+import {
+  assertNoNonExposedCallableRefs,
+  assertNoNonExposedRefsInText
+} from "./emitted-text-guard.mjs";
 import { writeFileAtomic } from "./lib/shared.mjs";
 import {
   CORROBORATING_FAMILIES,
@@ -77,17 +80,12 @@ export function searchOpening(
 
 export function assertGeneratedTextNoNonExposedRefs(text, entries, label) {
   const opIds = new Set(entries.filter((entry) => entry.kind === "operation").map((entry) => entry.id));
-  const callableRe = /(?<![.\w])(?:lumenloop|scout|stellarDocs|stellarOrg)\.[A-Za-z_]\w*/g;
-  const TLDS = new Set(["com", "org", "net", "io", "xyz", "dev", "app", "buzz"]);
-  for (const token of text.match(callableRe) ?? []) {
-    if (TLDS.has(token.split(".")[1])) continue;
-    if (!opIds.has(token)) {
-      throw new Error(
-        `ADR-0003 leak: ${label} emits a reference to non-exposed operation "${token}" — ` +
-          `fix scripts/catalog-data/source-families.mjs or regenerate the catalog.`
-      );
-    }
-  }
+  assertNoNonExposedCallableRefs(
+    text,
+    opIds,
+    label,
+    "fix scripts/catalog-data/source-families.mjs or regenerate the catalog."
+  );
   assertNoNonExposedRefsInText(text, label);
 }
 

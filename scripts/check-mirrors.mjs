@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validate ecosystem-skills/ pin metadata (manifest completeness, commit/blob SHAs,
-// skill_count, group coverage, catalog.json and INDEX.md presence).
+// skill_count, group coverage, and INDEX.md presence).
 // Offline by default; `--fetch` bypasses ecosystem-skills/.cache to prove every pin still
 // resolves upstream and matches its blob SHA.
 import { existsSync, readFileSync } from "node:fs";
@@ -92,7 +92,6 @@ function checkEcosystemSkills() {
     failShape(`ecosystem-skills has uncategorized skills: ${uncategorized.join(", ")}`);
   }
 
-  assertFile("ecosystem-skills/catalog.json");
   assertFile("ecosystem-skills/INDEX.md");
 }
 

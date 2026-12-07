@@ -3,6 +3,7 @@ import {
   assertExpectedLumenloopAccess,
   captureLumenloopInventory,
   docsPathFromLlmsUrl,
+  inventorySemanticallyUnchanged,
   normalizeScoutStatus,
   normalizeTitles,
   parseLlmsIndex,
@@ -169,6 +170,45 @@ describe("Lumenloop NG inventory", () => {
     });
     vi.stubGlobal("fetch", fetch);
     await expect(captureLumenloopInventory({ apiKey: "fixture-key" })).rejects.toThrow(/your_access tier and lane/);
+  });
+
+  it("treats count-only changelogEntryCount bumps as unchanged while flagging changelogCursor drift", () => {
+    const base = {
+      fetchedAt: "2026-12-06T00:00:00Z",
+      changelogEntryCount: 471,
+      changelogCursor: { date: "2026-12-03", title: "Breaking change", breaking: true },
+      tools: []
+    };
+    expect(
+      inventorySemanticallyUnchanged(base, {
+        ...base,
+        fetchedAt: "2026-12-07T00:00:00Z",
+        changelogEntryCount: 474
+      })
+    ).toBe(true);
+    expect(
+      inventorySemanticallyUnchanged(base, {
+        ...base,
+        fetchedAt: "2026-12-07T00:00:00Z",
+        changelogEntryCount: 475,
+        changelogCursor: { date: "2026-12-07", title: "New breaking change", breaking: true }
+      })
+    ).toBe(false);
+    // Drops or missing-count regressions (e.g. meta.total disappearing -> null or page-length fallback) still count as drift.
+    expect(
+      inventorySemanticallyUnchanged(base, {
+        ...base,
+        fetchedAt: "2026-12-07T00:00:00Z",
+        changelogEntryCount: null
+      })
+    ).toBe(false);
+    expect(
+      inventorySemanticallyUnchanged(base, {
+        ...base,
+        fetchedAt: "2026-12-07T00:00:00Z",
+        changelogEntryCount: 50
+      })
+    ).toBe(false);
   });
 });
 

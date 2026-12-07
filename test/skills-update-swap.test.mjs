@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const REPO = resolve(import.meta.dirname, "..");
-const names = ["MANIFEST.json", "catalog.json", "community.json", "INDEX.md"];
+const names = ["MANIFEST.json", "INDEX.md"];
 let root;
 
 afterEach(() => {
@@ -29,12 +29,10 @@ function swap(fail) {
   writeFileSync(harness, `
     set -euo pipefail
     SCRIPT_DIR=$1 WORK=$2 FAIL_SWAP=$3
-    MANIFEST="$SCRIPT_DIR/MANIFEST.json" CATALOG="$SCRIPT_DIR/catalog.json"
-    COMMUNITY="$SCRIPT_DIR/community.json" INDEX="$SCRIPT_DIR/INDEX.md"
-    MANIFEST_TMP="$WORK/MANIFEST.json" CATALOG_TMP="$WORK/catalog.json"
-    COMMUNITY_TMP="$WORK/community.json" INDEX_TMP="$WORK/INDEX.md"
+    MANIFEST="$SCRIPT_DIR/MANIFEST.json" INDEX="$SCRIPT_DIR/INDEX.md"
+    MANIFEST_TMP="$WORK/MANIFEST.json" INDEX_TMP="$WORK/INDEX.md"
     mv() {
-      if [ "$FAIL_SWAP" = yes ] && [ "$#" -eq 3 ] && [ "$2" = "$SWAP_DIR/community.json" ] && [ "$3" = "$COMMUNITY" ]; then
+      if [ "$FAIL_SWAP" = yes ] && [ "$#" -eq 3 ] && [ "$2" = "$SWAP_DIR/INDEX.md" ] && [ "$3" = "$INDEX" ]; then
         return 23
       fi
       /bin/mv "$@"
@@ -45,17 +43,17 @@ function swap(fail) {
 }
 
 describe("skill update staged swap", () => {
-  it("replaces all four artifacts after validation", () => {
+  it("replaces both artifacts after validation", () => {
     const { target, stage, result } = swap(false);
     expect(result.status, result.stderr).toBe(0);
     for (const name of names) expect(readFileSync(join(target, name), "utf8")).toBe(`new ${name}`);
     expect(existsSync(stage)).toBe(false);
   });
 
-  it("restores all four artifacts when the Community rename fails", () => {
+  it("restores both artifacts when the INDEX.md rename fails", () => {
     const { target, stage, result } = swap(true);
     expect(result.status).toBe(23);
-    expect(result.stderr).toContain("restoring the previous pins, directories, and index");
+    expect(result.stderr).toContain("restoring the previous pins and index");
     for (const name of names) expect(readFileSync(join(target, name), "utf8")).toBe(`old ${name}`);
     expect(existsSync(stage)).toBe(false);
   });

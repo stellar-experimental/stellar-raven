@@ -116,8 +116,7 @@ describe("readSkill", () => {
           description: "Synthetic skill content",
           inputSchema: null,
           outputSchema: null,
-          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) },
-          provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) }
         }
       ]
     };
@@ -314,8 +313,7 @@ describe("readSkill", () => {
       description: "synthetic sectioned oversize fixture",
       inputSchema: null,
       outputSchema: null,
-      transport: { type: "file" as const, url, sha: "0".repeat(40), sha256: "0".repeat(64) },
-      provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+      transport: { type: "file" as const, url, sha: "0".repeat(40), sha256: "0".repeat(64) }
     });
     const synthetic: Catalog = {
       ...catalog,
@@ -382,8 +380,7 @@ describe("readSkill", () => {
           description: "synthetic sectionless oversize fixture",
           inputSchema: null,
           outputSchema: null,
-          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) },
-          provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) }
         }
       ]
     };
@@ -432,8 +429,7 @@ describe("readSkill", () => {
           description: "synthetic drifted fixture",
           inputSchema: null,
           outputSchema: null,
-          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) },
-          provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+          transport: { type: "file", url, sha: "0".repeat(40), sha256: "0".repeat(64) }
         }
       ]
     };
@@ -509,8 +505,7 @@ describe("builder invariant: read-time sectionize agrees with build-catalog sect
             url: "https://example.invalid/SKILL.md",
             sha: "0".repeat(40),
             sha256: "0".repeat(64)
-          },
-          provenance: { source: "test", url: "https://example.invalid/SKILL.md", fetchedAt: "2026-12-07T00:00:00Z" }
+          }
         },
         {
           id: "skills.test.nested#label",
@@ -523,10 +518,8 @@ describe("builder invariant: read-time sectionize agrees with build-catalog sect
             type: "file",
             url: "https://example.invalid/SKILL.md",
             sha: "0".repeat(40),
-            sha256: "0".repeat(64),
-            section: "Label"
-          },
-          provenance: { source: "test", url: "https://example.invalid/SKILL.md", fetchedAt: "2026-12-07T00:00:00Z" }
+            sha256: "0".repeat(64)
+          }
         }
       ]
     };

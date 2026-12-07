@@ -1,10 +1,10 @@
 # Stellar/Soroban ecosystem skills — pin set
 
 A version-pinned reference to the official Stellar Development Foundation agent skills (`SKILL.md`
-playbooks), plus snapshots of two ecosystem directories. Raven pins only SDF's `stellar-dev` skills
+playbooks). Raven pins only SDF's `stellar-dev` skills
 ([ADR-0012](../research/decisions/0012-pin-only-official-sdf-skills-and-drop-skill-runners.md));
-skills from other publishers appear in the directory snapshots and through Scout pass-through, and
-are not pinned or served as `skills.*`.
+skills from other publishers remain reachable via the live Scout directory operations
+(`scout.listSkills`, `scout.getSkill`) and are not pinned or served as `skills.*`.
 
 **This directory stores no skill body.** It stores addresses: a commit SHA per source, and a path
 and git blob hash per file. Four consumers need the text: the catalog build, the super-spec
@@ -26,8 +26,6 @@ that `skill.read` can read but search does not return
 | `sources.json` | The pinned source's selection mode (`all`, `root`, `pick`), pick list, and optional `excludeFiles` (`mode: "root"` only) |
 | `PIN-REVIEW.md` | Review ledger: one `sel:` digest per reviewed pin selection (CI-gated) |
 | `groups.json` | Theme-to-skill mapping for `INDEX.md`; `unpinnedUpstream` records each skipped sibling with a reason |
-| `catalog.json` | Snapshot of the [stellarlight.xyz](https://stellarlight.xyz/api/skills) directory. It also lists SDKs, MCP servers, and CLIs, which Raven does not download or serve. |
-| `community.json` | Snapshot of Community names and links from `stellar/stellar-dev-skill` `main` |
 | `INDEX.md` | Generated themed directory, linked upstream at the pinned commits. Start here. |
 | `build-index.mjs` | Regenerates `INDEX.md` from the files above |
 | `update.sh` | Re-pins the source, prints the body diff, rebuilds the index |
@@ -52,12 +50,11 @@ stubs in `inventory/lumenloop.json`.
 `update.sh` needs an authenticated `gh` CLI, `jq`, `node`, and `git`, and no API key.
 
 ```bash
-./ecosystem-skills/update.sh                 # re-pin the source, refresh directories, and rebuild INDEX.md
-node scripts/refresh-skill-directories.mjs   # refresh directory snapshots and INDEX.md only (no pin changes)
+./ecosystem-skills/update.sh                 # re-pin the source and rebuild INDEX.md
 node ecosystem-skills/build-index.mjs        # rebuild the index only (after editing groups.json)
 ```
 
-`update.sh` resolves each source's commit, records file paths/sizes/blob hashes, drops deleted skills, refreshes directory snapshots, builds `INDEX.md`, and swaps `MANIFEST.json`, `catalog.json`, `community.json`, and `INDEX.md` into place together (renaming sequentially with rollback on failure). It aborts before swapping on unresolved sources, fetch/truncation errors, missing `SKILL.md`, diff-print failures, or index build errors.
+`update.sh` resolves each source's commit, records file paths/sizes/blob hashes, drops deleted skills, builds `INDEX.md`, and swaps `MANIFEST.json` and `INDEX.md` into place together (renaming sequentially with rollback on failure). It aborts before swapping on unresolved sources, fetch/truncation errors, missing `SKILL.md`, diff-print failures, or index build errors.
 
 For `mode: "root"` sources, optional `excludeFiles` in `sources.json` omits upstream companion files that document non-exposed or write-only operations so Raven never pins, canaries, or serves them. If an upstream re-pin renames or removes a listed file, selection fails loudly (`excludeFiles matched no selected file`) and aborts `update.sh` before swapping any source until `sources.json` is updated. Document the reason for each `excludeFiles` entry in `PIN-REVIEW.md`.
 
@@ -94,12 +91,11 @@ These guards fail loudly rather than changing exposure silently:
 
 ## Drift detection
 
-`refresh.yml` runs `node scripts/check-skills-drift.mjs` daily (standalone: add `--json`; exits 1 on drift), checking each GitHub source's latest commit touching its pinned path, live stellarlight against `catalog.json`, and Community cards against `community.json`. The workflow reconciles one `drift`-labeled issue per `<class>:<source>` kind via `scripts/sync-drift-issues.mjs` (`scripts/refresh-inventory.mjs`). CI never runs `update.sh`.
+`refresh.yml` runs `node scripts/check-skills-drift.mjs` daily (standalone: add `--json`; exits 1 on drift), checking each GitHub source's latest commit touching its pinned path and any unclassified siblings on `mode: "pick"` sources. The workflow reconciles one `drift`-labeled issue per `<class>:<source>` kind via `scripts/sync-drift-issues.mjs` (`scripts/refresh-inventory.mjs`). CI never runs `update.sh`.
 
 - **Source drift** (pin moved or unclassified sibling): run `./ecosystem-skills/update.sh` and follow "After a re-pin".
-- **Directory-only drift** (`stellarlight-catalog` / `stellar-community-catalog`): run `node scripts/refresh-skill-directories.mjs` (updates snapshots and `INDEX.md` only; leaves `MANIFEST.json`, catalog, super-spec, and Worker untouched).
 
-The Community check parses literal titles/links from `ECOSYSTEM_CARDS` in [`site/src/data/skills.ts`](https://github.com/stellar/stellar-dev-skill/blob/main/site/src/data/skills.ts) on `main` without executing upstream code (accepting only a literal array or a `localeCompare` sort of one; anything else fails). Community candidates require their own admission review before pinning as `skills.*`; Scout pass-through (`scout.listSkills`, `scout.getSkill`) already exposes community skills published in Stellar Light.
+Community candidates require their own admission review before pinning as `skills.*`; Scout pass-through (`scout.listSkills`, `scout.getSkill`) already exposes community skills published in Stellar Light.
 
 ## Adding a source
 

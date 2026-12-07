@@ -34,9 +34,7 @@ function cleanInputs(overrides = {}) {
       checkedAt: "2026-11-19T06:17:00Z",
       drift: false,
       results: [
-        { id: "stellar-dev", status: "ok", pinned: "aaa111", upstream: "aaa111" },
-        { id: "stellar-community-catalog", status: "ok", pinned: "52 entries", upstream: "52 entries" },
-        { id: "stellarlight-catalog", status: "ok", pinned: "84 entries", upstream: "84 entries" }
+        { id: "stellar-dev", status: "ok", pinned: "aaa111", upstream: "aaa111" }
       ]
     },
     inventoryItems: [],
@@ -73,8 +71,7 @@ describe("drift key routing (buildDriftReport)", () => {
           drift: true,
           results: [
             { id: "stellar-dev", status: "DRIFT", pinned: "aaa111", upstream: "bbb222", note: "pinned -> upstream" },
-            { id: "stellar-community-catalog", status: "DRIFT", pinned: "51 entries", upstream: "52 entries", note: "added: x" },
-            { id: "stellarlight-catalog", status: "ok", pinned: "84 entries", upstream: "84 entries" }
+            { id: "other-clean", status: "ok", pinned: "ccc333", upstream: "ccc333" }
           ]
         },
         inventoryItems: [
@@ -95,7 +92,6 @@ describe("drift key routing (buildDriftReport)", () => {
       "inventory:stellar-docs-titles",
       "inventory:stellar-light",
       "pins:ecosystem-skills",
-      "skills-directory:stellar-community-catalog",
       "skills-pin:stellar-dev"
     ]);
 
@@ -161,8 +157,8 @@ describe("drift key routing (buildDriftReport)", () => {
         skillsJson: {
           results: [
             { id: "stellar-dev", status: "error", pinned: "?", upstream: "?", note: "HTTP 502" },
-            { id: "stellar-community-catalog", status: "DRIFT", pinned: "51", upstream: "52", note: "added: y" },
-            { id: "stellarlight-catalog", status: "ok", pinned: "84", upstream: "84" }
+            { id: "other-drifted", status: "DRIFT", pinned: "aaa", upstream: "bbb", note: "new commit" },
+            { id: "other-clean", status: "ok", pinned: "ccc", upstream: "ccc" }
           ]
         }
       })
@@ -170,9 +166,9 @@ describe("drift key routing (buildDriftReport)", () => {
 
     expect(report.errors.skills).toBe(true);
     expect(report.drift).toBe(true);
-    expect(report.items.map((i) => i.key)).toEqual(["skills-directory:stellar-community-catalog"]);
+    expect(report.items.map((i) => i.key)).toEqual(["skills-pin:other-drifted"]);
     expect(canCloseKey("skills-pin:stellar-dev", report.checks).ok).toBe(false);
-    expect(canCloseKey("skills-directory:stellarlight-catalog", report.checks).ok).toBe(true);
+    expect(canCloseKey("skills-pin:other-clean", report.checks).ok).toBe(true);
   });
 
   it("fails closed when step outputs, skills JSON, or skill statuses are invalid", () => {
@@ -217,8 +213,8 @@ describe("issue reconciliation planning (planDriftIssueSync)", () => {
         skillsJson: {
           results: [
             { id: "stellar-dev", status: "DRIFT", pinned: "aaa", upstream: "bbb", note: "new commit" },
-            { id: "stellar-community-catalog", status: "DRIFT", pinned: "51", upstream: "52", note: "added: z" },
-            { id: "stellarlight-catalog", status: "ok", pinned: "84", upstream: "84" }
+            { id: "other-drifted", status: "DRIFT", pinned: "ccc", upstream: "ddd", note: "new commit" },
+            { id: "other-clean", status: "ok", pinned: "eee", upstream: "eee" }
           ]
         },
         inventoryItems: [makeInventoryItem("stellar-light")]
@@ -251,8 +247,8 @@ describe("issue reconciliation planning (planDriftIssueSync)", () => {
       // Cleared key whose check succeeded cleanly: close with run URL!
       {
         number: 603,
-        title: "Drift (skills-directory): stellarlight-catalog",
-        body: `${formatMarker("skills-directory:stellarlight-catalog", "2".repeat(64))}\nold`,
+        title: "Drift (skills-pin): other-clean",
+        body: `${formatMarker("skills-pin:other-clean", "2".repeat(64))}\nold`,
         assignees: ["kalepail"],
         comments: []
       },
@@ -286,11 +282,11 @@ describe("issue reconciliation planning (planDriftIssueSync)", () => {
       { type: "ignore-legacy", key: null, number: 223, assignee: null },
       { type: "open", key: "anchors:stellar-docs", number: null, assignee: "kalepail" },
       { type: "unchanged", key: "inventory:stellar-light", number: 601, assignee: null },
-      { type: "open", key: "skills-directory:stellar-community-catalog", number: null, assignee: "kalepail" },
+      { type: "open", key: "skills-pin:other-drifted", number: null, assignee: "kalepail" },
       { type: "update", key: "skills-pin:stellar-dev", number: 602, assignee: "kalepail" },
       { type: "hold-on-error", key: "canary:failing", number: 604, assignee: null },
       { type: "hold-on-error", key: "inventory:stellar-docs-anchors", number: 605, assignee: null },
-      { type: "close", key: "skills-directory:stellarlight-catalog", number: 603, assignee: null }
+      { type: "close", key: "skills-pin:other-clean", number: 603, assignee: null }
     ]);
 
     const closeAction = plan.actions.find((a) => a.type === "close");
@@ -402,10 +398,10 @@ describe("issue reconciliation planning (planDriftIssueSync)", () => {
     const missingSource = buildDriftReport(
       cleanInputs({
         skillsDrift: "false",
-        skillsJson: { results: [{ id: "stellarlight-catalog", status: "ok", pinned: "84", upstream: "84" }] }
+        skillsJson: { results: [{ id: "other-clean", status: "ok", pinned: "eee", upstream: "eee" }] }
       })
     );
-    expect(canCloseKey("skills-directory:stellarlight-catalog", missingSource.checks).ok).toBe(true);
+    expect(canCloseKey("skills-pin:other-clean", missingSource.checks).ok).toBe(true);
     expect(canCloseKey("skills-pin:stellar-dev", missingSource.checks).ok).toBe(false);
 
     expect(() => parseFlags(["--bogus", "1"], new Set(["report"]))).toThrow(/unknown flag: --bogus/);

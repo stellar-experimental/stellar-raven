@@ -22,13 +22,11 @@ function stagedManifest(mutate = (m) => m) {
 function stage(manifest) {
   dir = mkdtempSync(join(tmpdir(), "build-index-"));
   writeFileSync(join(dir, "MANIFEST.json"), JSON.stringify(manifest));
-  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ source: "https://example.invalid", fetched_at: "2026-01-01T00:00:00Z", entries: [] }));
-  writeFileSync(join(dir, "community.json"), JSON.stringify({ source: "https://community.example.invalid", fetched_at: "2026-01-01T00:00:00Z", entries: [{ title: "Staged Community", url: "https://example.invalid/community" }] }));
   return dir;
 }
 
 const run = (args) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: REPO, encoding: "utf8" });
-const staged = (extra = []) => run(["--manifest", join(dir, "MANIFEST.json"), "--catalog", join(dir, "catalog.json"), "--community", join(dir, "community.json"), "--out", join(dir, "INDEX.md"), ...extra]);
+const staged = (extra = []) => run(["--manifest", join(dir, "MANIFEST.json"), "--out", join(dir, "INDEX.md"), ...extra]);
 
 afterEach(() => {
   if (dir) rmSync(dir, { recursive: true, force: true });
@@ -36,7 +34,7 @@ afterEach(() => {
 });
 
 describe("build-index staged inputs and source types", () => {
-  it("builds from --manifest/--catalog into --out and leaves the committed index untouched", () => {
+  it("builds from --manifest into --out and leaves the committed index untouched", () => {
     const before = readFileSync(INDEX, "utf8");
     stage(stagedManifest());
     const result = staged();
@@ -44,9 +42,8 @@ describe("build-index staged inputs and source types", () => {
     const out = readFileSync(join(dir, "INDEX.md"), "utf8");
     expect(out).toContain("## Sources (pinned)");
     expect(out).toContain("`stellar/stellar-dev-skill`");
-    expect(out).toContain("https://example.invalid");
-    expect(out).toContain("Staged Community");
-    expect(out).toContain("https://community.example.invalid");
+    expect(out).toContain("https://stellarlight.xyz/api/skills");
+    expect(out).toContain("scout.listSkills");
     expect(readFileSync(INDEX, "utf8")).toBe(before);
   });
 

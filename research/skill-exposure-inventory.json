@@ -959,7 +959,7 @@
         "stellar-scout-mcp",
         "lumenloop-mcp"
       ],
-      "canonicalSource": "ecosystem-skills/catalog.json / stellarlight.xyz API skill directory",
+      "canonicalSource": "https://stellarlight.xyz/api/skills (stellarlight.xyz API skill directory)",
       "sourceFamily": "directory-card-only",
       "currentState": "out-of-scope-operational",
       "rawBodyPublic": "name-only",
@@ -968,8 +968,7 @@
       "targetSurface": "none",
       "rationale": "Directory cards are not mirrored skill bodies and do not belong in the skill exposure classification ledger.",
       "evidenceRefs": [
-        "ecosystem-skills/catalog.json",
-        "ecosystem-skills/MANIFEST.json"
+        "https://stellarlight.xyz/api/skills"
       ]
     },
     {

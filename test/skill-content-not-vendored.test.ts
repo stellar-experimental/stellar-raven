@@ -8,6 +8,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest, type Catalog } from "../src/catalog/search.ts";
+import { loadSkillTexts } from "../scripts/lib/skill-mirror.mjs";
+import { extractSkillSections, parseFrontmatter } from "../scripts/lib/skill-markdown.mjs";
+import { scrubNonExposedRefs } from "../scripts/exposure.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -21,16 +24,32 @@ describe("skill bodies are not vendored", () => {
     expect(existsSync(join(ROOT, "src", "skills", "bundle.json"))).toBe(false);
   });
 
-  it("addresses every ## section by heading only — never a body excerpt", () => {
+  it("addresses every ## section by verbatim heading from the scrubbed pinned SKILL.md — never a body excerpt", async () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, "ecosystem-skills", "MANIFEST.json"), "utf8"));
+    const skillTexts = await loadSkillTexts(manifest);
+    const expectedHeadings = new Map<string, string>();
+    for (const source of manifest.sources) {
+      for (const skill of source.skills) {
+        const key = `${source.id}/${skill.name}/SKILL.md`;
+        const loaded = skillTexts.get(key);
+        expect(loaded, `missing pinned bytes for ${key}`).toBeDefined();
+        const { body } = parseFrontmatter(scrubNonExposedRefs(loaded!.text, key));
+        for (const { heading, slug } of extractSkillSections(body)) {
+          expectedHeadings.set(`skills.${source.id}.${skill.name}#${slug}`, heading);
+        }
+      }
+    }
+
     const sections = skillEntries.filter(
       (e) => e.kind === "skill-section" && !e.id.includes("#file:")
     );
     expect(sections.length).toBeGreaterThan(50);
     for (const e of sections) {
-      const heading = (e.transport as { section?: string }).section;
+      const heading = expectedHeadings.get(e.id);
       expect(typeof heading, e.id).toBe("string");
-      // The description IS the heading: no first-paragraph excerpt trailing it.
+      // The description IS the heading: no first-paragraph excerpt trailing it, and no duplicate transport.section copy.
       expect(e.description, e.id).toBe(heading);
+      expect(e.transport, e.id).not.toHaveProperty("section");
     }
   });
 

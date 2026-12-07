@@ -5522,7 +5522,7 @@
     },
     "/skills/list_skills": {
       "get": {
-        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 8 skills across 1 pinned upstream sources (stellar-dev), 87 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
+        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 8 skills across 1 pinned upstream source (stellar-dev), 87 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
         "operationId": "skills.list_skills",
         "responses": {
           "200": {
@@ -7474,7 +7474,6 @@
   },
   "x-services": {
     "lumenloop": {
-      "authEnv": "LUMENLOOP_API_KEY",
       "base": "https://api.lumenloop.com/v1",
       "fetchedAt": "2026-12-07T01:35:15.691Z",
       "note": "Exactly the cataloged tools — every other tool and the account/billing/discovery API surface are not described here (ADR-0003: the spec contains only what code can call).",
@@ -7487,8 +7486,8 @@
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills": {
-      "mirror": "ecosystem-skills/",
       "note": "Deliberately 3 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index.",
+      "pins": "ecosystem-skills/MANIFEST.json",
       "skillCount": 8,
       "sources": [
         {
@@ -7502,13 +7501,7 @@
       "authoredAt": "2026-11-02T00:00:00Z",
       "backend": {
         "apiBase": "https://api.mintlify.com",
-        "apiKeyEnv": "MINTLIFY_ASSISTANT_API_KEY",
-        "attemptTimeoutsMs": [
-          8000,
-          12000
-        ],
         "auth": "mintlify-assistant-key",
-        "candidateWindow": 50,
         "constraints": {
           "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
           "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
@@ -7518,7 +7511,6 @@
         },
         "cost": "free",
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"

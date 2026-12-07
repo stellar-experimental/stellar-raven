@@ -97,3 +97,27 @@ export function parseFrontmatter(content) {
   finishFolded();
   return { attrs, body };
 }
+
+/**
+ * Extract `##` sections from a frontmatter-stripped SKILL.md body with shared
+ * heading normalization and duplicate-slug disambiguation (`build-catalog.mjs`
+ * and `build-super-spec.mjs` must agree byte-for-byte).
+ */
+export function extractSkillSections(body) {
+  const lines = body.split("\n");
+  const sections = [];
+  const usedSlugs = new Set();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.startsWith("## ")) continue;
+    const heading = plainText(line.slice(3));
+    const slugBase = slugify(heading);
+    let slug = slugBase;
+    for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugBase}-${n}`;
+    usedSlugs.add(slug);
+    let endLine = i + 1;
+    while (endLine < lines.length && !lines[endLine].startsWith("## ")) endLine++;
+    sections.push({ heading, slug, startLine: i, endLine });
+  }
+  return sections;
+}

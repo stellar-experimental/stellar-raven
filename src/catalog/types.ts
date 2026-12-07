@@ -157,8 +157,7 @@ const catalogEntryBaseSchema = z.object({
   inputSchema: jsonSchemaShape.nullable(),
   /** JSON Schema for the result where the upstream declares one; else null. */
   outputSchema: jsonSchemaShape.nullable(),
-  transport: transportSchema.nullable(),
-  provenance: provenanceSchema
+  transport: transportSchema.nullable()
 });
 
 export const catalogEntrySchema = catalogEntryBaseSchema.superRefine((entry, ctx) => {
@@ -175,11 +174,38 @@ export const catalogEntrySchema = catalogEntryBaseSchema.superRefine((entry, ctx
 
 export type CatalogEntry = z.infer<typeof catalogEntrySchema>;
 
-export const catalogSchema = z.object({
-  version: z.number().int().positive(),
-  /** Derived from the newest input snapshot — NOT wall clock (determinism). */
-  generatedAt: z.string().min(1),
-  entries: z.array(catalogEntrySchema)
-});
+/** Key into `Catalog.sources` for an entry's hoisted provenance. */
+export function provenanceSourceKey(entry: Pick<CatalogEntry, "id" | "service">): string {
+  if (entry.service === "skills") {
+    const parts = entry.id.split(".");
+    if (parts.length >= 3 && parts[0] === "skills" && parts[1]) {
+      return `skills.${parts[1]}`;
+    }
+  }
+  return entry.service;
+}
+
+export const catalogSchema = z
+  .object({
+    version: z.number().int().positive(),
+    /** Derived from the newest input snapshot — NOT wall clock (determinism). */
+    generatedAt: z.string().min(1),
+    /** Hoisted per-source provenance keyed by service id (operations) or `skills.<source>` (pinned skill sources). */
+    sources: z.record(z.string().min(1), provenanceSchema),
+    entries: z.array(catalogEntrySchema)
+  })
+  .superRefine((catalog, ctx) => {
+    for (let i = 0; i < catalog.entries.length; i++) {
+      const entry = catalog.entries[i]!;
+      const key = provenanceSourceKey(entry);
+      if (!Object.hasOwn(catalog.sources, key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["entries", i],
+          message: `entry "${entry.id}" references missing catalog.sources["${key}"]`
+        });
+      }
+    }
+  });
 
 export type Catalog = z.infer<typeof catalogSchema>;

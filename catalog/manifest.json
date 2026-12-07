@@ -1262,11 +1262,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
-      },
       "searchable": false,
       "service": "lumenloop",
       "transport": {
@@ -3896,11 +3891,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
-      },
       "retrievalProfile": {
         "emptyScope": "inconclusive",
         "lane": "semantic",
@@ -5117,11 +5107,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -5528,11 +5513,6 @@
           "item"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
       },
       "searchable": false,
       "service": "lumenloop",
@@ -6738,11 +6718,6 @@
           }
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
       },
       "retrievalProfile": {
         "emptyScope": "inconclusive",
@@ -10812,11 +10787,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "detail",
@@ -13553,11 +13523,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -14029,11 +13994,6 @@
           }
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-12-07T01:35:15.691Z",
-        "source": "https://api.lumenloop.com/v1/tools",
-        "tier": "guest"
       },
       "searchable": false,
       "service": "lumenloop",
@@ -15215,11 +15175,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -16411,11 +16366,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -17247,11 +17197,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -17690,11 +17635,6 @@
           "rounds"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -18315,11 +18255,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -18748,11 +18683,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -19086,11 +19016,6 @@
           "meta"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -19534,11 +19459,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -20767,11 +20687,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "detail",
@@ -21307,11 +21222,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -21832,11 +21742,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -22714,11 +22619,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -23389,11 +23289,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -23921,11 +23816,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "retrievalProfile": {
         "emptyScope": "operation",
@@ -24482,11 +24372,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "retrievalProfile": {
         "emptyScope": "operation",
@@ -25069,11 +24954,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -25536,11 +25416,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -26180,11 +26055,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -26558,11 +26428,6 @@
           "endpoints"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -27410,11 +27275,6 @@
           "edges"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingExclusions": [
         {
@@ -28441,11 +28301,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -28984,11 +28839,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "retrievalProfile": {
         "emptyScope": "operation",
@@ -29628,11 +29478,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -30211,11 +30056,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "routingExclusions": [
         {
           "tokens": [
@@ -30562,11 +30402,6 @@
           "note"
         ],
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "routingKeywords": [
         "successor",
@@ -31082,11 +30917,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "retrievalProfile": {
         "emptyScope": "inconclusive",
@@ -31867,11 +31697,6 @@
           }
         },
         "type": "object"
-      },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
       },
       "retrievalProfile": {
         "emptyScope": "operation",
@@ -35180,11 +35005,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -36787,11 +36607,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "directory",
@@ -37812,11 +37627,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "corpus",
         "lane": "research",
@@ -38779,11 +38589,6 @@
         },
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-27T22:04:11.266Z",
-        "openapiVersion": "1.9.173",
-        "source": "https://stellarlight.xyz/api/openapi.json"
-      },
       "retrievalProfile": {
         "emptyScope": "inconclusive",
         "lane": "research",
@@ -39044,11 +38849,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
@@ -39063,11 +38863,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39083,11 +38878,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39103,15 +38893,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Quick decision",
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
@@ -39124,15 +38908,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Read the file that matches the task",
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
@@ -39145,15 +38923,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
@@ -39166,15 +38938,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Testnet setup (shared)",
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
@@ -39187,15 +38953,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Two USDC addresses (don't confuse them)",
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
@@ -39208,11 +38968,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
@@ -39227,15 +38982,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Asset Flags",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39248,15 +38997,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Best Practices",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39269,11 +39012,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39289,15 +39027,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Issuing Assets",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39310,15 +39042,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Overview",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39331,15 +39057,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Querying Assets",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39352,15 +39072,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39373,15 +39087,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "SEP Standards for Assets",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39394,15 +39102,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Stellar Asset Contract (SAC)",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39415,15 +39117,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Stellar Assets (Classic)",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39436,15 +39132,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Trustlines",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39457,15 +39147,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39478,15 +39162,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to Use What",
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
@@ -39499,11 +39177,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
@@ -39518,11 +39191,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39538,11 +39206,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39558,11 +39221,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39578,15 +39236,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "NEAR Intents (intent-based swaps)",
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
@@ -39599,15 +39251,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Pitfalls shared by every rail",
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
@@ -39620,15 +39266,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
@@ -39641,15 +39281,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
@@ -39666,11 +39300,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
@@ -39685,11 +39314,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39705,11 +39329,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39725,11 +39344,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39745,11 +39359,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -39765,15 +39374,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Goals",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39786,15 +39389,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Read the file that matches the task",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39807,15 +39404,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Recommended Dependencies",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39828,15 +39419,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39849,15 +39434,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "SDK Initialization",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39870,15 +39449,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Transaction Building",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39891,15 +39464,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Transaction Submission",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39912,15 +39479,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Transaction UX Checklist",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39933,15 +39494,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Wallet Integration",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39954,15 +39509,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
@@ -39978,11 +39527,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
@@ -39997,15 +39541,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Best Practices",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40018,11 +39556,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40038,15 +39571,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Historical Data Access",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40059,15 +39586,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Migration: Horizon to RPC",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40080,15 +39601,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Network Configuration",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40101,15 +39616,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Overview",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40122,15 +39631,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Read the file that matches the task",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40143,15 +39646,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40164,15 +39661,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Stellar RPC",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40185,15 +39676,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65",
         "sha256": "584d213fe746ecccfca5b4a8c0b3c82d45c1d869157442d590deae89dd01c4d3",
         "type": "file",
@@ -40209,11 +39694,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
@@ -40228,15 +39708,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Before mainnet",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40249,15 +39723,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Build, deploy, invoke",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40270,15 +39738,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Contract anatomy",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40291,15 +39753,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Documentation",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40312,11 +39768,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40332,11 +39783,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40352,11 +39798,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40372,15 +39813,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Minimal test",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40393,15 +39828,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Platform constraints",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40414,15 +39843,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Project setup",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40435,15 +39858,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40456,15 +39873,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Verify your build",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40477,15 +39888,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Versions",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40498,15 +39903,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
@@ -40522,11 +39921,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
@@ -40541,11 +39935,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40561,11 +39950,6 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
@@ -40581,15 +39965,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "High-value CAPs for smart contract developers",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40602,15 +39980,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "High-value SEPs for app developers",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40623,15 +39995,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Maintenance note",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40644,15 +40010,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Practical workflow for AI agents",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40665,15 +40025,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Quick mapping by use case",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40686,15 +40040,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related docs",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40707,15 +40055,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40728,15 +40070,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this guide",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40749,15 +40085,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
@@ -40770,11 +40100,6 @@
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "service": "skills",
       "transport": {
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
@@ -40789,15 +40114,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Architecture patterns",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40810,15 +40129,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Pitfalls",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40831,15 +40144,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "References",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40852,15 +40159,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Related skills",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40873,15 +40174,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Testing",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40894,15 +40189,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "The on-chain verifier (Groth16 over BLS12-381)",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40915,15 +40204,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Walkthrough: Circom → on-chain verification",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40936,15 +40219,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Walkthrough: Noir (UltraHonk, on-chain verifiable on Protocol 28+)",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40957,15 +40234,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "Walkthrough: RISC Zero (Groth16 wrap, on-chain verifiable since Protocol 25)",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40978,15 +40249,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "What's available — verify before building",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -40999,15 +40264,9 @@
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
-      "provenance": {
-        "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-        "fetchedAt": "2026-12-04T19:24:56Z",
-        "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
-      },
       "searchable": false,
       "service": "skills",
       "transport": {
-        "section": "When to use this skill",
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
@@ -41059,12 +40318,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "detail",
@@ -41100,18 +40353,10 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "page"
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -41327,12 +40572,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -41385,13 +40624,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -41401,7 +40633,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -41522,12 +40753,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -41580,13 +40805,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -41595,7 +40813,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -41683,12 +40900,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "corpus",
         "lane": "exact",
@@ -41731,13 +40942,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "conditional": {
             "includeMeetings=true": {
@@ -41751,7 +40955,6 @@
           "groupBy": "page"
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -41849,12 +41052,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "corpus",
         "lane": "corpus",
@@ -41905,13 +41102,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "conditional": {
             "includeMeetings=true": {
@@ -41924,7 +41114,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -42034,12 +41223,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -42092,13 +41275,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "conditional": {
             "category=meetings": {
@@ -42114,7 +41290,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -42207,12 +41382,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "corpus",
         "lane": "corpus",
@@ -42265,13 +41434,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -42279,7 +41441,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -42403,12 +41564,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -42461,13 +41616,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -42476,7 +41624,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -42739,12 +41886,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -42797,13 +41938,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -42812,7 +41946,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -42974,12 +42107,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -43022,13 +42149,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -43037,7 +42157,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -43275,12 +42394,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -43323,13 +42436,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -43340,7 +42446,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -43493,12 +42598,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-02T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
-        "source": "https://developers.stellar.org/llms.txt",
-        "spec": "specs/stellar-docs.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "corpus",
@@ -43541,13 +42640,6 @@
           12000
         ],
         "candidateWindow": 50,
-        "constraints": {
-          "alwaysReturns": "The semantic search returns its nearest sections even for nonsense queries. The adapter reports soft-empty only when no kept section contains a query term.",
-          "candidateWindow": "pageSize is at most 50, so path-filtered operations see at most 50 candidates.",
-          "noFacets": "filter.version, filter.language and filter.tag had no effect (the site defines none), and scoreThreshold did not change any result set (measured 2026-11-02). Category and meetings scoping happens adapter-side by path prefix.",
-          "pagePaths": "The page endpoint takes the path without a leading slash and returns 404 { message: \"Page not found\" } for an unknown path.",
-          "resultShape": "Search returns an array of { path, content, metadata: { title } }: one entry per section chunk, no score, no anchor, no total count. A page can appear more than once."
-        },
         "mintlify": {
           "endpoint": "search",
           "include": [
@@ -43557,7 +42649,6 @@
           ]
         },
         "pagePath": "/discovery/v1/page/stellardevelopmentfoundation",
-        "retry": "one host; retry once on network error, timeout, or HTTP 5xx; never retry 4xx; 429 returns immediately",
         "searchPath": "/discovery/v1/search/stellardevelopmentfoundation",
         "siteOrigin": "https://developers.stellar.org",
         "type": "mintlify"
@@ -43612,12 +42703,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-14T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against stellar.org",
-        "source": "https://stellar.org",
-        "spec": "specs/stellar-org.json"
-      },
       "retrievalProfile": {
         "emptyScope": "operation",
         "lane": "detail",
@@ -43637,11 +42722,6 @@
       "service": "stellarOrg",
       "transport": {
         "base": "https://stellar.org",
-        "constraints": {
-          "filtered": "Page rows whose path is under /blog, /press or /events are dropped: Scout and Lumenloop returned a stellar.org blog, press or events post for each of ten sampled questions (research/services/stellar-org-site.md). External rows are dropped except audit rows, whose external url is the auditor's report. Partner rows, one per directory category on the site, merge into one hit per partner. Unknown kinds are dropped.",
-          "pages": "Pages are server-rendered HTML of 410-500 KB (2026-11-14). The adapter keeps the <main> text, follows same-origin redirects only, refuses a body over 2,000,000 bytes, bounds one read to 24 s, cuts content at 40,000 characters, and returns soft-empty when the page renders no server-side text.",
-          "searchShape": "GET /api/search?q=<query>&locale=en returns { query, locale, results: [{ id, kind, title, description, tags, url, isExternal }] } with at most 10 rows and no paging; kind is page, audit, tutorial or partner. The search matches title, description and tags, not page body text. A missing q, or one over 200 characters, returns 400 { error: \"invalid_query\" }."
-        },
         "endpoint": "page",
         "method": "GET",
         "type": "http"
@@ -43769,12 +42849,6 @@
         ],
         "type": "object"
       },
-      "provenance": {
-        "fetchedAt": "2026-11-14T00:00:00Z",
-        "note": "authored spec-as-data operation, live-verified against stellar.org",
-        "source": "https://stellar.org",
-        "spec": "specs/stellar-org.json"
-      },
       "retrievalProfile": {
         "emptyScope": "corpus",
         "lane": "corpus",
@@ -43815,11 +42889,6 @@
       "service": "stellarOrg",
       "transport": {
         "base": "https://stellar.org",
-        "constraints": {
-          "filtered": "Page rows whose path is under /blog, /press or /events are dropped: Scout and Lumenloop returned a stellar.org blog, press or events post for each of ten sampled questions (research/services/stellar-org-site.md). External rows are dropped except audit rows, whose external url is the auditor's report. Partner rows, one per directory category on the site, merge into one hit per partner. Unknown kinds are dropped.",
-          "pages": "Pages are server-rendered HTML of 410-500 KB (2026-11-14). The adapter keeps the <main> text, follows same-origin redirects only, refuses a body over 2,000,000 bytes, bounds one read to 24 s, cuts content at 40,000 characters, and returns soft-empty when the page renders no server-side text.",
-          "searchShape": "GET /api/search?q=<query>&locale=en returns { query, locale, results: [{ id, kind, title, description, tags, url, isExternal }] } with at most 10 rows and no paging; kind is page, audit, tutorial or partner. The search matches title, description and tags, not page body text. A missing q, or one over 200 characters, returns 400 { error: \"invalid_query\" }."
-        },
         "endpoint": "search",
         "method": "GET",
         "path": "/api/search",
@@ -43828,5 +42897,34 @@
     }
   ],
   "generatedAt": "2026-12-07T01:35:15.691Z",
+  "sources": {
+    "lumenloop": {
+      "fetchedAt": "2026-12-07T01:35:15.691Z",
+      "source": "https://api.lumenloop.com/v1/tools",
+      "tier": "guest"
+    },
+    "scout": {
+      "fetchedAt": "2026-11-27T22:04:11.266Z",
+      "openapiVersion": "1.9.173",
+      "source": "https://stellarlight.xyz/api/openapi.json"
+    },
+    "skills.stellar-dev": {
+      "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
+      "fetchedAt": "2026-12-04T19:24:56Z",
+      "source": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills"
+    },
+    "stellarDocs": {
+      "fetchedAt": "2026-11-02T00:00:00Z",
+      "note": "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor",
+      "source": "https://developers.stellar.org/llms.txt",
+      "spec": "specs/stellar-docs.json"
+    },
+    "stellarOrg": {
+      "fetchedAt": "2026-11-14T00:00:00Z",
+      "note": "authored spec-as-data operation, live-verified against stellar.org",
+      "source": "https://stellar.org",
+      "spec": "specs/stellar-org.json"
+    }
+  },
   "version": 1
 }

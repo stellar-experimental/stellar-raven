@@ -23,7 +23,7 @@ import {
   scrubScoutDescription,
   scrubNonExposedScoutSchemaRefs
 } from "./description-notes.mjs";
-import { writeFileAtomic } from "./lib/shared.mjs";
+import { sortDeep, writeFileAtomic } from "./lib/shared.mjs";
 import { loadSkillTexts } from "./lib/skill-mirror.mjs";
 import { compactResponseSchema } from "./lib/super-spec-compaction.ts";
 import { scrubNonExposedRefs } from "./exposure.mjs";
@@ -34,23 +34,12 @@ import {
   renderOutputBlock
 } from "../src/catalog/output-compaction.ts";
 import { sanitizeToolName, toPascalCase } from "../src/catalog/vendor/json-schema-types.ts";
-import { parseFrontmatter, plainText, slugify } from "./lib/skill-markdown.mjs";
+import { extractSkillSections, parseFrontmatter, plainText, slugify } from "./lib/skill-markdown.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_PATH = join(ROOT, "specs", "super-spec.json");
 
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-
-/** Recursively sort object keys (arrays keep order) for stable output. */
-function sortKeysDeep(value) {
-  if (Array.isArray(value)) return value.map(sortKeysDeep);
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const key of Object.keys(value).sort()) out[key] = sortKeysDeep(value[key]);
-    return out;
-  }
-  return value;
-}
 
 function firstSentence(text, max = 120) {
   const plain = plainText(text);
@@ -263,7 +252,7 @@ function pruneUnreachableComponents(paths, components) {
   return { components: pruned, dropped };
 }
 
-function buildScout(inv, exposed, manifest) {
+function buildScout(inv, exposed) {
   const openapi = inv.openapi;
   const paths = {};
   const HTTP_METHODS = ["get", "post", "put", "patch", "delete"];
@@ -419,10 +408,10 @@ function buildStellarOrg(spec, exposed) {
   return paths;
 }
 
-// Synthetic `skills` service (4 operations; heading-list index embedded in /skills/list_skills).
+// Synthetic `skills` service (3 operations; heading-list index embedded in /skills/list_skills).
 
 function buildSkillIndex(manifest, exposed, texts) {
-  // Emit only skills/sections exposed in the manifest (ADR-0003); slug disambiguation must match build-catalog.mjs.
+  // Emit only skills/sections exposed in the manifest (ADR-0003); slug disambiguation matches build-catalog.mjs.
   const index = [];
   for (const source of manifest.sources) {
     for (const skill of source.skills) {
@@ -434,13 +423,7 @@ function buildSkillIndex(manifest, exposed, texts) {
       const raw = loaded.text;
       const { attrs, body } = parseFrontmatter(scrubNonExposedRefs(raw, key));
       const sections = [];
-      const usedSlugs = new Set();
-      for (const line of body.split("\n")) {
-        if (!line.startsWith("## ")) continue;
-        const heading = plainText(line.slice(3));
-        let slug = slugify(heading);
-        for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(heading)}-${n}`;
-        usedSlugs.add(slug);
+      for (const { heading, slug } of extractSkillSections(body)) {
         if (exposed.has(`${skillId}#${slug}`)) sections.push(heading);
       }
       for (const file of skill.files ?? []) {
@@ -463,6 +446,9 @@ function buildSkillsPaths(skillIndex) {
   const skillIds = skillIndex.map((s) => s.id);
   const sectionCount = skillIndex.reduce((n, s) => n + s.sections.length, 0);
 
+  const sourceIds = [...new Set(skillIndex.map((s) => s.source))];
+  const sourceCount = sourceIds.length;
+
   return {
     "/skills/list_skills": {
       get: {
@@ -470,8 +456,8 @@ function buildSkillsPaths(skillIndex) {
         summary: `List all ${skillIds.length} pinned skills (agent playbooks) with descriptions and section headings.`,
         description:
           `The full skill index is embedded RIGHT HERE in this operation's x-skill-index: ` +
-          `${skillIds.length} skills across ${new Set(skillIndex.map((s) => s.source)).size} pinned upstream sources ` +
-          `(${[...new Set(skillIndex.map((s) => s.source))].join(", ")}), ${sectionCount} addressable sections total. ` +
+          `${skillIds.length} skills across ${sourceCount} pinned upstream source${sourceCount === 1 ? "" : "s"} ` +
+          `(${sourceIds.join(", ")}), ${sectionCount} addressable sections total. ` +
           `Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md ` +
           `plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.`,
         tags: ["skills"],
@@ -572,6 +558,13 @@ function buildSkillsPaths(skillIndex) {
 // Assemble
 // ---------------------------------------------------------------------------
 
+/** Strip host-internal config keys from model-visible `x-services.*.backend`. */
+function publicBackendMetadata(backend) {
+  if (!backend || typeof backend !== "object") return backend;
+  const { authEnv: _a, apiKeyEnv: _k, retry: _r, attemptTimeoutsMs: _t, candidateWindow: _c, ...rest } = backend;
+  return rest;
+}
+
 async function main() {
   const lumenloop = readJson("inventory/lumenloop.json");
   const stellarLight = readJson("inventory/stellar-light.json");
@@ -585,7 +578,7 @@ async function main() {
     "build-super-spec"
   );
 
-  const scout = buildScout(stellarLight, exposed, catalogManifest);
+  const scout = buildScout(stellarLight, exposed);
   const skillTexts = await loadSkillTexts(skillsManifest);
   const skillIndex = buildSkillIndex(skillsManifest, exposed, skillTexts);
 
@@ -677,7 +670,6 @@ async function main() {
     "x-services": {
       lumenloop: {
         base: lumenloop.source.base,
-        authEnv: lumenloop.source.authEnv,
         fetchedAt: lumenloop.fetchedAt,
         source: lumenloop.source.tools,
         note: "Exactly the cataloged tools — every other tool and the account/billing/discovery API surface are not described here (ADR-0003: the spec contains only what code can call)."
@@ -689,19 +681,19 @@ async function main() {
         note: "Read-only keyless API, carried near-verbatim from the upstream OpenAPI (components namespaced 'scout.*')."
       },
       stellarDocs: {
-        backend: stellarDocsSpec.backend,
+        backend: publicBackendMetadata(stellarDocsSpec.backend),
         authoredAt: stellarDocsSpec.authoredAt,
         source: "specs/stellar-docs.json",
         note: "Authored spec-as-data operations over the Mintlify discovery API; x-mintlify on each op records the exact request mapping."
       },
       stellarOrg: {
-        backend: stellarOrgSpec.backend,
+        backend: publicBackendMetadata(stellarOrgSpec.backend),
         authoredAt: stellarOrgSpec.authoredAt,
         source: "specs/stellar-org.json",
         note: "Authored spec-as-data operations over stellar.org; x-endpoint on each op names the request the host adapter makes."
       },
       skills: {
-        mirror: "ecosystem-skills/",
+        pins: "ecosystem-skills/MANIFEST.json",
         syncedAt: skillsManifest.synced_at,
         skillCount: skillIndex.length,
         sources: skillsManifest.sources.map((s) => ({ id: s.id, skills: s.skills.length })),
@@ -715,7 +707,7 @@ async function main() {
     }
   };
 
-  const sorted = sortKeysDeep(spec);
+  const sorted = sortDeep(spec);
   assertEveryComponentRefResolves(sorted);
   // ADR-0003 leak guard over the full serialized spec (paths + components) returned by codemode.spec().
   assertNoNonExposedRefsInText(JSON.stringify(sorted), "specs/super-spec.json");

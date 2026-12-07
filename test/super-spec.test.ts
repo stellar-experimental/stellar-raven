@@ -445,9 +445,14 @@ describe("service specifics", () => {
       expect(["search", "page"], op.operationId).toContain(op["x-mintlify"]!.endpoint);
       expect(op, op.operationId).not.toHaveProperty("x-algolia");
     }
-    const docsService = spec["x-services"].stellarDocs as { backend: { type: string }; taxonomy?: unknown };
+    const docsService = spec["x-services"].stellarDocs as { backend: Record<string, unknown>; taxonomy?: unknown };
     expect(docsService.backend.type).toBe("mintlify");
     expect(docsService).not.toHaveProperty("taxonomy");
+    for (const internalKey of ["authEnv", "apiKeyEnv", "retry", "attemptTimeoutsMs", "candidateWindow"]) {
+      expect(docsService.backend, internalKey).not.toHaveProperty(internalKey);
+    }
+    expect(spec["x-services"].lumenloop as Record<string, unknown>).not.toHaveProperty("authEnv");
+    expect((spec["x-services"].skills as Record<string, unknown>).pins).toBe("ecosystem-skills/MANIFEST.json");
   });
 
   it("carries the authored Docs page output schema", () => {

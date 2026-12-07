@@ -25,7 +25,6 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DIRECTORY_SOURCE_IDS } from "./check-skills-drift.mjs";
 import { collectInventoryDrift } from "./summarize-live-drift.mjs";
 
 const MARKER_PREFIX = "raven-drift";
@@ -346,8 +345,7 @@ function buildInventoryItem(inv, runUrl) {
 }
 
 function buildSkillItem(entry, runUrl) {
-  const isDirectory = DIRECTORY_SOURCE_IDS.has(entry.id);
-  const driftClass = isDirectory ? "skills-directory" : "skills-pin";
+  const driftClass = "skills-pin";
   const key = `${driftClass}:${entry.id}`;
   const fingerprint = sha256(
     stable({
@@ -366,23 +364,13 @@ function buildSkillItem(entry, runUrl) {
   ];
   if (entry.note) details.push(`- Detail: ${entry.note}`);
 
-  const remediation = isDirectory
-    ? [
-        "Directory remediation: refresh the directory snapshots and index without moving pins. Review and commit.",
-        "```sh",
-        "node scripts/refresh-skill-directories.mjs",
-        "```",
-        "Never auto-sync from CI."
-      ].join("\n")
-    : [
-        "Source remediation: run `ecosystem-skills/update.sh` locally. Review the skill diffs, record the attestation in `ecosystem-skills/PIN-REVIEW.md`, re-pin, and commit.",
-        "Change picks in `ecosystem-skills/sources.json`. Record exclusions in `ecosystem-skills/groups.json`.",
-        "Never auto-sync from CI."
-      ].join("\n");
+  const remediation = [
+    "Source remediation: run `ecosystem-skills/update.sh` locally. Review the skill diffs, record the attestation in `ecosystem-skills/PIN-REVIEW.md`, re-pin, and commit.",
+    "Change picks in `ecosystem-skills/sources.json`. Record exclusions in `ecosystem-skills/groups.json`.",
+    "Never auto-sync from CI."
+  ].join("\n");
 
-  const heading = isDirectory
-    ? `Skill directory drift: \`${entry.id}\``
-    : `Skill pin drift: \`${entry.id}\``;
+  const heading = `Skill pin drift: \`${entry.id}\``;
 
   const body = renderKeyedBody({
     key,
@@ -603,7 +591,6 @@ export function canCloseKey(key, checks) {
       }
       return { ok: true };
     case "skills-pin":
-    case "skills-directory":
       if (!checks.skills?.ok) {
         return { ok: false, reason: "skills drift check errored" };
       }

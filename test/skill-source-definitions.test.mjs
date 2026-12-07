@@ -36,7 +36,11 @@ describe("shared skill source definitions", () => {
   it("passes exact source arguments through update.sh's shell loop", () => {
     dir = mkdtempSync(join(tmpdir(), "skill-definitions-"));
     const script = readFileSync(join(REPO, "ecosystem-skills", "update.sh"), "utf8");
-    const loop = script.slice(script.indexOf('node "$SCRIPT_DIR/../scripts/lib/skill-source-definitions.mjs"'), script.indexOf('\nfetch_catalog\n'));
+    const start = script.indexOf('node "$SCRIPT_DIR/../scripts/lib/skill-source-definitions.mjs"');
+    const end = script.indexOf('\n# Assemble MANIFEST.json', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const loop = script.slice(start, end);
     const harness = join(dir, "harness.sh");
     writeFileSync(harness, `set -euo pipefail\nSCRIPT_DIR=$1\nWORK=$2\npin_github() { printf '%s\\0' "\${EXCLUDE_FILES_JSON-UNSET}" "$@"; printf '\\n'; }\n${loop}\n`);
     const result = spawnSync("/bin/bash", [harness, join(REPO, "ecosystem-skills"), dir], { encoding: "utf8" });
