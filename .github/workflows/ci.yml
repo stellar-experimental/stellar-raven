@@ -16,6 +16,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Depth 2 provides HEAD's parent(s) so `gitleaks git --log-opts=-1 HEAD` diffs only the commit/PR, not the whole repo as a root commit.
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -39,6 +42,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Depth 2 provides HEAD's parent(s) so `gitleaks git --log-opts=-1 HEAD` diffs only the commit/PR, not the whole repo as a root commit.
+          fetch-depth: 2
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v7
