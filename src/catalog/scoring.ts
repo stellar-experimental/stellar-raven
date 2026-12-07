@@ -12,8 +12,6 @@ import {
 } from "./vendor/search-scoring.ts";
 import type { RoutingPhrase } from "./types.ts";
 
-export type { ScorableEntry } from "./vendor/search-scoring.ts";
-
 /**
  * ScorableEntry plus the optional build-time keyword fields: `keywords`
  * and `routingKeywords`.
@@ -59,15 +57,6 @@ export const STOPWORDS: ReadonlySet<string> = new Set([
   "what", "when", "where", "which", "who", "whose", "why", "will", "with",
   "would", "you", "your"
 ]);
-
-/**
- * Drop general stopwords from the query; if everything was a stopword, keep
- * the original query (never search on an empty string).
- */
-export function effectiveQuery(query: string): string {
-  const kept = tokenize(query).filter((t) => !STOPWORDS.has(t));
-  return kept.length > 0 ? kept.join(" ") : query;
-}
 
 function prepareQueryForm(query: string): ScoringQueryForm {
   const tokens = tokenize(query);
@@ -384,7 +373,7 @@ export function scoreEntryWeightedUngated(
  */
 const UNGATED_FIELD_WEIGHTS = { id: 12, name: 10, service: 8, description: 5, kind: 2 } as const;
 
-type UngatedFieldScore = { score: number; matchedTokens: Set<string>; exactPhrase: boolean };
+type UngatedFieldScore = { score: number; matchedTokens: Set<string> };
 
 function scoreFieldUngated(
   query: string,
@@ -395,7 +384,7 @@ function scoreFieldUngated(
   const raw = normalizeSearchText(value ?? "");
   const fieldTokens = tokenize(value ?? "");
   if (raw.length === 0) {
-    return { score: 0, matchedTokens: new Set(), exactPhrase: false };
+    return { score: 0, matchedTokens: new Set() };
   }
   let score = 0;
   const matchedTokens = new Set<string>();
@@ -417,7 +406,7 @@ function scoreFieldUngated(
       matchedTokens.add(token);
     }
   }
-  return { score, matchedTokens, exactPhrase };
+  return { score, matchedTokens };
 }
 
 // Exported for the drift-guard suite (test/scoring.test.ts) ONLY — product

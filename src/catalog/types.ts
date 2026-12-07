@@ -3,7 +3,7 @@
  * validated by `loadManifest`). The manifest is the exposed surface (ADR-0003), so entries
  * carry no runtime allow/deny fields. See `research/decisions/0003-build-time-exposure-filtering.md`.
  */
-import { z } from "zod";
+import * as z from "zod";
 
 export const CATALOG_SERVICES = ["lumenloop", "scout", "stellarDocs", "stellarOrg", "skills"] as const;
 

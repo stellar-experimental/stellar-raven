@@ -4,7 +4,6 @@
  * matches here; caller adapters validate filter values via `catalogServices`.
  * Relative imports carry explicit `.ts` extensions for native Node type-stripping.
  */
-import { z } from "zod";
 import {
   RETRIEVAL_LANES,
   catalogSchema,
@@ -1194,13 +1193,12 @@ export function searchCatalogPage(catalog: Catalog, opts: SearchOptions): Search
   if (selected.length < limit) {
     // Tier 2: every gate-passing candidate is already on the short page
     // (diversifyByService only leaves slots empty when candidates ran out —
-    // so the page's ids ARE the full gated id set here), and after dropping
+    // so gatedIds IS the page's full gated id set here), and after dropping
     // those ids the ungated re-run contributes gate-failed entries only.
-    const tier1Ids = new Set(selected.map((candidate) => candidate.entry.id));
     total = gated.length + backfill.length;
     const rescue = diversifyByService(ungated, limit + 10, (candidate) =>
       candidate.entry.service
-    ).filter((candidate) => !tier1Ids.has(candidate.entry.id));
+    ).filter((candidate) => !gatedIds.has(candidate.entry.id));
     selected = [...selected, ...rescue].slice(0, limit);
   }
   selected = preserveStrongBackfill(selected, backfill, query.contentTokens, limit);

@@ -3,10 +3,10 @@
  * `inputSchema` and returns error envelopes (never throws). Exposure is build-time (ADR-0003).
  */
 import type { CatalogEntry } from "../catalog/types.ts";
-import { errResult, type AdapterResult } from "../adapters/types.ts";
+import { errResult, type AdapterErrorResult } from "../adapters/types.ts";
 import { validateArgs } from "./validate.ts";
 
-export function guard(entry: CatalogEntry, args: unknown): AdapterResult | null {
+export function guard(entry: CatalogEntry, args: unknown): AdapterErrorResult | null {
   const issues = validateArgs(entry.inputSchema, args);
   if (issues.length > 0) {
     return errResult({

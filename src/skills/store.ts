@@ -63,25 +63,34 @@ function sizeNotice(id: string, chars: number): string | undefined {
   return `this read of ${id} is ~${estTokens} tokens. The content is included in full for in-sandbox use (grep, slice, aggregate freely), but RETURNING it whole from your script will be truncated at the ~${DEFAULT_MAX_TOKENS}-token model boundary. To return skill material, request specific sections (keys in data.availableSections) or return in-script aggregates instead.`;
 }
 
-/** Same slugify as scripts/build-catalog.mjs — section ids must line up. */
+/** Collapse markdown links/emphasis/backticks — matches scripts/lib/skill-markdown.mjs. */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Same slugify as scripts/lib/skill-markdown.mjs — section ids must line up. */
 function slugify(text: string): string {
   return (
-    text
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/[`*]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
+    plainText(text)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "") || "section"
   );
 }
 
+/** Heading -> section slug, matching build-catalog.mjs (`slugify(plainText(raw))`). */
+function headingSlug(heading: string): string {
+  return slugify(plainText(heading));
+}
+
+/** Strip YAML frontmatter using the exact delimiter rule in scripts/lib/skill-markdown.mjs. */
 function stripFrontmatter(content: string): string {
-  if (!content.startsWith("---")) return content;
-  const end = content.indexOf("\n---", 3);
-  if (end === -1) return content;
-  return content.slice(content.indexOf("\n", end + 1) + 1);
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  return match ? content.slice(match[0].length) : content;
 }
 
 function err(message: string): SkillReadResult {
@@ -125,47 +134,26 @@ function nearestSkillId(catalog: Catalog, name: string): string | undefined {
   return best && bestD <= Math.max(3, Math.floor(name.length / 4)) ? best.id : undefined;
 }
 
-type Section = { heading: string; content: string; start: number; end: number };
-
-/** Split a SKILL.md body into `##` sections keyed by slug. `start`/`end` are
- *  the [heading, next-heading) line range. */
-function sectionize(body: string): Map<string, Section> {
-  const out = new Map<string, Section>();
+/** Split a frontmatter-stripped SKILL.md body into `##` sections keyed by slug. */
+function sectionize(body: string): Map<string, string> {
+  const out = new Map<string, string>();
   const lines = body.split("\n");
-  let current: { heading: string; slugBase: string; start: number } | null = null;
-  const used = new Set<string>();
+  let current: { slugBase: string; start: number } | null = null;
   const flush = (endLine: number) => {
     if (!current) return;
     let slug = current.slugBase;
-    for (let n = 2; used.has(slug); n++) slug = `${current.slugBase}-${n}`;
-    used.add(slug);
-    out.set(slug, {
-      heading: current.heading,
-      content: lines.slice(current.start, endLine).join("\n").trim(),
-      start: current.start,
-      end: endLine
-    });
+    for (let n = 2; out.has(slug); n++) slug = `${current.slugBase}-${n}`;
+    out.set(slug, lines.slice(current.start, endLine).join("\n").trim());
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
     if (!line.startsWith("## ")) continue;
     flush(i);
-    const heading = line.slice(3).trim();
-    current = { heading, slugBase: slugify(heading), start: i };
+    // Match build-catalog.mjs: apply plainText before slugify so nested markdown normalizes identically.
+    current = { slugBase: headingSlug(line.slice(3)), start: i };
   }
   flush(lines.length);
   return out;
-}
-
-/**
- * Section slugs of a raw SKILL.md (frontmatter stripped internally) — the
- * exact key set read-time sectionize produces. Exported so the builder-
- * invariant test can assert build-catalog's sectioning agrees with this one:
- * any drift would let a `##` section exist with no catalog entry, which
- * whole/section reads now treat as fail-closed.
- */
-export function sectionSlugsOf(raw: string): string[] {
-  return [...sectionize(stripFrontmatter(raw)).keys()];
 }
 
 /** All section entries (`id#…`) belonging to a skill id, from the catalog. */
@@ -201,15 +189,18 @@ function fileRef(entry: CatalogEntry | undefined): SkillPin | undefined {
  * In-flight fetches continue after the race and can populate the cache.
  */
 function withDeadline<T>(work: Promise<T>, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     work,
-    new Promise<never>((_, reject) =>
-      setTimeout(
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(
         () => reject(new Error(`timed out after ${SKILL_READ_DEADLINE_MS}ms retrieving ${label}`)),
         SKILL_READ_DEADLINE_MS
-      )
-    )
-  ]);
+      );
+    })
+  ]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
 }
 
 /**
@@ -279,10 +270,11 @@ export async function readSkill(
   const loaded = await load(source, ref, entry.id);
   if ("ok" in loaded) return loaded; // an error result
 
-  // Preserve upstream frontmatter because it can contain the license and author.
-  // Frontmatter has no ## heading and does not change section addressing.
+  // Preserve upstream frontmatter on whole reads because it can contain the
+  // license and author, while sectionizing the frontmatter-stripped body to
+  // match build-catalog.mjs exactly.
   const body = loaded.text;
-  const bySlug = sectionize(body);
+  const bySlug = sectionize(stripFrontmatter(body));
   const sectionEntries = sectionEntriesOf(catalog, entry.id);
   const sectionEntryById = new Map(sectionEntries.map((e) => [e.id, e]));
   // Fail-closed: a ## slug is advertised (and readable) ONLY when it has a
@@ -338,7 +330,7 @@ export async function readSkill(
   const fileWants = requested.filter((w) => w.startsWith("file:"));
   const filePins = new Map<string, SkillPin>();
   for (const want of fileWants) {
-    const sectionEntry = sectionEntries.find((e) => e.id === `${entry.id}#${want}`);
+    const sectionEntry = sectionEntryById.get(`${entry.id}#${want}`);
     const pin = fileRef(sectionEntry);
     if (!sectionEntry || !pin) {
       return err(`unknown section "${want}" of ${entry.id}. Available: ${availableSections.join(", ")}`);
@@ -367,19 +359,14 @@ export async function readSkill(
       continue;
     }
     // ##-heading section: accept the slug (catalog id form) or exact heading text.
-    let slug: string | undefined;
-    if (bySlug.has(want)) slug = want;
-    else if (bySlug.has(slugify(want))) slug = slugify(want);
-    else {
-      for (const [s, v] of bySlug) {
-        if (v.heading === want) {
-          slug = s;
-          break;
-        }
-      }
-    }
+    const normalizedSlug = headingSlug(want);
+    const slug = bySlug.has(want)
+      ? want
+      : bySlug.has(normalizedSlug)
+        ? normalizedSlug
+        : undefined;
     const hit = slug ? bySlug.get(slug) : undefined;
-    if (!slug || !hit) {
+    if (!slug || hit === undefined) {
       return err(`unknown section "${want}" of ${entry.id}. Available: ${availableSections.join(", ")}`);
     }
     // Fail-closed: a ## section present in the body but ABSENT from the catalog
@@ -390,7 +377,7 @@ export async function readSkill(
         `section "${want}" of ${entry.id} has no catalog entry — not exposed (section indexing drift; rebuild the catalog)`
       );
     }
-    found.push({ section: want, content: hit.content, url: ref.url });
+    found.push({ section: want, content: hit, url: ref.url });
   }
 
   // Same advisory treatment as whole reads: large assembled section/file:

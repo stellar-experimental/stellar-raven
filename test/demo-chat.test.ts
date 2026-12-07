@@ -149,6 +149,114 @@ afterEach(() => {
 createWorkersAiStub.mockImplementation(() => modelStub);
 
 describe("demo chat provider failures", () => {
+  it("rejects an oversized chunked body without Content-Length with 413 without blocking on deferred cancel", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const kvPut = vi.fn();
+    const kv = { get: vi.fn(async () => null), put: kvPut };
+    const env = {
+      AI: { run: vi.fn() },
+      OAUTH_KV: kv,
+      DEV_ALLOW_UNAUTHENTICATED: "true",
+      MCP_SERVER_SECRET: "test-secret"
+    } as unknown as Env;
+    const chunk = new TextEncoder().encode("a".repeat(64 * 1024));
+    let pulled = 0;
+    let cancelCalled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled <= 10) controller.enqueue(chunk);
+        else controller.close();
+      },
+      cancel() {
+        cancelCalled = true;
+        // Intentionally never settles: 413 must not block waiting on cancel().
+        return new Promise<void>(() => {});
+      }
+    });
+    const request = new Request("http://localhost/playground/chat", {
+      method: "POST",
+      headers: { origin: "http://localhost", "content-type": "application/json", "content-length": "100" },
+      body: stream,
+      duplex: "half"
+    } as RequestInit);
+    const response = await handleDemoChat(request, env, {
+      waitUntil: () => undefined
+    } as unknown as ExecutionContext);
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ error: "payload_too_large" });
+    expect(cancelCalled).toBe(true);
+    expect(pulled).toBeLessThan(10);
+    expect(kvPut).not.toHaveBeenCalled();
+    expect(modelStub).not.toHaveBeenCalled();
+  });
+
+  it("enforces the byte cap on multibyte UTF-8 bodies and decodes split UTF-8 codepoints across chunks", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const kvPut = vi.fn();
+    const env = {
+      AI: { run: vi.fn() },
+      OAUTH_KV: { get: vi.fn(async () => null), put: kvPut },
+      DEV_ALLOW_UNAUTHENTICATED: "true",
+      MCP_SERVER_SECRET: "test-secret"
+    } as unknown as Env;
+
+    // 100k "🚀" emojis = 200,000 JS UTF-16 chars (< 393,216) but 400,000 UTF-8 bytes (> 393,216).
+    const utf8Over = new TextEncoder().encode(`{"messages":[{"role":"assistant","content":"${"🚀".repeat(100_000)}"}]}`);
+    expect(utf8Over.byteLength).toBeGreaterThan(384 * 1024);
+    const overRes = await handleDemoChat(
+      new Request("http://localhost/playground/chat", {
+        method: "POST",
+        headers: { origin: "http://localhost", "content-type": "application/json" },
+        body: utf8Over
+      }),
+      env,
+      { waitUntil: () => undefined } as unknown as ExecutionContext
+    );
+    expect(overRes.status).toBe(413);
+    expect(kvPut).not.toHaveBeenCalled();
+
+    // Split a 4-byte UTF-8 emoji ("🚀") mid-sequence across two stream chunks.
+    const validBytes = new TextEncoder().encode(JSON.stringify({ messages: [{ role: "user", content: "hi 🚀 ok" }] }));
+    const emojiStart = validBytes.indexOf(0xf0);
+    expect(emojiStart).toBeGreaterThan(0);
+    const splitStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(validBytes.subarray(0, emojiStart + 2));
+        controller.enqueue(validBytes.subarray(emojiStart + 2));
+        controller.close();
+      }
+    });
+    const requests: Array<{ prompt: unknown }> = [];
+    modelStub.mockReturnValueOnce({
+      specificationVersion: "v3",
+      provider: "test",
+      modelId: "test",
+      supportedUrls: {},
+      doGenerate: async () => { throw new Error("unused"); },
+      doStream: async (req: { prompt: unknown }) => {
+        requests.push(req);
+        return { stream: new ReadableStream({ start(c) { c.enqueue(finish()); c.close(); } }) };
+      }
+    });
+    const pending: Promise<unknown>[] = [];
+    const splitRes = await handleDemoChat(
+      new Request("http://localhost/playground/chat", {
+        method: "POST",
+        headers: { origin: "http://localhost", "content-type": "application/json" },
+        body: splitStream,
+        duplex: "half"
+      } as RequestInit),
+      env,
+      { waitUntil: (p: Promise<unknown>) => pending.push(p) } as unknown as ExecutionContext
+    );
+    expect(splitRes.status).toBe(200);
+    await splitRes.text();
+    await Promise.all(pending);
+    expect(JSON.stringify(requests[0]?.prompt)).toContain("hi 🚀 ok");
+  });
+
   it("rejects an invalid evaluation cap before model execution", async () => {
     for (const cap of ["0", "-1", "NaN", "Infinity", "1e3"]) {
       const { response } = await chatRequest("hello", undefined, cap);
@@ -508,7 +616,7 @@ describe("demo chat per-model configuration", () => {
       expect.objectContaining({ fromModel: "openai/gpt-6.1-sol", toModel: "anthropic/claude-haiku-5.5", reason: "provider-error" })
     ]);
     expect(events.find((event) => event.evt === "demo-chat")).toMatchObject({
-      searchCalls: 2, executeCalls: 1, toolCounterScope: "turn", usageScope: "sum-per-model-attempt"
+      searchCalls: 2, executeCalls: 1
     });
     expect(frames.filter((frame) => frame.type === "token")).toEqual([{ type: "token", text: "answer" }]);
   });

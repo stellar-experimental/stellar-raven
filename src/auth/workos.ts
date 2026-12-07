@@ -21,10 +21,11 @@ import {
   sitemapXml,
   termsPage
 } from "../site";
-import { OG_PNG_BASE64 } from "../og";
 import { escapeHtml } from "../html";
 import { logEvent } from "../observability.ts";
 import { hasAllowedRedirectTransport, redirectSchemeToken } from "./redirects";
+import { RETENTION } from "./retention";
+import { readCookieValue, sha256Hex } from "./crypto";
 import { skillHealthResponse } from "../skills/canary.ts";
 import { mintDemoCookie, parseDemoParkedState } from "../demo/auth";
 
@@ -44,7 +45,7 @@ const WORKOS_AUTHENTICATE_URL = "https://api.workos.com/user_management/authenti
  * `/callback` deletes `login:${state}` before checking the binding cookie, so a leaked
  * state allows login-DoS for this window.
  */
-export const LOGIN_STATE_TTL_SECONDS = 10 * 60;
+export const LOGIN_STATE_TTL_SECONDS = RETENTION.loginStateSeconds;
 
 /**
  * Consent-form CSRF cookie TTL. Longer than login state to give humans time to read
@@ -86,10 +87,6 @@ export const WorkOSAuthHandler = {
 
     if (isRead && url.pathname === "/docs") {
       return new Response(docsPage(), { headers: DOCS_HEADERS });
-    }
-
-    if (isRead && url.pathname === "/og.png") {
-      return ogImageResponse();
     }
 
     if (isRead && url.pathname === "/robots.txt") {
@@ -234,21 +231,39 @@ async function completeCallback(
     });
   }
 
-  const workosResponse = await fetch(WORKOS_AUTHENTICATE_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(workosAuthenticateBody(env, code))
-  });
-  if (!workosResponse.ok) {
-    // Status only — never log the body (may echo request fields).
-    console.warn(`WorkOS authenticate failed: HTTP ${workosResponse.status}`);
-    return text("WorkOS authentication failed", 502, { "set-cookie": clearCookie(STATE_BINDING_COOKIE) });
+  const clearBinding = { "set-cookie": clearCookie(STATE_BINDING_COOKIE) };
+  let workosResponse: Response;
+  try {
+    workosResponse = await fetch(WORKOS_AUTHENTICATE_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(workosAuthenticateBody(env, code))
+    });
+  } catch {
+    return text("WorkOS authentication failed", 502, clearBinding, "workos_transport_error");
   }
-  const auth = (await workosResponse.json()) as WorkOSAuthenticateResponse;
-  const workosUserId = auth.user?.id;
-  if (!workosUserId) {
-    console.warn("WorkOS authenticate response missing user id");
-    return text("WorkOS authentication failed", 502, { "set-cookie": clearCookie(STATE_BINDING_COOKIE) });
+  if (!workosResponse.ok) {
+    // Bounded status class only — never log the body (may echo request fields).
+    const statusReason =
+      workosResponse.status >= 500
+        ? "workos_http_5xx"
+        : workosResponse.status >= 400
+          ? "workos_http_4xx"
+          : "workos_http_error";
+    return text("WorkOS authentication failed", 502, clearBinding, statusReason);
+  }
+  let auth: unknown;
+  try {
+    auth = await workosResponse.json();
+  } catch {
+    return text("WorkOS authentication failed", 502, clearBinding, "workos_bad_json");
+  }
+  const workosUserId =
+    typeof auth === "object" && auth !== null
+      ? (auth as WorkOSAuthenticateResponse).user?.id
+      : undefined;
+  if (typeof workosUserId !== "string" || workosUserId.length === 0) {
+    return text("WorkOS authentication failed", 502, clearBinding, "workos_missing_user");
   }
 
   // WorkOS token dropped here; only the peppered subject hash moves forward.
@@ -408,11 +423,6 @@ export function deriveSubject(workosUserId: string, serverSecret: string): Promi
   return sha256Hex(`${workosUserId}:${serverSecret}`);
 }
 
-async function sha256Hex(input: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 /** Either a validated request, or the response to send instead. */
 type ResolvedAuthRequest =
   | { ok: true; request: AuthRequest }
@@ -495,11 +505,7 @@ function unredirectableReason(error: unknown): string {
 }
 
 function readCookie(request: Request, name: string): string | null {
-  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith(`${name}=`)) return trimmed.slice(name.length + 1);
-  }
-  return null;
+  return readCookieValue(request.headers.get("cookie"), name);
 }
 
 function setCookie(name: string, value: string, ttlSeconds: number): string {
@@ -536,22 +542,5 @@ function text(
   return new Response(body, {
     status,
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...headers }
-  });
-}
-
-// Decoded once per isolate (the ~200KB base64 is a module constant): undefined
-// = not yet decoded, null = no image bundled, else the PNG bytes.
-let ogPngBytes: Uint8Array | null | undefined;
-
-/** Serve the social-preview image (base64 PNG in ../og). 404 until generated. */
-function ogImageResponse(): Response {
-  if (ogPngBytes === undefined) {
-    ogPngBytes = OG_PNG_BASE64
-      ? Uint8Array.from(atob(OG_PNG_BASE64), (c) => c.charCodeAt(0))
-      : null;
-  }
-  if (!ogPngBytes) return text("not found", 404);
-  return new Response(ogPngBytes, {
-    headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" }
   });
 }

@@ -24,10 +24,8 @@ export type DemoStopReasonClass =
 
 export type DemoFinalTextTelemetry = {
   hadFinalText: boolean;
-  answerChars: number;
   finalTextChars: number;
   endedWithToolCalls: boolean;
-  missingFinalText: boolean;
   finalNeededButMissing: boolean;
   budgetExhausted: boolean;
   stopReasonClass: DemoStopReasonClass;
@@ -93,15 +91,12 @@ export function sumDemoUsage(reports: DemoUsage[]): DemoUsage | undefined {
 export function demoFinalTextTelemetry(finalText: string, finishReason: string): DemoFinalTextTelemetry {
   const hadFinalText = finalText.trim().length > 0;
   const endedWithToolCalls = finishReason === "tool-calls";
-  const missingFinalText = !hadFinalText;
   const budgetExhausted = endedWithToolCalls || finishReason === "length";
   return {
     hadFinalText,
-    answerChars: finalText.length,
     finalTextChars: finalText.length,
     endedWithToolCalls,
-    missingFinalText,
-    finalNeededButMissing: missingFinalText && finishReason !== "empty-fallback",
+    finalNeededButMissing: !hadFinalText && finishReason !== "empty-fallback",
     budgetExhausted,
     stopReasonClass: classifyDemoStopReason(finishReason, hadFinalText)
   };

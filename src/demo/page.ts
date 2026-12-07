@@ -973,7 +973,7 @@ export const DEMO_PAGE_HEADERS: Record<string, string> = {
   "x-robots-tag": "noindex",
   "content-security-policy":
     `default-src 'none'; script-src '${DEMO_SCRIPT_SHA256}'; style-src 'unsafe-inline'; ` +
-    "font-src data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; " +
+    "font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; " +
     "base-uri 'none'; form-action 'none'",
   "x-frame-options": "DENY",
   "x-content-type-options": "nosniff",
@@ -984,7 +984,7 @@ export const DEMO_LOCKED_PAGE_HEADERS: Record<string, string> = {
   ...DEMO_PAGE_HEADERS,
   "content-security-policy":
     `default-src 'none'; script-src '${DEMO_LOCKED_SCRIPT_SHA256}'; style-src 'unsafe-inline'; ` +
-    "font-src data:; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; " +
+    "font-src 'self'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; " +
     "base-uri 'none'; form-action 'none'"
 };
 

@@ -1,17 +1,9 @@
 /**
  * Server-rendered public pages: `/` (landing), `/authorize` (OAuth consent), `/terms`, and `/docs`.
- * Self-contained for strict CSP (`font-src data:`, `img-src data:`). `/` runs inline JS;
+ * Strict CSP (`font-src 'self'`, `img-src data:`) with static WOFF2 fonts in `public/fonts/`. `/` runs inline JS;
  * `/authorize` runs only a SHA-256 hash-pinned static submit-feedback script (no `'unsafe-inline'`);
  * `/terms` and `/docs` stay script-free.
  */
-import {
-  PLEX_SERIF_600_WOFF2,
-  PLEX_SERIF_700_WOFF2,
-  PLEX_SANS_400_WOFF2,
-  PLEX_SANS_600_WOFF2,
-  PLEX_MONO_400_WOFF2,
-  PLEX_MONO_500_WOFF2
-} from "./fonts";
 import { escapeHtml } from "./html";
 import { CONSENT_GLOBE_PNG_BASE64 } from "./consent-globe";
 import { getCatalog } from "./catalog/load";
@@ -38,20 +30,20 @@ export function ravenSvg(cls: string): string {
 // Design system
 // ---------------------------------------------------------------------------
 
-function face(family: string, weight: number, b64: string): string {
+function face(family: string, weight: number, path: string): string {
   return (
     `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;` +
-    `src:url(data:font/woff2;base64,${b64}) format('woff2')}`
+    `src:url(${path}) format('woff2')}`
   );
 }
 
 export const FONT_FACE =
-  face("IBM Plex Serif", 600, PLEX_SERIF_600_WOFF2) +
-  face("IBM Plex Serif", 700, PLEX_SERIF_700_WOFF2) +
-  face("IBM Plex Sans", 400, PLEX_SANS_400_WOFF2) +
-  face("IBM Plex Sans", 600, PLEX_SANS_600_WOFF2) +
-  face("IBM Plex Mono", 400, PLEX_MONO_400_WOFF2) +
-  face("IBM Plex Mono", 500, PLEX_MONO_500_WOFF2);
+  face("IBM Plex Serif", 600, "/fonts/plex-serif-600.woff2") +
+  face("IBM Plex Serif", 700, "/fonts/plex-serif-700.woff2") +
+  face("IBM Plex Sans", 400, "/fonts/plex-sans-400.woff2") +
+  face("IBM Plex Sans", 600, "/fonts/plex-sans-600.woff2") +
+  face("IBM Plex Mono", 400, "/fonts/plex-mono-400.woff2") +
+  face("IBM Plex Mono", 500, "/fonts/plex-mono-500.woff2");
 
 export const TOKENS = `:root{
   --bg:#0e150d; --green:#151f14; --green-2:#182617;
@@ -1306,7 +1298,7 @@ export const TERMS_HEADERS: Record<string, string> = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "public, max-age=300",
   "content-security-policy":
-    "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; " +
+    "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; " +
     "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer"
@@ -1630,7 +1622,7 @@ export const DOCS_HEADERS: Record<string, string> = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "public, max-age=300",
   "content-security-policy":
-    "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; " +
+    "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; " +
     "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer"
@@ -1644,8 +1636,8 @@ export const LANDING_HEADERS: Record<string, string> = {
   "cache-control": "public, max-age=300",
   "content-security-policy":
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
-    "font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; " +
-    "form-action 'self' https://raven.stellar.org https://raven.stellar.buzz https://agents.stellar.buzz",
+    "font-src 'self'; img-src data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; " +
+    "form-action 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer"
 };
@@ -1661,7 +1653,7 @@ export const CONSENT_HEADERS: Record<string, string> = {
   "referrer-policy": "no-referrer",
   "content-security-policy":
     `default-src 'none'; script-src '${CONSENT_SCRIPT_SHA256}'; style-src 'unsafe-inline'; ` +
-    "font-src data:; img-src data:; frame-ancestors 'none'; base-uri 'none'",
+    "font-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'",
   "x-frame-options": "DENY",
   "x-content-type-options": "nosniff"
 };

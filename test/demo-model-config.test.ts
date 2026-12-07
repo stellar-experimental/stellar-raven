@@ -5,9 +5,8 @@ import { describe, expect, it } from "vitest";
 // @ts-ignore The executable deliberately exposes its default matrix for this test seam.
 import { DEFAULT_MODELS as GAUNTLET_DEFAULT_MODELS } from "../scripts/run-demo-model-gauntlet.mjs";
 import {
+  DEMO_CATALOG_LATEST,
   DEMO_FALLBACK_MODEL,
-  DEMO_GROK_CONTROL_MODEL,
-  DEMO_KIMI_CONTROL_MODEL,
   DEMO_MODELS,
   DEMO_PRIMARY_MODEL,
   DEMO_REASONING_EFFORT,
@@ -24,7 +23,6 @@ import {
   demoTemperatureFor,
   demoUsesCatalogRun,
   demoUsesUnifiedRun,
-  demoReasoningEffortFromOverride,
   demoReasoningEffortFor,
   demoReasoningEffortOverride,
   demoModelsFromOverride,
@@ -32,6 +30,9 @@ import {
   demoSessionAffinity,
   demoWorkersAiReasoningEffort
 } from "../src/demo/model-config";
+
+const DEMO_GROK_CONTROL_MODEL = DEMO_CATALOG_LATEST.grok;
+const DEMO_KIMI_CONTROL_MODEL = "@cf/moonshotai/kimi-k2.7-code";
 
 function openAiSseResponse(model: string): Response {
   const chunks = [
@@ -95,13 +96,13 @@ describe("demo model config", () => {
   });
 
   it("records none as the configured default unless the server env supplies a valid gauntlet override", () => {
-    expect(demoReasoningEffortFromOverride(undefined)).toBe("none");
-    expect(demoReasoningEffortFromOverride("")).toBe("none");
-    expect(demoReasoningEffortFromOverride("nope")).toBe("none");
-    expect(demoReasoningEffortFromOverride(" low ")).toBe("low");
-    expect(demoReasoningEffortFromOverride("none")).toBe("none");
-    expect(demoReasoningEffortFromOverride("minimal")).toBe("minimal");
-    expect(demoReasoningEffortFromOverride("xhigh")).toBe("xhigh");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride(undefined))).toBe("none");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride(""))).toBe("none");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride("nope"))).toBe("none");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride(" low "))).toBe("low");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride("none"))).toBe("none");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride("minimal"))).toBe("minimal");
+    expect(demoReasoningEffortFor({}, demoReasoningEffortOverride("xhigh"))).toBe("xhigh");
     expect(demoReasoningEffortOverride(undefined)).toBeUndefined();
     expect(demoReasoningEffortOverride("nope")).toBeUndefined();
     expect(demoReasoningEffortOverride(" low ")).toBe("low");

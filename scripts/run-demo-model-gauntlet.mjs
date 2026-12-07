@@ -27,7 +27,7 @@ import { formatBudgetUsd } from "../eval/qa/spend-budget.mjs";
  * - Omit `transport: "gateway"` for `anthropic/` (passthrough Unified Billing is narrower).
  * - `moonshotai/kimi-k3` uses the providers-less binding and requires `temperature: 1`.
  * - No `@cf/` model is in `DEFAULT_MODELS`; `test/demo-model-config.test.ts`
- *   (`DEMO_KIMI_CONTROL_MODEL`) covers the `model.startsWith("@")` branch.
+ *   covers the `model.startsWith("@")` branch.
  *
  * `Payment Required` indicates the `stellar-raven-demo` gateway's $100/24h sliding
  * spend limit (can reject expensive models while cheaper ones pass), not a dead model.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  extractLumenloopNotice,
+  extractLumenloopNoticeCode,
   filterLumenloopNextTools,
   hasUnverifiedLumenloopMatch,
   lumenloopOutputSchema,
@@ -240,11 +240,11 @@ describe("native Lumenloop schemas and results", () => {
     expect(hasUnverifiedLumenloopMatch("lumenloop.documents_search", data, true)).toBe(false);
   });
 
-  it("reads a top-level notice with a string code and optional text", () => {
+  it("reads a top-level notice string code", () => {
     const notice = { code: "words_only", text: "Lexical results only." };
-    expect(extractLumenloopNotice({ notice })).toEqual(notice);
-    expect(extractLumenloopNotice({ notice: { code: "new", text: 1 } })).toEqual({ code: "new" });
-    expect(extractLumenloopNotice({ notice: {} })).toBeUndefined();
-    expect(extractLumenloopNotice({ items: [{ notice }] })).toBeUndefined();
+    expect(extractLumenloopNoticeCode({ notice })).toBe("words_only");
+    expect(extractLumenloopNoticeCode({ notice: { code: "new", text: 1 } })).toBe("new");
+    expect(extractLumenloopNoticeCode({ notice: {} })).toBeUndefined();
+    expect(extractLumenloopNoticeCode({ items: [{ notice }] })).toBeUndefined();
   });
 });

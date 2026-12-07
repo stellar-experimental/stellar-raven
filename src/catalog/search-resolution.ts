@@ -78,16 +78,18 @@ export function prepareCatalogSearch(
     checkRecoveryIds: (requestedRecoverFrom) => {
       // Keep the service stage limited to service validation. The sandbox
       // checks the external recoverFrom shape before it enters this stage.
-      const knownOperationIds = new Set(
-        catalog.entries.filter((entry) => entry.kind === "operation").map((entry) => entry.id)
-      );
       const recoverFrom = requestedRecoverFrom ?? [];
-      const unknownRecoveryIds = recoverFrom.filter((id) => !knownOperationIds.has(id));
-      if (unknownRecoveryIds.length > 0) {
-        return {
-          ok: false,
-          issue: { code: "unknown-recovery-ids", ids: unknownRecoveryIds }
-        };
+      if (recoverFrom.length > 0) {
+        const knownOperationIds = new Set(
+          catalog.entries.filter((entry) => entry.kind === "operation").map((entry) => entry.id)
+        );
+        const unknownRecoveryIds = recoverFrom.filter((id) => !knownOperationIds.has(id));
+        if (unknownRecoveryIds.length > 0) {
+          return {
+            ok: false,
+            issue: { code: "unknown-recovery-ids", ids: unknownRecoveryIds }
+          };
+        }
       }
 
       return {

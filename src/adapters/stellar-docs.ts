@@ -493,8 +493,10 @@ export async function callStellarDocs(
     const pathFiltered = Boolean(include && include.length > 0);
     const scoped = sections.filter((section) => matchesScope(section.path, include, exclude));
     const terms = queryTerms(query);
-    const termMatched = (section: Section) =>
-      terms.some((term) => containsTerm(normalizeText(`${section.title} ${section.path} ${section.content}`), term));
+    const termMatched = (section: Section) => {
+      const normalized = normalizeText(`${section.title} ${section.path} ${section.content}`);
+      return terms.some((term) => containsTerm(normalized, term));
+    };
 
     if (sections.length === 0) {
       return errResult({

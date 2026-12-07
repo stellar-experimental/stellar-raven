@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { buildSourceBasisManifest, sourceBasisShapeFromValue } from "../src/policy/source-basis.ts";
+import { buildSourceBasisManifest } from "../src/policy/source-basis.ts";
+import { sourceBasisShapeFromValue } from "./helpers/source-basis.ts";
 import { parseAgentResult } from "../eval/qa/agent-result.mjs";
 import { buildTranscriptEvidencePack } from "../eval/qa/evidence-pack.mjs";
 

@@ -5,7 +5,7 @@
  * Worker-only: imports `src/executor/run.ts` (`cloudflare:workers`).
  */
 import { tool } from "ai";
-import { z } from "zod";
+import * as z from "zod";
 import { parseExpressionAt } from "acorn";
 import {
   type RecoveryCandidate,
@@ -26,13 +26,13 @@ import {
   searchLimitSchema,
   executeInputSchema
 } from "../mcp/tools.ts";
-import {
-  createExecuteRunner,
-  type ExecuteEvidenceSummary,
-  type ExecuteOperationSummary,
-  type ExecuteOutcome,
-  type ExecuteRunner
+import type {
+  ExecuteEvidenceSummary,
+  ExecuteOperationSummary,
+  ExecuteOutcome,
+  ExecuteRunner
 } from "../executor/run.ts";
+import { getExecuteRunner } from "../executor/runner.ts";
 import { logEvent } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
 import {
@@ -49,24 +49,6 @@ import {
 } from "../policy/evidence-checkpoint.ts";
 import { DEMO_CAPS, createDemoToolBudget, type DemoToolBudget } from "./budget.ts";
 import type { DemoFrame } from "./frames.ts";
-
-// One sandbox executor per isolate, exactly like src/server.ts — the runner
-// only closes over env bindings (stable across requests in an isolate).
-let cachedRunner: ExecuteRunner | undefined;
-let cachedRunnerMaxTokens: number | undefined;
-function getRunner(env: Env): ExecuteRunner {
-  const modelBoundaryMaxTokens = modelBoundaryMaxTokensFromEnv(env as unknown as Record<string, unknown>);
-  if (!cachedRunner || cachedRunnerMaxTokens !== modelBoundaryMaxTokens) {
-    cachedRunner = createExecuteRunner(env, {
-      // Same in-execute discovery surface as the main MCP. Demo cost remains
-      // bounded by the outer execute-call and step caps.
-      codemodeDiscovery: true,
-      modelBoundaryMaxTokens
-    });
-    cachedRunnerMaxTokens = modelBoundaryMaxTokens;
-  }
-  return cachedRunner;
-}
 
 type SearchStructured = {
   hits: SearchHit[];
@@ -433,7 +415,8 @@ export function buildDemoTools(opts: {
       const t0 = Date.now();
       let outcome: ExecuteOutcome;
       try {
-        outcome = await (opts.runExecute ?? getRunner(env))(args.code);
+        const runner = opts.runExecute ?? (await getExecuteRunner(env));
+        outcome = await runner(args.code);
       } catch (e) {
         // The runner is designed never to throw; belt-and-braces anyway.
         outcome = {

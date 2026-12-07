@@ -96,7 +96,6 @@ export function admitsWholeSkill(
   }
 
   const queryTokenSet = new Set(queryTokens);
-  if (nameTokens.length === 1 && queryTokenSet.has(nameTokens[0]!)) return true;
   if (
     nameTokens.some(
       (token) => token.length >= MIN_SLUG_COMPONENT_LENGTH && queryTokenSet.has(token)

@@ -1,6 +1,6 @@
 import { UNTRUSTED_DATA_GUIDANCE } from "./evidence-checkpoint.ts";
 import type { ResultCaveat } from "../adapters/types.ts";
-import { CHARS_PER_TOKEN, DEFAULT_MAX_TOKENS, truncateForModel, type Truncated } from "./truncate.ts";
+import { CHARS_PER_TOKEN, type Truncated } from "./truncate.ts";
 
 export const SOURCE_BASIS_MANIFEST_MAX_CHARS = 1600;
 export const SOURCE_BASIS_REASON_MAX_CHARS = 64;
@@ -152,11 +152,6 @@ export function projectSourceBasisTelemetry(
     artifactState: input.artifact?.state ?? "absent",
     skillSectionAdvice: input.skillSectionAdvice === true
   };
-}
-
-export function sourceBasisShapeFromValue(value: unknown, maxTokens = DEFAULT_MAX_TOKENS): SourceBasisShape {
-  const truncated = truncateForModel(value, maxTokens);
-  return sourceBasisShapeFromTruncation(value, truncated);
 }
 
 export function sourceBasisShapeFromTruncation(value: unknown, truncated: Truncated): SourceBasisShape {

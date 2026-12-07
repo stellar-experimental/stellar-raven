@@ -2,9 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "stellar-raven-codemode",
   "main": "src/server.ts",
-  // Static brand and listing images. A request for a file in public/ gets the
-  // file without running the Worker; every other request reaches the Worker.
-  // public/_headers sets their cache, nosniff, and CSP headers.
+  // Static brand, listing, social-preview (/og.png), and web-font (/fonts/*)
+  // assets. A request for a file in public/ gets the file without running the
+  // Worker; every other request reaches the Worker. public/_headers sets cache,
+  // HSTS, nosniff, and CSP headers.
   "assets": { "directory": "./public" },
   // Keep the compatibility date at 2026-06-11 or later, with nodejs_compat
   // (matches Cloudflare's codemode-mcp-openapi reference example).
@@ -121,8 +122,9 @@
       "enabled": true
     }
   },
-  // Readable production stack traces in Workers Logs (bundle is esbuild
-  // output; without maps, errors point at minified positions).
+  // Minify the esbuild Worker bundle (with --keep-names by default) and upload
+  // source maps so production Workers Logs retain readable stack traces.
+  "minify": true,
   "upload_source_maps": true
   // NOTE: stateless server (ARCHITECTURE.md) — deliberately no Durable Object
   // bindings/migrations. Secrets (LUMENLOOP_API_KEY, MINTLIFY_ASSISTANT_API_KEY,

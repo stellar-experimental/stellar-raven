@@ -74,10 +74,8 @@ describe("demoFinalTextTelemetry", () => {
 
     expect(demoFinalTextTelemetry(text, "stop")).toEqual({
       hadFinalText: true,
-      answerChars: text.length,
       finalTextChars: text.length,
       endedWithToolCalls: false,
-      missingFinalText: false,
       finalNeededButMissing: false,
       budgetExhausted: false,
       stopReasonClass: "complete"
@@ -87,10 +85,8 @@ describe("demoFinalTextTelemetry", () => {
   it("flags unfinished tool-call stops as budget exhaustion with missing final text", () => {
     expect(demoFinalTextTelemetry("", "tool-calls")).toEqual({
       hadFinalText: false,
-      answerChars: 0,
       finalTextChars: 0,
       endedWithToolCalls: true,
-      missingFinalText: true,
       finalNeededButMissing: true,
       budgetExhausted: true,
       stopReasonClass: "budget-exhausted"

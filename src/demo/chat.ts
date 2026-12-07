@@ -18,13 +18,13 @@ import { createWorkersAI } from "workers-ai-provider";
 import { openai as openaiChat } from "workers-ai-provider/openai";
 import { google as googleGemini } from "workers-ai-provider/google";
 import { allowDevUnauthenticated } from "../auth/gate.ts";
+import { LOOPBACK_HOSTNAMES } from "../hosts.ts";
 import { logEvent } from "../observability.ts";
 import { verifyDemoCookie } from "./auth.ts";
 import { DEMO_CAPS, clampHistory, createDemoToolBudget, demoThrottle } from "./budget.ts";
 import { encodeFrame, type DemoFrame } from "./frames.ts";
 import {
   DEMO_GATEWAY_ID_FALLBACK,
-  DEMO_MODELS,
   DEMO_MODEL_OVERRIDE_VAR,
   DEMO_OPENAI_API_MODE_VAR,
   DEMO_REASONING_EFFORT_OVERRIDE_VAR,
@@ -120,7 +120,7 @@ export async function handleDemoChat(
   }
 
   // Body before throttle: a malformed request must not burn one of the
-  // subject's hourly chats. Size-capped before JSON.parse touches it.
+  // subject's hourly chats. Size-capped incrementally before JSON.parse touches it.
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > MAX_BODY_CHARS) {
     return reject(413, "payload_too_large", `Request body exceeds ${MAX_BODY_CHARS} bytes.`);
@@ -134,6 +134,9 @@ export async function handleDemoChat(
     );
   }
   if ("error" in parsed) {
+    if (parsed.error === "payload_too_large") {
+      return reject(413, "payload_too_large", `Request body exceeds ${MAX_BODY_CHARS} bytes.`);
+    }
     return reject(
       400,
       "message_too_long",
@@ -144,7 +147,7 @@ export async function handleDemoChat(
   const budgetHeader = request.headers.get("x-raven-eval-max-budget-usd");
   let evalBudgetUsd: number | undefined;
   if (budgetHeader !== null) {
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+    if (!LOOPBACK_HOSTNAMES.includes(url.hostname)) {
       return reject(400, "eval_budget", "Evaluation accounting requires loopback.");
     }
     evalBudgetUsd = Number(budgetHeader);
@@ -473,7 +476,6 @@ async function runTurn(
         selectedModel.startsWith("grok/")
           ? (openAiReasoningEffort ?? null)
           : undefined,
-      sessionAffinity: true,
       inputTokens: usage?.inputTokens,
       cacheReadTokens: usage?.cacheReadTokens,
       cacheWriteTokens: usage?.cacheWriteTokens,
@@ -495,8 +497,6 @@ async function runTurn(
       executeResultTruncated: toolBudget.executeResultTruncated,
       recoveryHintedExecutes: toolBudget.recoveryHintedExecutes,
       operationSummary: demoOperationSummary(toolBudget),
-      toolCounterScope: "turn",
-      usageScope: "sum-per-model-attempt",
       ms: Date.now() - t0
     });
   }
@@ -557,22 +557,58 @@ function bodyText(body: BodyInit): string {
 }
 
 /**
- * null = malformed (caller answers 400). Oversized user messages are rejected.
- * Reads text first and re-checks the char cap (Content-Length
- * can lie or be absent on chunked bodies) so JSON.parse and the entry walk
- * are bounded — within MAX_BODY_CHARS the walk is a few thousand entries at
- * worst, so no separate messages.length rejection is needed pre-clamp.
+ * Stream the request body up to `maxBytes` without buffering an unbounded payload
+ * into memory when `Content-Length` is omitted or understated.
+ */
+async function readBoundedBodyText(
+  request: Request,
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; error: "payload_too_large" }> {
+  if (!request.body) return { ok: true, text: "" };
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        // Best-effort cancel: do not block the 413 response on a stalled client stream.
+        void reader.cancel().catch(() => {});
+        return { ok: false, error: "payload_too_large" };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    return { ok: true, text };
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // Lock cannot be released while a best-effort cancel() is still pending.
+    }
+  }
+}
+
+/**
+ * null = malformed (caller answers 400). Oversized bodies return `payload_too_large`
+ * (413) before JSON.parse touches them, and oversized user messages return
+ * `message_too_long` (400). Within MAX_BODY_CHARS the walk is a few thousand entries
+ * at worst, so no separate messages.length rejection is needed pre-clamp.
  */
 async function parseChatBody(request: Request): Promise<
   | { messages: ChatMessage[] }
-  | { error: "message_too_long" }
+  | { error: "message_too_long" | "payload_too_large" }
   | null
 > {
   let body: unknown;
   try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_CHARS) return null;
-    body = JSON.parse(raw);
+    const raw = await readBoundedBodyText(request, MAX_BODY_CHARS);
+    if (!raw.ok) return { error: raw.error };
+    body = JSON.parse(raw.text);
   } catch {
     return null;
   }

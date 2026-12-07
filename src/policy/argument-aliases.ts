@@ -8,8 +8,6 @@
 import type { CatalogEntry } from "../catalog/types.ts";
 
 export type ArgumentAlias = {
-  /** `kind` names the one normalization this table supports. */
-  kind: "comma-list";
   /** The scalar parameter the caller used. */
   from: string;
   /** The array parameter the upstream reads the comma-joined scalar as. */
@@ -17,7 +15,7 @@ export type ArgumentAlias = {
 };
 
 export const ARGUMENT_ALIASES: Readonly<Record<string, readonly ArgumentAlias[]>> = Object.freeze({
-  "scout.searchResearch": [{ kind: "comma-list", from: "source", to: "sources" }]
+  "scout.searchResearch": [{ from: "source", to: "sources" }]
 });
 
 const CANONICAL_INT_RE = /^-?(0|[1-9]\d{0,14})$/;

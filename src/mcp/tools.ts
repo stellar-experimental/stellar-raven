@@ -3,7 +3,7 @@
  * `runExecute` is injected so this module stays plain-Node-testable without importing
  * `@cloudflare/codemode` (`cloudflare:workers`). Errors never throw across the tool boundary.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   clipProse,
@@ -98,7 +98,7 @@ export const executeInputSchema = {
 // test/helpers/mcp-tool-metadata.ts: 2,033 chars overall; 117-char first line on descriptions;
 // 200-char first line on server instructions) and name only exposed operations/skills (ADR-0003).
 // Mistake recovery lives on host errors (src/executor), not here. Shared with the Playground.
-export const UPSTREAM_DOC_LINKS = `Upstream docs: Lumenloop https://api.lumenloop.com/v1/docs; Scout https://stellarlight.xyz/api/openapi.json; Stellar Docs https://developers.stellar.org/docs.`;
+export const UPSTREAM_DOC_LINKS = `Upstream docs: Lumenloop https://api.lumenloop.dev/v1/docs; Scout https://stellarlight.xyz/api/openapi.json; Stellar Docs https://developers.stellar.org/docs.`;
 
 export const SEARCH_DESCRIPTION = `${SEARCH_OPENING}
 
@@ -148,7 +148,7 @@ Helpers:
  * without restating the payload-access rule (owned by EXECUTE_DESCRIPTION).
  * Per-family orientation lives in the `search` description (FAMILY_LINE).
  */
-export const BASE_SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`search\` discovers service operations and skills. \`execute\` composes them in sandboxed JavaScript.
+export const SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`search\` discovers service operations and skills. \`execute\` composes them in sandboxed JavaScript.
 
 Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output schema. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
 
@@ -157,8 +157,6 @@ Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or {
 Evidence discipline: copy exact symbols, types, formulas, and identifiers from results. State visible source conflicts instead of choosing silently.
 
 Host blocks preserve metadata and truncation. Read listed artifacts with \`codemode.artifact.info(id)\` / \`codemode.artifact.read(id)\`, then return a compact projection. Operation and skill ids are exact-match — never guess them; discover via \`search\` or \`codemode.search\` mid-script.`;
-
-export const SERVER_INSTRUCTIONS = BASE_SERVER_INSTRUCTIONS;
 
 type SearchCard = { id: string; description: string; signature?: string };
 

@@ -11,7 +11,7 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerTools, SERVER_INSTRUCTIONS } from "./mcp/tools";
-import type { ExecuteRunner } from "./executor/run";
+import { getExecuteRunner } from "./executor/runner";
 import { modelBoundaryMaxTokensFromEnv } from "./policy/truncate";
 import {
   allowDevUnauthenticated,
@@ -59,21 +59,6 @@ export type McpAccessContext =
   | { mode: "api-key"; apiKeyName: string }
   | { mode: "dev-bypass" };
 
-// One runner per isolate (providers + catalog + spec are env-stable); each
-// `execute` call still gets its own fresh Dynamic Worker via LOADER.load().
-let cachedRunner: ExecuteRunner | undefined;
-let cachedRunnerMaxTokens: number | undefined;
-let executeRunnerModule: Promise<typeof import("./executor/run")> | undefined;
-async function getRunner(env: Env): Promise<ExecuteRunner> {
-  const modelBoundaryMaxTokens = modelBoundaryMaxTokensFromEnv(env as unknown as Record<string, unknown>);
-  if (!cachedRunner || cachedRunnerMaxTokens !== modelBoundaryMaxTokens) {
-    const { createExecuteRunner } = await (executeRunnerModule ??= import("./executor/run"));
-    cachedRunner = createExecuteRunner(env, { modelBoundaryMaxTokens });
-    cachedRunnerMaxTokens = modelBoundaryMaxTokens;
-  }
-  return cachedRunner;
-}
-
 export function resolveArtifactOwner(
   oauthSubject: string | undefined,
   accessContext: McpAccessContext
@@ -107,7 +92,7 @@ export const mcpHandler = {
       serverSecret: env.MCP_SERVER_SECRET
     });
     const oauthSubject = authSubjectFromProps(authProps);
-    const runner = await getRunner(env);
+    const runner = await getExecuteRunner(env);
     registerTools(server, {
       runExecute: (code, callContext) => runner(code, callContext),
       executeContext: () => ({
@@ -229,65 +214,83 @@ function methodNotAllowed(allow: string): Response {
   );
 }
 
+const HSTS_HEADER = "max-age=31536000";
+
+function withHttpsSecurityHeaders(url: URL, response: Response): Response {
+  if (url.protocol !== "https:" || response.headers.get("strict-transport-security") === HSTS_HEADER) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set("strict-transport-security", HSTS_HEADER);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+async function handleRequest(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  // Alias browser pages redirect; MCP and OAuth retain their origin (hosts.ts).
+  const aliasRedirect = canonicalHostRedirect(url);
+  if (aliasRedirect) return aliasRedirect;
+
+  // Bypasses skip the provider entirely and hit the MCP handler directly.
+  if (isMcpPath(url)) {
+    const apiKeyName = await authenticateApiKey(request, env);
+    if (apiKeyName) {
+      return mcpHandler.fetch(request, env, ctx, { mode: "api-key", apiKeyName });
+    }
+    if (allowDevUnauthenticated(env, url.hostname)) {
+      return mcpHandler.fetch(request, env, ctx, { mode: "dev-bypass" });
+    }
+  }
+
+  // Only the three production origins and loopback have an OAuth provider.
+  // Anything else gets 404 before any provider or browser-login work, so no
+  // request origin is ever advertised as an issuer (src/hosts.ts).
+  const oauthOrigin = selectOAuthOrigin(url);
+  if (oauthOrigin === null) {
+    return Response.json({ error: "not found" }, { status: 404, headers: { "cache-control": "no-store" } });
+  }
+
+  // /playground — cookie-gated browser surface, intercepted BEFORE the
+  // provider (it knows nothing about these routes).
+  if (isPlaygroundPath(url)) {
+    return handlePlaygroundRoute(request, env, ctx, url);
+  }
+
+  // Discovery aliases (path-suffixed RFC 8414 + OIDC-discovery paths) →
+  // the lib's exact-path RFC 8414 endpoint (see gate.ts).
+  const oauthProvider = oauthProviderFor(oauthOrigin);
+  if (isAuthServerMetadataAlias(url)) {
+    return oauthProvider.fetch(
+      rewritePath(request, "/.well-known/oauth-authorization-server"),
+      providerEnv(env),
+      ctx
+    );
+  }
+
+  // Everything else — /mcp (token-checked), /token, /register, the
+  // .well-known docs, and the defaultHandler (/, /health, /authorize,
+  // /callback, 404) — belongs to the provider.
+  const response = await oauthProvider.fetch(request, providerEnv(env), ctx);
+  if (isMcpPath(url) && response.status === 401) {
+    // A failed API-key check also lands here by design; never hash or
+    // otherwise derive identity from a rejected bearer token.
+    logEvent("mcp_request", {
+      accessMode: "oauth-rejected",
+      method: request.method,
+      status: response.status,
+      rayId: normalizeRayId(request.headers.get("cf-ray"))
+    });
+  }
+  return response;
+}
+
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
-
-    // Alias browser pages redirect; MCP and OAuth retain their origin (hosts.ts).
-    const aliasRedirect = canonicalHostRedirect(url);
-    if (aliasRedirect) return aliasRedirect;
-
-    // Bypasses skip the provider entirely and hit the MCP handler directly.
-    if (isMcpPath(url)) {
-      const apiKeyName = await authenticateApiKey(request, env);
-      if (apiKeyName) {
-        return mcpHandler.fetch(request, env, ctx, { mode: "api-key", apiKeyName });
-      }
-      if (allowDevUnauthenticated(env, url.hostname)) {
-        return mcpHandler.fetch(request, env, ctx, { mode: "dev-bypass" });
-      }
-    }
-
-    // Only the three production origins and loopback have an OAuth provider.
-    // Anything else gets 404 before any provider or browser-login work, so no
-    // request origin is ever advertised as an issuer (src/hosts.ts).
-    const oauthOrigin = selectOAuthOrigin(url);
-    if (oauthOrigin === null) {
-      return Response.json({ error: "not found" }, { status: 404, headers: { "cache-control": "no-store" } });
-    }
-
-    // /playground — cookie-gated browser surface, intercepted BEFORE the
-    // provider (it knows nothing about these routes).
-    if (isPlaygroundPath(url)) {
-      return handlePlaygroundRoute(request, env, ctx, url);
-    }
-
-    // Discovery aliases (path-suffixed RFC 8414 + OIDC-discovery paths) →
-    // the lib's exact-path RFC 8414 endpoint (see gate.ts).
-    const oauthProvider = oauthProviderFor(oauthOrigin);
-    if (isAuthServerMetadataAlias(url)) {
-      return oauthProvider.fetch(
-        rewritePath(request, "/.well-known/oauth-authorization-server"),
-        providerEnv(env),
-        ctx
-      );
-    }
-
-    // Everything else — /mcp (token-checked), /token, /register, the
-    // .well-known docs, and the defaultHandler (/, /health, /authorize,
-    // /callback, 404) — belongs to the provider.
-    const response = await oauthProvider.fetch(request, providerEnv(env), ctx);
-    if (isMcpPath(url) && response.status === 401) {
-      // A failed API-key check also lands here by design; never hash or
-      // otherwise derive identity from a rejected bearer token.
-      logEvent("mcp_request", {
-        accessMode: "oauth-rejected",
-        method: request.method,
-        status: response.status,
-        rayId: normalizeRayId(request.headers.get("cf-ray"))
-      });
-    }
-    return response;
+    return withHttpsSecurityHeaders(url, await handleRequest(request, env, ctx, url));
   },
 
   /**

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest, searchCatalog, type Catalog } from "../src/catalog/search.ts";
-import { readSkill, sectionSlugsOf, type SkillReadResult } from "../src/skills/store.ts";
+import { readSkill, type SkillReadResult } from "../src/skills/store.ts";
 import { SKILL_READ_DEADLINE_MS, type SkillSource } from "../src/skills/source.ts";
 import { lazyPinnedSkillSource as source, staticSkillSource } from "./helpers/skill-source.ts";
 
@@ -459,24 +459,30 @@ describe("readSkill", () => {
 
 describe("builder invariant: read-time sectionize agrees with build-catalog sections", () => {
   it("every ## section slug of every pinned skill has a matching skill-section catalog entry", async () => {
-    // Guards the fail-closed section policy: if build-catalog and read-time
-    // sectionize could disagree, a ## section would exist with no catalog entry
-    // and become silently unreadable. This must fail LOUDLY instead.
-    const sectionIds = new Set(
-      catalog.entries.filter((e) => e.kind === "skill-section").map((e) => e.id)
-    );
+    // Guards the fail-closed section policy through the actual readSkill() path:
+    // any build/read sectioning drift causes whole reads to fail closed, and we
+    // also assert every cataloged ## section appears in availableSections.
     let skillsChecked = 0;
     for (const e of catalog.entries) {
       if (e.kind !== "skill" || e.service !== "skills") continue;
       const t = e.transport as { type?: string; url?: string; sha?: string; sha256?: string };
       if (t?.type !== "file" || typeof t.url !== "string") continue;
-      const { text: raw } = await source({ url: t.url, sha: t.sha!, sha256: t.sha256! });
+      const res = await readSkill(catalog, source, e.id);
       skillsChecked += 1;
-      for (const slug of sectionSlugsOf(raw)) {
+      expect(
+        res.ok,
+        res.ok ? undefined : `readSkill(${e.id}) failed (build/read sectioning drift): ${res.error.message}`
+      ).toBe(true);
+      if (!res.ok) continue;
+      const catalogedHeadingSlugs = catalog.entries
+        .filter((s) => s.kind === "skill-section" && s.id.startsWith(`${e.id}#`))
+        .map((s) => s.id.slice(e.id.length + 1))
+        .filter((k) => !k.startsWith("file:"));
+      for (const slug of catalogedHeadingSlugs) {
         expect(
-          sectionIds.has(`${e.id}#${slug}`),
-          `no skill-section catalog entry for ${e.id}#${slug} (build/read sectioning drift)`
-        ).toBe(true);
+          res.data.availableSections,
+          `cataloged section ${e.id}#${slug} missing from readSkill availableSections`
+        ).toContain(slug);
       }
     }
     // Every exposed mirror skill must have passed the file-transport gate above;
@@ -484,5 +490,57 @@ describe("builder invariant: read-time sectionize agrees with build-catalog sect
     expect(skillsChecked).toBe(
       catalog.entries.filter((e) => e.kind === "skill" && e.service === "skills").length
     );
+  });
+
+  it("matches nested-markdown headings identically by catalog slug and by exact heading text", async () => {
+    const raw = `---\nname: nested-heading\n---\n\n## [**[Label](inner)**](outer)\nBody line.\n`;
+    const syntheticCatalog: Catalog = {
+      ...catalog,
+      entries: [
+        {
+          id: "skills.test.nested",
+          service: "skills",
+          kind: "skill",
+          description: "Synthetic nested heading skill",
+          inputSchema: {},
+          outputSchema: {},
+          transport: {
+            type: "file",
+            url: "https://example.invalid/SKILL.md",
+            sha: "0".repeat(40),
+            sha256: "0".repeat(64)
+          },
+          provenance: { source: "test", url: "https://example.invalid/SKILL.md", fetchedAt: "2026-12-07T00:00:00Z" }
+        },
+        {
+          id: "skills.test.nested#label",
+          service: "skills",
+          kind: "skill-section",
+          description: "Label section",
+          inputSchema: {},
+          outputSchema: {},
+          transport: {
+            type: "file",
+            url: "https://example.invalid/SKILL.md",
+            sha: "0".repeat(40),
+            sha256: "0".repeat(64),
+            section: "Label"
+          },
+          provenance: { source: "test", url: "https://example.invalid/SKILL.md", fetchedAt: "2026-12-07T00:00:00Z" }
+        }
+      ]
+    };
+    const syntheticSource: SkillSource = async () => ({ text: raw, from: "memo" });
+
+    const bySlug = await readSkill(syntheticCatalog, syntheticSource, "skills.test.nested", { sections: ["label"] });
+    const byHeading = await readSkill(syntheticCatalog, syntheticSource, "skills.test.nested", {
+      sections: ["[**[Label](inner)**](outer)"]
+    });
+    expect(bySlug.ok).toBe(true);
+    expect(byHeading.ok).toBe(true);
+    if (bySlug.ok && byHeading.ok) {
+      expect(bySlug.data.sections?.[0]?.content).toContain("Body line.");
+      expect(byHeading.data.sections?.[0]?.content).toContain("Body line.");
+    }
   });
 });

@@ -11,11 +11,6 @@ import { hasAllowedRedirectTransport, isRegistrableRedirect } from "./redirects"
 // quote, so a published duration can never drift from the enforced one.
 import { RETENTION } from "./retention";
 
-// Re-export from the leaf module (src/auth/timing.ts) — existing importers
-// (tests) keep this path; demo code imports the leaf directly to avoid a
-// module cycle through workos.ts.
-export { timingSafeEqualBytes } from "./timing";
-
 /** Short-lived bearer token; compatible MCP clients refresh it automatically. */
 export const ACCESS_TOKEN_TTL_SECONDS = RETENTION.accessTokenSeconds;
 /**
