@@ -19,7 +19,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const baseIdx = process.argv.indexOf("--base");
-const BASE = baseIdx >= 0 ? process.argv[baseIdx + 1] : "origin/main";
+const EXPLICIT_BASE = baseIdx >= 0;
+if (EXPLICIT_BASE && (!process.argv[baseIdx + 1] || process.argv[baseIdx + 1].startsWith("--"))) {
+  console.error("pin-review FAILED: --base requires a git ref.");
+  process.exit(1);
+}
+const BASE = EXPLICIT_BASE ? process.argv[baseIdx + 1] : "origin/main";
 
 /** Every field that decides which bytes this source serves, and from where, in a stable order. */
 const project = (source) => ({
@@ -55,6 +60,18 @@ if (process.argv.includes("--digests")) {
   process.exit(0);
 }
 
+const hasBaseRef = () => {
+  try {
+    execFileSync("git", ["rev-parse", "--verify", "--quiet", `${BASE}^{commit}`], {
+      cwd: ROOT,
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const showAtBase = (path) =>
   execFileSync("git", ["show", `${BASE}:${path}`], {
     cwd: ROOT,
@@ -62,21 +79,67 @@ const showAtBase = (path) =>
     stdio: ["ignore", "pipe", "ignore"],
   });
 
-let basePins;
-let baseLedger;
-try {
-  basePins = pinsOf(showAtBase("ecosystem-skills/MANIFEST.json"));
-  baseLedger = showAtBase("ecosystem-skills/PIN-REVIEW.md");
-} catch {
+if (!hasBaseRef()) {
+  if (EXPLICIT_BASE) {
+    console.error(`pin-review FAILED: explicit --base ref "${BASE}" could not be resolved.`);
+    process.exit(1);
+  }
   console.log(`pin-review: base ref ${BASE} unavailable — nothing to compare, skipping.`);
   process.exit(0);
 }
 
+let basePins;
+let baseLedger;
+try {
+  basePins = pinsOf(showAtBase("ecosystem-skills/MANIFEST.json"));
+} catch (err) {
+  if (!EXPLICIT_BASE) {
+    // Allow bootstrap if base commit predates MANIFEST.json entirely, fail on malformed JSON.
+    try {
+      showAtBase("ecosystem-skills/MANIFEST.json");
+    } catch {
+      console.log(`pin-review: ecosystem-skills/MANIFEST.json absent at ${BASE} — nothing to compare, skipping.`);
+      process.exit(0);
+    }
+  }
+  console.error(`pin-review FAILED: could not load ecosystem-skills/MANIFEST.json at ${BASE}: ${err?.message ?? err}`);
+  process.exit(1);
+}
+try {
+  baseLedger = showAtBase("ecosystem-skills/PIN-REVIEW.md");
+} catch (err) {
+  console.error(`pin-review FAILED: could not load ecosystem-skills/PIN-REVIEW.md at ${BASE}: ${err?.message ?? err}`);
+  process.exit(1);
+}
+
 const ledger = readFileSync(join(ROOT, "ecosystem-skills/PIN-REVIEW.md"), "utf8");
 
-// Require a new `sel:<digest>` token added in this diff (prefix avoids matching 40-hex SHAs).
-const attested = (text, digest) => new RegExp(`sel:\`?${digest}\\b`).test(text);
-const newlyAttested = (digest) => attested(ledger, digest) && !attested(baseLedger, digest);
+// Require a NEW ledger line matching the token (multiset line diff against baseLedger)
+// so a genuinely re-reviewed rollback A -> B -> A passes with a new dated line while
+// repeating a token inside existing prose or replaying an existing line still fails.
+function addedLines(baseText, currentText) {
+  const baseCounts = new Map();
+  for (const line of baseText.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    baseCounts.set(t, (baseCounts.get(t) ?? 0) + 1);
+  }
+  const added = [];
+  for (const line of currentText.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    const prev = baseCounts.get(t) ?? 0;
+    if (prev > 0) baseCounts.set(t, prev - 1);
+    else added.push(t);
+  }
+  return added;
+}
+
+const newLedgerLines = addedLines(baseLedger, ledger);
+const newlyAttested = (digest) => {
+  const re = new RegExp(`sel:\`?${digest}\\b`);
+  return newLedgerLines.some((line) => re.test(line));
+};
 
 // Union of base and current ids so deleting a source also requires attestation.
 const allIds = [...new Set([...basePins.keys(), ...nowPins.keys()])].sort();
@@ -90,9 +153,11 @@ if (moved.length === 0) {
 }
 
 // A removal has no new selection to digest, so it is attested by name instead:
-// the ledger must say the source was removed, in this diff.
-const removalAttested = (id) =>
-  new RegExp(`removed:\\s*\`?${id}\\b`).test(ledger) && !new RegExp(`removed:\\s*\`?${id}\\b`).test(baseLedger);
+// a new ledger line naming `removed: <id>` must be added in this diff.
+const removalAttested = (id) => {
+  const re = new RegExp(`removed:\\s*\`?${id}\\b`);
+  return newLedgerLines.some((line) => re.test(line));
+};
 
 const token = ({ id, to }) => (to ? `${to.commit.slice(0, 12)} sel:${to.digest}` : `removed: ${id}`);
 const ok = (change) => (change.to ? newlyAttested(change.to.digest) : removalAttested(change.id));

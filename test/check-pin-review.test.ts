@@ -46,8 +46,8 @@ function write(manifest: unknown, ledger: string) {
 }
 
 /** Run the real script against the temp repo; returns status and streams. */
-function runCheck() {
-  return spawnSync(process.execPath, [join(repo, "scripts/check-pin-review.mjs"), "--base", "HEAD"], {
+function runCheck(baseRef = "HEAD") {
+  return spawnSync(process.execPath, [join(repo, "scripts/check-pin-review.mjs"), "--base", baseRef], {
     cwd: repo,
     encoding: "utf8",
   });
@@ -204,5 +204,41 @@ describe("check-pin-review.mjs — the re-pin attestation gate", () => {
     m.sources[0]!.skills[0]!.files[0]!.sha = blob("c");
     write(m, BASE_LEDGER);
     expect(check()).toBe(1);
+  });
+
+  it("accepts a freshly appended rollback attestation (A -> B -> A) while rejecting replay without a new entry", () => {
+    const originalHead = git("rev-parse", "HEAD").trim();
+    try {
+      // First record A in the base ledger and commit B as HEAD (simulating A -> B history).
+      write(baseManifest(), BASE_LEDGER);
+      const selA = digestOf("alpha");
+      const mB = baseManifest();
+      mB.sources[0]!.commit = SHA_B;
+      write(mB, BASE_LEDGER);
+      const selB = digestOf("alpha");
+      const ledgerB = `${BASE_LEDGER}\n- alpha ${SHA_A.slice(0, 12)} sel:${selA} initial A.\n- alpha ${SHA_B.slice(0, 12)} sel:${selB} moved to B.\n`;
+      write(mB, ledgerB);
+      git("add", ".");
+      git("commit", "-q", "-m", "move to B");
+
+      // Roll back to A without adding a new ledger line -> must fail (replay of existing sel:A).
+      const mA = baseManifest();
+      write(mA, ledgerB);
+      expect(check()).toBe(1);
+
+      // Append a fresh dated rollback entry naming sel:A -> must pass.
+      write(mA, `${ledgerB}\n- alpha ${SHA_A.slice(0, 12)} sel:${selA} intentional rollback to A.\n`);
+      const ok = runCheck();
+      expect(ok.status).toBe(0);
+      expect(ok.stdout).toContain("[recorded]");
+    } finally {
+      git("reset", "--hard", "-q", originalHead);
+    }
+  });
+
+  it("fails closed when an explicit --base ref cannot be resolved", () => {
+    const res = runCheck("nonexistent-ref-xyz");
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("could not be resolved");
   });
 });

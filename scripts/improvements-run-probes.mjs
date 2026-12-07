@@ -12,8 +12,7 @@ const AUTH_PROBE_HOSTS = {
 // Same .env overlay as scripts/refresh-inventory.mjs and scripts/check-skills-drift.mjs.
 // Without it an authenticated probe reads process.env only, so a developer who has the
 // credential sitting in .env still gets `inconclusive` — which reads identically to "we
-// checked and could not tell". CI passes the credential as a step env var instead, because
-// the drift step deletes .env before this script runs.
+// checked and could not tell". CI passes the credential directly as a step env var.
 const ENV = { ...parseEnvFile(join(ROOT, ".env")), ...process.env };
 
 const today = new Date().toISOString().slice(0, 10);

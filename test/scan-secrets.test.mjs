@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +63,57 @@ describe("scan-secrets Layer C Lumenloop token patterns", () => {
       symlinkSync(path.join(ROOT, "scripts/scan-secrets.mjs"), link);
       const out = execFileSync(process.execPath, [link, "--help"], { encoding: "utf8" });
       expect(out).toContain("Usage: node scripts/scan-secrets.mjs");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("catches secrets added during git mv, pure renames to .env, and non-ASCII filenames in staged mode", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "scan-secrets-git-"));
+    try {
+      mkdirSync(path.join(dir, "scripts"), { recursive: true });
+      copyFileSync(path.join(ROOT, "scripts/scan-secrets.mjs"), path.join(dir, "scripts/scan-secrets.mjs"));
+      copyFileSync(path.join(ROOT, "scripts/check-private-usage.mjs"), path.join(dir, "scripts/check-private-usage.mjs"));
+      const git = (...args) =>
+        execFileSync("git", args, {
+          cwd: dir,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: "t",
+            GIT_AUTHOR_EMAIL: "t@e.invalid",
+            GIT_COMMITTER_NAME: "t",
+            GIT_COMMITTER_EMAIL: "t@e.invalid"
+          }
+        });
+      git("init", "-q");
+      writeFileSync(path.join(dir, "notes.txt"), "line1\nline2\nline3\nline4\nline5\n");
+      writeFileSync(path.join(dir, "plain.txt"), "hello\n");
+      git("add", ".");
+      git("commit", "-q", "-m", "base");
+
+      // 1) Rename with spaces + non-ASCII + Layer D assignment (verifies trailing git tab stripped for .ts ext)
+      git("mv", "notes.txt", "café notes.ts");
+      const syntheticSecret = ["Zx9", "Qp7Lm2", "Vn4Kr8", "Wd6Yb1Tz3"].join("");
+      writeFileSync(path.join(dir, "café notes.ts"), `line1\nline2\nline3\nline4\nline5\nconst api_key = "${syntheticSecret}";\n`);
+      git("add", "café notes.ts");
+      const r1 = spawnSync(process.execPath, [path.join(dir, "scripts/scan-secrets.mjs"), "--staged"], {
+        cwd: dir,
+        encoding: "utf8"
+      });
+      expect(r1.status).toBe(1);
+      expect(r1.stderr).toContain("café notes.ts");
+      expect(r1.stderr).toContain("secret-looking assignment");
+
+      // Reset and test 2) Pure rename into .env
+      git("reset", "--hard", "-q");
+      git("mv", "plain.txt", ".env");
+      const r2 = spawnSync(process.execPath, [path.join(dir, "scripts/scan-secrets.mjs"), "--staged"], {
+        cwd: dir,
+        encoding: "utf8"
+      });
+      expect(r2.status).toBe(1);
+      expect(r2.stderr).toContain("env file staged");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -46,4 +46,12 @@ describe("check-mirrors exit contract", () => {
     expect(result.stderr).toContain('ecosystem-skills source "broken" pins no skills');
     expect(result.stderr).not.toContain("could not complete");
   });
+
+  it("exits 2 (check error) under --fetch when only non-pin local shape fails", () => {
+    const badShape = { status: "incomplete", skill_count: 0, sources: [] };
+    const result = runChecker(badShape, ["--fetch"]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("expected complete");
+    expect(result.stderr).toContain("CHECK ERROR");
+  });
 });

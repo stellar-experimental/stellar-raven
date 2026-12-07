@@ -51,7 +51,6 @@ function makeInventoryItem(source, overrides = {}) {
     files: [`inventory/${source}.json`],
     diffStat: `inventory/${source}.json | 4 ++--`,
     classificationLines: [`- inventory/${source}.json: changed`],
-    runnerHits: [],
     contentHash: `hash-${source}-v1`,
     ...overrides
   };
@@ -393,5 +392,22 @@ describe("issue reconciliation planning (planDriftIssueSync)", () => {
       ["open", "inventory:lumenloop"],
       ["close", "inventory:stellar-org"]
     ]);
+  });
+
+  it("refuses to close skills issues when skills-drift.json is empty or omits a source, and rejects unknown flags", () => {
+    const emptySkills = buildDriftReport(cleanInputs({ skillsDrift: "false", skillsJson: { results: [] } }));
+    expect(emptySkills.errors.skills).toBe(true);
+    expect(canCloseKey("skills-pin:stellar-dev", emptySkills.checks).ok).toBe(false);
+
+    const missingSource = buildDriftReport(
+      cleanInputs({
+        skillsDrift: "false",
+        skillsJson: { results: [{ id: "stellarlight-catalog", status: "ok", pinned: "84", upstream: "84" }] }
+      })
+    );
+    expect(canCloseKey("skills-directory:stellarlight-catalog", missingSource.checks).ok).toBe(true);
+    expect(canCloseKey("skills-pin:stellar-dev", missingSource.checks).ok).toBe(false);
+
+    expect(() => parseFlags(["--bogus", "1"], new Set(["report"]))).toThrow(/unknown flag: --bogus/);
   });
 });

@@ -27,13 +27,36 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const wrangler = fileURLToPath(new URL("../node_modules/.bin/wrangler", import.meta.url));
     const profileArgs = process.env.WRANGLER_PROFILE ? ["--profile", process.env.WRANGLER_PROFILE] : [];
     let token;
+    const hasEnvAuth = Boolean(process.env.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_KEY);
     try {
       const { stdout } = await promisify(execFile)(wrangler, ["auth", "token", "--json", ...profileArgs], { timeout: 30000 });
-      token = JSON.parse(stdout).token;
-    } catch {}
-    if (!token) {
-      console.log("No Cloudflare credential is available, so the usage deployment check was skipped. Run wrangler login, bind a profile to this directory, or set CLOUDFLARE_API_TOKEN.");
-      process.exit(0);
+      const parsed = JSON.parse(stdout);
+      if (parsed?.type === "api_key") {
+        throw new Error(
+          "Usage postdeploy check requires a Bearer token (Wrangler returned a legacy API key); verify deployment manually (the Worker deploy itself already completed)."
+        );
+      }
+      if (typeof parsed?.token !== "string" || parsed.token.length === 0) {
+        throw new Error(
+          "Usage postdeploy check received unexpected JSON from `wrangler auth token --json` (the Worker deploy itself already completed)."
+        );
+      }
+      token = parsed.token;
+    } catch (authError) {
+      const details = `${authError?.stderr ?? ""}\n${authError?.stdout ?? ""}\n${authError?.message ?? ""}`;
+      const networkOrRefreshError = /fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|timeout|refresh|5\d\d/i.test(details);
+      const clearlyUnauthenticated =
+        !hasEnvAuth &&
+        !networkOrRefreshError &&
+        typeof authError?.code === "number" &&
+        /not logged in|not authenticated|run `wrangler login`/i.test(details);
+      if (clearlyUnauthenticated) {
+        console.log("No Cloudflare credential is available, so the usage deployment check was skipped. Run wrangler login, bind a profile to this directory, or set CLOUDFLARE_API_TOKEN.");
+        process.exit(0);
+      }
+      throw new Error(
+        `Usage postdeploy check could not read a Wrangler auth token (note: the Worker deploy itself already completed): ${authError?.message ?? authError}`
+      );
     }
     const get = async path => {
       const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${path}`, {

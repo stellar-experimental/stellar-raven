@@ -65,6 +65,7 @@ jobs:
     needs: configuration
     if: needs.configuration.outputs.configured == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -121,23 +122,18 @@ jobs:
         run: |
           set -o pipefail
           ec=0
-          npm run docs:anchors:build 2>&1 | tee docs-anchors.txt || ec=$?
+          npm run docs:anchors:build || ec=$?
           case "$ec" in
             0) echo "state=ok" >> "$GITHUB_OUTPUT" ;;
             *) echo "state=error" >> "$GITHUB_OUTPUT" ;;
           esac
           exit "$ec"
-      # refresh-inventory.mjs reads .env; removed in detect-drift and never uploaded.
-      - name: materialize .env from repo secrets
-        run: |
-          {
-            echo "LUMENLOOP_API_KEY=${{ secrets.LUMENLOOP_API_KEY }}"
-            echo "MINTLIFY_ASSISTANT_API_KEY=${{ secrets.MINTLIFY_ASSISTANT_API_KEY }}"
-          } > .env
       - name: refresh live service inventories
         env:
           # Active NG origin while api.lumenloop.com still serves V1; switch to https://api.lumenloop.com after cutover.
           LUMENLOOP_API_BASE: https://api.lumenloop.dev
+          LUMENLOOP_API_KEY: ${{ secrets.LUMENLOOP_API_KEY }}
+          MINTLIFY_ASSISTANT_API_KEY: ${{ secrets.MINTLIFY_ASSISTANT_API_KEY }}
         run: node scripts/refresh-inventory.mjs
       # Skip builders when a pin is already proven unresolvable so detect-drift still opens pins:ecosystem-skills.
       - name: rebuild derived catalog and specs
@@ -174,7 +170,6 @@ jobs:
           DERIVED_CHECKED: ${{ steps.builders.outcome == 'success' && 'true' || 'false' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          rm -f .env
           node scripts/sync-drift-issues.mjs collect \
             --out drift-report.json \
             --github-output "$GITHUB_OUTPUT" \
@@ -185,7 +180,7 @@ jobs:
             --anchors-state "$ANCHORS_STATE" \
             --skills-drift "$SKILLS_DRIFT" --skills-file skills-drift.json \
             --derived-checked "$DERIVED_CHECKED"
-      # Pass credential via env because detect-drift removed .env; without it authenticated probes report inconclusive.
+      # Pass credential via step env; without it authenticated probes report inconclusive.
       - name: run improvement recurrence probes
         env:
           LUMENLOOP_API_KEY: ${{ secrets.LUMENLOOP_API_KEY }}
@@ -235,11 +230,12 @@ jobs:
           echo "::error::live refresh detected drift or an anchor capture error — see the open drift issue(s)"
           exit 1
       # Fallback for unclassified crashes before detect-drift succeeds (known drift classes open keyed issues above).
-      # Static body only — never echoes .env or secrets.
+      # Static body only — never echoes secrets.
       - name: open or update refresh-failure issue
         if: failure() && steps.drift.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          IS_DEFAULT_BRANCH: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
           {
             echo '### Refresh job crashed'
@@ -254,6 +250,11 @@ jobs:
             echo
             echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > refresh-failure.md
+          if [ "$IS_DEFAULT_BRANCH" != "true" ]; then
+            echo "::notice::Non-default ref (${GITHUB_REF}); skipping refresh-failure issue mutation."
+            cat refresh-failure.md >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh label create refresh-failure --description "daily refresh job crashed before drift detection" --color B60205 2>/dev/null || true
           existing=$(gh issue list --label refresh-failure --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then

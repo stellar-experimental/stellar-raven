@@ -9,8 +9,13 @@ export function healthFailures(report, now = Date.now()) {
     failures.push("The report timestamp is absent or stale");
   }
   const health = report?.health;
-  if (!health || !Number.isFinite(health.last_canary_ms) || now - health.last_canary_ms > 3 * 3600000) {
-    failures.push("No collection canary arrived in the last three hours");
+  if (
+    !health ||
+    !Number.isFinite(health.last_canary_ms) ||
+    now - health.last_canary_ms > 3 * 3600000 ||
+    health.last_canary_ms > now + 5 * 60000
+  ) {
+    failures.push("No valid recent collection canary arrived in the last three hours");
   }
   for (const field of ["missing_response_ids", "failed_statements", "truncated_invocations", "failed_invocations"]) {
     if (!Number.isFinite(health?.[field]) || health[field] < 0) failures.push(`Missing health field: ${field}`);
