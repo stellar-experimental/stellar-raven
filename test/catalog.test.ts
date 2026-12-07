@@ -22,14 +22,13 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { validateArgs } from "../src/policy/validate.ts";
 // Import-safe: build-catalog.mjs is main-guarded (see its footer).
 import {
+  BUILD_AUTHORITY_SKILL_ROLES,
   assertNoNonExposedRefs,
   assertSideEffectingOpsExcluded,
   attachCardCaveats,
   attachKnownAliases,
   attachRetrievalProfiles
 } from "../scripts/build-catalog.mjs";
-// @ts-expect-error — build-catalog.d.mts declares only a subset of exports
-import { BUILD_AUTHORITY_SKILL_ROLES } from "../scripts/build-catalog.mjs";
 // @ts-expect-error — plain .mjs script, no type declarations
 import { KNOWN_ALIAS_PACKS } from "../scripts/catalog-data/known-aliases.mjs";
 // @ts-expect-error — plain .mjs script, no type declarations

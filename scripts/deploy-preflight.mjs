@@ -37,15 +37,17 @@ if (process.argv[1] && process.argv[1].endsWith("deploy-preflight.mjs")) {
     console.warn("deploy preflight SKIPPED (DEPLOY_ALLOW_UNCLEAN=1) — deploying the working tree as-is");
     process.exit(0);
   }
-  // Fetch before resolving origin/main so a stale local ref cannot pass.
+  // Fetch before resolving FETCH_HEAD so a narrow fetch refspec cannot compare against a stale origin/main.
   const fetchFailed = !git("fetch", "--quiet", "origin", "main").ok;
   const status = git("status", "--porcelain");
+  const headRef = git("rev-parse", "HEAD");
+  const originRef = fetchFailed ? { ok: false, out: "" } : git("rev-parse", "FETCH_HEAD");
   const failures = preflightFailures({
     fetchFailed,
     statusFailed: !status.ok,
     dirty: status.out,
-    head: git("rev-parse", "HEAD").out,
-    origin: git("rev-parse", "origin/main").out
+    head: headRef.ok ? headRef.out : "",
+    origin: originRef.ok ? originRef.out : ""
   });
 
   if (failures.length) {

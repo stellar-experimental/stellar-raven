@@ -28,9 +28,9 @@ import { fileURLToPath } from "node:url";
 import { DIRECTORY_SOURCE_IDS } from "./check-skills-drift.mjs";
 import { collectInventoryDrift } from "./summarize-live-drift.mjs";
 
-export const MARKER_PREFIX = "raven-drift";
+const MARKER_PREFIX = "raven-drift";
 const MARKER_LINE_RE = /^<!--\s*raven-drift\s+key=([a-z0-9][a-z0-9:._-]*)(?:\s+fingerprint=([0-9a-f]{64}))?\s*-->$/i;
-const VALID_SKILL_STATUSES = new Set(["ok", "DRIFT", "error", "skipped"]);
+const VALID_SKILL_STATUSES = new Set(["ok", "DRIFT", "error"]);
 const MAX_BODY_CHARS = 60_000;
 const DRIFT_LABEL = "drift";
 const DRIFT_LABEL_COLOR = "D93F0B";
@@ -65,7 +65,7 @@ export function parseDriftMarker(text) {
   return { key: match[1].toLowerCase(), fingerprint: match[2] ? match[2].toLowerCase() : null };
 }
 
-export function parseDriftKey(key) {
+function parseDriftKey(key) {
   if (typeof key !== "string") return null;
   const idx = key.indexOf(":");
   if (idx <= 0 || idx === key.length - 1) return null;
@@ -179,8 +179,7 @@ function buildAnchorsItem(runUrl) {
     source: "stellar-docs",
     title: "Drift (anchors): stellar-docs — section anchor capture failed",
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -210,8 +209,7 @@ function buildCanaryItem(state, canaryOutput, runUrl) {
       source: "stale",
       title: "Drift (canary): stale — Worker skill-retrieval detector stale",
       fingerprint,
-      body,
-      commentBody: body
+      body
     };
   }
   const body = renderKeyedBody({
@@ -236,8 +234,7 @@ function buildCanaryItem(state, canaryOutput, runUrl) {
     source: "failing",
     title: "Drift (canary): failing — Worker skill retrieval live outage",
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -267,8 +264,7 @@ function buildPinsItem(pinsOutput, runUrl) {
     source: "ecosystem-skills",
     title: "Drift (pins): ecosystem-skills — pinned file unresolvable upstream",
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -293,8 +289,7 @@ function buildGospelItem(gospelOutput, runUrl) {
     source: "qa-corpus",
     title: "Drift (gospel): qa-corpus — QA gospel past re-verification date",
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -346,8 +341,7 @@ function buildInventoryItem(inv, runUrl) {
     source: inv.source,
     title: `Drift (inventory): ${inv.source}`,
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -404,8 +398,7 @@ function buildSkillItem(entry, runUrl) {
     source: entry.id,
     title: `Drift (${driftClass}): ${entry.id}`,
     fingerprint,
-    body,
-    commentBody: body
+    body
   };
 }
 
@@ -455,29 +448,36 @@ export function buildDriftReport({
   let skillsError = skillsDrift !== "true" && skillsDrift !== "false";
   let skillsCheckOk = false;
   let skillsErroredSources = [];
-  let skillsSkippedSources = [];
+  let skillsCheckedSources = [];
   let skillsDriftedEntries = [];
 
-  if (skillsResults) {
-    const hasInvalidEntry = skillsResults.some(
-      (r) =>
+  if (skillsResults && skillsResults.length > 0) {
+    const seenIds = new Set();
+    const hasInvalidEntry = skillsResults.some((r) => {
+      if (
         !r ||
         typeof r !== "object" ||
         typeof r.id !== "string" ||
         r.id.length === 0 ||
-        !VALID_SKILL_STATUSES.has(r.status)
-    );
+        !VALID_SKILL_STATUSES.has(r.status) ||
+        seenIds.has(r.id)
+      ) {
+        return true;
+      }
+      seenIds.add(r.id);
+      return false;
+    });
     if (hasInvalidEntry) {
       skillsError = true;
     } else {
+      const okEntries = skillsResults.filter((r) => r.status === "ok");
       const drifted = skillsResults.filter((r) => r.status === "DRIFT");
       const errored = skillsResults.filter((r) => r.status === "error");
-      const skipped = skillsResults.filter((r) => r.status === "skipped");
 
       if (skillsDrift === "false") {
         if (drifted.length === 0 && errored.length === 0) {
           skillsCheckOk = true;
-          skillsSkippedSources = skipped.map((r) => r.id).sort();
+          skillsCheckedSources = okEntries.map((r) => r.id).sort();
         } else {
           skillsError = true;
         }
@@ -485,7 +485,7 @@ export function buildDriftReport({
         if (drifted.length > 0 && errored.length === 0) {
           skillsCheckOk = true;
           skillsDriftedEntries = drifted;
-          skillsSkippedSources = skipped.map((r) => r.id).sort();
+          skillsCheckedSources = [...okEntries, ...drifted].map((r) => r.id).sort();
         } else {
           skillsError = true;
         }
@@ -493,12 +493,12 @@ export function buildDriftReport({
         // Partial check error: check-skills-drift exited 2 because one or more
         // sources errored, while still producing a complete JSON results array.
         // Preserve real DRIFT items and clean-source closes while protecting
-        // errored and skipped sources from closure.
+        // errored and absent sources from closure.
         skillsError = true;
         skillsCheckOk = true;
         skillsDriftedEntries = drifted;
         skillsErroredSources = errored.map((r) => r.id).sort();
-        skillsSkippedSources = skipped.map((r) => r.id).sort();
+        skillsCheckedSources = [...okEntries, ...drifted].map((r) => r.id).sort();
       }
     }
   } else {
@@ -547,8 +547,8 @@ export function buildDriftReport({
       derived: derivedChecked ? "checked" : "skipped",
       skills: {
         ok: skillsCheckOk,
-        erroredSources: skillsErroredSources,
-        skippedSources: skillsSkippedSources
+        checkedSources: skillsCheckedSources,
+        erroredSources: skillsErroredSources
       }
     },
     items
@@ -610,8 +610,8 @@ export function canCloseKey(key, checks) {
       if ((checks.skills.erroredSources ?? []).includes(source)) {
         return { ok: false, reason: `skills source ${source} errored` };
       }
-      if ((checks.skills.skippedSources ?? []).includes(source)) {
-        return { ok: false, reason: `skills source ${source} was skipped` };
+      if (!(checks.skills.checkedSources ?? []).includes(source)) {
+        return { ok: false, reason: `skills source ${source} was not affirmatively checked` };
       }
       return { ok: true };
     default:
@@ -632,7 +632,7 @@ function hasAssignee(assignees, expected) {
   return normalizeAssignees(assignees).some((login) => login.toLowerCase() === needle);
 }
 
-export function lastRecordedFingerprint(issue, key) {
+function lastRecordedFingerprint(issue, key) {
   const comments = Array.isArray(issue.comments) ? issue.comments : [];
   for (let i = comments.length - 1; i >= 0; i--) {
     const parsed = parseDriftMarker(comments[i]?.body ?? "");
@@ -647,7 +647,7 @@ export function lastRecordedFingerprint(issue, key) {
   return null;
 }
 
-export function buildClearingComment(key, runUrl) {
+function buildClearingComment(key, runUrl) {
   const runClause = runUrl ? ` in ${runUrl}` : "";
   return `Drift for \`${key}\` cleared${runClause}. Closing.\n`;
 }
@@ -713,7 +713,7 @@ export function planDriftIssueSync({ report, openIssues = [], assignee = "" }) {
         key: item.key,
         number: canonical.number,
         title: canonical.title ?? item.title,
-        body: item.commentBody ?? item.body,
+        body: item.body,
         fingerprint: item.fingerprint,
         previousFingerprint,
         addAssignee
@@ -954,12 +954,32 @@ function printPlanSummary(plan, { dryRun, json }) {
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
-export function parseFlags(argv) {
+const COLLECT_FLAGS = new Set([
+  "out",
+  "github-output",
+  "run-url",
+  "pins-state",
+  "pins-file",
+  "canary-state",
+  "canary-file",
+  "gospel-state",
+  "gospel-file",
+  "anchors-state",
+  "skills-drift",
+  "skills-file",
+  "derived-checked"
+]);
+const SYNC_FLAGS = new Set(["report", "dry-run", "json", "assignee", "repo", "open-issues"]);
+
+export function parseFlags(argv, allowedFlags = null) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (!arg.startsWith("--")) throw new Error(`unexpected argument: ${arg}`);
     const name = arg.slice(2);
+    if (allowedFlags && !allowedFlags.has(name)) {
+      throw new Error(`unknown flag: --${name}`);
+    }
     if (name === "dry-run" || name === "json") {
       flags[name] = true;
       continue;
@@ -990,10 +1010,8 @@ function readOptionalJson(path) {
 }
 
 function runCollect(argv) {
-  const flags = parseFlags(argv);
-  const inventoryItems = flags["inventory-file"]
-    ? JSON.parse(readFileSync(flags["inventory-file"], "utf8"))
-    : collectInventoryDrift();
+  const flags = parseFlags(argv, COLLECT_FLAGS);
+  const inventoryItems = collectInventoryDrift();
 
   const report = buildDriftReport({
     runUrl: flags["run-url"] ?? "",
@@ -1031,7 +1049,7 @@ function runCollect(argv) {
 }
 
 function runSync(argv) {
-  const flags = parseFlags(argv);
+  const flags = parseFlags(argv, SYNC_FLAGS);
   if (!flags.report) throw new Error("sync requires --report <drift-report.json>");
   const report = JSON.parse(readFileSync(flags.report, "utf8"));
   const dryRun = Boolean(flags["dry-run"]);

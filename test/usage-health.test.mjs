@@ -11,6 +11,7 @@ describe("usage monitoring", () => {
   it("fails on absent or stale canaries and persisted collection gaps", () => {
     expect(healthFailures(report, now)).toEqual([]);
     expect(healthFailures({ ...report, health: { ...report.health, last_canary_ms: now - 4 * 3600000 } }, now)).not.toEqual([]);
+    expect(healthFailures({ ...report, health: { ...report.health, last_canary_ms: now + 10 * 60000 } }, now)).not.toEqual([]);
     expect(healthFailures({ ...report, health: { ...report.health, missing_response_ids: 1 } }, now)).not.toEqual([]);
     expect(healthFailures({}, now)).not.toEqual([]);
   });

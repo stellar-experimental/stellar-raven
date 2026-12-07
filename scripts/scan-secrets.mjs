@@ -91,20 +91,66 @@ function loadLiveSecrets(root) {
 
 const isIgnored = (path) => IGNORE_GLOBS.some((re) => re.test(path));
 
-// Staged mode: parse `git diff --cached -U0` → added lines with file + line no.
-function stagedAdditions() {
+function unquoteGitPath(raw) {
+  if (!(raw.startsWith('"') && raw.endsWith('"'))) return raw;
+  const inner = raw.slice(1, -1);
+  const bytes = [];
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner[i];
+    if (ch !== "\\") {
+      const cp = inner.codePointAt(i);
+      const str = String.fromCodePoint(cp);
+      bytes.push(...Buffer.from(str, "utf8"));
+      if (cp > 0xffff) i++;
+      continue;
+    }
+    const next = inner[++i];
+    if (next === undefined) break;
+    if (next >= "0" && next <= "7") {
+      const oct = inner.slice(i, i + 3);
+      if (/^[0-7]{3}$/.test(oct)) {
+        bytes.push(parseInt(oct, 8));
+        i += 2;
+        continue;
+      }
+    }
+    const esc = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, "\\": 92, '"': 34 }[next];
+    if (esc !== undefined) {
+      bytes.push(esc);
+    } else {
+      const cp = inner.codePointAt(i);
+      const str = String.fromCodePoint(cp);
+      bytes.push(...Buffer.from(str, "utf8"));
+      if (cp > 0xffff) i++;
+    }
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
+function parseDiffHeaderPath(header) {
+  let raw = header.slice(4);
+  if (raw === "/dev/null") return null;
+  // Git appends a trailing tab to unquoted diff paths containing spaces (e.g. `+++ b/a b.ts\t`).
+  if (!raw.startsWith('"') && raw.endsWith("\t")) raw = raw.slice(0, -1);
+  const unquoted = unquoteGitPath(raw);
+  return unquoted.startsWith("b/") ? unquoted.slice(2) : unquoted;
+}
+
+// Staged mode: parse `git diff --cached -U0 --no-renames` → added lines with file + line no.
+// `--no-renames` ensures renamed files (`git mv`) are scanned as additions so secrets
+// cannot ride into the repo through a rename.
+function stagedAdditions(root) {
   const out = execFileSync(
     "git",
-    ["diff", "--cached", "--no-color", "-U0", "--diff-filter=ACM"],
-    { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 },
+    ["-c", "core.quotePath=false", "diff", "--cached", "--no-color", "-U0", "--no-renames", "--diff-filter=ACM"],
+    { cwd: root, encoding: "utf8", maxBuffer: 128 * 1024 * 1024 },
   );
   const adds = [];
   let file = null,
     lineNo = 0;
   for (const line of out.split("\n")) {
     if (line.startsWith("+++ ")) {
-      const p = line.slice(4).replace(/^b\//, "");
-      file = p === "/dev/null" ? null : p;
+      file = parseDiffHeaderPath(line);
     } else if (line.startsWith("@@")) {
       const m = line.match(/\+(\d+)/);
       lineNo = m ? parseInt(m[1], 10) : 0;
@@ -116,14 +162,18 @@ function stagedAdditions() {
   return adds;
 }
 
-// Tree mode: every line of every tracked, non-binary, non-ignored file.
-function treeLines(root) {
-  const files = execFileSync("git", ["ls-files"], {
+function trackedFiles(root) {
+  return execFileSync("git", ["ls-files", "-z"], {
+    cwd: root,
     encoding: "utf8",
     maxBuffer: 128 * 1024 * 1024,
   })
-    .split("\n")
+    .split("\0")
     .filter(Boolean);
+}
+
+// Tree mode: every line of every tracked, non-binary, non-ignored file.
+function treeLines(root, files) {
   const rows = [];
   for (const file of files) {
     const p = `${root}/${file}`;
@@ -140,12 +190,14 @@ function treeLines(root) {
   return rows;
 }
 
-// Staged filenames (for layer A).
-function stagedFiles() {
-  return execFileSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACM"], {
+// Staged filenames (for layer A). `--no-renames` surfaces pure renames (e.g. `git mv foo .env`) as additions.
+function stagedFiles(root) {
+  return execFileSync("git", ["diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACM"], {
+    cwd: root,
     encoding: "utf8",
+    maxBuffer: 128 * 1024 * 1024,
   })
-    .split("\n")
+    .split("\0")
     .filter(Boolean);
 }
 
@@ -190,16 +242,18 @@ function scan({ mode, root }) {
 
   // Layer A — env files must never enter git.
   const ENV_FILE = /(^|\/)(\.env|\.dev\.vars)(\..*)?$/;
+  let files = null;
   if (mode === "staged") {
-    for (const f of stagedFiles())
+    for (const f of stagedFiles(root))
       if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file staged", detail: "secret env files must never be committed" });
   } else {
-    for (const f of execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean))
+    files = trackedFiles(root);
+    for (const f of files)
       if (ENV_FILE.test(f)) push({ file: f, line: 0, kind: "env file tracked", detail: "secret env file is committed to the repo" });
   }
 
   const live = loadLiveSecrets(root);
-  const rows = mode === "staged" ? stagedAdditions() : treeLines(root);
+  const rows = mode === "staged" ? stagedAdditions(root) : treeLines(root, files);
   findings.push(...scanRows(rows, { live }));
   return findings;
 }

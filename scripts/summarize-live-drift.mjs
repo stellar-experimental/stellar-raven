@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, join, dirname, resolve } from "node:path";
+import { basename, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { summarizeAnchorChanges } from "./build-stellar-docs-anchors.mjs";
 
@@ -529,58 +529,3 @@ export function collectInventoryDrift() {
 
   return sourceItems.sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : 0));
 }
-
-function main() {
-  const anchorPath = ANCHOR_PATH;
-  const generatedPaths = INVENTORY_GENERATED_PATHS;
-  const generatedChanged = changedFiles(generatedPaths);
-  const stat = diffStat(generatedPaths);
-  const classificationLines = [];
-
-  classificationLines.push(...summarizeLumenloopInventory("inventory/lumenloop.json"));
-  // Summarize Lumenloop's embedded OpenAPI too so OpenAPI-only or account-surface diffs are explained.
-  classificationLines.push(...summarizeOpenapiInventory("inventory/lumenloop.json", "lumenloop", {
-    label: "inventory/lumenloop.json (OpenAPI surface)",
-    skipUnchangedNote: true
-  }));
-  classificationLines.push(...summarizeOpenapiInventory("inventory/stellar-light.json", "scout"));
-
-  classificationLines.push(...summarizeDocsInventory("inventory/stellar-docs.json"));
-  classificationLines.push(...summarizeDocsInventory("inventory/stellar-docs-titles.json"));
-  classificationLines.push(...summarizeStellarOrg("inventory/stellar-org.json"));
-  if (generatedChanged.includes(anchorPath)) {
-    classificationLines.push(...summarizeDocsAnchors(readHeadJson(anchorPath), readJson(anchorPath)));
-  }
-
-  console.log("#### Resolution runbook");
-  console.log();
-  console.log(
-    "Use `.agents/skills/live-drift-resolution/SKILL.md` to resolve this. The summary below is CI-derived evidence, not a verdict. Regenerate locally and classify from the actual diff before committing."
-  );
-  console.log();
-  console.log("Minimum checks before close: drift class, ADR-0003 exposure decision if needed, routing gate when routing text/keywords changed, `npm run secrets:scan -- --tree`, independent review, and production deploy when approved.");
-  console.log();
-  console.log("#### Generated files changed");
-  console.log();
-  if (stat) {
-    console.log("```");
-    console.log(stat);
-    console.log("```");
-  } else {
-    console.log("_No generated file diff at the time of summary generation._");
-  }
-  console.log();
-  if (generatedChanged.length > 0) {
-    console.log(generatedChanged.map((file) => `- \`${file}\``).join("\n"));
-  }
-  console.log();
-  console.log("#### Classification hints");
-  console.log();
-  if (classificationLines.length > 0) {
-    console.log(classificationLines.join("\n"));
-  } else {
-    console.log("- No inventory files changed; inspect catalog/spec diffs and the run logs.");
-  }
-}
-
-if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) main();

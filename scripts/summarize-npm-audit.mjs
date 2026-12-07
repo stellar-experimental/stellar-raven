@@ -33,7 +33,9 @@ function fixText(fixAvailable) {
 
 /** Validate an `npm audit --json` report and return its findings in a canonical order. */
 export function normalizeAudit(report) {
-  if (!report || typeof report !== "object") throw new Error("npm audit output is not a JSON object");
+  if (!report || typeof report !== "object" || Array.isArray(report)) {
+    throw new Error("npm audit output is not a JSON object");
+  }
   if (report.error) {
     const code = report.error.code ?? "unknown";
     throw new Error(`npm audit failed (${code}): ${report.error.summary ?? "no summary"}`);
@@ -41,7 +43,7 @@ export function normalizeAudit(report) {
   if (report.auditReportVersion !== 2) {
     throw new Error(`unsupported auditReportVersion ${JSON.stringify(report.auditReportVersion)}; expected 2`);
   }
-  if (!report.vulnerabilities || typeof report.vulnerabilities !== "object") {
+  if (!report.vulnerabilities || typeof report.vulnerabilities !== "object" || Array.isArray(report.vulnerabilities)) {
     throw new Error("npm audit output has no vulnerabilities object");
   }
   const findings = Object.values(report.vulnerabilities).map((v) => {

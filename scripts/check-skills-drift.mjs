@@ -229,7 +229,6 @@ async function main() {
 
   const drifted = results.filter((r) => r.status === "DRIFT");
   const errored = results.filter((r) => r.status === "error");
-  const skipped = results.filter((r) => r.status === "skipped");
 
   if (JSON_MODE) {
     console.log(JSON.stringify({ checkedAt: new Date().toISOString(), drift: drifted.length > 0, results }, null, 2));
@@ -265,9 +264,6 @@ async function main() {
       );
     }
     console.error("Never auto-sync from CI.");
-  }
-  if (skipped.length && !drifted.length && !errored.length) {
-    console.error(`\ncheck-skills-drift: clean, but ${skipped.length} source(s) SKIPPED (see warning above).`);
   }
   // Three-way contract (see header): error beats drift beats clean.
   process.exit(errored.length ? 2 : drifted.length ? 1 : 0);

@@ -31,7 +31,10 @@ function run(script, { extraEnv = {}, withFakeGit = false } = {}) {
   const output = join(directory, "output");
   writeFileSync(output, "");
   writeFileSync(join(directory, ".env"), "");
-  writeFileSync(join(directory, "skills-drift.json"), JSON.stringify({ results: [] }));
+  writeFileSync(
+    join(directory, "skills-drift.json"),
+    JSON.stringify({ results: [{ id: "stellar-dev", status: "ok", pinned: "aaa111", upstream: "aaa111" }] })
+  );
   symlinkSync(join(REPO, "scripts"), join(directory, "scripts"), "dir");
 
   const env = { ...process.env, GITHUB_OUTPUT: output, ...extraEnv };
@@ -66,7 +69,7 @@ describe("daily anchor refresh failure handling", () => {
     const { result, output } = run(`npm() { return ${code}; }\n${capture.script}`);
     expect(result.status, result.stderr).toBe(code);
     expect(output).toBe(`state=${state}\n`);
-    expect(workflow.indexOf(`      - name: ${captureName}`)).toBeLessThan(workflow.indexOf("      - name: materialize .env from repo secrets"));
+    expect(workflow.indexOf(`      - name: ${captureName}`)).toBeLessThan(workflow.indexOf("      - name: refresh live service inventories"));
   });
 
   it.each(["ok", "error", "", "unexpected"])("handles anchor state %j with no other drift", (state) => {

@@ -12,6 +12,7 @@ type ManifestSource = {
 };
 type SkillsManifest = { sources: ManifestSource[] };
 
+export function pinnedSourceFailures(source: Partial<ManifestSource> & Record<string, unknown>): string[];
 export function upstreamPath(source: ManifestSource, skillName: string, filePath: string): string;
 export function skillFileUrl(source: ManifestSource, skillName: string, filePath: string): string;
 export function gitBlobSha(buffer: Uint8Array): string;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,6 +46,35 @@ try {
     }
   } else if (git(target, "rev-parse", "HEAD") !== "3523623f2ff966134dd32e90f96ff8bf633db4a6") {
     throw new Error("The initial Sites copy differs from the reviewed bootstrap commit");
+  }
+  const lstatOrNull = (path) => {
+    try {
+      return lstatSync(path);
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    }
+  };
+  const previousSet = new Set(previous);
+  for (const file of files) {
+    const parts = file.split("/");
+    for (let i = 0; i < parts.length - 1; i++) {
+      const ancestor = resolve(target, ...parts.slice(0, i + 1));
+      const st = lstatOrNull(ancestor);
+      if (!st) break;
+      if (st.isSymbolicLink() || !st.isDirectory()) {
+        throw new Error(`The Sites copy has an unmanaged non-directory or symlinked ancestor: ${parts.slice(0, i + 1).join("/")}`);
+      }
+    }
+    const destStat = lstatOrNull(resolve(target, file));
+    if (destStat) {
+      if (destStat.isSymbolicLink() || destStat.isDirectory()) {
+        throw new Error(`The Sites copy has a symlink or directory at destination: ${file}`);
+      }
+      if (!previousSet.has(file)) {
+        throw new Error(`The Sites copy already has an unmanaged file at destination: ${file}`);
+      }
+    }
   }
   for (const file of previous) if (!files.includes(file)) rmSync(resolve(target, file));
   for (const file of files) {
