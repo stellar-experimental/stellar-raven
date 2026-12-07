@@ -1,6 +1,6 @@
 {
   "source": "https://stellarlight.xyz/api/skills",
-  "fetched_at": "2026-12-04T19:24:56Z",
+  "fetched_at": "2026-12-07T01:35:14Z",
   "counts": {
     "returned": 84,
     "total": 84,
@@ -407,9 +407,9 @@
       "source": "community",
       "kind": "skill-md",
       "tagline": "Protocol-compliance testing for x402 and MPP on Stellar.",
-      "install": "npx skills add https://github.com/wasit-dev/wasit",
-      "repository": "https://github.com/wasit-dev/wasit",
-      "homepage": "https://github.com/wasit-dev/wasit/tree/main/skills/wasit"
+      "install": "npx skills add https://github.com/wasit-dev/wasit-skill",
+      "repository": "https://github.com/wasit-dev/wasit-skill",
+      "homepage": "https://github.com/wasit-dev/wasit-skill/tree/main"
     },
     {
       "name": "www-sodax-com",

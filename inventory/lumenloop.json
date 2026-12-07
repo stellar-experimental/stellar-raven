@@ -4,12 +4,12 @@
     "tier": "guest"
   },
   "changelogCursor": {
-    "breaking": false,
+    "breaking": true,
     "date": "2026-12-06",
-    "title": "asks_get: answer field `about.request.coverPreviewUrl` is new"
+    "title": "asks_get says why an owner request waits"
   },
-  "changelogEntryCount": 471,
-  "fetchedAt": "2026-12-06T02:07:53.915Z",
+  "changelogEntryCount": 474,
+  "fetchedAt": "2026-12-07T01:35:15.691Z",
   "openapi": {
     "components": {
       "headers": {
@@ -55005,8 +55005,8 @@
     "toolDetail": "https://api.lumenloop.com/v1/tools/{name}",
     "tools": "https://api.lumenloop.com/v1/tools"
   },
-  "stubToolCount": 1,
-  "toolCount": 10,
+  "stubToolCount": 2,
+  "toolCount": 11,
   "tools": [
     {
       "annotations": {
@@ -56477,6 +56477,11 @@
       "spend": "none",
       "tier": "guest",
       "when_to_use": "The full metadata of ONE published document, an open job listing included, by a documents_search row’s id or its page on Lumen Loop. To browse, or to find documents by words or by meaning, use documents_search."
+    },
+    {
+      "listed_in_public_catalog": false,
+      "name": "documents_placeholders_preview",
+      "partner_stub": true
     },
     {
       "annotations": {

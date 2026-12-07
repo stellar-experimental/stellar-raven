@@ -13,6 +13,8 @@ evidence:
   - live re-execution 2026-09-04T07:00:31.027Z through production Raven used the host-side LumenLoop credential without exposing it; all three original calls returned ok and reproduced the record-content gap
   - upstream issue filed 2026-09-09: https://github.com/lumenloop/lumenloop-backend/issues/44
 recurrences:
+  - date: 2026-12-07
+    evidence: "2026-12-07T01:37Z live NG check on api.lumenloop.dev: projects_get({project:'wisdomtree',include:['tokens']}) returns tokens.items: [] (total: 0) and item.description 'WisdomTree Prime is a retail financial app for investing in WisdomTree's tokenized digital funds and the WisdomTree Gold Token. The fund tokens are issued on several blockchains, including Stellar.' The historical '13 digital funds' count wording is gone, but no individual fund names or tickers (such as CRDT or CRDYX) appear anywhere in the project record or tokens list; upstream issue #44 remains open."
   - date: 2026-11-20
     evidence: "POST /v1/tools/get_project {slug: 'wisdomtree'} still omits CRDT and CRDYX; issue #44 remains open."
   - date: 2026-11-09
@@ -27,32 +29,37 @@ recurrences:
 
 ## Finding
 
-`lumenloop.get_project` returns a record for `wisdomtree` that counts the
-issuer's tokenized funds without naming any of them. The record states "13
-digital funds and a Gold token" and names no fund. No returned match from the
-tested semantic query names an individual fund ticker either.
+The `wisdomtree` project record describes the issuer's tokenized digital funds
+and Gold Token without naming any individual fund. Historically (V1 through
+2026-11-20), `get_project` stated "13 digital funds and a Gold token" with empty
+`mainnet.tokens`; on NG (confirmed 2026-12-07), `projects_get` replaced the
+explicit count with "WisdomTree's tokenized digital funds and the WisdomTree
+Gold Token" while `tokens.items` remains empty (`total: 0`) and no individual
+fund ticker (`CRDT`, `CRDYX`, etc.) is listed.
 
 The tested project, directory, and semantic calls did not return the named fund.
-The directory holds the issuer and states the fund count, but these returned
-matches do not name the products.
+The directory holds the issuer, but its returned record and token list do not
+name the individual fund products.
 
 This is not a recurrence of `ll-012`. `ll-012` covers weak recall in broad RWA
 discovery and its live/planned state mixing; its 2026-08-14 recurrence already
 records the CRDT content-absence instance. This finding covers the naming depth
-inside a successfully retrieved record. The count is present; the names are
-not. That is a record-content gap, not a recall gap, so it takes its own id.
+inside a successfully retrieved project record (a record-content gap, not a
+recall gap), so it takes its own id.
 
 ## Evidence
 
-- `get_project({slug: "wisdomtree"})` returns a WisdomTree Prime record stating "13 digital funds and a Gold token" with empty `mainnet.tokens` and no `CRDT` or `CRDYX` ticker (confirmed 2026-11-09 and 2026-11-20); the [source YAML](https://github.com/lumenloop/stellar-ecosystem-db/blob/7dbb50cc54cfd2ed7c1c1d6bf1e25ac6a0bd406e/projects/wisdomtree.yaml) agrees.
-- `search_directory({query: "CRDT"})` degrades to semantic neighbors (DTCC, Stellar Router SDK, Decentrio, OrbitCDP, DeFarm), and `search_content_semantic` over CRDT/CRDYX returns rows with no per-fund ticker.
+- Historical V1 (`get_project({slug: "wisdomtree"})`, confirmed 2026-11-09 and 2026-11-20): returned a WisdomTree Prime record stating "13 digital funds and a Gold token" with empty `mainnet.tokens` and no `CRDT` or `CRDYX` ticker; the [source YAML](https://github.com/lumenloop/stellar-ecosystem-db/blob/7dbb50cc54cfd2ed7c1c1d6bf1e25ac6a0bd406e/projects/wisdomtree.yaml) agreed.
+- Live NG (2026-12-07): `projects_get({project: "wisdomtree", include: ["tokens"]})` returns `tokens: { items: [], total: 0 }` and a revised description referencing "WisdomTree's tokenized digital funds and the WisdomTree Gold Token" with still no `CRDT` or `CRDYX` ticker.
+- Historical V1 `search_directory({query: "CRDT"})` degraded to semantic neighbors (DTCC, Stellar Router SDK, Decentrio, OrbitCDP, DeFarm), and `search_content_semantic` over CRDT/CRDYX returned rows with no per-fund ticker.
 - Positive control: the [issuer TOML](https://stellar.wisdomtree.com/.well-known/stellar.toml) names `CRDT` anchored to the `CRDYX` fund.
 
 ## Recommendation
 
-Expose the named sub-products or token tickers already implied by the count, as
-a `products[]` or `assets[]` array on the project record. The alternative is to
-index one content row per named fund, so the semantic lane can reach it.
+Expose the named sub-products or token tickers referenced by the project
+description (via `tokens` or a `products[]` / `assets[]` array on the project
+record). The alternative is to index one content row or knowledge note per
+named fund, so search can reach it.
 
 The exact issuer and SAC addresses that a fund question also needs are owned
 elsewhere. This recommendation deliberately stops at naming the fund.

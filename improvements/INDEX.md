@@ -53,11 +53,11 @@ Total findings: 57
 
 | id     | title                                                                                                                                       | status            | discovered | recurrences |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------- |
-| ll-002 | The Messari "State of Stellar Q1 2026" AV/research item carries only ~702 chars of extracted content. A load-bearing source is…             | reported-upstream | 2026-07-03 | 3           |
+| ll-002 | The Messari "State of Stellar Q1 2026" AV item (av 2207) is a June 4 interview rather than a full-text extraction of the written report…    | reported-upstream | 2026-07-03 | 4           |
 | ll-008 | MoneyGram's NG profile puts its corporate reach of more than 200 countries and territories beside its Stellar cash-to-crypto and…           | reported-upstream | 2026-07-03 | 5           |
 | ll-011 | The carried Blockaid article still leads with “Contained a $10M” and describes additional recovery as being pursued. Its summary is a…      | reported-upstream | 2026-07-10 | 6           |
 | ll-012 | NG can retrieve the named live RWA issuers through its curated real-world-assets tag. The broad natural-language query still misses those…  | reported-upstream | 2026-07-10 | 7           |
-| ll-014 | NG distinguishes linked Soroswap coverage from meaning results and similar projects. Meaning rows expose a match class and ranking score…   | reported-upstream | 2026-07-10 | 4           |
+| ll-014 | NG distinguishes linked Soroswap coverage from meaning results and similar projects. Meaning rows expose a match class and semantic…        | reported-upstream | 2026-07-10 | 5           |
 | ll-016 | Historical retrieval lacks structured claimant and dispute links for the 2014 fork and 2015 SCP rewrite. SDF and Ripple published…          | reported-upstream | 2026-07-10 | 3           |
 | ll-017 | Person-oriented semantic and A/V searches still lack per-result provenance that distinguishes exact named-person matches from topic…        | reported-upstream | 2026-07-10 | 8           |
 | ll-020 | The exact Zipper guide retrieval still returns pre-vote article 8084 without an explicit link to the correct post-vote activation state.…   | reported-upstream | 2026-07-11 | 2           |
@@ -66,11 +66,11 @@ Total findings: 57
 | ll-024 | This is an event-revision/supersession metadata request. The candidate history contrasts Abu Dhabi/Yas Marina October 21–22 with the later… | reported-upstream | 2026-07-11 | 1           |
 | ll-025 | Lumenloop roadmap summaries do not reliably distinguish planned capabilities from shipped ones. The June 9 post describes ML-DSA host…      | reported-upstream | 2026-07-11 | 5           |
 | ll-026 | The CME topic cluster lacks separate structured announcement, effective, launch, and first-trade timestamps. On 2026-11-06, article 5416…   | reported-upstream | 2026-07-11 | 3           |
-| ll-027 | Lumenloop's RedStone summary gives an unqualified nine-asset count that cannot be reconciled with Scout's ten-feed wording. Without labels… | reported-upstream | 2026-07-11 | 3           |
-| ll-030 | lumenloop.get_project returns a record for wisdomtree that counts the issuer's tokenized funds without naming any of them. The record…      | reported-upstream | 2026-08-28 | 5           |
+| ll-027 | Lumenloop's RedStone article summary (article 8068) gives an unqualified nine-asset count that cannot be reconciled on its own with…        | reported-upstream | 2026-07-11 | 4           |
+| ll-030 | The wisdomtree project record describes the issuer's tokenized digital funds and Gold Token without naming any individual fund.…            | reported-upstream | 2026-08-28 | 6           |
 | ll-033 | The slender directory description incorrectly says users can borrow assets without collateral. Slender's audit describes ordinary loans as… | reported-upstream | 2026-11-02 | 2           |
 | ll-038 | The xbull directory description lists Android and iOS support without qualifying the unavailable mobile store listings. The checked Apple…  | reported-upstream | 2026-11-02 | 2           |
-| ll-039 | This is a coverage request. Lumenloop holds several news items on the 2021 Ukraine pilot of TASCOMBANK, Bitt, and the Stellar Development…  | reported-upstream | 2026-11-17 | 0           |
+| ll-039 | This is a coverage request. Lumenloop holds several news items on the 2021 Ukraine pilot of TASCOMBANK, Bitt, and the Stellar Development…  | reported-upstream | 2026-11-17 | 1           |
 
 ## workers-ai-provider
 
