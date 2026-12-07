@@ -38,7 +38,7 @@ _SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain 
 
 ## Ecosystem directory (stellarlight.xyz catalog snapshot)
 
-_The broader map of what exists across the Stellar agent-skill ecosystem — 84 entries from [`https://stellarlight.xyz/api/skills`](https://stellarlight.xyz/api/skills), fetched 2026-12-04T19:24:56Z. Only `skill-md` entries are downloadable SKILL.md skills; `mcp-server` / `sdk` / `cli` / `tool` entries are pointers to runtime tools, not skills. Not all are served here._
+_The broader map of what exists across the Stellar agent-skill ecosystem — 84 entries from [`https://stellarlight.xyz/api/skills`](https://stellarlight.xyz/api/skills), fetched 2026-12-07T01:35:14Z. Only `skill-md` entries are downloadable SKILL.md skills; `mcp-server` / `sdk` / `cli` / `tool` entries are pointers to runtime tools, not skills. Not all are served here._
 
 | Entry | Source | Kind |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ _The broader map of what exists across the Stellar agent-skill ecosystem — 84 
 ## Community directory (stellar/stellar-dev-skill main source snapshot)
 
 The snapshot lists 52 Community skills from [stellar/stellar-dev-skill main](https://raw.githubusercontent.com/stellar/stellar-dev-skill/main/site/src/data/skills.ts).
-The snapshot date is 2026-12-04T19:25:03.307Z.
+The snapshot date is 2026-12-07T01:35:14.749Z.
 Source changes can precede deployment or never deploy.
 These links support discovery. Each skill needs a separate pin and exposure review before Raven serves it as a curated `skills.*` entry; Scout's live pass-through (`scout.listSkills`, `scout.getSkill`) already lists and returns upstream community `SKILL.md` bodies published in Stellar Light.
 
@@ -172,7 +172,7 @@ These links support discovery. Each skill needs a separate pin and exposure revi
 | Stellar Prices API | [Source](https://raw.githubusercontent.com/rumblefishdev/stellar-prices-api/master/skills/stellar-prices-api/SKILL.md) |
 | Soroswap SDK | [Source](https://raw.githubusercontent.com/soroswap/sdk/main/soroswap-sdk-skill.md) |
 | Stellar Registry | [Source](https://raw.githubusercontent.com/stellar-registry/cli/main/skills/stellar-registry/SKILL.md) |
-| Wasit | [Source](https://raw.githubusercontent.com/wasit-dev/wasit/main/skills/wasit/SKILL.md) |
+| Wasit | [Source](https://raw.githubusercontent.com/wasit-dev/wasit-skill/main/SKILL.md) |
 | RELAY Task Market | [Source](https://raw.githubusercontent.com/yssoft-gif/relay-agent-client/c4bae7df04dbe99b23b1b071b4ef0ad0a7b65584/SKILL.md) |
 | Cryptography Benchmarking | [Source](https://raw.githubusercontent.com/ziyang-theory/cryptography-research-skills/main/implementation/crypto-benchmarking/SKILL.md) |
 | Cryptographic Protocol Implementation | [Source](https://raw.githubusercontent.com/ziyang-theory/cryptography-research-skills/main/implementation/crypto-protocol-implementation/SKILL.md) |

@@ -1,6 +1,6 @@
 {
   "source": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/main/site/src/data/skills.ts",
-  "fetched_at": "2026-12-04T19:25:03.307Z",
+  "fetched_at": "2026-12-07T01:35:14.749Z",
   "entries": [
     {
       "title": "Blux",
@@ -148,7 +148,7 @@
     },
     {
       "title": "Wasit",
-      "url": "https://raw.githubusercontent.com/wasit-dev/wasit/main/skills/wasit/SKILL.md"
+      "url": "https://raw.githubusercontent.com/wasit-dev/wasit-skill/main/SKILL.md"
     },
     {
       "title": "RELAY Task Market",

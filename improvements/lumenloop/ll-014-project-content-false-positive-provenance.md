@@ -10,6 +10,8 @@ evidence:
   - Solo scratchpad 575 GT-18 primary process 3249 and independent blind process 3252
   - https://github.com/lumenloop/lumenloop-backend/issues/30 (filed 2026-07-13)
 recurrences:
+  - date: 2026-12-07
+    evidence: "2026-12-07T01:37Z live NG check on api.lumenloop.dev: projects_search({like:'soroswap',limit:6}) returned rank 4 aquarius (match.score 0.5195) ahead of rank 5 noether (0.6173) and rank 6 sushi (0.6037), confirming match.score reflects semantic closeness rather than final rank order (which combines co-coverage and topic weighting per lumenloop-ng#5792). Meaning and like rows still omit a supporting span or matched-entity provenance; upstream issue #30 remains open."
   - date: 2026-12-05
     evidence: "2026-12-05T13:28:08Z NG documents_search(project=soroswap) and documents_search(query=Soroswap,match=meaning) separated linked coverage from semantic hits. Meaning match objects carried via and score without a matched span."
   - date: 2026-11-09
@@ -23,7 +25,7 @@ recurrences:
 ## Finding
 
 NG distinguishes linked Soroswap coverage from meaning results and similar
-projects. Meaning rows expose a match class and ranking score without a
+projects. Meaning rows expose a match class and semantic similarity score without a
 supporting span or equivalent evidence showing what justified the hit.
 Consumers still need to inspect the document to tell exact mentions from
 topic adjacency.
@@ -35,9 +37,12 @@ On 2026-12-05, `documents_search({"project":"soroswap","limit":12})` returned
 "match":"meaning","limit":12})` returned 12 ranked hits. The latter returned
 `match.via: "meaning"` and `match.score` with no passage or matched span.
 `projects_search({"like":"soroswap","limit":5})` also returned five
-ranked neighbours with `match.via: "like"`. The score describes order,
-and the explicit project filter provides a separate way to retrieve linked
-coverage.
+ranked neighbours with `match.via: "like"`. On live NG (re-checked 2026-12-07
+with `limit: 6`), `match.score` is not monotonic with result order (rank 4
+`aquarius` scores `0.5195` ahead of rank 5 `noether` at `0.6173` and rank 6
+`sushi` at `0.6037`), because final ranking blends semantic closeness with
+co-coverage and topic weighting, while the explicit project filter provides a
+separate way to retrieve linked coverage.
 
 ## Recommendation
 

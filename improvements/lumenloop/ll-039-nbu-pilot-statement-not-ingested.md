@@ -9,17 +9,24 @@ evidence:
   - "2026-11-17 lumenloop.search_content_semantic for the pilot (English and Ukrainian wording, limit 5 to 8 per call, no type filter and a bank.gov.ua source filter) returned no row from bank.gov.ua. The pilot rows it holds are: id 4400, the SDF press release \"Ukraine electronic hryvnia pilot launched by TASCOMBANK and bitt on Stellar\" (2021-12-14, \"under National Bank of Ukraine supervision\"); id 5407, Decrypt \"Ukraine's Central Bank Oversees Digital Currency Pilot Using Stellar\" (2021-12-14); id 4751, CoinDesk \"Ukraine Commercial Bank to Test Digital Currency Built on Stellar\" (2021-12-14); id 4406, the TASCOMBANK pilot report press release (2023-01-12); and id 4732, CoinDesk \"Ukraine Government Picks Stellar Development Foundation to Help Build National Digital Currency\" (2021-01-04). None of them holds the NBU sentence."
   - "The Decrypt headline calls the pilot a central-bank pilot. The NBU statement says the pilot is not the e-hryvnia. A reader who has only the held rows cannot see the NBU statement. This is a third party's wording, not a defect in a Lumenloop record."
   - upstream issue filed 2026-11-17: https://github.com/lumenloop/lumenloop-backend/issues/52
+recurrences:
+  - date: 2026-12-07
+    evidence: "2026-12-07T01:46Z live NG check on api.lumenloop.dev: curated knowledge note 01a23052-e65d-75c5-bc26-3857688d7c61 (titled 'NBU said the 2021 TASCOMBANK and Bitt pilot on Stellar was not an e-hryvnia issuance', citing the bank.gov.ua URL and referencing the SDF/CoinDesk/Decrypt pilot articles in refs) now surfaces the NBU correction via knowledge_search. However, documents_search words queries for the exact NBU title ('NBU Welcomes Ministry of Digital Transformation' and 'NBU Welcomes Ministry of Digital Transformation Pilot Project programmable electronic money') return 0 documents (empty.why: 'no_match'), and broad TASCOMBANK/bank.gov.ua document searches return no bank.gov.ua article; upstream issue #52 remains open."
 ---
 
 ## Finding
 
 This is a coverage request. Lumenloop holds several news items on the 2021 Ukraine pilot of
-TASCOMBANK, Bitt, and the Stellar Development Foundation. It does not hold the primary correction
-that the National Bank of Ukraine (NBU) published on 2021-12-15.
+TASCOMBANK, Bitt, and the Stellar Development Foundation. Document searches still do not retrieve
+the primary correction that the National Bank of Ukraine (NBU) published on 2021-12-15.
 
 The NBU statement says the pilot "is not directly concerned with issuing the e-hryvnia, the NBU's
-digital currency". The Decrypt item that Lumenloop holds calls the pilot a central-bank pilot. A
-reader of Lumenloop content alone sees only the central-bank framing.
+digital currency". The Decrypt item that Lumenloop holds calls the pilot a central-bank pilot.
+On NG (confirmed 2026-12-07), `knowledge_search` now returns curated note
+`01a23052-e65d-75c5-bc26-3857688d7c61` quoting NBU Deputy Governor Oleksii Shaban and linking the
+`bank.gov.ua` source URL to the three pilot articles, so callers that query knowledge notes can
+now see the NBU correction. Callers querying `documents_search` alone still hit a document
+retrieval gap and see only third-party press coverage, with no `bank.gov.ua` article returned.
 
 The Decrypt item is accurate to Decrypt's own words. It is not a defect in a Lumenloop record.
 
@@ -34,6 +41,12 @@ curl -sS https://bank.gov.ua/en/news/all/natsionalniy-bank-vitaye-pilotniy-proye
 ```
 
 The held rows are ids 4400, 5407, 4751, 4406, and 4732 in the `articles` collection.
+On live NG (2026-12-07), `documents_search` words queries for `"NBU Welcomes Ministry of Digital Transformation"`
+and `"NBU Welcomes Ministry of Digital Transformation Pilot Project programmable electronic money"`
+return 0 documents (`empty.why: "no_match"`), and broad `TASCOMBANK` / `bank.gov.ua` document
+searches return no `bank.gov.ua` document, while `knowledge_search({query: "e-hryvnia TASCOMBANK Bitt"})`
+returns curated note `01a23052-e65d-75c5-bc26-3857688d7c61` citing the `bank.gov.ua` statement and
+referencing the SDF, CoinDesk, and Decrypt pilot articles.
 
 ## Recommendation
 
