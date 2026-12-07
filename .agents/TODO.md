@@ -333,8 +333,9 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
     `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from
     `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`;
-    confirm `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS` (`https://api.lumenloop.com/v1/docs`) now
-    serves NG docs; and retire `.dev` from allowlists/canonicalization once decommissioned.
+    switch `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS` (and `test/mcp-instructions.test.ts`) back from
+    `https://api.lumenloop.dev/v1/docs` to `https://api.lumenloop.com/v1/docs` once `.com` serves NG
+    docs; and retire `.dev` from allowlists/canonicalization once decommissioned.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.

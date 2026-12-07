@@ -11,7 +11,6 @@ import {
 } from "./helpers/mcp-tool-metadata";
 import { SEARCH_OPENING } from "../src/mcp/family-text";
 import {
-  BASE_SERVER_INSTRUCTIONS,
   EXECUTE_DESCRIPTION,
   SEARCH_KINDS,
   SEARCH_DESCRIPTION,
@@ -26,13 +25,12 @@ describe("server instructions — Claude Code character budget", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(CLAUDE_CODE_INSTRUCTIONS_CAP_CHARS);
   });
 
-  it(`keeps BASE within ${GROK_CUT_CHARS} chars, the smallest measured cut (Grok CLI), so it arrives whole`, () => {
-    expect(BASE_SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(GROK_CUT_CHARS);
+  it(`keeps SERVER_INSTRUCTIONS within ${GROK_CUT_CHARS} chars, the smallest measured cut (Grok CLI), so it arrives whole`, () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(GROK_CUT_CHARS);
   });
 
-  it("what survives truncation IS the whole contract — BASE ends on a sentence boundary", () => {
-    expect(BASE_SERVER_INSTRUCTIONS.endsWith(".")).toBe(true);
+  it("what survives truncation IS the whole contract — SERVER_INSTRUCTIONS ends on a sentence boundary", () => {
+    expect(SERVER_INSTRUCTIONS.endsWith(".")).toBe(true);
   });
 
   it(`opens with one line of at most ${CODEX_CATALOGUE_LINE_CHARS} chars that ends in a full stop and stands alone`, () => {
@@ -60,7 +58,7 @@ describe("server instructions — Claude Code character budget", () => {
 
   it("binds the surface to one official upstream doc URL per service, on `search`", () => {
     const urls = [
-      "https://api.lumenloop.com/v1/docs",
+      "https://api.lumenloop.dev/v1/docs",
       "https://stellarlight.xyz/api/openapi.json",
       "https://developers.stellar.org/docs"
     ];

@@ -9,12 +9,12 @@ import {
   escapeSourceManifestMarkerCollisions,
   projectSourceBasisTelemetry,
   sanitizeCanonicalUrls,
-  sourceBasisShapeFromValue,
   type BuildSourceBasisManifestInput,
   type SourceBasisCall,
   type SourceBasisShape,
   type SourceBasisTelemetry
 } from "../src/policy/source-basis.ts";
+import { sourceBasisShapeFromValue } from "./helpers/source-basis.ts";
 
 const validObjectShape: SourceBasisShape = { kind: "object", serializedChars: 20, totalKeys: 2 };
 const validArrayShape: SourceBasisShape = { kind: "array", serializedChars: 20, totalItems: 2 };

@@ -60,9 +60,9 @@ file header). MIT license:
 
 ## Fonts
 
-`src/fonts.ts` embeds IBM Plex Serif, IBM Plex Sans, and IBM Plex Mono as base64 WOFF2 (fetched from
+`public/fonts/` serves IBM Plex Serif, IBM Plex Sans, and IBM Plex Mono as static WOFF2 files (fetched from
 Google Fonts by `scripts/gen-site-fonts.mjs`); `scripts/gen-og.mjs` uses the same fonts (from
-`google/fonts`) to render `/og.png` (`src/og.ts`), and logo SVGs in `public/` outline their glyphs.
+`google/fonts`) to render `/og.png` (`public/og.png`), and logo SVGs in `public/` outline their glyphs.
 IBM Plex fonts are © IBM Corp., licensed under the
 [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
 

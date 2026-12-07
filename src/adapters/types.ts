@@ -5,7 +5,6 @@
  * Exposure is filtered at build time (ADR-0003), so there is no `"denied"` kind.
  * Node-testable: no `cloudflare:workers` imports in any adapter.
  */
-import type { CatalogEntry } from "../catalog/types.ts";
 
 /** The Worker env slice adapters need. Structurally satisfied by the real Env. */
 export type AdapterEnv = {
@@ -60,6 +59,8 @@ export type ExactRow = { index: number; key: string };
 /** A symbol keeps host observations out of adapter envelope keys and JSON serialization. */
 export const lumenloopObservation = Symbol("lumenloopObservation");
 
+export type AdapterErrorResult = { ok: false; error: AdapterError };
+
 export type AdapterResult =
   | {
       ok: true;
@@ -74,25 +75,18 @@ export type AdapterResult =
       /** Present only when a row is the document the query names by identifier. `caveat` is unchanged. */
       exactRows?: ExactRow[];
     }
-  | { ok: false; error: AdapterError };
+  | AdapterErrorResult;
 
 export function okResult(data: unknown): AdapterResult {
   return { ok: true, data };
 }
 
-export function errResult(error: AdapterError): AdapterResult {
+export function errResult(error: AdapterError): AdapterErrorResult {
   return { ok: false, error };
 }
 
 /** Uncaught adapter failure (network, JSON parse, bug) → error-as-data. */
-export function caughtResult(service: string, e: unknown): AdapterResult {
+export function caughtResult(service: string, e: unknown): AdapterErrorResult {
   const message = e instanceof Error ? e.message : String(e);
   return errResult({ service, kind: "error", message });
 }
-
-export type Adapter = (
-  entry: CatalogEntry,
-  args: Record<string, unknown>,
-  env: AdapterEnv,
-  fetchImpl?: FetchLike
-) => Promise<AdapterResult>;

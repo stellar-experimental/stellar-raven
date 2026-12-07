@@ -9,7 +9,7 @@ import {
   type AdapterResult,
   type FetchLike
 } from "./types.ts";
-import { extractLumenloopNotice, normalizeLumenloopOutput } from "./lumenloop-shape.ts";
+import { extractLumenloopNoticeCode, normalizeLumenloopOutput } from "./lumenloop-shape.ts";
 
 const SERVICE = "lumenloop";
 const DEFAULT_LUMENLOOP_BASE = "https://api.lumenloop.dev";
@@ -203,7 +203,7 @@ export async function callLumenloop(
       data: normalizeLumenloopOutput(entry.id, body.data),
       [lumenloopObservation]: {
         ...(hasUntrustedData(body.meta?.untrusted) ? { untrustedData: true } : {}),
-        wordsOnlyFallback: extractLumenloopNotice(body.data)?.code === "words_only"
+        wordsOnlyFallback: extractLumenloopNoticeCode(body.data) === "words_only"
       }
     };
   } catch (e) {

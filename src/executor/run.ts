@@ -21,7 +21,7 @@ import superSpecJson from "../../specs/super-spec.json";
 import { getCatalog } from "../catalog/load.ts";
 import { detailTargetsFromSources, recoveryCandidatesFromSources } from "../catalog/search.ts";
 import type { BuildAuthorityRole, Catalog } from "../catalog/types.ts";
-import { buildSandbox, type ArtifactReadStats, type OpLedgerCall, type SandboxProvider } from "./providers.ts";
+import { buildSandbox, type ArtifactReadStats, type OpLedgerCall } from "./providers.ts";
 import { createSkillSource } from "../skills/source.ts";
 import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
 import { truncateForModel, modelBoundaryMaxTokensFromEnv } from "../policy/truncate.ts";
@@ -138,11 +138,6 @@ export type ExecuteCallContext = {
 
 export type ExecuteRunner = (code: string, context?: ExecuteCallContext) => Promise<ExecuteOutcome>;
 export type ExecuteRunnerOptions = {
-  /**
-   * Enable codemode.search/catalog/spec/describe. Production MCP and the
-   * playground enable the full discovery surface; focused tests may disable it.
-   */
-  codemodeDiscovery?: boolean;
   /**
    * Host-side model boundary cap for final execute results. Defaults from
    * env/config; never controlled by model-authored sandbox code.
@@ -452,8 +447,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
         onReadStats: (stats) => {
           artifactReadStats = stats;
         }
-      },
-      codemodeDiscovery: options.codemodeDiscovery
+      }
     });
     // Custom span because the Worker Loader isolate is NOT auto-instrumented
     // (ARCHITECTURE.md) — without it the sandbox run
@@ -528,7 +522,9 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     const result = truncateForModel(redactedResult, modelBoundaryMaxTokens, {
       skillSectionAdvice: skillRead
     });
-    let text = escapeSourceManifestMarkerCollisions(result.text);
+    let text = escapeSourceManifestMarkerCollisions(
+      result.truncated ? result.text.slice(0, result.maxChars) : result.text
+    );
     let sourceBasis: BuildSourceBasisManifestInput | undefined;
     const sourceMetadata = sourceMetadataFromOperationLedger(opLedger);
     // A soft-empty-only run has no data to date or mark; its envelopes already say soft-empty.
@@ -608,10 +604,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
         skillSectionAdvice: skillRead,
         truncated: result.truncated
       };
-      const visibleResult = result.truncated
-        ? escapeSourceManifestMarkerCollisions(result.text.slice(0, result.maxChars))
-        : text;
-      text = `${visibleResult}\n${buildSourceBasisManifest(sourceBasis)}`;
+      text = `${text}\n${buildSourceBasisManifest(sourceBasis)}`;
     }
     return {
       ok: true,

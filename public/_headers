@@ -1,5 +1,11 @@
-# Static brand and listing images. The Worker serves every path without a file here.
+# Static brand, social-preview, listing, and web-font assets. The Worker serves every path without a file here.
 /*
   Cache-Control: public, max-age=86400
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'
+
+# Immutable font files: if `npm run site:fonts` ever updates font bytes, bump filenames in gen-site-fonts.mjs & src/site.ts.
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

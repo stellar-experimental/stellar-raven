@@ -2,6 +2,7 @@
 import { env, SELF } from "cloudflare:test";
 import { canaryPins } from "../../src/skills/canary.ts";
 import { getCatalog } from "../../src/catalog/load.ts";
+import { getExecuteRunner } from "../../src/executor/runner.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { EXPECTED_TOOL_METADATA } from "../helpers/mcp-tool-metadata";
 
@@ -378,5 +379,59 @@ describe("discovery alias rewrite", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { issuer?: string };
     expect(body.issuer).toBeTruthy();
+  });
+});
+
+describe("HTTPS transport security (P41)", () => {
+  it("adds leaf-only HSTS on HTTPS Worker responses without includeSubDomains or preload", async () => {
+    for (const path of ["/", "/health", "/.well-known/oauth-authorization-server", "/mcp"]) {
+      const res = await SELF.fetch(`${PUBLIC}${path}`);
+      expect(res.headers.get("strict-transport-security"), path).toBe("max-age=31536000");
+    }
+    const alias = await SELF.fetch("https://raven.stellar.buzz/", { redirect: "manual" });
+    expect(alias.status).toBe(308);
+    expect(alias.headers.get("strict-transport-security")).toBe("max-age=31536000");
+  });
+
+  it("omits HSTS on plain HTTP loopback requests", async () => {
+    const res = await SELF.fetch(`${LOCAL}/health`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("strict-transport-security")).toBeNull();
+  });
+});
+
+describe("static asset routing boundary (P30)", () => {
+  it("leaves /og.png to Workers static assets rather than a Worker route", async () => {
+    // SELF targets the Worker entrypoint directly (bypassing static assets), confirming
+    // WorkOSAuthHandler no longer intercepts /og.png; static asset delivery + _headers are
+    // verified via Miniflare in test/static-assets.test.mjs.
+    const og = await SELF.fetch(`${PUBLIC}/og.png`);
+    expect(og.status).toBe(404);
+  });
+});
+
+describe("shared execute runner cache (P27)", () => {
+  it("shares one runner across concurrent calls for the same env, isolates distinct envs, and keeps per-call artifact ownership separate", async () => {
+    const workerEnv = env as unknown as Env;
+    const [r1, r2] = await Promise.all([getExecuteRunner(workerEnv), getExecuteRunner(workerEnv)]);
+    expect(r1).toBe(r2);
+
+    const clonedEnv = { ...workerEnv } as Env;
+    const rOther = await getExecuteRunner(clonedEnv);
+    expect(rOther).not.toBe(r1);
+
+    // Ownerless Playground call vs owner-bound MCP call share the runner without leaking artifact ownership.
+    const [ownerless, owned] = await Promise.all([
+      r1(`async () => codemode.artifact.info("11111111-2222-4333-8444-555555555555")`),
+      r1(`async () => codemode.artifact.info("11111111-2222-4333-8444-555555555555")`, {
+        artifactOwner: "owner-smoke-test"
+      })
+    ]);
+    expect(ownerless.ok).toBe(true);
+    expect(owned.ok).toBe(true);
+    if (ownerless.ok && owned.ok) {
+      expect(ownerless.result).toContain("artifact is unavailable for this request");
+      expect(owned.result).toContain("artifact not found");
+    }
   });
 });

@@ -861,11 +861,30 @@ describe("sandbox surface shape", () => {
     assertNestedHelpers(codemode);
   });
 
-  it("can disable codemode discovery helpers for the public demo while leaving skills wired", () => {
-    const demoProviders = buildSandbox(catalog, skillSource, env, { codemodeDiscovery: false });
-    const codemode = demoProviders.find((p) => p.name === "codemode")!;
-    expect(Object.keys(codemode.fns).sort()).toEqual(["artifact_info", "artifact_read", "skill_read"]);
-    assertNestedHelpers(codemode);
+  it("attributes parent buildAuthorityRoles to onSkillRead for qualified #slug reads", async () => {
+    const buildSkill = catalog.entries.find(
+      (entry) => entry.kind === "skill" && (entry.buildAuthorityRoles?.length ?? 0) > 0
+    );
+    expect(buildSkill).toBeDefined();
+    const section = catalog.entries.find(
+      (entry) =>
+        entry.kind === "skill-section" &&
+        entry.id.startsWith(`${buildSkill!.id}#`) &&
+        !entry.id.slice(buildSkill!.id.length + 1).startsWith("file:")
+    );
+    expect(section).toBeDefined();
+    const observed: Array<{ skillId: string; roles: readonly string[] }> = [];
+    const codemode = fnsOf(
+      buildSandbox(catalog, skillSource, env, {
+        onSkillRead: (skillId, roles) => observed.push({ skillId, roles })
+      }),
+      "codemode"
+    );
+    const res = (await codemode.skill_read!(section!.id)) as { ok: boolean };
+    expect(res.ok).toBe(true);
+    expect(observed).toEqual([
+      { skillId: buildSkill!.id, roles: buildSkill!.buildAuthorityRoles! }
+    ]);
   });
 });
 
@@ -1836,7 +1855,6 @@ describe("codemode fns", () => {
         return copy;
       })
     };
-    buildCodemodeProvider(counted, skillSource, undefined, undefined, false);
     const fns = buildCodemodeProvider(counted, skillSource).fns;
     expect(outputReads).toBe(0);
     await fns.catalog!({ compact: true });

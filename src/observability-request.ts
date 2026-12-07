@@ -1,3 +1,4 @@
+import { bytesToHex } from "./auth/crypto";
 import { hashPrefix } from "./observability";
 
 export type McpAuthMode = "oauth" | "api-key" | "dev-bypass";
@@ -60,10 +61,7 @@ export async function telemetryClientHash(
     key,
     encoder.encode(`${CLIENT_HASH_MESSAGE_PREFIX}${clientId}`)
   );
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
-    .slice(0, 16);
+  return bytesToHex(digest).slice(0, 16);
 }
 
 export async function buildMcpRequestObservability(input: {

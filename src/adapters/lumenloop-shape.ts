@@ -242,8 +242,7 @@ export function hasUnverifiedLumenloopMatch(operationId: string, data: unknown, 
   return false;
 }
 
-export function extractLumenloopNotice(data: unknown): { code: string; text?: string } | undefined {
+export function extractLumenloopNoticeCode(data: unknown): string | undefined {
   const notice = record(record(data)?.notice);
-  if (typeof notice?.code !== "string") return undefined;
-  return { code: notice.code, ...(typeof notice.text === "string" ? { text: notice.text } : {}) };
+  return typeof notice?.code === "string" ? notice.code : undefined;
 }

@@ -13,9 +13,13 @@ import {
   allowDevUnauthenticated,
   isAuthServerMetadataAlias,
   oauthProviderOptions,
-  rewritePath,
-  timingSafeEqualBytes
+  rewritePath
 } from "../src/auth/gate";
+import { timingSafeEqualBytes } from "../src/auth/timing";
+import { hashPrefix } from "../src/observability";
+import { demoSessionAffinity } from "../src/demo/model-config";
+import { put as putArtifact } from "../src/artifacts/store";
+import { MemoryR2Bucket } from "./helpers/memory-r2";
 import {
   hasAllowedRedirectTransport,
   isRegistrableRedirect,
@@ -1303,5 +1307,67 @@ describe("demoLoginRedirect", () => {
     expect(parked.type).toBe("demo");
     expect(parked.returnTo).toBe("/playground");
     expect(cookieValue(response, "__Host-MCP_STATE")).toBe(parked.binding);
+  });
+});
+
+describe("WorkOS callback resilience (P26)", () => {
+  it.each([
+    ["transport error", () => Promise.reject(new TypeError("network down")), "workos_transport_error"],
+    ["HTTP 503", () => Promise.resolve(new Response("upstream boom", { status: 503 })), "workos_http_5xx"],
+    ["HTTP 400", () => Promise.resolve(new Response("bad grant", { status: 400 })), "workos_http_4xx"],
+    ["invalid JSON", () => Promise.resolve(new Response("not-json", { status: 200 })), "workos_bad_json"],
+    ["JSON null body", () => Promise.resolve(new Response("null", { status: 200 })), "workos_missing_user"],
+    ["missing user.id", () => Promise.resolve(Response.json({ user: {} })), "workos_missing_user"]
+  ] as const)(
+    "returns controlled 502, clears binding cookie, and logs structured auth_reject on %s",
+    async (_label, respond, expectedReason) => {
+      const env = testEnv();
+      const kv = env.OAUTH_KV as unknown as { store: Map<string, string> };
+      kv.store.set(
+        "login:state-resilience",
+        JSON.stringify({ type: "demo", binding: "bind-resilience", returnTo: "/playground" })
+      );
+      vi.stubGlobal("fetch", vi.fn(respond));
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+      const response = await WorkOSAuthHandler.fetch(
+        new Request("https://mcp.test/callback?code=c1&state=state-resilience", {
+          headers: { cookie: "__Host-MCP_STATE=bind-resilience" }
+        }),
+        env
+      );
+
+      expect(response.status).toBe(502);
+      expect(await response.text()).toBe("WorkOS authentication failed");
+      expect(response.headers.get("set-cookie")).toContain("__Host-MCP_STATE=;");
+      expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+      const rejectEvents = log.mock.calls
+        .map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+        .filter((e) => e.evt === "auth_reject");
+      expect(rejectEvents).toContainEqual({ evt: "auth_reject", status: 502, reason: expectedReason });
+    }
+  );
+});
+
+describe("shared SHA-256 hex/prefix byte-identity vectors (P31)", () => {
+  it("preserves exact historical hex outputs for deriveSubject, hashPrefix, ownerHash, and demoSessionAffinity", async () => {
+    expect(await deriveSubject("user_123", "secret-xyz")).toBe(
+      "96c644e8085a4441dae37f56422af3fd7d72e75ef4570ffa332127593f8de58f"
+    );
+    expect(await hashPrefix("subject-abc")).toBe("249e39ed76b238a8");
+    expect(await demoSessionAffinity("subject-abc")).toBe("demo-a2b1d35fe768cc57b576b8e220756528");
+
+    const bucket = new MemoryR2Bucket();
+    const putRes = await putArtifact(bucket as unknown as R2Bucket, "subject-abc", {
+      body: '{"ok":true}',
+      mime: "application/json",
+      capTokens: 6000,
+      originalChars: 11,
+      opLedger: [],
+      catalogGeneratedAt: "2026-12-07T00:00:00.000Z"
+    });
+    expect(putRes.ok).toBe(true);
+    const key = [...bucket.objects.keys()][0]!;
+    expect(key.startsWith("art/249e39ed76b238a8/")).toBe(true);
   });
 });

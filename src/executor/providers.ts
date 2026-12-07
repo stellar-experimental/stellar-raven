@@ -555,12 +555,11 @@ export function buildOpsFns(
       const args = applyArgumentAliases(entry, rawArgs);
       const refused = guard(entry, args); // arg validation only (ADR-0003)
       if (refused) {
-        // guard only ever returns the error variant; narrow for the compiler.
         const ms = Date.now() - t0;
         const reason = failedCallReason(entry, refused, true);
         logEvent("op", {
           id: entry.id,
-          outcome: refused.ok ? "ok" : refused.error.kind,
+          outcome: refused.error.kind,
           ...(reason ? { reason } : {}),
           attempts: 0,
           finalStatus: "none",
@@ -568,7 +567,7 @@ export function buildOpsFns(
         });
         deps?.onOpCall?.({
           op: entry.id,
-          outcome: refused.ok ? "ok" : refused.error.kind,
+          outcome: refused.error.kind,
           reason,
           attempts: 0,
           finalStatus: "none",
@@ -816,15 +815,8 @@ export function buildCodemodeProvider(
      */
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
   },
-  /**
-   * Demo-only narrowing: production execute exposes codemode.search/catalog/
-   * spec/describe for mid-script discovery; the public playground can disable
-   * broad discovery helpers.
-   */
-  discovery?: boolean,
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
-  const enableDiscovery = discovery ?? true;
   let artifactReads = 0;
   let artifactInfos = 0;
   let artifactReadBytes = 0;
@@ -845,9 +837,7 @@ export function buildCodemodeProvider(
     }
   });
   const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {
-    ...(enableDiscovery
-      ? {
-          spec: async () => {
+    spec: async () => {
             if (superSpec === undefined) {
               return {
                 ok: false,
@@ -1046,10 +1036,8 @@ export function buildCodemodeProvider(
             };
           },
 
-          // Canonical detail-on-demand step: renders full prose and fitted schemas (search hits stub oversized outputs).
-          describe: async (id?: unknown) => describeCatalogEntry(catalog, id)
-        }
-      : {}),
+    // Canonical detail-on-demand step: renders full prose and fitted schemas (search hits stub oversized outputs).
+    describe: async (id?: unknown) => describeCatalogEntry(catalog, id),
     skill_read: async (name?: unknown, opts?: unknown) => {
       // Wrap the shared source for THIS call so retrieval provenance and count
       // are observable without threading a stats sink through readSkill.
@@ -1061,13 +1049,16 @@ export function buildCodemodeProvider(
         return got;
       };
       const r = await readSkill(catalog, instrumented, name, opts);
-      const entry = typeof name === "string"
+      const requestedEntry = typeof name === "string"
         ? catalog.entries.find((candidate) => candidate.id === name)
         : undefined;
-      if (r.ok && entry) hooks?.onSkillRead?.(entry.id, entry.buildAuthorityRoles ?? []);
+      const parentEntry = r.ok
+        ? catalog.entries.find((candidate) => candidate.id === r.data.id)
+        : undefined;
+      if (r.ok && parentEntry) hooks?.onSkillRead?.(parentEntry.id, parentEntry.buildAuthorityRoles ?? []);
       const requestedKeys = requestedSectionKeys(name, opts);
       logSkillRead({
-        id: entry?.id ?? null,
+        id: requestedEntry?.id ?? null,
         shape: readShape(requestedKeys),
         requested: requestedKeys.length,
         retrievals: seen.length,
@@ -1275,7 +1266,6 @@ export function buildSandbox(
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
     onOpCall?: (call: OpLedgerCall) => void;
     artifact?: ArtifactSandboxDeps;
-    codemodeDiscovery?: boolean;
   }
 ): SandboxProvider[] {
   return [
@@ -1285,7 +1275,6 @@ export function buildSandbox(
       skillSource,
       deps?.superSpec,
       { onSkillRead: deps?.onSkillRead },
-      deps?.codemodeDiscovery,
       deps?.artifact
     )
   ];

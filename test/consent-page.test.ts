@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   Window,
@@ -7,7 +10,16 @@ import {
   type HTMLFormElement,
   type HTMLInputElement
 } from "happy-dom";
-import { CONSENT_HEADERS, consentPage } from "../src/site";
+import {
+  CONSENT_HEADERS,
+  DOCS_HEADERS,
+  FONT_FACE,
+  LANDING_HEADERS,
+  TERMS_HEADERS,
+  consentPage
+} from "../src/site";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const consent = {
   clientName: "Example client",
@@ -101,7 +113,42 @@ describe("consent page", () => {
     expect(csp).toContain(`script-src 'sha256-${hash}'`);
     expect(csp).not.toContain("unsafe-eval");
     expect(csp.includes("script-src 'unsafe-inline'")).toBe(false);
+    expect(csp).toContain("font-src 'self'");
+    expect(csp).not.toContain("font-src data:");
     expect(csp).not.toContain("form-action");
+  });
+
+  it("serves static web fonts and /og.png under public/ with strict landing/docs/terms CSP and leaf-only HSTS", () => {
+    expect(LANDING_HEADERS["content-security-policy"]).toContain("form-action 'none'");
+    for (const [label, headers] of [
+      ["landing", LANDING_HEADERS],
+      ["terms", TERMS_HEADERS],
+      ["docs", DOCS_HEADERS],
+      ["consent", CONSENT_HEADERS]
+    ] as const) {
+      const csp = headers["content-security-policy"] ?? "";
+      expect(csp, label).toContain("font-src 'self'");
+      expect(csp, label).not.toContain("font-src data:");
+    }
+    const fontUrls = [...FONT_FACE.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]!);
+    expect(fontUrls).toHaveLength(6);
+    for (const url of fontUrls) {
+      expect(url.startsWith("/fonts/")).toBe(true);
+      const file = join(ROOT, "public", url.slice(1));
+      expect(existsSync(file), file).toBe(true);
+      expect(readFileSync(file).subarray(0, 4).toString("ascii")).toBe("wOF2");
+    }
+    const ogPng = readFileSync(join(ROOT, "public/og.png"));
+    expect(createHash("sha256").update(ogPng).digest("hex")).toBe(
+      "b08b3432dfbb69559eaa59f3c30c39a3e42152c7e140e295ed5764a20780ca37"
+    );
+    const staticHeaders = readFileSync(join(ROOT, "public/_headers"), "utf8");
+    expect(staticHeaders).toContain("Strict-Transport-Security: max-age=31536000");
+    expect(staticHeaders).not.toContain("includeSubDomains");
+    expect(staticHeaders).not.toContain("preload");
+    expect(staticHeaders).toContain("/fonts/*");
+    expect(staticHeaders).toContain("! Cache-Control");
+    expect(staticHeaders).toContain("Cache-Control: public, max-age=31536000, immutable");
   });
 
   it("shows pending state on approve/cancel with full FormData, keeps live status outside aria-busy, bounds native Cancel handoff, and resets on pageshow", async () => {

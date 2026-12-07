@@ -47,6 +47,8 @@ describe("demo page CSP", () => {
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("style-src 'unsafe-inline'");
+    expect(csp).toContain("font-src 'self'");
+    expect(csp).not.toContain("font-src data:");
     expect(csp).toContain("img-src 'self' data:");
     expect(DEMO_PAGE_HEADERS["cache-control"]).toBe("no-store");
     expect(DEMO_PAGE_HEADERS["x-robots-tag"]).toBe("noindex");
@@ -55,6 +57,8 @@ describe("demo page CSP", () => {
     expect(lockedCsp).toContain("default-src 'none'");
     expect(lockedCsp).toContain("connect-src 'none'");
     expect(lockedCsp).toContain("style-src 'unsafe-inline'");
+    expect(lockedCsp).toContain("font-src 'self'");
+    expect(lockedCsp).not.toContain("font-src data:");
     expect(lockedCsp).toContain("img-src 'self' data:");
     expect(DEMO_LOCKED_PAGE_HEADERS["cache-control"]).toBe("no-store");
     expect(DEMO_LOCKED_PAGE_HEADERS["x-robots-tag"]).toBe("noindex");

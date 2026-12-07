@@ -1,5 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { ProviderPlugin } from "workers-ai-provider";
+import { sha256HexPrefix } from "../auth/crypto.ts";
 
 export type DemoModelConfig = {
   model: string;
@@ -23,8 +24,6 @@ export const DEMO_CATALOG_LATEST = {
 } as const;
 export const DEMO_PRIMARY_MODEL = DEMO_CATALOG_LATEST.terra;
 export const DEMO_FALLBACK_MODEL = DEMO_CATALOG_LATEST.haiku;
-export const DEMO_GROK_CONTROL_MODEL = DEMO_CATALOG_LATEST.grok;
-export const DEMO_KIMI_CONTROL_MODEL = "@cf/moonshotai/kimi-k2.7-code";
 export const DEMO_MODELS: readonly DemoModelConfig[] = [
   { model: DEMO_PRIMARY_MODEL, role: "primary" },
   { model: DEMO_FALLBACK_MODEL, role: "fallback" }
@@ -32,7 +31,6 @@ export const DEMO_MODELS: readonly DemoModelConfig[] = [
 export const DEMO_MODEL_OVERRIDE_VAR = "DEMO_MODEL_OVERRIDE";
 export const DEMO_REASONING_EFFORT_OVERRIDE_VAR = "DEMO_REASONING_EFFORT_OVERRIDE";
 export const DEMO_OPENAI_API_MODE_VAR = "DEMO_OPENAI_API_MODE";
-export const DEMO_MODEL = DEMO_PRIMARY_MODEL;
 export const DEMO_OPENAI_API_MODE: DemoOpenAiApiMode = "responses";
 // `none` keeps the demo fast and makes fallback more reliable. Non-OpenAI
 // Workers AI catalog models receive the mapped setting below.
@@ -54,10 +52,6 @@ export function demoModelsFromOverride(override: string | undefined): readonly D
     .slice(0, 4);
   if (models.length === 0) return DEMO_MODELS;
   return models.map((model, index) => ({ model, role: index === 0 ? "primary" : "fallback" }));
-}
-
-export function demoReasoningEffortFromOverride(override: string | undefined): DemoReasoningEffort {
-  return demoReasoningEffortOverride(override) ?? DEMO_REASONING_EFFORT;
 }
 
 export function demoReasoningEffortFor(
@@ -253,10 +247,5 @@ export function demoWorkersAiReasoningEffort(
 }
 
 export async function demoSessionAffinity(subject: string): Promise<string> {
-  const bytes = new TextEncoder().encode(`demo:${subject}`);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return `demo-${[...new Uint8Array(digest)]
-    .slice(0, 16)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")}`;
+  return `demo-${await sha256HexPrefix(`demo:${subject}`, 32)}`;
 }

@@ -1,8 +1,7 @@
 /**
  * Single source of truth for disclosed retention durations. Leaf module (no imports).
- * Four constants import this directly (`accessTokenSeconds`, `refreshGrantSeconds`,
- * `clientRegistrationSeconds`, `demoThrottleSeconds`); the other three mirror literals
- * owned by their modules and are pinned equal by test/retention.test.ts.
+ * All runtime TTL constants import this directly; test/retention.test.ts also pins
+ * USAGE_RETENTION_MONTHS against the usage report Worker's rolling window.
  */
 export const RETENTION = {
   /** OAuth access tokens issued by Raven. */

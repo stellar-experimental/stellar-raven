@@ -4,7 +4,10 @@
  * owner (OAuth subject or loopback-dev owner); API-key and no-owner calls get no artifact.
  */
 
-export const ARTIFACT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+import { sha256Hex, sha256HexPrefix } from "../auth/crypto.ts";
+import { RETENTION } from "../auth/retention.ts";
+
+export const ARTIFACT_TTL_MS = RETENTION.artifactSeconds * 1000;
 export const ARTIFACT_MAX_BYTES = 2 * 1024 * 1024;
 export const ARTIFACT_CUSTOM_METADATA_MAX_BYTES = 8_192;
 export const ARTIFACT_KEY_PREFIX = "art";
@@ -38,7 +41,7 @@ export type ArtifactPutInput = {
   rayId?: string;
   capTokens: number;
   originalChars: number;
-  opLedger: ArtifactOperationSummary[] | string;
+  opLedger: ArtifactOperationSummary[];
   catalogGeneratedAt: string;
   now?: Date;
 };
@@ -90,16 +93,8 @@ function isArtifactId(id: unknown): id is string {
   );
 }
 
-function hex(bytes: ArrayBuffer): string {
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function sha256Hex(text: string): Promise<string> {
-  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-}
-
 async function ownerHash(owner: string): Promise<string> {
-  return (await sha256Hex(owner)).slice(0, OWNER_HASH_HEX_CHARS);
+  return sha256HexPrefix(owner, OWNER_HASH_HEX_CHARS);
 }
 
 async function keyFor(owner: string, id: string): Promise<string> {
@@ -181,24 +176,13 @@ function normalizeStatus(value: unknown): ArtifactOperationSummary["status"] {
   return value === "error" || value === "soft-empty" ? value : "ok";
 }
 
-function normalizeOpLedger(input: ArtifactOperationSummary[] | string): ArtifactOperationSummary[] {
-  if (Array.isArray(input)) return input;
-  try {
-    const parsed = JSON.parse(input) as unknown;
-    return Array.isArray(parsed) ? (parsed as ArtifactOperationSummary[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 function opLedgerTotals(calls: ArtifactOperationSummary[]): Record<ArtifactOperationSummary["status"], number> {
   const totals = { ok: 0, error: 0, "soft-empty": 0 };
   for (const call of calls) totals[normalizeStatus(call.status)] += 1;
   return totals;
 }
 
-function opLedgerMetadata(input: ArtifactOperationSummary[] | string): string {
-  const calls = normalizeOpLedger(input);
+function opLedgerMetadata(calls: ArtifactOperationSummary[]): string {
   const shown = calls.slice(0, OP_LEDGER_METADATA_CALL_LIMIT).map((call) => ({
     op: trimAtom(call.op, OP_LEDGER_OP_MAX_CHARS),
     status: normalizeStatus(call.status),

@@ -2,11 +2,13 @@
  * Playground session cookie (`__Host-`, `SameSite=Strict`, HMAC-SHA256) and parked-state
  * validation. Minted by `/callback` so no OAuth token reaches the browser. Pure module.
  */
+import { readCookieValue } from "../auth/crypto.ts";
+import { RETENTION } from "../auth/retention.ts";
 import { timingSafeEqualBytes } from "../auth/timing.ts";
 
 export const DEMO_COOKIE_NAME = "__Host-RAVEN_DEMO";
 /** Demo sessions live 2 hours; re-login is one redirect, so keep it short. */
-export const DEMO_COOKIE_TTL_SECONDS = 2 * 60 * 60;
+export const DEMO_COOKIE_TTL_SECONDS = RETENTION.demoCookieSeconds;
 // __Host- prefix requires Secure + Path=/ + no Domain (RFC 6265bis).
 const DEMO_COOKIE_ATTRS = "Path=/; Secure; HttpOnly; SameSite=Strict";
 
@@ -84,14 +86,6 @@ async function hmacSha256(secret: string, message: string): Promise<Uint8Array> 
     ["sign"]
   );
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)));
-}
-
-function readCookieValue(cookieHeader: string | null, name: string): string | null {
-  for (const part of (cookieHeader ?? "").split(";")) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith(`${name}=`)) return trimmed.slice(name.length + 1);
-  }
-  return null;
 }
 
 function base64UrlEncode(bytes: Uint8Array): string {

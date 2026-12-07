@@ -5,6 +5,8 @@
  * See ARCHITECTURE.md for telemetry fields and usage/README.md for Tail Worker collection.
  */
 
+import { sha256HexPrefix } from "./auth/crypto.ts";
+
 const searchFields = [
   "queryChars", "requestedLimit", "effectiveLimit", "omittedCount", "gatedHits", "backfillHits",
   "hits", "total", "truncated", "top", "recovery", "recoveryTop", "widerCandidates", "widerCandidateTop"
@@ -46,14 +48,14 @@ export const ALLOWED_EVENT_FIELDS: Readonly<Record<string, ReadonlySet<string>>>
     "searchHits", "executeResults", "executeFailures", "executeTruncations"
   ]),
   "demo-chat": new Set([
-    ...demoModelFields, "attemptedModels", "temperature", "openAiReasoningEffortSent", "sessionAffinity",
+    ...demoModelFields, "attemptedModels", "temperature", "openAiReasoningEffortSent",
     "inputTokens", "cacheReadTokens", "cacheWriteTokens", "outputTokens", "reasoningTokens", "totalTokens",
-    "messages", "steps", "finishReason", "hadFinalText", "answerChars", "finalTextChars", "endedWithToolCalls",
-    "missingFinalText", "finalNeededButMissing", "budgetExhausted", "stopReasonClass", "providerErrorName",
+    "messages", "steps", "finishReason", "hadFinalText", "finalTextChars", "endedWithToolCalls",
+    "finalNeededButMissing", "budgetExhausted", "stopReasonClass", "providerErrorName",
     "providerErrorStatus", "providerErrorProvider", "providerErrorModel", "providerErrorAttempt",
     "providerErrorTerminal", "searchCalls", "searchTruncatedCalls", "executeCalls", "searchRefusals",
     "executeRefusals", "unknownServiceSearches", "executeFailures", "executeResultTruncated",
-    "recoveryHintedExecutes", "operationSummary", "toolCounterScope", "usageScope", "ms"
+    "recoveryHintedExecutes", "operationSummary", "ms"
   ]),
   "demo-chat-rejected": new Set(["status", "error"]),
   "demo-search": new Set([...searchFields, "responseChars", "ms"]),
@@ -105,11 +107,7 @@ export function logEvent(evt: string, fields: Record<string, unknown>): void {
 }
 
 export async function hashPrefix(value: string, chars = 16): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")
-    .slice(0, chars);
+  return sha256HexPrefix(value, chars);
 }
 
 export async function artifactOwnerHashPrefix(owner: string | undefined): Promise<string | null> {
