@@ -4,7 +4,7 @@ description: Resolve daily live-drift issues when upstream inventories, docs tit
 ---
 # Live Drift Resolution
 
-1. **Regenerate locally** using the refresh/build scripts in `package.json` and inspect `node scripts/diff-inventory.mjs` to classify drift: provenance-only, surface-change, routing-text, or skill-pin.
+1. **Regenerate locally** (`node scripts/refresh-inventory.mjs`, `node scripts/build-catalog.mjs`, `npm run family-text:build`, `npm run spec:build`) and inspect `node scripts/diff-inventory.mjs <surface|text|deep> <before> <after>` to classify drift: provenance-only, surface-change, routing-text, or skill-pin.
 2. **Exposure discipline:** never loosen exposure guards in `scripts/exposure.mjs` or `src/policy/scout-exposure.ts` to silence a build error; evaluate new or removed upstream ops explicitly.
 3. **Deep drift check:** equal text with changed schemas/behavior is model-visible; check downstream consumers in `src/`, `test/`, and `eval/`.
 4. **Gate integrity:** never re-baseline a red routing gate (`npm run eval:routing -- --gate`) without independent root-cause analysis. Skill pin updates require body-diff review and `scripts/check-pin-review.mjs`.

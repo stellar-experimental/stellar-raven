@@ -28,6 +28,7 @@ Run the baseline bare (pipes hide exit status) before pushing:
 npm run typecheck
 npm test
 npm run build
+npm run docs:lint
 npm run secrets:scan -- --tree
 ```
 

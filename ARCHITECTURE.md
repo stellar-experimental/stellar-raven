@@ -11,5 +11,5 @@ types, tests, and `wrangler.jsonc` are authoritative; this map records system bo
 - **Host adapters:** `src/adapters/` (plain-Node, uniform `{ ok: true, data }` / `{ ok: false, error }` envelopes; `soft-empty` vs `error` distinct; neither proves open-world absence).
 - **Observability & usage:** `src/observability.ts` (allowlisted no-payload structured logs; Ray IDs join logs/spans per ADR-0004), `src/usage/collector.ts`, `usage/` (separate Tail Worker -> D1 aggregates; report each eval/usage instrument against its own denominator).
 
-## 6. Skill availability posture
+## Skill availability posture
 Raven pins only the official SDF `stellar-dev` skills at reviewed commits in `ecosystem-skills/MANIFEST.json` and forwards bodies rather than mirroring or bundling them (ADR-0012). Availability is monitored via `skill_read` error events, daily `check-mirrors.mjs --fetch`, and the hourly Worker canary (`GET /health/skills`). Diagnose upstream or egress failures rather than mirroring content.

@@ -1,5 +1,5 @@
 /**
- * Structural scoring adjustments over the vendored lexical scorer (`src/catalog/README.md`).
+ * Structural scoring adjustments over the vendored lexical scorer (`research/decisions/0009-discovery-stays-lexical.md`).
  * Adds keyword blending (`keywords` at 0.4, `routingKeywords` at 1.0), stopword rescue,
  * query-side alias canonicalization, source-witnessed acronym rescue, a gate-free replica
  * for tier-2 backfill, and per-service diversity selection.

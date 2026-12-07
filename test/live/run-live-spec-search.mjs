@@ -14,6 +14,7 @@ function trim(s, n = 1100) {
 
 export const CASES = [
   {
+    id: "services-summary",
     label: "1. execute: list services + callable counts via codemode.spec() (service globals present)",
     tool: "execute",
     expect: ["lumenloop", "scout", "stellarDocs", "skills", '"hasLumenloopGlobal":true'],
@@ -31,6 +32,7 @@ export const CASES = [
     }`
   },
   {
+    id: "sep24-ops",
     label: "2. execute: SEP-24-related ops across services (direct hits + per-service search ops)",
     tool: "execute",
     expect: ["stellarDocs.search_anchor_sep_docs", "lumenloop.documents_search", "lumenloop.projects_search"],
@@ -54,6 +56,7 @@ export const CASES = [
     }`
   },
   {
+    id: "skills-index-grep",
     label: "3. execute: grep the skills index for anchor/SEP playbooks, down to sections",
     tool: "execute",
     expect: ["skills.stellar-dev.standards", "codemode.skill.read"],
@@ -70,6 +73,7 @@ export const CASES = [
     }`
   },
   {
+    id: "oversized-spec-truncation",
     label: "4. execute: oversized result (whole spec) truncated host-side with SOURCE BASIS",
     tool: "execute",
     expect: [
@@ -91,6 +95,7 @@ export const CASES = [
     code: `async () => await codemode.spec()`
   },
   {
+    id: "spec-to-call",
     label: "5. execute: codemode.spec() mid-script → pick the anchor/SEP docs op → call it",
     tool: "execute",
     expect: ["stellarDocs.search_anchor_sep_docs", "developers.stellar.org"],

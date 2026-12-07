@@ -28,6 +28,16 @@ establish a newly reproduced false causal sentence. This is a provenance
 request; missing optional metadata alone does not prove that current prose
 misrepresents either primary account.
 
+## Evidence
+
+Historical semantic retrieval for the 2014 Stellar fork / 2015 SCP rewrite (re-verified on
+2026-11-06 and 2026-11-09; replay arguments and response hashes in
+`research/audits/2026-11-06-remaining-sweep/other-receipt.json` and
+`research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md`) returns candidate articles
+(4640, 1912, 78, 4644, 575, 3899, 3908, 5374) with no typed `claimant`, `target-event`,
+`dispute`, or `corroboration` relations. Upstream tracking issue:
+`https://github.com/lumenloop/lumenloop-backend/issues/31`.
+
 ## Recommendation
 
 Where a record makes a contested historical claim, attach its claimant,

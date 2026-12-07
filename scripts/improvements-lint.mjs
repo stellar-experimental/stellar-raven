@@ -35,9 +35,6 @@ const statusRank = {
 };
 
 const REQUIRED_SECTIONS = ["Finding", "Evidence", "Recommendation"];
-// Findings filed before the body-section rule that carry their evidence only in frontmatter. Add
-// a `## Evidence` section to one and drop its ID here; the lint fails an ID that no longer needs it.
-const LEGACY_NO_EVIDENCE_SECTION = new Set(["ll-016", "sls-039"]);
 
 const errors = [];
 const dateRe = /^\d{4}-\d{2}-\d{2}$/;
@@ -135,11 +132,7 @@ function validateSections(label, id, body) {
     }
     const text = section(body, heading);
     if (text) continue;
-    if (heading === "Evidence" && LEGACY_NO_EVIDENCE_SECTION.has(id)) continue;
     errors.push(`${label}: body needs a non-empty '## ${heading}' section`);
-  }
-  if (LEGACY_NO_EVIDENCE_SECTION.has(id) && section(body, "Evidence")) {
-    errors.push(`${label}: '${id}' now has '## Evidence'; remove it from LEGACY_NO_EVIDENCE_SECTION`);
   }
 }
 
