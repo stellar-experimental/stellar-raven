@@ -3,14 +3,12 @@
 // Usage: node scripts/check-skills-drift.mjs [--json]
 //
 // Never auto-syncs: mirrored skills are prompt input requiring human review.
-// Source drift needs a reviewed re-pin (ecosystem-skills/update.sh); directory-only drift
-// (stellarlight-catalog, stellar-community-catalog) needs scripts/refresh-skill-directories.mjs.
+// Source drift needs a reviewed re-pin (ecosystem-skills/update.sh).
 // Keyless (optional GITHUB_TOKEN / GH_TOKEN for rate limits; reads .env + process.env).
 //
 // Checks:
 // - GitHub sources: latest commit at pinned path vs MANIFEST.json SHA, plus unclassified
 //   upstream skill dirs for `mode: "pick"` sources (must be pinned or in groups.json).
-// - stellarlight-catalog / stellar-community-catalog: projected live entries vs snapshots.
 //
 // Exit codes (consumed by .github/workflows/refresh.yml):
 //   0 = clean, 1 = drift, 2 = error (error beats drift).
@@ -20,14 +18,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchJson, parseEnvFile } from "./lib/shared.mjs";
 import { readSourceDefinitions, sourceDefinition } from "./lib/skill-source-definitions.mjs";
-import { COMMUNITY_SOURCE, compareCommunity, fetchCommunityEntries } from "./lib/stellar-community.mjs";
-import {
-  STELLARLIGHT_CATALOG_URL,
-  compareStellarlightCatalog,
-  fetchStellarlightCatalog,
-} from "./lib/stellarlight-catalog.mjs";
-
-export const DIRECTORY_SOURCE_IDS = new Set(["stellarlight-catalog", "stellar-community-catalog"]);
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const JSON_MODE = process.argv.includes("--json");
@@ -148,41 +138,6 @@ async function checkGithubSource(source, unpinnedUpstream, definition) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// stellarlight.xyz/api/skills directory vs ecosystem-skills/catalog.json
-// ---------------------------------------------------------------------------
-async function checkStellarlightCatalog(localCatalog) {
-  const url = localCatalog.source ?? STELLARLIGHT_CATALOG_URL;
-  const projected = await fetchStellarlightCatalog(url);
-  const snapshotCount = Array.isArray(localCatalog.entries) ? localCatalog.entries.length : 0;
-  const pinned = `${snapshotCount} entries (snapshot ${localCatalog.fetched_at ?? "?"})`;
-  const upstream = `${projected.entries.length} entries`;
-  const note = compareStellarlightCatalog(localCatalog, projected);
-  return {
-    id: "stellarlight-catalog",
-    status: note ? "DRIFT" : "ok",
-    pinned,
-    upstream,
-    ...(note ? { note } : {}),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// main
-// ---------------------------------------------------------------------------
-async function checkCommunityCatalog(snapshot) {
-  const liveEntries = await fetchCommunityEntries();
-  const note = compareCommunity(snapshot.entries, liveEntries);
-  return {
-    id: "stellar-community-catalog",
-    source: COMMUNITY_SOURCE,
-    status: note ? "DRIFT" : "ok",
-    pinned: `${snapshot.entries.length} entries (snapshot ${snapshot.fetched_at})`,
-    upstream: `${liveEntries.length} entries (${COMMUNITY_SOURCE} source)`,
-    ...(note ? { note } : {})
-  };
-}
-
 async function checkSource(source, unpinnedUpstream, definitions) {
   if (source.type === "github") return checkGithubSource(source, unpinnedUpstream, sourceDefinition(source, definitions));
   // "lumenloop-archive" (the credentialed partner source) is deliberately NOT
@@ -193,25 +148,18 @@ async function checkSource(source, unpinnedUpstream, definitions) {
 async function main() {
   const manifest = JSON.parse(readFileSync(join(ROOT, "ecosystem-skills/MANIFEST.json"), "utf8"));
   const definitions = readSourceDefinitions(join(ROOT, "ecosystem-skills/sources.json"));
-  const localCatalog = JSON.parse(readFileSync(join(ROOT, "ecosystem-skills/catalog.json"), "utf8"));
-  const communityCatalog = JSON.parse(readFileSync(join(ROOT, "ecosystem-skills/community.json"), "utf8"));
   // Committed decisions about upstream skills we deliberately do not pin.
   const { unpinnedUpstream = {} } = JSON.parse(
     readFileSync(join(ROOT, "ecosystem-skills/groups.json"), "utf8"),
   );
 
-  // Independent checks run in parallel (manifest sources + directory
-  // comparisons); each settles into a per-source result object, and the
-  // combined list is sorted by source id so output is deterministic regardless
-  // of completion order.
-  const checks = [
-    ...manifest.sources.map((source) => ({
-      id: source.id,
-      run: () => checkSource(source, unpinnedUpstream, definitions),
-    })),
-    { id: "stellarlight-catalog", run: () => checkStellarlightCatalog(localCatalog) },
-    { id: "stellar-community-catalog", run: () => checkCommunityCatalog(communityCatalog) },
-  ];
+  // Independent source checks run in parallel; each settles into a per-source
+  // result object, and the combined list is sorted by source id so output is
+  // deterministic regardless of completion order.
+  const checks = manifest.sources.map((source) => ({
+    id: source.id,
+    run: () => checkSource(source, unpinnedUpstream, definitions),
+  }));
   const settled = await Promise.allSettled(checks.map((check) => check.run()));
   const results = settled
     .map((outcome, i) =>
@@ -247,22 +195,11 @@ async function main() {
     console.error(`\ncheck-skills-drift: ${errored.length} source(s) could not be checked — failing closed.`);
   }
   if (drifted.length) {
-    const pinDrifted = drifted.filter((entry) => !DIRECTORY_SOURCE_IDS.has(entry.id));
-    const directoryDrifted = drifted.filter((entry) => DIRECTORY_SOURCE_IDS.has(entry.id));
-    console.error(`\ncheck-skills-drift: ${drifted.length} source(s) changed from the local snapshots.`);
-    if (pinDrifted.length) {
-      console.error(
-        "Source remediation: run ecosystem-skills/update.sh locally. Review the skill diffs, re-pin, and commit.\n" +
-        "Change picks in ecosystem-skills/sources.json. Record exclusions in ecosystem-skills/groups.json.",
-      );
-    }
-    if (directoryDrifted.length) {
-      const names = directoryDrifted.map((entry) => entry.id).join(", ");
-      console.error(
-        `Directory remediation (${names}): refresh the directory snapshots and index without moving pins. Review and commit.\n` +
-        "node scripts/refresh-skill-directories.mjs",
-      );
-    }
+    console.error(`\ncheck-skills-drift: ${drifted.length} source(s) changed from the pinned manifest.`);
+    console.error(
+      "Source remediation: run ecosystem-skills/update.sh locally. Review the skill diffs, re-pin, and commit.\n" +
+      "Change picks in ecosystem-skills/sources.json. Record exclusions in ecosystem-skills/groups.json.",
+    );
     console.error("Never auto-sync from CI.");
   }
   // Three-way contract (see header): error beats drift beats clean.

@@ -69,3 +69,7 @@ The full precondition sets are in the
 [Fable review](../../.agents/rounds/2026-10-01-backlog-closeout/scf-review-fable.md) ("Preconditions")
 and the [Astra review](../../.agents/rounds/2026-10-01-backlog-closeout/scf-review-astra.md)
 ("Preconditions", P1 to P3).
+
+## Amendment (2026-12-07)
+
+The non-runtime directory snapshots (`ecosystem-skills/catalog.json` and `community.json`) were retired by owner decision; the twelve unpinned SCF skills remain unpinned and unserved, and remain discoverable live via `stellarlight.xyz/api/skills` and `scout.listSkills`.

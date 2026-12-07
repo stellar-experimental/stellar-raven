@@ -17,7 +17,6 @@ function runChecker(manifest, args = []) {
   copyFileSync(join(REPO, "scripts", "lib", "skill-mirror.mjs"), join(root, "scripts", "lib", "skill-mirror.mjs"));
   writeFileSync(join(root, "ecosystem-skills", "MANIFEST.json"), JSON.stringify(manifest));
   writeFileSync(join(root, "ecosystem-skills", "groups.json"), JSON.stringify({ groups: [] }));
-  writeFileSync(join(root, "ecosystem-skills", "catalog.json"), "{}");
   writeFileSync(join(root, "ecosystem-skills", "INDEX.md"), "");
   return spawnSync(process.execPath, [join(root, "scripts", "check-mirrors.mjs"), ...args], { encoding: "utf8" });
 }

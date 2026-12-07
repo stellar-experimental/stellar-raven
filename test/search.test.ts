@@ -61,12 +61,12 @@ describe("searchCatalog — contract shape", () => {
       description,
       inputSchema: null,
       outputSchema: null,
-      transport: null,
-      provenance: { source: "test://tie-break", fetchedAt: "2026-01-01T00:00:00Z" }
+      transport: null
     });
     const synthetic = loadManifest({
       version: 1,
       generatedAt: "2026-01-01T00:00:00Z",
+      sources: { scout: { source: "test://tie-break", fetchedAt: "2026-01-01T00:00:00Z" } },
       entries: [
         make("scout.b", "alpha beta"),
         make("scout.a", "alpha beta"),
@@ -572,13 +572,19 @@ describe("searchCatalog — routing quality", () => {
       inputSchema: null,
       outputSchema: null,
       transport: null,
-      provenance: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" },
       ...extra
     });
 
     return loadManifest({
       version: 1,
       generatedAt: "2026-01-01T00:00:00Z",
+      sources: {
+        scout: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" },
+        lumenloop: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" },
+        stellarDocs: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" },
+        stellarOrg: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" },
+        skills: { source: "test://structured-intent", fetchedAt: "2026-01-01T00:00:00Z" }
+      },
       entries: [
         entry("scout", `${querySlug}_primary`, `${tokens[0]} route`),
         entry("scout", `${querySlug}_secondary`, `${tokens[1]} route`),
@@ -1007,12 +1013,15 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
       description,
       inputSchema: null,
       outputSchema: null,
-      transport: null,
-      provenance: { source: "test://replacement", fetchedAt: "2026-01-01T00:00:00Z" }
+      transport: null
     });
     const synthetic = loadManifest({
       version: 1,
       generatedAt: "2026-01-01T00:00:00Z",
+      sources: {
+        lumenloop: { source: "test://replacement", fetchedAt: "2026-01-01T00:00:00Z" },
+        scout: { source: "test://replacement", fetchedAt: "2026-01-01T00:00:00Z" }
+      },
       entries: [
         entry("lumenloop", "dir_alpha", "project directory stellar ecosystem actually track give list values uses category"),
         entry("lumenloop", "dir_beta", "project directory stellar ecosystem actually track give list values uses"),
@@ -1114,15 +1123,20 @@ describe("searchCatalogPage — tier marker + total/truncated", () => {
       description,
       inputSchema: null,
       outputSchema: null,
-      transport: null,
-      provenance: { source: "test://hand-built", fetchedAt: "2026-01-01T00:00:00Z" }
+      transport: null
     };
   }
+
+  const testSources = {
+    lumenloop: { source: "test://hand-built", fetchedAt: "2026-01-01T00:00:00Z" },
+    scout: { source: "test://hand-built", fetchedAt: "2026-01-01T00:00:00Z" }
+  };
 
   // Only alpha_handler clears the >=60% coverage gate on the 10-token query below; the rest backfill.
   const tiny = loadManifest({
     version: 1,
     generatedAt: "2026-01-01T00:00:00Z",
+    sources: testSources,
     entries: [
       op("alpha_handler", "alpha beta gamma delta epsilon zeta omega handler"),
       op("kappa_export", "kappa metrics exporter"),
@@ -1164,6 +1178,7 @@ describe("searchCatalogPage — tier marker + total/truncated", () => {
     const sourceFiltered = loadManifest({
       version: 1,
       generatedAt: "2026-01-01T00:00:00Z",
+      sources: testSources,
       entries: [excluded, op("keep", "alpha beta gamma answer")]
     });
     const control = loadManifest({
@@ -1180,6 +1195,7 @@ describe("searchCatalogPage — tier marker + total/truncated", () => {
     const hidden = loadManifest({
       version: 1,
       generatedAt: "2026-01-01T00:00:00Z",
+      sources: testSources,
       entries: [
         op("alpha_handler", "alpha beta gamma delta epsilon zeta omega handler"),
         { ...op("alpha_shadow", "alpha beta gamma delta epsilon zeta omega shadow"), searchable: false },
@@ -1427,8 +1443,7 @@ describe("search-hit signature compaction", () => {
           beta: { type: "number" }
         }
       },
-      transport: null,
-      provenance: { source: "test://boundary", fetchedAt: "2026-07-06T00:00:00Z" }
+      transport: null
     });
     const baseLen = outputBlockLength(makeEntry("x"));
     expect(baseLen).toBeLessThan(COMPACT_OUTPUT_THRESHOLD);

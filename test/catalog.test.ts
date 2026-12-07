@@ -17,6 +17,7 @@ import {
   type Catalog,
   type CatalogEntry
 } from "../src/catalog/search.ts";
+import { provenanceSourceKey } from "../src/catalog/types.ts";
 import { fitOutputSchema, renderOutputBlock, renderableSchema } from "../src/catalog/output-compaction.ts";
 import Ajv2020 from "ajv/dist/2020.js";
 import { validateArgs } from "../src/policy/validate.ts";
@@ -430,9 +431,9 @@ describe("build-catalog.mjs", () => {
     expect(count((e) => e.service !== "skills" && e.kind !== "operation")).toBe(0);
   });
 
-  it("carries exactly version/generatedAt/entries at the top level", () => {
+  it("carries exactly version/generatedAt/sources/entries at the top level", () => {
     // No manifest-level corpus blobs; asserted on raw bytes because loadManifest strips unknown keys.
-    expect(Object.keys(JSON.parse(raw)).sort()).toEqual(["entries", "generatedAt", "version"]);
+    expect(Object.keys(JSON.parse(raw)).sort()).toEqual(["entries", "generatedAt", "sources", "version"]);
   });
 
   it("skill sections carry compact descriptions and file transports", () => {
@@ -452,13 +453,15 @@ describe("build-catalog.mjs", () => {
     ).toBe(true);
   });
 
-  it("operations carry input schemas and transports", () => {
+  it("operations carry input schemas and transports, with hoisted source provenance", () => {
     const ops = catalog.entries.filter((e) => e.kind === "operation");
     for (const op of ops) {
       expect(op.inputSchema, op.id).not.toBeNull();
       expect(op.transport, op.id).not.toBeNull();
-      expect(op.provenance.source.length).toBeGreaterThan(0);
-      expect(Date.parse(op.provenance.fetchedAt), op.id).not.toBeNaN();
+      const prov = catalog.sources[provenanceSourceKey(op)];
+      expect(prov, op.id).toBeDefined();
+      expect(prov!.source.length, op.id).toBeGreaterThan(0);
+      expect(Date.parse(prov!.fetchedAt), op.id).not.toBeNaN();
     }
     // Spot-check transports.
     const projectsSearch = ops.find((e) => e.id === "lumenloop.projects_search");
@@ -1050,6 +1053,7 @@ describe("loadManifest", () => {
       loadManifest({
         version: 1,
         generatedAt: "2026-07-01T00:00:00Z",
+        sources: { scout: { source: "s", fetchedAt: "t" } },
         entries: [
           {
             id: "x.y",
@@ -1058,18 +1062,37 @@ describe("loadManifest", () => {
             description: "d",
             inputSchema: null,
             outputSchema: null,
-            transport: null,
-            provenance: { source: "s", fetchedAt: "t" }
+            transport: null
           }
         ]
       })
     ).toThrow();
+    // Rejects entry whose hoisted source provenance key is missing from catalog.sources.
+    expect(() =>
+      loadManifest({
+        version: 1,
+        generatedAt: "2026-07-01T00:00:00Z",
+        sources: {},
+        entries: [
+          {
+            id: "scout.getStatus",
+            service: "scout",
+            kind: "operation",
+            description: "Service health",
+            inputSchema: { type: "object", properties: {} },
+            outputSchema: null,
+            transport: { type: "http", method: "GET", path: "/api/status" }
+          }
+        ]
+      })
+    ).toThrow(/catalog\.sources\[\\?"scout\\?"\]/);
   });
 
   it("accepts a minimal well-formed catalog", () => {
     const minimal = {
       version: 1,
       generatedAt: "2026-07-01T00:00:00Z",
+      sources: { scout: { source: "https://example.com", fetchedAt: "2026-07-01T00:00:00Z" } },
       entries: [
         {
           id: "scout.getStatus",
@@ -1078,8 +1101,7 @@ describe("loadManifest", () => {
           description: "Service health",
           inputSchema: { type: "object", properties: {} },
           outputSchema: null,
-          transport: { type: "http", method: "GET", path: "/api/status" },
-          provenance: { source: "https://example.com", fetchedAt: "2026-07-01T00:00:00Z" }
+          transport: { type: "http", method: "GET", path: "/api/status" }
         }
       ]
     };

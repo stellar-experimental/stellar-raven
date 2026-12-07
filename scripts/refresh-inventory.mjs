@@ -114,6 +114,25 @@ function assertNoSecrets(fileName, text) {
   }
 }
 
+/**
+ * True when an inventory snapshot differs only by volatile fields (`fetchedAt`
+ * or count-only `changelogEntryCount` bumps while `changelogCursor`, tools,
+ * skills, and OpenAPI schema are unchanged). Breaking/semantic `changelogCursor`
+ * changes still count as drift and trigger a write.
+ */
+export function inventorySemanticallyUnchanged(existing, candidate) {
+  const countOnlyBump =
+    typeof existing?.changelogEntryCount === "number" &&
+    typeof candidate?.changelogEntryCount === "number" &&
+    candidate.changelogEntryCount >= existing.changelogEntryCount;
+  const existingNormalized = {
+    ...existing,
+    fetchedAt: candidate.fetchedAt,
+    ...(countOnlyBump ? { changelogEntryCount: candidate.changelogEntryCount } : {})
+  };
+  return stableStringify(existingNormalized) === stableStringify(candidate);
+}
+
 function writeInventory(fileName, candidate) {
   const path = join(INVENTORY_DIR, fileName);
   const next = stableStringify(candidate);
@@ -121,8 +140,7 @@ function writeInventory(fileName, candidate) {
   if (existsSync(path)) {
     try {
       const existing = JSON.parse(readFileSync(path, "utf8"));
-      const existingNormalized = { ...existing, fetchedAt: candidate.fetchedAt };
-      if (stableStringify(existingNormalized) === next) {
+      if (inventorySemanticallyUnchanged(existing, candidate)) {
         console.log(`inventory/${fileName}: unchanged (kept fetchedAt ${existing.fetchedAt})`);
         return;
       }

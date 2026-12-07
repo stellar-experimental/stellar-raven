@@ -168,3 +168,7 @@ Pinning a source from another publisher reverses decision 1 and needs the owner 
 admission bar in [`ecosystem-skills/README.md`](../../ecosystem-skills/README.md#adding-a-source)
 still applies after that. Running skill code on the host reverses decision 2 and needs a design
 study and approval gate, because it sits on the sandbox boundary.
+
+## Amendment (2026-12-07)
+
+The non-runtime directory snapshots (`ecosystem-skills/catalog.json` and `community.json`), their refresh script, and both `skills-directory:*` drift classes were retired by owner decision. Non-SDF ecosystem skills remain reachable live via `scout.listSkills` / `scout.getSkill` and linked from `ecosystem-skills/INDEX.md`.

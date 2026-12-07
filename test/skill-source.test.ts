@@ -265,8 +265,7 @@ describe("readSkill over a failing source", () => {
         description: "fixture",
         inputSchema: null,
         outputSchema: null,
-        transport: { type: "file", url: URL_A, sha: "0".repeat(40), sha256: "0".repeat(64) },
-        provenance: { source: "test", fetchedAt: "2026-01-01T00:00:00Z" }
+        transport: { type: "file", url: URL_A, sha: "0".repeat(40), sha256: "0".repeat(64) }
       }
     ]
   } as unknown as Catalog;

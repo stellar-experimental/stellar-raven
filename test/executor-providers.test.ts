@@ -434,8 +434,7 @@ describe("host structural service evidence", () => {
       description: "Search documents",
       transport: { type: "http", method: "POST", path: "/v1/tools/documents_search" },
       inputSchema: { type: "object", properties: {} }, outputSchema: null,
-      retrievalProfile: { lane: "semantic", emptyScope: "corpus", recoverWith: [] },
-      provenance: { source: "fixture", fetchedAt: "2026-01-01" }
+      retrievalProfile: { lane: "semantic", emptyScope: "corpus", recoverWith: [] }
     };
     it.each([
       [{ documents: [], total: 0, nextCursor: null, prevCursor: null, counts: { word: 4 },

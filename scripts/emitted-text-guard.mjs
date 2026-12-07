@@ -23,6 +23,27 @@ const EXCLUDED_LUMENLOOP_REFERENCE_RE = new RegExp(
 );
 const EXCLUDED_LUMENLOOP_RE = new RegExp(`\\b(?:${EXCLUDED_LUMENLOOP_NAMES})\\b`, "i");
 
+// Service-callable tokens ("scout.getPartners"); the lookbehind skips dotted
+// prefixes so skill ids like "skills.stellar-dev.<name>" never match, and
+// TLD-shaped tokens ("lumenloop.com" in prose URLs) are ignored.
+const CALLABLE_TOKEN_RE = /(?<![.\w])(?:lumenloop|scout|stellarDocs|stellarOrg)\.[A-Za-z_]\w*/g;
+const CALLABLE_IGNORED_TLDS = new Set(["com", "org", "net", "io", "xyz", "dev", "app", "buzz"]);
+
+/**
+ * Reject any `service.op` callable token in `text` that is not in `exposedOpIds`
+ * (ignoring prose domain TLDs like `lumenloop.com`).
+ */
+export function assertNoNonExposedCallableRefs(text, exposedOpIds, label, hint) {
+  for (const token of text.match(CALLABLE_TOKEN_RE) ?? []) {
+    if (CALLABLE_IGNORED_TLDS.has(token.split(".")[1])) continue;
+    if (!exposedOpIds.has(token)) {
+      throw new Error(
+        `ADR-0003 leak: ${label} emits a reference to non-exposed operation "${token}" — ${hint}`
+      );
+    }
+  }
+}
+
 /**
  * Throw with a precise message naming the offending reference and `label`
  * if `text` leaks a non-exposed op or retired skill; otherwise return.

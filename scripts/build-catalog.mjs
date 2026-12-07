@@ -23,7 +23,8 @@ import { canonicalRoutingToken } from "../src/catalog/scoring.ts";
 import { isGenericAliasTrigger } from "../src/catalog/known-aliases.ts";
 import { detailJoinKeys } from "../src/catalog/detail-relation.ts";
 import { isLargeClosedEnum, outputSchemaProperties } from "../src/catalog/output-compaction.ts";
-import { writeFileAtomic } from "./lib/shared.mjs";
+import { provenanceSourceKey } from "../src/catalog/types.ts";
+import { sortDeep, writeFileAtomic } from "./lib/shared.mjs";
 import { loadSkillTexts, skillFileUrl } from "./lib/skill-mirror.mjs";
 import { RETRIEVAL_PROFILES } from "./catalog-data/retrieval-profiles.mjs";
 import { KNOWN_ALIAS_PACKS } from "./catalog-data/known-aliases.mjs";
@@ -525,23 +526,15 @@ import {
   lumenloopOpExcluded,
   scrubNonExposedRefs
 } from "./exposure.mjs";
-import { assertNoNonExposedRefsInText } from "./emitted-text-guard.mjs";
-import { parseFrontmatter, plainText, slugify } from "./lib/skill-markdown.mjs";
+import {
+  assertNoNonExposedCallableRefs,
+  assertNoNonExposedRefsInText
+} from "./emitted-text-guard.mjs";
+import { extractSkillSections, parseFrontmatter, plainText, slugify } from "./lib/skill-markdown.mjs";
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/** Recursively sort object keys (arrays keep order) for stable output. */
-function sortKeysDeep(value) {
-  if (Array.isArray(value)) return value.map(sortKeysDeep);
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const key of Object.keys(value).sort()) out[key] = sortKeysDeep(value[key]);
-    return out;
-  }
-  return value;
-}
 
 /** Resolve internal $refs against a root doc, inlining them (cycle-safe). */
 function inlineRefs(schema, root, seen = new Set()) {
@@ -605,12 +598,7 @@ function buildLumenloop(inv) {
       ...(isLumenloopOpSearchable(tool.name) ? {} : { searchable: false }),
       inputSchema: contract.inputSchema,
       outputSchema: contract.outputSchema,
-      transport: { type: "http", method: "POST", path: `/v1/tools/${tool.name}`, base: origin },
-      provenance: {
-        source: inv.source.tools,
-        fetchedAt: inv.fetchedAt,
-        tier: tool.tier
-      }
+      transport: { type: "http", method: "POST", path: `/v1/tools/${tool.name}`, base: origin }
     });
   }
 
@@ -758,12 +746,7 @@ export function buildScout(inv) {
         ...operationDescriptions({ description: description || opId, note: note ? plainText(note) : undefined }),
         inputSchema: scrubNonExposedScoutSchemaRefs(scoutInputSchema(op, pathItem, openapi)),
         outputSchema: scrubNonExposedScoutSchemaRefs(scoutOutputSchema(op, openapi)),
-        transport: { type: "http", method: httpMethod, path, base },
-        provenance: {
-          source: `${base}/api/openapi.json`,
-          fetchedAt: inv.fetchedAt,
-          openapiVersion: inv.openapiVersion
-        }
+        transport: { type: "http", method: httpMethod, path, base }
       });
     }
   }
@@ -819,15 +802,7 @@ function buildStellarDocs(spec) {
       apiKeyEnv: backend.apiKeyEnv,
       candidateWindow: backend.candidateWindow,
       attemptTimeoutsMs: backend.attemptTimeoutsMs,
-      retry: backend.retry,
-      constraints: backend.constraints,
       mintlify: op.mintlify
-    },
-    provenance: {
-      source: catalogHints.provenanceSource,
-      fetchedAt: spec.authoredAt,
-      spec: "specs/stellar-docs.json",
-      note: "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor"
     }
   }));
 }
@@ -852,14 +827,7 @@ function buildStellarOrg(spec) {
       method: "GET",
       base: backend.origin,
       ...(op.endpoint === "search" ? { path: backend.searchPath } : {}),
-      endpoint: op.endpoint,
-      constraints: backend.constraints
-    },
-    provenance: {
-      source: backend.origin,
-      fetchedAt: spec.authoredAt,
-      spec: "specs/stellar-org.json",
-      note: "authored spec-as-data operation, live-verified against stellar.org"
+      endpoint: op.endpoint
     }
   }));
 }
@@ -868,16 +836,11 @@ function buildStellarOrg(spec) {
 // Ecosystem skills mirror — skill + per-##-section + per-extra-file entries
 // ---------------------------------------------------------------------------
 
-function skillEntryBase(manifestSource, syncedAt) {
+function skillEntryBase() {
   return {
     service: "skills",
     inputSchema: null,
-    outputSchema: null,
-    provenance: {
-      source: manifestSource.url,
-      fetchedAt: syncedAt,
-      commit: manifestSource.commit
-    }
+    outputSchema: null
   };
 }
 
@@ -907,7 +870,6 @@ export function assertBuildAuthorityIdsResolve(entries) {
 
 function buildSkills(manifest, texts, arm) {
   const entries = [];
-  const syncedAt = manifest.synced_at;
   // Only arm A puts sections back in search; omit body-derived section keywords otherwise.
   const emitSectionKeywords = arm === "A";
   const loadedOf = (sourceId, skillName, filePath) => {
@@ -954,7 +916,7 @@ function buildSkills(manifest, texts, arm) {
 
       // 1) the whole-skill entry
       entries.push({
-        ...skillEntryBase(source, syncedAt),
+        ...skillEntryBase(),
         id: skillId,
         kind: "skill",
         description: skillDescription(
@@ -971,26 +933,15 @@ function buildSkills(manifest, texts, arm) {
       // not a copy: heading + pinned location, no body excerpt. Sections are
       // out of search (below), so a description beyond the heading would be
       // upstream prose in a committed file that nothing reads.
-      const usedSlugs = new Set();
-      for (let i = 0; i < bodyLines.length; i++) {
-        const line = bodyLines[i];
-        if (!line.startsWith("## ")) continue;
-        const heading = plainText(line.slice(3));
-        let slug = slugify(heading);
-        for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(heading)}-${n}`;
-        usedSlugs.add(slug);
+      for (const { heading, slug, startLine, endLine } of extractSkillSections(body)) {
         const sectionId = `${skillId}#${slug}`;
-        let sectionEnd = i + 1;
-        while (sectionEnd < bodyLines.length && !bodyLines[sectionEnd].startsWith("## ")) {
-          sectionEnd++;
-        }
         const keywords = emitSectionKeywords
-          ? guardedExtractKeywords(bodyLines.slice(i + 1, sectionEnd).join("\n"), {
+          ? guardedExtractKeywords(bodyLines.slice(startLine + 1, endLine).join("\n"), {
               exclude: [sectionId, heading, "skills", "skill-section"]
             })
           : [];
         entries.push({
-          ...skillEntryBase(source, syncedAt),
+          ...skillEntryBase(),
           id: sectionId,
           kind: "skill-section",
           description: heading,
@@ -998,7 +949,7 @@ function buildSkills(manifest, texts, arm) {
           // Sections remain exposed for exact-id reads and navigation, but
           // ADR-0005 keeps them out of search.
           searchable: false,
-          transport: { ...transportFor(skillFile), section: heading }
+          transport: transportFor(skillFile)
         });
       }
 
@@ -1019,7 +970,7 @@ function buildSkills(manifest, texts, arm) {
             })
           : [];
         entries.push({
-          ...skillEntryBase(source, syncedAt),
+          ...skillEntryBase(),
           id: fileEntryId,
           kind: "skill-section",
           description: heading,
@@ -1034,20 +985,18 @@ function buildSkills(manifest, texts, arm) {
   return entries;
 }
 
-// ADR-0005 experiment arms: B (default, whole skills searchable), A (sections searchable), C (no skills searchable).
-
-const SKILLS_FORM_ARMS = ["A", "B", "C"];
+// ADR-0005 experiment arms: B (default, whole skills searchable) and A (sections searchable;
+// Arm C was dropped; note upstream skill prose mentioning submit_feedback currently trips the
+// ADR-0003 guard when Arm A extracts section keywords).
+const SKILLS_FORM_ARMS = ["A", "B"];
 
 function applySkillsFormArm(entries, arm) {
   if (arm === "B") return entries;
-  if (arm === "A") {
-    return entries.map((e) => {
-      if (e.service !== "skills" || e.kind !== "skill-section") return e;
-      const { searchable, ...rest } = e;
-      return rest;
-    });
-  }
-  return entries.map((e) => (e.service === "skills" ? { ...e, searchable: false } : e));
+  return entries.map((e) => {
+    if (e.service !== "skills" || e.kind !== "skill-section") return e;
+    const { searchable, ...rest } = e;
+    return rest;
+  });
 }
 
 /** SHA-256 hex of a stable JSON projection (audit output for arm runs). */
@@ -1122,11 +1071,6 @@ export function attachCardCaveats(entries, caveats = CARD_CAVEATS) {
 // scripts/emitted-text-guard.mjs. Guards operation schemas too.
 export function assertNoNonExposedRefs(entries) {
   const opIds = new Set(entries.filter((e) => e.kind === "operation").map((e) => e.id));
-  // Service-callable tokens ("scout.getPartners"); the lookbehind skips
-  // dotted prefixes so skill ids like "skills.stellar-dev.<name>" never match,
-  // and TLD-shaped tokens ("lumenloop.com" in prose URLs) are ignored.
-  const callableRe = /(?<![.\w])(?:lumenloop|scout|stellarDocs|stellarOrg)\.[A-Za-z_]\w*/g;
-  const TLDS = new Set(["com", "org", "net", "io", "xyz", "dev", "app", "buzz"]);
   for (const entry of entries) {
     const text = [
       entry.description ?? "",
@@ -1144,16 +1088,12 @@ export function assertNoNonExposedRefs(entries) {
         ? [JSON.stringify(entry.inputSchema), JSON.stringify(entry.outputSchema)]
         : [])
     ].join("\n");
-    for (const token of text.match(callableRe) ?? []) {
-      if (TLDS.has(token.split(".")[1])) continue;
-      if (!opIds.has(token)) {
-        throw new Error(
-          `ADR-0003 leak: entry "${entry.id}" emits a reference to non-exposed operation ` +
-            `"${token}" — scrub or rewrite the source text (scripts/description-notes.mjs / ` +
-            `scripts/exposure.mjs).`
-        );
-      }
-    }
+    assertNoNonExposedCallableRefs(
+      text,
+      opIds,
+      `entry "${entry.id}"`,
+      "scrub or rewrite the source text (scripts/description-notes.mjs / scripts/exposure.mjs)."
+    );
     assertNoNonExposedRefsInText(text, `entry "${entry.id}"`);
   }
 }
@@ -1247,10 +1187,67 @@ async function main() {
     skillsManifest.synced_at
   ].reduce((max, ts) => (Date.parse(ts) > Date.parse(max) ? ts : max));
 
+  // Hoisted per-source provenance (once per source instead of repeated on all 148 entries).
+  // Fail closed if exposed Lumenloop tools ever span multiple tiers (partner-tier leak guard).
+  const exposedLumenloopTiers = new Set(
+    lumenloop.tools.filter((t) => !lumenloopOpExcluded(t)).map((t) => t.tier)
+  );
+  if (exposedLumenloopTiers.size !== 1) {
+    throw new Error(
+      `expected one uniform tier across exposed Lumenloop tools, got [${[...exposedLumenloopTiers].join(", ")}]`
+    );
+  }
+  const scoutBase = stellarLight.openapi.servers?.[0]?.url ?? "https://stellarlight.xyz";
+  const sources = {
+    lumenloop: {
+      source: lumenloop.source.tools,
+      fetchedAt: lumenloop.fetchedAt,
+      tier: [...exposedLumenloopTiers][0]
+    },
+    scout: {
+      source: `${scoutBase}/api/openapi.json`,
+      fetchedAt: stellarLight.fetchedAt,
+      openapiVersion: stellarLight.openapiVersion
+    },
+    stellarDocs: {
+      source: stellarDocsSpec.catalogHints.provenanceSource,
+      fetchedAt: stellarDocsSpec.authoredAt,
+      spec: "specs/stellar-docs.json",
+      note: "authored spec-as-data operation, live-verified against the Mintlify API — not a fetched descriptor"
+    },
+    stellarOrg: {
+      source: stellarOrgSpec.backend.origin,
+      fetchedAt: stellarOrgSpec.authoredAt,
+      spec: "specs/stellar-org.json",
+      note: "authored spec-as-data operation, live-verified against stellar.org"
+    },
+    ...Object.fromEntries(
+      skillsManifest.sources.map((src) => [
+        `skills.${src.id}`,
+        {
+          source: src.url,
+          fetchedAt: skillsManifest.synced_at,
+          commit: src.commit
+        }
+      ])
+    )
+  };
+
+  // Self-validate hoisted provenance keys at build time so a dotted skill source id
+  // or missing source fails immediately instead of waiting for tests or Worker load.
+  for (const entry of entries) {
+    const key = provenanceSourceKey(entry);
+    if (!Object.prototype.hasOwnProperty.call(sources, key)) {
+      throw new Error(
+        `catalog build error: entry "${entry.id}" resolves to missing sources["${key}"]`
+      );
+    }
+  }
+
   // The stellarDocs corpus taxonomy stays in specs/stellar-docs.json. It
   // reaches the model through the super spec. The scorer, adapters, and
   // codemode.catalog() do not need a manifest copy.
-  const catalog = sortKeysDeep({ version: 1, generatedAt, entries });
+  const catalog = sortDeep({ version: 1, generatedAt, sources, entries });
   mkdirSync(dirname(outPath), { recursive: true });
   const manifestBytes = `${JSON.stringify(catalog, null, 2)}\n`;
   writeFileAtomic(outPath, manifestBytes);
