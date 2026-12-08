@@ -349,6 +349,9 @@ export function buildDemoTools(opts: {
         budget.executeRefusals += 1;
         budget.latestExecuteFailed = true;
         budget.latestExecuteTruncated = false;
+        budget.latestOperations = { total: 0, ok: 0, error: 0, softEmpty: 0 };
+        budget.latestExecuteEvidence = null;
+        budget.latestRecoveryHint = null;
         logEvent("demo-execute-refused", {
           reason,
           codeChars: args.code.length,

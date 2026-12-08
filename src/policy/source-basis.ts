@@ -167,8 +167,9 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
 }
 
 const HOST_BLOCK_MARKER_PATTERN =
-  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+ lines\)|demo advisory|host evidence summary) ---/g;
-const LEADING_TRUNCATION_NOTICE_PATTERN = /^(\[TRUNCATED ~[^\n\]]+\])/gm;
+  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+(?: lines)?\)|demo advisory|host evidence summary) ---/g;
+const LEADING_TRUNCATION_NOTICE_PATTERN =
+  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])/gm;
 
 /**
  * A model-returned string, log line, or error message must not impersonate a

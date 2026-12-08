@@ -19,6 +19,7 @@ import { assertNotPlaygroundQuarantine } from "../playground/artifact-contract.m
 const LEADING_TRUNCATION_RE =
   /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
 const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
+const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
 const isExecuteEntry = (t) => (t?.tool ?? "").endsWith("execute");
 
 /** Analyze one results row; returns the per-case record. */
@@ -43,7 +44,9 @@ export function analyzeRow(row) {
   for (const e of executeEntries) {
     if (typeof e.result !== "string") continue;
     resultsCaptured++;
-    if (LEADING_TRUNCATION_RE.test(e.result) || TRUNCATION_LINE_RE.test(e.result)) truncatedResults++;
+    const consoleMatch = CONSOLE_HEADER_RE.exec(e.result);
+    const beforeConsole = consoleMatch ? e.result.slice(0, consoleMatch.index) : e.result;
+    if (LEADING_TRUNCATION_RE.test(beforeConsole) || TRUNCATION_LINE_RE.test(beforeConsole)) truncatedResults++;
     if (e.isError || e.result.startsWith("Execution failed:")) executionFailures++;
   }
 

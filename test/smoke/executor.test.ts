@@ -1554,6 +1554,11 @@ describe("audit hardening regressions (2026-12-08)", () => {
         label: "uninspectable-proxy",
         code: `async () => { console.log("seen"); const p = new Proxy({}, { getPrototypeOf() { throw new Error("p"); }, ownKeys() { throw new Error("k"); }, get() { throw new Error("g"); } }); throw p; }`,
         match: /unprintable thrown value/
+      },
+      {
+        label: "inherited-name-setter",
+        code: `async () => { console.log("seen"); Object.defineProperty(Error.prototype, "name", { set() { throw new Error("setter-hijack"); }, get() { return "CustomError"; }, configurable: true }); throw new Error("kept-message"); }`,
+        match: /kept-message/
       }
     ];
     for (const c of cases) {
@@ -1567,11 +1572,12 @@ describe("audit hardening regressions (2026-12-08)", () => {
 
     // Lexical isolation: wrapper helper names must not leak as free bindings into user code.
     const freeNames = await run(
-      `async () => ({ err: typeof __Error, json: typeof __JSON, str: typeof __String, fn: typeof __fn })`
+      `async () => ({ run: typeof __run, err: typeof __Error, json: typeof __JSON, str: typeof __String, fn: typeof __fn })`
     );
     expect(freeNames.ok).toBe(true);
     if (freeNames.ok) {
       expect(JSON.parse(freeNames.result)).toEqual({
+        run: "undefined",
         err: "undefined",
         json: "undefined",
         str: "undefined",

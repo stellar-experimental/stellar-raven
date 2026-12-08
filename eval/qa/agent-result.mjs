@@ -173,7 +173,9 @@ function markerHit(text, markers) {
 
 function isTruncated(text) {
   const value = String(text ?? "");
-  return LEADING_TRUNCATION_RE.test(value) || TRUNCATION_LINE_RE.test(value);
+  const consoleMatch = CONSOLE_HEADER_RE.exec(value);
+  const beforeConsole = consoleMatch ? value.slice(0, consoleMatch.index) : value;
+  return LEADING_TRUNCATION_RE.test(beforeConsole) || TRUNCATION_LINE_RE.test(beforeConsole);
 }
 
 function countMatches(text, regex) {

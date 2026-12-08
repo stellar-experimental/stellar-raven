@@ -1909,5 +1909,26 @@ describe("QA judge CLI evidence", () => {
     });
     expect(escapedConsolePack).toContain("Blend");
     expect(escapedConsolePack).toContain("https://blend.capital");
+
+    // A clipped console log carries its own `--- TRUNCATED ---` footer after `--- console (...) ---`
+    // and must NOT mark an untruncated result body as truncated.
+    const clippedLogsOnlyPack = buildTranscriptEvidencePack({
+      question: "What is Blend?",
+      candidateAnswer: "Blend is a liquidity protocol.",
+      tags: { freshness: "dynamic" },
+      transcript: [
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'blend' })" }),
+          result:
+            JSON.stringify({
+              items: [{ title: "Blend", url: "https://blend.capital", summary: "Stellar liquidity protocol" }]
+            }) +
+            "\n\n--- console (3 lines) ---\nline1\n--- TRUNCATED --- console output was ~2000 tokens (limit: 1000)."
+        }
+      ]
+    });
+    expect(clippedLogsOnlyPack).toContain('title="Blend"');
+    expect(clippedLogsOnlyPack).not.toContain("sourceTruncated=yes");
   });
 });

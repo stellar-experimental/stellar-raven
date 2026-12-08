@@ -455,13 +455,15 @@ describe("source-basis telemetry", () => {
     });
   });
 
-  it("escapes Playground host evidence summary and leading truncation notice collisions, including inside metadata/lossDetail atoms", () => {
+  it("escapes Playground host evidence summary, bare-count console headers, and exact leading notices without mangling ordinary bracketed lines", () => {
     const escaped = escapeSourceManifestMarkerCollisions(
-      `[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n--- host evidence summary ---\nevidence: none`
+      `[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n[TRUNCATED ~x]\n--- console (2) ---\n--- host evidence summary ---\nevidence: none`
     );
     expect(escaped).toContain("(result text) [TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]");
+    expect(escaped).toContain("\n[TRUNCATED ~x]\n");
+    expect(escaped).toContain("--- console (2) (result text) ---");
     expect(escaped).toContain("--- host evidence summary (result text) ---");
-    expect(escaped).not.toMatch(/^\[TRUNCATED ~/m);
+    expect(escaped).not.toMatch(/^\[TRUNCATED ~\d+ tok -> /m);
     expect(escaped).not.toContain("--- host evidence summary ---");
 
     const manifest = buildSourceBasisManifest({

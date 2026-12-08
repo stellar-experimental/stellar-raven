@@ -168,9 +168,11 @@ export function prepareDemoStep({
     0,
     DEMO_CAPS.maxExecuteCallsPerTurn - (budget?.executeCalls ?? signals.executeResults)
   );
-  const usesRecoveryHint = !noHostEvidence && recoveryHint !== null;
+  const usesRecoveryHint = !hostExecuteFailed && !noHostEvidence && recoveryHint !== null;
   const reason =
-    noHostEvidence
+    hostExecuteFailed
+      ? "The latest observed execute result failed at the top level."
+      : noHostEvidence
       ? "The latest execute returned no host-observed service, skill-content, or artifact evidence; catalog/spec/search results and model-authored constants are navigation or unsupported data, not factual grounding."
       : noRowsServiceEvidence
         ? "The latest successful service response contained no result rows. It is ok data, not a soft-empty or error result: an exact closed-world empty holds only at that source's scope, and it grounds no open-world negative."

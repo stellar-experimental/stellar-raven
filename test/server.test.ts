@@ -1852,4 +1852,26 @@ describe("execute behavior", () => {
     expect(text).toContain("Execution failed: fetch is not allowed");
     expect(text).toContain("[error] boom");
   });
+
+  it("keeps combined multibyte error, untrusted-data guidance, and logs under the 11,000-char error cut", async () => {
+    const execClient = await connectedClient({
+      runExecute: async () => ({
+        ok: false,
+        errorName: "other",
+        error: "星".repeat(8_000),
+        logs: ["光".repeat(1_800), "光".repeat(1_800), "光".repeat(1_800)],
+        untrustedData: true,
+        ...executeSummaries()
+      })
+    });
+    const result = await execClient.callTool({
+      name: "execute",
+      arguments: { code: "async () => { throw new Error('multibyte') }" }
+    });
+    expect(result.isError).toBe(true);
+    const text = (result.content as Array<{ text: string }>)[0]?.text ?? "";
+    expect(text).toContain("error message was");
+    expect(text).toContain("console output was");
+    expect(text.length).toBeLessThan(11_000);
+  });
 });

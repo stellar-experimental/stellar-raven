@@ -29,24 +29,26 @@ function boundExactKey(key: string): string {
  */
 export function exactEvidenceSentences(exact: readonly ExactEvidenceCall[] | undefined): string {
   const seen = new Set<string>();
-  const sentences: string[] = [];
-  let omitted = 0;
+  const uniqueRows: Array<{ op: string; key: string; url?: string }> = [];
   for (const call of exact ?? []) {
     for (const { key, url } of call.rows) {
       const dedupKey = `${call.op}\u0000${key}\u0000${url ?? ""}`;
       if (seen.has(dedupKey)) continue;
       seen.add(dedupKey);
-      if (sentences.length >= MAX_EXACT_EVIDENCE_SENTENCES) {
-        omitted += 1;
-        continue;
-      }
-      const boundedKey = boundExactKey(key);
-      const row = url ? `\`${boundedKey}\`, \`${url}\`` : `\`${boundedKey}\``;
-      sentences.push(
-        ` Exception: \`${call.op}\` returned the document the query names by identifier (${row}). That row is the document itself, not a candidate. State only what its returned text shows. A status or version line that is not in the returned text is unverified. The other rows stay candidates.`
-      );
+      uniqueRows.push({ op: call.op, key, url });
     }
   }
+  const shown = uniqueRows.slice(0, MAX_EXACT_EVIDENCE_SENTENCES);
+  const omitted = uniqueRows.length - shown.length;
+  const othersClause =
+    uniqueRows.length > 1
+      ? "Any other non-exact rows stay candidates."
+      : "The other rows stay candidates.";
+  const sentences = shown.map(({ op, key, url }) => {
+    const boundedKey = boundExactKey(key);
+    const row = url ? `\`${boundedKey}\`, \`${url}\`` : `\`${boundedKey}\``;
+    return ` Exception: \`${op}\` returned the document the query names by identifier (${row}). That row is the document itself, not a candidate. State only what its returned text shows. A status or version line that is not in the returned text is unverified. ${othersClause}`;
+  });
   if (omitted > 0) {
     sentences.push(
       ` (${omitted} additional exact match${omitted === 1 ? "" : "es"} omitted here; see host call markers in SOURCE METADATA/BASIS.)`

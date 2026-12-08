@@ -988,6 +988,34 @@ describe("demo tools at the worker boundary", () => {
     expect(result).toContain("Execution failed:");
     expect(result).toContain("error message was");
     expect(result).toContain("console output was");
-    expect(result.length).toBeLessThan(11_500);
+    expect(result.length).toBeLessThan(11_000);
+  });
+
+  it("resets stale prior execute evidence when a later execute is refused", async () => {
+    const budget = createDemoToolBudget();
+    const { execute } = makeTools(budget, async () => ({
+      ok: true,
+      result: '{"items":[]}',
+      truncated: false,
+      logs: [],
+      sourceSummary: {},
+      operationSummary: { total: 1, ok: 1, error: 0, softEmpty: 0 },
+      evidenceSummary: { kind: "service-inconclusive", skillRead: false, artifactReads: 0 }
+    }));
+    await execute.execute({ code: "async () => ({ items: [] })" });
+    expect(budget.latestExecuteEvidence).toBe("service-inconclusive");
+
+    const refused = (await execute.execute({ code: "async () => Promise.all({ a: 1 })" })) as { ok: boolean };
+    expect(refused.ok).toBe(false);
+    expect(budget.latestExecuteFailed).toBe(true);
+    expect(budget.latestExecuteEvidence).toBeNull();
+    expect(budget.latestOperations).toEqual({ total: 0, ok: 0, error: 0, softEmpty: 0 });
+    const prepared = prepareDemoStep({
+      steps: [{ toolResults: [{ toolName: "execute", output: refused }] }],
+      stepNumber: 2,
+      budget
+    });
+    expect(prepared?.system).toContain("failed at the top level");
+    expect(prepared?.system).not.toContain("contained no result rows");
   });
 });

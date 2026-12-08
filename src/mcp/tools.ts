@@ -159,7 +159,7 @@ Helpers:
  */
 export const SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`search\` discovers service operations and skills. \`execute\` composes them in sandboxed JavaScript.
 
-Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output types. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
+Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output types (pass \`{ includeOutputSchema: true }\` for JSON schema). Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
 
 Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. error.kind is "error" or "soft-empty" (inconclusive, NOT evidence of absence). \`asOf\` is an upstream-stated date, or the observation time when \`asOfBasis\` is "observed". An ok \`caveat\` is "no-rows" or "unverified-match". A closed-world exact empty applies only there. For an open-world identity, history, or topic question, ok results with a \`caveat\`, or off-target or adjacent rows, ground nothing: make one broad pass. Use \`lumenloop.documents_search\` for content and speech, \`scout.searchResearch\` for history, and \`stellarDocs.search_docs\` for technical text. Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context.
 
@@ -431,9 +431,10 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
       // Diagnostic logs and error text get tighter UTF-16 code-unit budgets than
       // normal results (1,000 / 1,500 tokens at CHARS_PER_TOKEN = 4, clamped further
       // if modelBoundaryMaxTokens is set lower). Under the default 6,000-token result
-      // budget this keeps worst-case ok responses well under Claude Code's 50,000-char
-      // spill cliff and worst-case isError responses under its 11,000-char error cut
-      // (character bounds; multibyte UTF-8 text occupies more bytes).
+      // budget this keeps ordinary ok responses well under Claude Code's 50,000-char
+      // spill cliff (adversarial repeated host-marker escaping can expand raw text)
+      // and worst-case isError responses under its 11,000-char error cut (UTF-16
+      // character bounds; multibyte UTF-8 text occupies more bytes).
       const logsMaxTokens =
         options.modelBoundaryMaxTokens !== undefined
           ? Math.min(options.modelBoundaryMaxTokens, EXECUTE_LOGS_MAX_TOKENS)

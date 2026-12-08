@@ -297,7 +297,7 @@ export function resultCaveat(
   return candidateMode ? "unverified-match" : undefined;
 }
 
-const MAX_EXACT_ROWS = 5;
+const MAX_EXACT_ROWS = 20;
 const MAX_EXACT_URL_CHARS = 200;
 
 /** The first top-level array of the payload whose items carry a string `source` and `url`. */

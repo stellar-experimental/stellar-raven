@@ -185,7 +185,7 @@ function enumNote(values: readonly unknown[], schemaKind: "input" | "output" = "
   const sample = values.slice(0, ENUM_SAMPLE_VALUES).map((value) => JSON.stringify(value)).join(", ");
   return schemaKind === "input"
     ? `One of ${values.length} values (${sample}, …); codemode.describe(id) lists them in inputSchema.`
-    : `One of ${values.length} values (${sample}, …); codemode.describe(id, { includeOutputSchema: true }) lists them in outputSchema.`;
+    : `One of ${values.length} values (${sample}, …); see the upstream API schema for the full list.`;
 }
 
 function fieldsNote(names: readonly string[]): string {

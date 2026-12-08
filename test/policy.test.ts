@@ -381,6 +381,8 @@ describe("truncation at the model boundary", () => {
     const text = exactEvidenceSentences(calls);
     const count = (text.match(/ Exception: /g) ?? []).length;
     expect(count).toBe(MAX_EXACT_EVIDENCE_SENTENCES);
+    expect(text).toContain("Any other non-exact rows stay candidates.");
+    expect(text).not.toContain("The other rows stay candidates.");
     expect(text).toContain("2 additional exact matches omitted here");
     expect(text).not.toContain(longKey);
     expect(text).toContain(`${"k".repeat(93)}...`);
