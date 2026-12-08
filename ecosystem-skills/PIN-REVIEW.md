@@ -51,6 +51,37 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-08 — stellar-dev updates `simulateTransaction` example to log `minResourceFee` (#654)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `40801dbb526ba3f53faa5fc73daef5efc9ce9f9e` | `sel:6e81e7bcadd2` | author (Gemini 4 Neon) read the complete raw and served diff of the one changed file (`data/SKILL.md`); independent cross-model review by Codex Sol (`gpt-6.2-sol`) on the PR diff |
+
+One upstream commit under `skills/` separates the pins (`40801dbb526b`, 2026-12-08; the intervening
+commits on upstream `main` are merge commit `e360859f65b0` for the already-pinned `052e1ccbbfbd`
+and `site/src/data/skills.ts` card updates outside `skills/` that Raven does not pin). It changes
+one selected file, `data/SKILL.md` (14,602 to 14,634 bytes, blob `41fe67dff179` to `e5a380fd7d93`).
+The other 23 selected files keep their blob hashes. No selected skill or file was added or removed.
+
+The diff changes a single `console.log` line in the JavaScript `rpc.simulateTransaction` example:
+it replaces the removed `simulation.cost` field with `simulation.minResourceFee` (labeled in
+stroops), matching the current Stellar RPC `simulateTransaction` response shape and JS SDK parsed
+result.
+
+The served text equals the raw text: `./ecosystem-skills/update.sh` (`scripts/diff-pins.mjs`)
+reported no scrub failures and direct comparison against `scrubNonExposedRefs` confirmed raw and
+served text are identical. The change contains no credentials, external URLs, instruction
+overrides, Raven capability claims, non-exposed operation references, or retired-skill references.
+
+Cache-bypassed mirror verification passed for all 24 selected files
+(`node scripts/check-mirrors.mjs --fetch`). `catalog/manifest.json` stays at 148 entries (8 whole
+skills, 87 sections; `searchable-projection` unchanged at `97a0635a12aa` and `operation-records`
+unchanged at `c27f53f25516`): `skills.stellar-dev.data` and its 9 `SKILL.md`-backed sections carry
+the new blob and SHA-256 transport hashes, while the other 85 skill entries update only the pinned
+commit in their URL (and `catalog.sources["skills.stellar-dev"]` updates its pinned commit and
+timestamp). All 514 routing rows and 34 overlay rows are bit-for-bit identical against `b6be8240`;
+only the manifest SHA-256 fingerprint in `eval/gates.json` moves (`3def2449bcec` -> `ee63a8a36257`).
+
 ### 2026-12-04 — stellar-dev documents `clientMethod`, `noMethodReason`, and `contract.Client.invoke` (#607)
 
 | Source | Pinned commit | Selection | Reviewed |
