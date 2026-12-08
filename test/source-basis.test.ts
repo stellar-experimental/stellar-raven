@@ -456,15 +456,31 @@ describe("source-basis telemetry", () => {
   });
 
   it("escapes Playground host evidence summary, bare-count console headers, and exact leading notices without mangling ordinary bracketed lines", () => {
+    const sameLineCommentary =
+      "[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end] quoted in prose";
     const escaped = escapeSourceManifestMarkerCollisions(
-      `[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n[TRUNCATED ~x]\n--- console (2) ---\n--- host evidence summary ---\nevidence: none`
+      `[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n${sameLineCommentary}\n[TRUNCATED ~x]\n--- console (2) ---\n--- host evidence summary ---\nevidence: none`
     );
-    expect(escaped).toContain("(result text) [TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]");
+    expect(escaped).toContain("(result text) [TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n");
+    expect(escaped).toContain(`\n${sameLineCommentary}\n`);
     expect(escaped).toContain("\n[TRUNCATED ~x]\n");
     expect(escaped).toContain("--- console (2) (result text) ---");
     expect(escaped).toContain("--- host evidence summary (result text) ---");
-    expect(escaped).not.toMatch(/^\[TRUNCATED ~\d+ tok -> /m);
+    expect(escaped).not.toMatch(/^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\]$/m);
     expect(escaped).not.toContain("--- host evidence summary ---");
+
+    // 25 exact matches on one call must cap marker detail in SOURCE METADATA/BASIS so the call survives.
+    const manyExact = Array.from({ length: 25 }, (_, i) => ({
+      index: i,
+      key: `sep-${String(i + 1).padStart(4, "0")}-${"x".repeat(80)}`
+    }));
+    const manyExactManifest = buildSourceBasisManifest({
+      truncated: false,
+      shape: validObjectShape,
+      calls: [{ op: "scout.searchResearch", outcome: "ok", ms: 10, exactRows: manyExact }]
+    });
+    expect(manyExactManifest).toContain("scout.searchResearch=ok/10ms");
+    expect(manyExactManifest).toContain("(+20 more)");
 
     const manifest = buildSourceBasisManifest({
       truncated: false,

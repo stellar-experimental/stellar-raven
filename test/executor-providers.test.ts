@@ -725,6 +725,16 @@ describe("host structural service evidence", () => {
       expect(miss).toMatchObject({ ok: true, caveat: "unverified-match" });
       expect(miss).not.toHaveProperty("exactRows");
       expect(calls[1]).not.toHaveProperty("exactRows");
+
+      const twentyFive = {
+        results: Array.from({ length: 25 }, (_, i) =>
+          row("sep", `sep-${String(i + 1).padStart(4, "0")}`, {
+            url: `${SEP}/sep-${String(i + 1).padStart(4, "0")}.md`
+          })
+        )
+      };
+      const query25 = Array.from({ length: 25 }, (_, i) => `SEP-${i + 1}`).join(" ");
+      expect(exactRowsOf(research, { query: query25 }, twentyFive)).toHaveLength(25);
     });
   });
 

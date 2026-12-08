@@ -169,7 +169,7 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
 const HOST_BLOCK_MARKER_PATTERN =
   /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+(?: lines)?\)|demo advisory|host evidence summary) ---/g;
 const LEADING_TRUNCATION_NOTICE_PATTERN =
-  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])/gm;
+  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])$/gm;
 
 /**
  * A model-returned string, log line, or error message must not impersonate a
@@ -356,7 +356,11 @@ function callsLine(calls: SourceBasisCall[], limit: number): string {
     const marks = [
       call.outcome === "ok" && call.caveat ? `caveat: ${call.caveat}` : "",
       call.outcome === "ok" && call.exactRows?.length
-        ? `exact: ${call.exactRows.map((row) => truncateAtom(row.key, MAX_ATOM_CHARS)).join(", ")}`
+        ? (() => {
+            const shownRows = call.exactRows.slice(0, 5).map((row) => truncateAtom(row.key, MAX_ATOM_CHARS));
+            const more = call.exactRows.length - shownRows.length;
+            return `exact: ${shownRows.join(", ")}${more > 0 ? ` (+${more} more)` : ""}`;
+          })()
         : ""
     ].filter(Boolean);
     const caveat = marks.length > 0 ? ` [${marks.join("; ")}]` : "";

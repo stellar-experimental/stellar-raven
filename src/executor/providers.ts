@@ -297,7 +297,6 @@ export function resultCaveat(
   return candidateMode ? "unverified-match" : undefined;
 }
 
-const MAX_EXACT_ROWS = 20;
 const MAX_EXACT_URL_CHARS = 200;
 
 /** The first top-level array of the payload whose items carry a string `source` and `url`. */
@@ -354,7 +353,6 @@ export function exactRowsOf(
   if (!rows) return [];
   const out: Array<ExactRow & { url?: string }> = [];
   for (const [index, row] of rows.entries()) {
-    if (out.length >= MAX_EXACT_ROWS) break;
     const { source, url } = (row ?? {}) as { source?: unknown; url?: unknown };
     if (typeof source !== "string" || typeof url !== "string") continue;
     const slug = /^([A-Za-z]+)-(\d+)$/.exec(urlSlug(url) ?? "");
