@@ -89,20 +89,6 @@ export function operationDescriptions({ description, whenToUse, returns, note, r
   };
 }
 
-// Temporary ADR-0003 prose scrub for excluded write-tool clauses that slip into keyless
-// Lumenloop discovery; scoped by exact `<tool>.<field>` so leaks elsewhere still fail closed.
-const LUMENLOOP_EXCLUDED_CLAUSE_SCRUBS = {
-  "terms_list.description": [/ and an owner sets with projects_structure_suggest's set_type\b/g]
-};
-
-function scrubLumenloopProse(toolName, field, text, label) {
-  let out = scrubNonExposedRefs(text, label);
-  for (const re of LUMENLOOP_EXCLUDED_CLAUSE_SCRUBS[`${toolName}.${field}`] ?? []) {
-    out = out.replace(re, "");
-  }
-  return out.trim();
-}
-
 /**
  * The model-facing contract of one admitted Lumenloop tool, shared by the catalog and super-spec
  * builders so the two cannot drift: scrubbed prose, both description texts, and schemas.
@@ -111,7 +97,7 @@ export function lumenloopContract(tool) {
   const id = `lumenloop.${tool.name}`;
   const prose = (text, field) => {
     if (typeof text !== "string" || text.trim() === "") return undefined;
-    const scrubbed = scrubLumenloopProse(tool.name, field, text, `${id} ${field}`);
+    const scrubbed = scrubNonExposedRefs(text, `${id} ${field}`).trim();
     return scrubbed === "" ? undefined : scrubbed;
   };
   const description = prose(tool.description, "description");
