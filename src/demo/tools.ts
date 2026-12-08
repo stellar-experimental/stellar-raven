@@ -16,7 +16,7 @@ import {
   type WiderCandidate
 } from "../catalog/search.ts";
 import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
-import { getCatalog } from "../catalog/load.ts";
+import { loadCatalog } from "../catalog/load-async.ts";
 import {
   SEARCH_DESCRIPTION,
   EXECUTE_DESCRIPTION,
@@ -219,7 +219,7 @@ export function buildDemoTools(opts: {
       const id = crypto.randomUUID();
       emit({ type: "tool-start", id, tool: "search", input: args });
       const t0 = Date.now();
-      const catalog = getCatalog();
+      const catalog = await loadCatalog();
 
       // Mirror the MCP handler: a near-miss
       // `service` keeps the zero-hit response SHAPE with the diagnosis in
@@ -499,6 +499,7 @@ export function buildDemoTools(opts: {
         errorTruncated: shapedError ? shapedError.truncated : null,
         artifactReadCount: outcome.evidenceSummary.artifactReads,
         artifactReadBytes: outcome.artifactReadBytes ?? 0,
+        codemodeHelpers: outcome.codemodeHelpers ?? null,
         operationSummary: outcome.operationSummary,
         sources: outcome.sourceSummary,
         errorName: outcome.ok ? null : outcome.errorName,

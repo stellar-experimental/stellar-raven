@@ -7,20 +7,6 @@
  */
 import { AuthorizationError, CimdFetchError } from "@cloudflare/workers-oauth-provider";
 import type { AuthRequest, ClientInfo, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
-import {
-  CONSENT_HEADERS,
-  DOCS_HEADERS,
-  LANDING_HEADERS,
-  ROBOTS_HEADERS,
-  SITEMAP_HEADERS,
-  TERMS_HEADERS,
-  consentPage,
-  docsPage,
-  landingPage,
-  robotsTxt,
-  sitemapXml,
-  termsPage
-} from "../site";
 import { escapeHtml } from "../html";
 import { logEvent } from "../observability.ts";
 import { hasAllowedRedirectTransport, redirectSchemeToken } from "./redirects";
@@ -28,6 +14,8 @@ import { RETENTION } from "./retention";
 import { readCookieValue, sha256Hex } from "./crypto";
 import { skillHealthResponse } from "../skills/canary.ts";
 import { mintDemoCookie, parseDemoParkedState } from "../demo/auth";
+
+const loadSite = () => import("../site");
 
 // env.OAUTH_PROVIDER is injected by OAuthProvider before it invokes the
 // default handler; wrangler types can't see it, so declare it here.
@@ -78,22 +66,27 @@ export const WorkOSAuthHandler = {
     const isRead = request.method === "GET" || request.method === "HEAD";
 
     if (isRead && url.pathname === "/") {
+      const { landingPage, LANDING_HEADERS } = await loadSite();
       return new Response(landingPage(), { headers: LANDING_HEADERS });
     }
 
     if (isRead && url.pathname === "/terms") {
+      const { termsPage, TERMS_HEADERS } = await loadSite();
       return new Response(termsPage(), { headers: TERMS_HEADERS });
     }
 
     if (isRead && url.pathname === "/docs") {
+      const { docsPage, DOCS_HEADERS } = await loadSite();
       return new Response(docsPage(), { headers: DOCS_HEADERS });
     }
 
     if (isRead && url.pathname === "/robots.txt") {
+      const { robotsTxt, ROBOTS_HEADERS } = await loadSite();
       return new Response(robotsTxt(), { headers: ROBOTS_HEADERS });
     }
 
     if (isRead && url.pathname === "/sitemap.xml") {
+      const { sitemapXml, SITEMAP_HEADERS } = await loadSite();
       return new Response(sitemapXml(), { headers: SITEMAP_HEADERS });
     }
 
@@ -122,6 +115,7 @@ export const WorkOSAuthHandler = {
       // Double-submit CSRF: random token goes into both a cookie and a
       // hidden form field; POST requires them to match.
       const csrfToken = crypto.randomUUID();
+      const { consentPage, CONSENT_HEADERS } = await loadSite();
       const body = consentPage({
         clientName: client?.clientName?.trim() || oauthReq.clientId || "Unknown MCP client",
         scopes: oauthReq.scope,

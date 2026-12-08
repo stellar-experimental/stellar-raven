@@ -23,9 +23,8 @@ import {
 import { authenticateApiKey } from "./auth/api-keys";
 import { demoLoginRedirect } from "./auth/workos";
 import { verifyDemoCookie } from "./demo/auth";
-import { DEMO_LOCKED_PAGE_HEADERS, DEMO_PAGE_HEADERS, demoPage } from "./demo/page";
 import { logEvent } from "./observability";
-import { getCatalog } from "./catalog/load";
+import { loadCatalog } from "./catalog/load-async";
 import { runAndStoreSkillCanary } from "./skills/canary";
 import {
   LOOPBACK_HOSTNAMES,
@@ -188,6 +187,7 @@ async function handlePlaygroundRoute(
     // No cookie present → verify returns null without needing the secret.
     const subject = await verifyDemoCookie(env.MCP_SERVER_SECRET, request.headers.get("cookie"));
     const authenticated = subject !== null || allowDevUnauthenticated(env, url.hostname);
+    const { DEMO_LOCKED_PAGE_HEADERS, DEMO_PAGE_HEADERS, demoPage } = await import("./demo/page");
     return new Response(demoPage({ authenticated }), {
       headers: authenticated ? DEMO_PAGE_HEADERS : DEMO_LOCKED_PAGE_HEADERS
     });
@@ -298,6 +298,6 @@ export default {
    * stores only a verdict for `/health/skills` and `refresh.yml`.
    */
   async scheduled(_controller, env, _ctx): Promise<void> {
-    await runAndStoreSkillCanary(getCatalog(), env.OAUTH_KV);
+    await runAndStoreSkillCanary(await loadCatalog(), env.OAUTH_KV);
   }
 } satisfies ExportedHandler<Env>;

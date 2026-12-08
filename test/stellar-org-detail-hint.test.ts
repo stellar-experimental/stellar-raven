@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest } from "../src/catalog/search.ts";
+import { getCatalog } from "../src/catalog/load.ts";
 import { rowsCarryJoinKeys } from "../src/catalog/detail-relation.ts";
 import { evidenceRecoveryHint, summarizeOperationLedger } from "../src/executor/run.ts";
 import { buildSandbox, type OpLedgerCall } from "../src/executor/providers.ts";
@@ -19,10 +20,11 @@ import type { FetchLike } from "../src/adapters/types.ts";
 import { lazyPinnedSkillSource as skillSource } from "./helpers/skill-source.ts";
 import { evidenceCheckpointBlock } from "../src/policy/evidence-checkpoint.ts";
 
+const testCatalog = getCatalog();
 const ok = (op: string): OpLedgerCall => ({ op, outcome: "ok", hasServiceData: true, attempts: 1, finalStatus: "200", ms: 0 });
 const hintFor = (...ops: string[]) => {
   const ledger = ops.map(ok);
-  return evidenceRecoveryHint(ledger, summarizeOperationLedger(ledger));
+  return evidenceRecoveryHint(ledger, summarizeOperationLedger(ledger), testCatalog);
 };
 
 describe("stellarOrg detail pointer", () => {
@@ -73,7 +75,8 @@ describe("detail pointer needs a row that carries the join key", () => {
   }
   const audit = { kind: "audit", title: "Project - Firm", url: "https://reports.example/r.pdf", isExternal: true };
   const pageRow = { kind: "page", title: "Roadmap", url: "/foundation/roadmap", isExternal: false };
-  const hintOf = (ledger: OpLedgerCall[]) => evidenceRecoveryHint(ledger, summarizeOperationLedger(ledger));
+  const hintOf = (ledger: OpLedgerCall[]) =>
+    evidenceRecoveryHint(ledger, summarizeOperationLedger(ledger), testCatalog);
 
   it("gives no stellarOrg detail pointer when the search returned only audit rows", async () => {
     const ledger = await siteSearchLedger([audit, { ...audit, title: "Other - Firm" }]);
@@ -92,19 +95,19 @@ describe("detail pointer needs a row that carries the join key", () => {
 
   it("does not narrow a call the ledger did not check, or an operation with another unchecked call", () => {
     const checkedEmpty: OpLedgerCall = { ...ok("stellarOrg.search_site"), detailReady: [] };
-    expect(evidenceRecoveryHint([checkedEmpty], summarizeOperationLedger([checkedEmpty]))?.detail).toBeUndefined();
+    expect(evidenceRecoveryHint([checkedEmpty], summarizeOperationLedger([checkedEmpty]), testCatalog)?.detail).toBeUndefined();
     const mixed = [checkedEmpty, ok("stellarOrg.search_site")];
-    expect(evidenceRecoveryHint(mixed, summarizeOperationLedger(mixed))?.detail).toHaveLength(1);
+    expect(evidenceRecoveryHint(mixed, summarizeOperationLedger(mixed), testCatalog)?.detail).toHaveLength(1);
     const readyLater = [checkedEmpty, { ...ok("stellarOrg.search_site"), detailReady: ["stellarOrg.get_page"] }];
-    expect(evidenceRecoveryHint(readyLater, summarizeOperationLedger(readyLater))?.detail).toHaveLength(1);
+    expect(evidenceRecoveryHint(readyLater, summarizeOperationLedger(readyLater), testCatalog)?.detail).toHaveLength(1);
   });
 
   it("leaves the Docs pointer as it was: a Docs search row carries its path", () => {
     const docs = { ...ok("stellarDocs.search_docs"), detailReady: ["stellarDocs.get_doc_page"] };
     const unchecked = ok("stellarDocs.search_docs");
-    const checked = evidenceCheckpointBlock(evidenceRecoveryHint([docs], summarizeOperationLedger([docs])));
+    const checked = evidenceCheckpointBlock(evidenceRecoveryHint([docs], summarizeOperationLedger([docs]), testCatalog));
     expect(checked).toContain("returned sections of pages");
-    expect(checked).toBe(evidenceCheckpointBlock(evidenceRecoveryHint([unchecked], summarizeOperationLedger([unchecked]))));
+    expect(checked).toBe(evidenceCheckpointBlock(evidenceRecoveryHint([unchecked], summarizeOperationLedger([unchecked]), testCatalog)));
     expect(rowsCarryJoinKeys({ hits: [{ path: "/docs/a", section: "s" }], candidates: 1 }, ["path"])).toBe(true);
   });
 

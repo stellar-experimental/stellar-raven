@@ -855,10 +855,30 @@ function cachedCatalogView(catalog: Catalog, compact: boolean): CatalogView {
   return view;
 }
 
+/** Per-execute counts of host-dispatched `codemode.*` discovery helpers (telemetry only). */
+export type CodemodeHelperCounts = {
+  spec: number;
+  catalogFull: number;
+  catalogCompact: number;
+  describe: number;
+  search: number;
+};
+
+export function emptyCodemodeHelperCounts(): CodemodeHelperCounts {
+  return { spec: 0, catalogFull: 0, catalogCompact: 0, describe: 0, search: 0 };
+}
+
+function artifactAgeMs(createdAt: string): number | null {
+  const createdMs = Date.parse(createdAt);
+  if (!Number.isFinite(createdMs)) return null;
+  const age = Date.now() - createdMs;
+  return age >= 0 ? Math.round(age) : null;
+}
+
 export function buildCodemodeProvider(
   catalog: Catalog,
   skillSource: SkillSource,
-  superSpec?: unknown,
+  superSpec?: unknown | (() => Promise<unknown>),
   hooks?: {
     /**
      * Fired when skill_read successfully returns skill content. ADVICE-ONLY
@@ -866,6 +886,8 @@ export function buildCodemodeProvider(
      * footer — it must never affect which result bytes are kept.
      */
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
+    /** Telemetry-only dispatch hook for `codemode.spec`/`catalog`/`describe`/`search`. */
+    onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
   },
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
@@ -891,7 +913,9 @@ export function buildCodemodeProvider(
   });
   const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {
     spec: async () => {
-            if (superSpec === undefined) {
+            hooks?.onHelperCall?.("spec");
+            const rawSpec = typeof superSpec === "function" ? await (superSpec as () => Promise<unknown>)() : superSpec;
+            if (rawSpec === undefined) {
               return {
                 ok: false,
                 error: {
@@ -903,16 +927,19 @@ export function buildCodemodeProvider(
               };
             }
             // $refs resolved lazily on first use, then cached per spec object.
-            if (typeof superSpec !== "object" || superSpec === null) return resolveSpecRefs(superSpec);
-            let resolved = resolvedSpecCache.get(superSpec);
+            if (typeof rawSpec !== "object" || rawSpec === null) return resolveSpecRefs(rawSpec);
+            let resolved = resolvedSpecCache.get(rawSpec);
             if (resolved === undefined) {
-              resolved = resolveSpecRefs(superSpec);
-              resolvedSpecCache.set(superSpec, resolved);
+              resolved = resolveSpecRefs(rawSpec);
+              resolvedSpecCache.set(rawSpec, resolved);
             }
             return resolved;
           },
 
           catalog: async (arg?: unknown) => {
+            const requestedCompact =
+              arg !== null && typeof arg === "object" && !Array.isArray(arg) && (arg as CatalogArg).compact === true;
+            hooks?.onHelperCall?.(requestedCompact ? "catalogCompact" : "catalogFull");
             if (arg !== undefined && arg !== null && (typeof arg !== "object" || Array.isArray(arg))) {
               return {
                 ok: false,
@@ -976,6 +1003,7 @@ export function buildCodemodeProvider(
           },
 
           search: async (arg?: unknown) => {
+            hooks?.onHelperCall?.("search");
             const opts = (typeof arg === "string" ? { query: arg } : (arg ?? {})) as Exclude<
               SearchArg,
               string
@@ -1105,7 +1133,10 @@ export function buildCodemodeProvider(
           },
 
     // Canonical detail-on-demand step: renders full prose and fitted types (search hits stub oversized outputs).
-    describe: async (id?: unknown, opts?: unknown) => describeCatalogEntry(catalog, id, opts),
+    describe: async (id?: unknown, opts?: unknown) => {
+      hooks?.onHelperCall?.("describe");
+      return describeCatalogEntry(catalog, id, opts);
+    },
     skill_read: async (name?: unknown, opts?: unknown) => {
       // Wrap the shared source for THIS call so retrieval provenance and count
       // are observable without threading a stats sink through readSkill.
@@ -1192,7 +1223,8 @@ export function buildCodemodeProvider(
           ms: Date.now() - t0,
           hit: r.ok,
           reason: r.ok ? undefined : "not-found",
-          readCount: infoOrdinal
+          readCount: infoOrdinal,
+          ...(r.ok ? { ageMs: artifactAgeMs(r.artifact.createdAt) } : {})
         });
         if (!r.ok) return artifactNotFound();
         return { ok: true, data: r.artifact };
@@ -1274,7 +1306,8 @@ export function buildCodemodeProvider(
           bytes: r.artifact.bytes,
           ms: Date.now() - t0,
           hit: true,
-          readCount: readOrdinal
+          readCount: readOrdinal,
+          ageMs: artifactAgeMs(r.artifact.createdAt)
         });
         artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
         return { ok: true, data: r.value };
@@ -1331,8 +1364,9 @@ export function buildSandbox(
   env: AdapterEnv,
   deps?: {
     fetchImpl?: FetchLike;
-    superSpec?: unknown;
+    superSpec?: unknown | (() => Promise<unknown>);
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
+    onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
     onOpCall?: (call: OpLedgerCall) => void;
     artifact?: ArtifactSandboxDeps;
   }
@@ -1343,7 +1377,7 @@ export function buildSandbox(
       catalog,
       skillSource,
       deps?.superSpec,
-      { onSkillRead: deps?.onSkillRead },
+      { onSkillRead: deps?.onSkillRead, onHelperCall: deps?.onHelperCall },
       deps?.artifact
     )
   ];

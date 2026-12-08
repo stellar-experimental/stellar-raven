@@ -17,7 +17,7 @@ import {
 } from "../catalog/search.ts";
 import type { Catalog } from "../catalog/types.ts";
 import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
-import { getCatalog } from "../catalog/load.ts";
+import { loadCatalog } from "../catalog/load-async.ts";
 import { SEARCH_KINDS, RETRIEVAL_REASONS } from "../catalog/types.ts";
 import type { ExecuteCallContext, ExecuteRunner } from "../executor/run.ts";
 import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
@@ -287,7 +287,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
     },
     async (args) => {
       const t0 = Date.now();
-      const catalog = getCatalog();
+      const catalog = await loadCatalog();
 
       const respond = (structured: {
         hits: SearchHit[];
@@ -507,6 +507,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
         errorTruncated: shapedError ? shapedError.truncated : null,
         artifactReadCount: outcome.evidenceSummary.artifactReads,
         artifactReadBytes: outcome.artifactReadBytes ?? 0,
+        codemodeHelpers: outcome.codemodeHelpers ?? null,
         operationSummary: outcome.operationSummary,
         sources: outcome.sourceSummary,
         errorName: outcome.ok ? null : outcome.errorName,

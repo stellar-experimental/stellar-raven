@@ -1018,4 +1018,30 @@ describe("demo tools at the worker boundary", () => {
     expect(prepared?.system).toContain("failed at the top level");
     expect(prepared?.system).not.toContain("contained no result rows");
   });
+
+  it("logs codemodeHelpers on demo-execute without altering no-operations semantics", async () => {
+    const events: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "demo-execute") events.push(parsed);
+      } catch {
+        // ignore
+      }
+    });
+    const { execute } = makeTools();
+    await execute.execute({
+      code: `async () => {
+        const c = await codemode.catalog({ compact: true });
+        return { count: c.entries.length };
+      }`
+    });
+    expect(spy).toHaveBeenCalled();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      ok: true,
+      evidenceOutcome: "no-operations",
+      codemodeHelpers: { spec: 0, catalogFull: 0, catalogCompact: 1, describe: 0, search: 0 }
+    });
+  });
 });

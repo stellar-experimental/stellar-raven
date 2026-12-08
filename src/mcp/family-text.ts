@@ -3,3 +3,5 @@
 export const FAMILY_LINE = "Families: lumenloop=community/editorial: project directory, news, talks and podcasts, events, jobs, DAO proposals, SCF funding, knowledge notes; use for what's-been-said/freshness skims; scout=live ecosystem graph: projects, repos, people, hackathon builds, audits, stablecoins, partners; stellarDocs=official protocol/SDK/CLI/contracts/RPC/anchor/wallet docs; stellarOrg=SDF site: strategy, roadmap, programs, provider and audit directories; skills=tested build/integration/security playbooks.";
 
 export const SEARCH_OPENING = "Ranked search over lumenloop, scout, stellarDocs and stellarOrg operations and skills. Hits are cards, not evidence.";
+
+export const CATALOG_COUNTS = {"operations":53,"skills":8,"sections":87} as const;

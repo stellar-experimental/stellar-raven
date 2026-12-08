@@ -1,6 +1,7 @@
 /**
- * Pins lazy catalog count loading in src/site.ts: auth/health routes import src/site.ts,
- * so catalog/manifest.json must be validated only on first count access and memoized per isolate.
+ * Pins static catalog count loading in src/site.ts: landing, docs, auth, and health routes
+ * must render catalog counts from the build-generated `CATALOG_COUNTS` without ever
+ * instantiating or Zod-validating `catalog/manifest.json`.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,21 +19,19 @@ vi.mock("../src/catalog/load", async () => {
   };
 });
 
-describe("docs catalog counts are lazy", () => {
+describe("docs catalog counts never load the runtime catalog", () => {
   beforeEach(() => {
     vi.resetModules();
     catalogReads.mockClear();
   });
 
-  it("reads the catalog once on first count use, then serves the cache", async () => {
+  it("serves static counts without calling getCatalog", async () => {
     const { getDocCatalogCounts } = await import("../src/site");
     expect(catalogReads).not.toHaveBeenCalled();
 
     const first = getDocCatalogCounts();
-    expect(catalogReads).toHaveBeenCalledTimes(1);
-
     const second = getDocCatalogCounts();
-    expect(catalogReads).toHaveBeenCalledTimes(1);
+    expect(catalogReads).not.toHaveBeenCalled();
     expect(second).toEqual(first);
   });
 
@@ -47,14 +46,12 @@ describe("docs catalog counts are lazy", () => {
     }
   });
 
-  it("renders the pages without reading the catalog more than once", async () => {
+  it("renders landing and docs pages without reading the catalog", async () => {
     const { docsPage, landingPage } = await import("../src/site");
-    expect(catalogReads).not.toHaveBeenCalled();
-
     docsPage();
     landingPage();
     docsPage();
 
-    expect(catalogReads).toHaveBeenCalledTimes(1);
+    expect(catalogReads).not.toHaveBeenCalled();
   });
 });

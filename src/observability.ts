@@ -14,8 +14,8 @@ const searchFields = [
 const executeFields = [
   "ok", "ms", "codeChars", "resultOriginalChars", "resultReturnedChars", "resultOriginalApproxTokens",
   "resultLimitTokens", "resultLimitChars", "resultTruncated", "logLines", "logsTruncated",
-  "errorTruncated", "artifactReadCount", "artifactReadBytes", "operationSummary", "sources",
-  "errorName", "recoveryHint", "sourceBasis"
+  "errorTruncated", "artifactReadCount", "artifactReadBytes", "codemodeHelpers", "operationSummary",
+  "sources", "errorName", "recoveryHint", "sourceBasis"
 ];
 const demoModelFields = [
   "auth", "model", "modelOverride", "openAiApiMode", "openAiApiModeRequested", "reasoningEffort",
@@ -30,7 +30,7 @@ export const ALLOWED_EVENT_FIELDS: Readonly<Record<string, ReadonlySet<string>>>
   execute_logs_shaped: new Set(["clipped", "dropped", "totalLines"]),
   op: new Set(["id", "outcome", "attempts", "finalStatus", "reason", "caveat", "wordsOnly", "ms"]),
   artifact_write: new Set(["ownerHash", "bytes", "ms", "ok", "skipped", "errorName"]),
-  artifact_read: new Set(["kind", "ownerHash", "bytes", "ms", "hit", "reason", "readCount"]),
+  artifact_read: new Set(["kind", "ownerHash", "bytes", "ms", "hit", "reason", "readCount", "ageMs"]),
   skill_read: new Set(["id", "shape", "requested", "retrievals", "from", "ms", "outcome"]),
   skill_canary: new Set(["ok", "checked", "pins", "ms", "errorClass"]),
   skill_canary_store_failed: new Set(["errorName"]),
@@ -140,6 +140,7 @@ export async function logArtifactRead(fields: {
   hit: boolean;
   reason?: string;
   readCount: number;
+  ageMs?: number | null;
 }): Promise<void> {
   logEvent("artifact_read", {
     kind: fields.kind ?? "read",
@@ -148,7 +149,8 @@ export async function logArtifactRead(fields: {
     ms: fields.ms,
     hit: fields.hit,
     reason: fields.reason ?? null,
-    readCount: fields.readCount
+    readCount: fields.readCount,
+    ...(fields.ageMs !== undefined && fields.ageMs !== null ? { ageMs: fields.ageMs } : {})
   });
 }
 

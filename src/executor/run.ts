@@ -18,11 +18,25 @@
  */
 import { tracing } from "cloudflare:workers";
 import { DynamicWorkerExecutor, normalizeCode } from "@cloudflare/codemode";
-import superSpecJson from "../../specs/super-spec.json";
-import { getCatalog } from "../catalog/load.ts";
+import { loadCatalog } from "../catalog/load-async.ts";
 import { detailTargetsFromSources, recoveryCandidatesFromSources } from "../catalog/search.ts";
 import type { BuildAuthorityRole, Catalog } from "../catalog/types.ts";
-import { buildSandbox, type ArtifactReadStats, type OpLedgerCall } from "./providers.ts";
+import {
+  buildSandbox,
+  emptyCodemodeHelperCounts,
+  type ArtifactReadStats,
+  type CodemodeHelperCounts,
+  type OpLedgerCall
+} from "./providers.ts";
+
+let cachedSuperSpec: unknown | undefined;
+async function loadSuperSpec(): Promise<unknown> {
+  if (cachedSuperSpec === undefined) {
+    const mod = await import("../../specs/super-spec.json");
+    cachedSuperSpec = mod.default;
+  }
+  return cachedSuperSpec;
+}
 import { createSkillSource } from "../skills/source.ts";
 import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
 import { truncateForModel, modelBoundaryMaxTokensFromEnv } from "../policy/truncate.ts";
@@ -114,6 +128,7 @@ export type ExecuteOutcome =
       resultApproxOriginalTokens?: number;
       sourceBasis?: BuildSourceBasisManifestInput;
       artifactReadBytes?: number;
+      codemodeHelpers?: CodemodeHelperCounts;
     }
   | {
       ok: false;
@@ -130,6 +145,7 @@ export type ExecuteOutcome =
       /** True when any completed or failed op in this run returned untrusted third-party data. */
       untrustedData?: boolean;
       artifactReadBytes?: number;
+      codemodeHelpers?: CodemodeHelperCounts;
     };
 
 export type ExecuteCallContext = {
@@ -259,9 +275,10 @@ function latestObservedAt(calls: readonly OpLedgerCall[]): string | undefined {
 
 export function evidenceRecoveryHint(
   calls: readonly OpLedgerCall[],
-  summary: ExecuteOperationSummary
+  summary: ExecuteOperationSummary,
+  catalog: Catalog
 ): EvidenceRecoveryHint | undefined {
-  const alternatives = evidenceAlternativesHint(calls, summary);
+  const alternatives = evidenceAlternativesHint(calls, summary, catalog);
   // A detail pointer makes no claim about what the run did not call, so it does not wait on the
   // unprofiled-operation rule or on the mode that guards "narrow lookups only".
   const sourceCalls = calls.filter((call) => call.outcome === "ok" && call.hasServiceData !== false);
@@ -281,7 +298,7 @@ export function evidenceRecoveryHint(
   }
   for (const op of unchecked) ready.delete(op);
   const detail = detailTargetsFromSources(
-    getCatalog(),
+    catalog,
     [...new Set(sourceCalls.map((call) => call.op))],
     [...new Set(calls.map((call) => call.op))],
     ready
@@ -298,14 +315,14 @@ export function evidenceRecoveryHint(
 
 function evidenceAlternativesHint(
   calls: readonly OpLedgerCall[],
-  summary: ExecuteOperationSummary
+  summary: ExecuteOperationSummary,
+  catalog: Catalog
 ): EvidenceRecoveryHint | undefined {
   // Empty successful collections are inconclusive evidence, but their exact
   // operation ids still carry the catalog recovery profile.
   if (summary.ok === 0) return undefined;
   const calledIds = [...new Set(calls.map((call) => call.op))];
   const successfulIds = [...new Set(calls.filter((call) => call.outcome === "ok").map((call) => call.op))];
-  const catalog = getCatalog();
   const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]));
   // Candidate-evidence classification controls attribution guidance, not
   // retrieval breadth. Directory candidates remain operation-scoped and may
@@ -455,8 +472,7 @@ function collectCanonicalUrlCandidates(value: unknown): string[] {
 }
 
 export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}): ExecuteRunner {
-  const catalog = getCatalog();
-  assertExecutorEvidenceOperationIds(catalog);
+  let verifiedCatalog: Catalog | undefined;
   const executor = new DynamicWorkerExecutor({
     loader: env.LOADER,
     globalOutbound: null, // default, pinned explicitly: sandbox has NO network
@@ -467,6 +483,12 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     options.modelBoundaryMaxTokens ?? modelBoundaryMaxTokensFromEnv(env as unknown as Record<string, unknown>);
 
   return async (code: string, context: ExecuteCallContext = {}): Promise<ExecuteOutcome> => {
+    if (!verifiedCatalog) {
+      const loaded = await loadCatalog();
+      assertExecutorEvidenceOperationIds(loaded);
+      verifiedCatalog = loaded;
+    }
+    const catalog = verifiedCatalog;
     // Providers are rebuilt per run so the skill-read flag is run-scoped
     // (never leaks across concurrent executes); the expensive derivations
     // (catalog view, resolved spec) are cached module-level in providers.ts.
@@ -476,15 +498,19 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     const buildAuthoritySkillIds = new Set<string>();
     const buildAuthorityRoles = new Set<BuildAuthorityRole>();
     const opLedger: OpLedgerCall[] = [];
+    const codemodeHelpers = emptyCodemodeHelperCounts();
     let artifactReadStats: ArtifactReadStats = { count: 0, hits: 0, bytes: 0 };
     const providers = buildSandbox(catalog, skillSource, env, {
-      superSpec: superSpecJson,
+      superSpec: loadSuperSpec,
       onSkillRead: (skillId, roles) => {
         skillRead = true;
         if (roles.length > 0) {
           buildAuthoritySkillIds.add(skillId);
           for (const role of roles) buildAuthorityRoles.add(role);
         }
+      },
+      onHelperCall: (helper) => {
+        codemodeHelpers[helper] += 1;
       },
       onOpCall: (call) => {
         opLedger.push(call);
@@ -533,7 +559,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     const logs = shapeLogs(outcome.logs, secrets).map(escapeSourceManifestMarkerCollisions);
     const operationSummary = summarizeOperationLedger(opLedger);
     const sourceSummary = summarizeSourceLedger(opLedger);
-    const recoveryHint = evidenceRecoveryHint(opLedger, operationSummary);
+    const recoveryHint = evidenceRecoveryHint(opLedger, operationSummary, catalog);
     const exactEvidence = exactEvidenceOfLedger(opLedger);
     const evidenceSummary: ExecuteEvidenceSummary = {
       kind:
@@ -566,7 +592,8 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
         sourceSummary,
         evidenceSummary,
         ...(untrustedData ? { untrustedData: true } : {}),
-        artifactReadBytes: artifactReadStats.bytes
+        artifactReadBytes: artifactReadStats.bytes,
+        codemodeHelpers
       };
     }
     const redactedResult = redactSecrets(outcome.result, secrets);
@@ -677,7 +704,8 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       resultMaxChars: result.maxChars,
       resultApproxOriginalTokens: result.approxOriginalTokens,
       sourceBasis,
-      artifactReadBytes: artifactReadStats.bytes
+      artifactReadBytes: artifactReadStats.bytes,
+      codemodeHelpers
     };
   };
 }

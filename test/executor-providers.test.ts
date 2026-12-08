@@ -2347,4 +2347,67 @@ describe("skill_read telemetry", () => {
     );
     expect(rendered).toContain("Row item note");
   });
+
+  it("logs artifact ageMs on info and read hits, omits it on misses, and counts codemode helper dispatches lazily", async () => {
+    const bucket = new MemoryR2Bucket() as unknown as R2Bucket;
+    const createdAt = new Date(Date.now() - 12_000);
+    const written = await putArtifact(bucket, "owner-age", {
+      body: JSON.stringify({ rows: [1] }),
+      mime: "application/json",
+      capTokens: 6000,
+      originalChars: 12,
+      opLedger: [],
+      catalogGeneratedAt: catalog.generatedAt,
+      now: createdAt
+    });
+    if (!written.ok) throw new Error("unexpected skip");
+
+    const helperCalls: string[] = [];
+    const loadSpec = vi.fn(async () => ({ openapi: "3.1.0", paths: {} }));
+    const events: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "artifact_read") events.push(parsed);
+      } catch {
+        // ignore
+      }
+    });
+    try {
+      const fns = fnsOf(
+        buildSandbox(catalog, skillSource, env, {
+          superSpec: loadSpec,
+          onHelperCall: (helper) => helperCalls.push(helper),
+          artifact: { bucket, owner: "owner-age" }
+        }),
+        "codemode"
+      ) as Record<string, Function>;
+
+      // Lazy spec loader must not run before codemode.spec() is called.
+      await fns.search!({ query: "soroban", limit: 1 });
+      await fns.describe!("scout.searchProjects");
+      await fns.catalog!({ compact: true });
+      await fns.catalog!({});
+      expect(loadSpec).not.toHaveBeenCalled();
+
+      await fns.spec!();
+      expect(loadSpec).toHaveBeenCalledTimes(1);
+
+      await fns.artifact_info!(written.artifact.id);
+      await fns.artifact_read!(written.artifact.id);
+      await fns.artifact_read!(crypto.randomUUID());
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(helperCalls).toEqual(["search", "describe", "catalogCompact", "catalogFull", "spec"]);
+    const infoHit = events.find((e) => e.kind === "info" && e.hit === true);
+    const readHit = events.find((e) => e.kind === "read" && e.hit === true);
+    const readMiss = events.find((e) => e.kind === "read" && e.hit === false);
+    expect(typeof infoHit?.ageMs).toBe("number");
+    expect(infoHit!.ageMs as number).toBeGreaterThanOrEqual(10_000);
+    expect(typeof readHit?.ageMs).toBe("number");
+    expect(readHit!.ageMs as number).toBeGreaterThanOrEqual(10_000);
+    expect(readMiss).not.toHaveProperty("ageMs");
+  });
 });

@@ -6,7 +6,7 @@
  * MCP and its entire OAuth flow stay on the requested origin so existing
  * clients retain their issuer, protected resource, cookies, and refresh grants.
  */
-import { HOST } from "./site";
+export const HOST = "raven.stellar.org";
 
 export const ALIAS_HOSTNAMES: ReadonlySet<string> = new Set([
   "raven.stellar.buzz",

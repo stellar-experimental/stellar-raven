@@ -6,11 +6,12 @@
  */
 import { escapeHtml } from "./html";
 import { CONSENT_GLOBE_PNG_BASE64 } from "./consent-globe";
-import { getCatalog } from "./catalog/load";
+import { CATALOG_COUNTS } from "./mcp/family-text";
 import { USAGE_RETENTION_MONTHS } from "./auth/retention";
+import { HOST } from "./hosts";
 
 const MCP_ENDPOINT = "https://raven.stellar.org/mcp";
-export const HOST = "raven.stellar.org";
+export { HOST };
 export const OG_IMAGE = "https://raven.stellar.org/og.png";
 
 // Orange raven/star mark — reads as both a bird in flight and a four-point
@@ -1315,23 +1316,12 @@ export const TERMS_HEADERS: Record<string, string> = {
 /** Catalog entry counts by kind, as the landing and docs copy renders them. */
 export type DocCatalogCounts = { operations: number; skills: number; sections: number };
 
-let docCatalogCounts: DocCatalogCounts | undefined;
-
 /**
- * Computed lazily and cached per isolate so routes that import this module without
- * rendering counts (`/authorize`, `/callback`, `/health`) skip catalog validation.
+ * Emitted from `catalog/manifest.json` by `scripts/build-family-text.mjs` (`prebuild`),
+ * so `/` and `/docs` never instantiate or Zod-validate the full catalog on cold boots.
  */
 export function getDocCatalogCounts(): DocCatalogCounts {
-  docCatalogCounts ??= getCatalog().entries.reduce(
-    (counts, entry) => {
-      if (entry.kind === "operation") counts.operations += 1;
-      else if (entry.kind === "skill") counts.skills += 1;
-      else if (entry.kind === "skill-section") counts.sections += 1;
-      return counts;
-    },
-    { operations: 0, skills: 0, sections: 0 }
-  );
-  return docCatalogCounts;
+  return { ...CATALOG_COUNTS };
 }
 
 /**

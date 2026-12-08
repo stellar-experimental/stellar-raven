@@ -1618,4 +1618,42 @@ describe("audit hardening regressions (2026-12-08)", () => {
       expect(out.result).toContain("\n--- SOURCE BASIS ---\n");
     }
   });
+
+  it("tracks codemodeHelpers counts on both ok and failed executes while lazy-loading codemode.spec()", async () => {
+    const okRun = await run(`async () => {
+      const s = await codemode.spec();
+      await codemode.search({ query: "soroban", limit: 2 });
+      await codemode.describe("scout.searchProjects");
+      await codemode.catalog({ compact: true });
+      await codemode.catalog({ service: "stellarOrg" });
+      return { pathCount: Object.keys(s.paths).length };
+    }`);
+    expect(okRun.ok).toBe(true);
+    if (okRun.ok) {
+      expect(JSON.parse(okRun.result)).toEqual({ pathCount: 56 });
+      expect(okRun.codemodeHelpers).toEqual({
+        spec: 1,
+        catalogFull: 1,
+        catalogCompact: 1,
+        describe: 1,
+        search: 1
+      });
+    }
+
+    const failedRun = await run(`async () => {
+      await codemode.describe("scout.searchProjects");
+      await codemode.describe("lumenloop.projects_search");
+      throw new Error("after-describe");
+    }`);
+    expect(failedRun.ok).toBe(false);
+    if (!failedRun.ok) {
+      expect(failedRun.codemodeHelpers).toEqual({
+        spec: 0,
+        catalogFull: 0,
+        catalogCompact: 0,
+        describe: 2,
+        search: 0
+      });
+    }
+  });
 });
