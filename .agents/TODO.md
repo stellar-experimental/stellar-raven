@@ -344,7 +344,9 @@ precise remaining defect in its active finding.
 
 The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bumps (failed as
 `sls-087` and `sls-115`; passed 2026-11-16 at value 30, `scannedRef` `01ba44a9`,
-[item 0.2](rounds/2026-11-16-next-phase/items/0.2/EXEC.md)).
+[item 0.2](rounds/2026-11-16-next-phase/items/0.2/EXEC.md); passed 2026-12-08 at value 30,
+`scannedRef` `4e13b1b`, `generatedAt` `2026-12-08T01:27:55-57Z`, `answerSource`
+`stellarlight-code-scan`, on both exact-constant and general phrasings).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -722,12 +724,13 @@ telemetry shows no spill problem and this item is retired.
 
 The 2026-12-04 four-agent cutover audit (ledger `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`)
 cleared the `.dev` launch and queued these for after it. None blocks the launch.
+*(Resolved 2026-12-08: bounded untrusted `didYouMean` + `data.next` forwarding shipped; `F3` Horizon
+protocol ceiling confirmed fixed upstream at `MaxSupportedProtocolVersion = 30` on both phrasings
+at `scannedRef` `4e13b1b` via `stellarlight-code-scan`; `F3` SCF #46 deadline delta retired after
+live re-probe showed Lumenloop note `f1f75664` carries an explicit Discord-paste sourcing caveat
+beside the closed `2026-11-09` official web deadline; `SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`
+updated to alias-preserving `"Varial (formerly Freighter) wallet"` with 0 grade/list/holdout regressions.)*
 
-- **Forward validated `didYouMean` (`src/adapters/lumenloop.ts`, `src/executor/providers.ts`):** pass
-  at most 3 entries, each passing `machineLabel`, as bounded untrusted identifiers (never executed,
-  never logged), plus a fixed host-written `terms_list` hint. `data.detail` stays dropped. Live NG
-  400 responses now also carry `data.next` (`meta.untrusted: [".detail", ".next[].args"]`), so one
-  future reviewed PR covers bounded untrusted `didYouMean` and `data.next` together.
 - **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
   Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
   `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope (including the
@@ -735,15 +738,6 @@ cleared the `.dev` launch and queued these for after it. None blocks the launch.
   uses the NG-only `service:raven` key, so `wrangler rollback e20098b0-7598-4455-8abd-ea22cd92abe6`
   stays viable while that pre-rotation version's bound V1 key remains valid upstream (only restore
   a V1 key manually if that version lacks a usable key).
-- **`improvements/` filings (trigger met — re-probe and file or retire):** Trigger 2 completed on
-  2026-12-05, so these two queued items are ready for a live re-probe: Scout `explainRepo`
-  phrasing-sensitive Horizon protocol ceiling (`25` vs `30` on `stellar/stellar-horizon`), and the
-  SCF #46 one-day deadline delta (Scout `2026-11-09` vs Lumenloop machine note November 8 —
-  re-probe live and file or retire with a reason). Reserve an id range and merge `origin/main` first.
-- **`SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`** (`scripts/description-notes.mjs`)
-  still says "Freighter wallet"; SDF renamed it Varial. A plain `Freighter → Varial` rename fails
-  the holdout gate (`top3 15→13`, `top5 16→15`), so it waits for a dedicated small PR with a full
-  catalog rebuild and owner sign-off on an alias-preserving wording.
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
   contact/application form (2026-12-04). It joins the post-2.2c maintenance lane as a named trigger
   only if a qualifying stale golden claim is identified (`golden-truth` skill).

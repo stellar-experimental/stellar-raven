@@ -39,6 +39,10 @@ export type AdapterError = {
   retry?: "never" | "after_fix" | "later";
   retryAfter?: number;
   field?: string;
+  /** Bounded untrusted suggestions (`machineLabel`, max 3) from Lumenloop 400 errors; never logged. */
+  didYouMean?: string[];
+  /** Bounded untrusted recovery calls from Lumenloop `data.next` (max 3; filtered to exposed tools by host). */
+  next?: Array<{ tool: string; args: Record<string, unknown> }>;
   /** Upstream hint / valid-value lists — model-actionable retry guidance. */
   hint?: string;
   details?: unknown;
@@ -59,13 +63,24 @@ export type ExactRow = { index: number; key: string };
 /** A symbol keeps host observations out of adapter envelope keys and JSON serialization. */
 export const lumenloopObservation = Symbol("lumenloopObservation");
 
-export type AdapterErrorResult = { ok: false; error: AdapterError };
+export type LumenloopObservation = {
+  untrustedData?: boolean;
+  /** True when upstream explicitly marked response paths untrusted via `meta.untrusted`. */
+  metaUntrusted?: boolean;
+  wordsOnlyFallback?: boolean;
+};
+
+export type AdapterErrorResult = {
+  ok: false;
+  error: AdapterError;
+  [lumenloopObservation]?: LumenloopObservation;
+};
 
 export type AdapterResult =
   | {
       ok: true;
       data: unknown;
-      [lumenloopObservation]?: { untrustedData?: boolean; wordsOnlyFallback: boolean };
+      [lumenloopObservation]?: LumenloopObservation;
       /** Upstream-stated data date, else the host observation time (ISO-8601). */
       asOf?: string;
       /** The allowlisted payload path that supplied `asOf`, or "observed". */

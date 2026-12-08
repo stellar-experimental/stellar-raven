@@ -24,7 +24,7 @@ import { readJson } from "./lib/read-json.mjs";
 const EVAL_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(EVAL_DIR, "..");
 const SEARCH_TS = join(REPO, "src", "catalog", "search.ts");
-// --manifest <path>: grade a variant manifest (skills-form arm builds) with
+// --manifest <path>: grade a variant manifest with
 // the same cases/gates machinery; default is the shipped catalog.
 const MANIFEST_FLAG = process.argv.indexOf("--manifest");
 const MANIFEST =

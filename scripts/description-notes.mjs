@@ -129,7 +129,7 @@ export const SKILL_DESCRIPTION_OVERRIDES = Object.freeze({
   // Omits upstream "Blux is also an option.", whose short tokens noisy-match unrelated queries.
   // Remove once short-token routing stops matching alone.
   "skills.stellar-dev.dapp":
-    "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Freighter wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts."
+    "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Varial (formerly Freighter) wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts."
 });
 
 export function skillDescription(id, upstreamDescription) {

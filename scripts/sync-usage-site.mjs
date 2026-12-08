@@ -38,15 +38,6 @@ try {
       throw new Error("Invalid report source path");
     }
   }
-  if (previousRecord) {
-    for (const file of previous) {
-      if (digest(resolve(target, file)) !== previousRecord.hashes?.[file]) {
-        throw new Error(`The Sites copy has an independent change: ${file}`);
-      }
-    }
-  } else if (git(target, "rev-parse", "HEAD") !== "3523623f2ff966134dd32e90f96ff8bf633db4a6") {
-    throw new Error("The initial Sites copy differs from the reviewed bootstrap commit");
-  }
   const lstatOrNull = (path) => {
     try {
       return lstatSync(path);
@@ -55,8 +46,11 @@ try {
       throw error;
     }
   };
+  // Validate symlink/ancestor safety across ALL touched paths (new files, retired files, and
+  // .raven-source.json) BEFORE reading digests or mutating the destination checkout.
   const previousSet = new Set(previous);
-  for (const file of files) {
+  const allTouched = [...new Set([...files, ...previous, ".raven-source.json"])];
+  for (const file of allTouched) {
     const parts = file.split("/");
     for (let i = 0; i < parts.length - 1; i++) {
       const ancestor = resolve(target, ...parts.slice(0, i + 1));
@@ -71,10 +65,19 @@ try {
       if (destStat.isSymbolicLink() || destStat.isDirectory()) {
         throw new Error(`The Sites copy has a symlink or directory at destination: ${file}`);
       }
-      if (!previousSet.has(file)) {
+      if (file !== ".raven-source.json" && !previousSet.has(file)) {
         throw new Error(`The Sites copy already has an unmanaged file at destination: ${file}`);
       }
     }
+  }
+  if (previousRecord) {
+    for (const file of previous) {
+      if (digest(resolve(target, file)) !== previousRecord.hashes?.[file]) {
+        throw new Error(`The Sites copy has an independent change: ${file}`);
+      }
+    }
+  } else if (git(target, "rev-parse", "HEAD") !== "3523623f2ff966134dd32e90f96ff8bf633db4a6") {
+    throw new Error("The initial Sites copy differs from the reviewed bootstrap commit");
   }
   for (const file of previous) if (!files.includes(file)) rmSync(resolve(target, file));
   for (const file of files) {

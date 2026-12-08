@@ -114,8 +114,20 @@ describe("scan-secrets Layer C Lumenloop token patterns", () => {
       });
       expect(r2.status).toBe(1);
       expect(r2.stderr).toContain("env file staged");
+
+      // Reset and test 3) Added line beginning with `++ ` inside a hunk is not mistaken for a diff header
+      git("reset", "--hard", "-q");
+      const awsKey = ["AKIA", "7G5K9M2P4R8T6V3X"].join("");
+      writeFileSync(path.join(dir, "plain.txt"), `hello\n++ ${awsKey}\n`);
+      git("add", "plain.txt");
+      const r3 = spawnSync(process.execPath, [path.join(dir, "scripts/scan-secrets.mjs"), "--staged"], {
+        cwd: dir,
+        encoding: "utf8"
+      });
+      expect(r3.status).toBe(1);
+      expect(r3.stderr).toContain("plain.txt");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 30_000);
 });

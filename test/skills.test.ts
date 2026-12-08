@@ -219,6 +219,20 @@ describe("readSkill", () => {
     );
   });
 
+  it("rejects non-exact qualified #Heading ids while preserving human-readable heading lookup via sections", async () => {
+    const sectionEntry = catalog.entries.find(
+      (e) => e.kind === "skill-section" && !e.id.includes("#file:") && /[A-Z]/.test(e.description)
+    );
+    expect(sectionEntry).toBeDefined();
+    const skillId = sectionEntry!.id.split("#")[0]!;
+    const heading = sectionEntry!.description;
+    const badQualified = await readSkill(catalog, source, `${skillId}#${heading}`);
+    expect(badQualified.ok).toBe(false);
+    if (!badQualified.ok) expect(badQualified.error.message).toContain("exact match");
+    const viaSections = await readSkill(catalog, source, skillId, { sections: [heading] });
+    expect(viaSections.ok).toBe(true);
+  });
+
   it("has no lumenloop.skill.* alias — a terminal-name match is a suggestion only (ADR-0003)", async () => {
     const r = await readSkill(catalog, source, "lumenloop.skill.assets");
     expect(r.ok).toBe(false);

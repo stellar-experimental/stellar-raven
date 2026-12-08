@@ -30,19 +30,36 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const hasEnvAuth = Boolean(process.env.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_KEY);
     try {
       const { stdout } = await promisify(execFile)(wrangler, ["auth", "token", "--json", ...profileArgs], { timeout: 30000 });
-      const parsed = JSON.parse(stdout);
+      let parsed;
+      try {
+        parsed = JSON.parse(stdout);
+      } catch {
+        throw Object.assign(
+          new Error(
+            "Usage postdeploy check received non-JSON output from `wrangler auth token --json` (the Worker deploy itself already completed)."
+          ),
+          { safeDiagnostic: true }
+        );
+      }
       if (parsed?.type === "api_key") {
-        throw new Error(
-          "Usage postdeploy check requires a Bearer token (Wrangler returned a legacy API key); verify deployment manually (the Worker deploy itself already completed)."
+        throw Object.assign(
+          new Error(
+            "Usage postdeploy check requires a Bearer token (Wrangler returned a legacy API key); verify deployment manually (the Worker deploy itself already completed)."
+          ),
+          { safeDiagnostic: true }
         );
       }
       if (typeof parsed?.token !== "string" || parsed.token.length === 0) {
-        throw new Error(
-          "Usage postdeploy check received unexpected JSON from `wrangler auth token --json` (the Worker deploy itself already completed)."
+        throw Object.assign(
+          new Error(
+            "Usage postdeploy check received unexpected JSON from `wrangler auth token --json` (the Worker deploy itself already completed)."
+          ),
+          { safeDiagnostic: true }
         );
       }
       token = parsed.token;
     } catch (authError) {
+      if (authError?.safeDiagnostic) throw authError;
       const details = `${authError?.stderr ?? ""}\n${authError?.stdout ?? ""}\n${authError?.message ?? ""}`;
       const networkOrRefreshError = /fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|timeout|refresh|5\d\d/i.test(details);
       const clearlyUnauthenticated =
@@ -54,8 +71,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         console.log("No Cloudflare credential is available, so the usage deployment check was skipped. Run wrangler login, bind a profile to this directory, or set CLOUDFLARE_API_TOKEN.");
         process.exit(0);
       }
+      // Never echo raw stdout/stderr/message from wrangler auth token (may contain token fragments).
+      const statusSuffix =
+        authError?.killed || authError?.signal
+          ? ` (signal ${authError.signal || "timeout"})`
+          : typeof authError?.code === "number" || typeof authError?.code === "string"
+            ? ` (code ${authError.code})`
+            : "";
       throw new Error(
-        `Usage postdeploy check could not read a Wrangler auth token (note: the Worker deploy itself already completed): ${authError?.message ?? authError}`
+        `Usage postdeploy check could not read a Wrangler auth token${statusSuffix} (note: the Worker deploy itself already completed).`
       );
     }
     const get = async path => {

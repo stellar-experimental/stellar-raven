@@ -75,7 +75,7 @@ if (staged) {
     cwd: root,
     maxBuffer: 128 * 1024 * 1024
   });
-  const jsonByRawPath = new Map();
+  const jsonEntries = new Map();
   let start = 0;
   while (start < rawBuf.length) {
     let end = rawBuf.indexOf(0, start);
@@ -84,23 +84,21 @@ if (staged) {
       const rec = rawBuf.subarray(start, end);
       const tab = rec.indexOf(9);
       if (tab >= 0) {
-        const [mode, oid, stageStr] = rec.subarray(0, tab).toString("utf8").split(" ");
+        const [mode, oid] = rec.subarray(0, tab).toString("utf8").split(" ");
         const pathBuf = rec.subarray(tab + 1);
         const rawKey = pathBuf.toString("hex");
         const file = pathBuf.toString("utf8");
         if (isForbiddenPath(file)) failures.push(file);
         if (pathBuf.length >= 5 && pathBuf.subarray(pathBuf.length - 5).toString("ascii") === ".json" && mode !== "160000") {
-          const stage = Number(stageStr);
-          const prev = jsonByRawPath.get(rawKey);
-          if (!prev || stage === 0 || (prev.stage !== 0 && stage === 2)) {
-            jsonByRawPath.set(rawKey, { file, oid, stage });
-          }
+          // Key by (rawPath, oid) so every stage of an unmerged conflict (stage 1/2/3) is scanned.
+          const dedupKey = `${rawKey}:${oid}`;
+          if (!jsonEntries.has(dedupKey)) jsonEntries.set(dedupKey, { file, oid });
         }
       }
     }
     start = end + 1;
   }
-  for (const { file, content } of readStagedJsonBlobs([...jsonByRawPath.values()])) {
+  for (const { file, content } of readStagedJsonBlobs([...jsonEntries.values()])) {
     if (isForbiddenUsageJson(file, content)) failures.push(file);
   }
 } else {

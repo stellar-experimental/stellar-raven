@@ -263,6 +263,14 @@ export async function readSkill(
   if (entry.kind !== "skill") {
     return err(`"${entry.id}" is a ${entry.kind}, not a skill — pass the skill id (before the #) plus sections`);
   }
+  const sectionEntries = sectionEntriesOf(catalog, entry.id);
+  const sectionEntryById = new Map(sectionEntries.map((e) => [e.id, e]));
+  if (requestedFromId && !sectionEntryById.has(name)) {
+    const validKeys = sectionEntries.map((e) => e.id.slice(entry.id.length + 1));
+    return err(
+      `unknown section id "${name}" — qualified ids resolve by exact match (available: ${validKeys.join(", ")})`
+    );
+  }
   const ref = fileRef(entry);
   if (!ref) {
     return err(`${entry.id} has no readable body on this server`);
@@ -275,8 +283,6 @@ export async function readSkill(
   // match build-catalog.mjs exactly.
   const body = loaded.text;
   const bySlug = sectionize(stripFrontmatter(body));
-  const sectionEntries = sectionEntriesOf(catalog, entry.id);
-  const sectionEntryById = new Map(sectionEntries.map((e) => [e.id, e]));
   // Fail-closed: a ## slug is advertised (and readable) ONLY when it has a
   // catalog section entry. An un-cataloged slug (section indexing drift) is
   // neither advertised nor served — the builder-invariant test guards against
