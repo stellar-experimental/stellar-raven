@@ -1,15 +1,16 @@
 {
-  "changelogEntryCount": 428,
+  "changelogEntryCount": 431,
   "changelogLatest": {
-    "date": "2026-11-24",
-    "summary": "scout-mcp 1.10.1: the README names the GitHub Discussions source and its `category` filter in the search_research row, with a tokenomics example. No tool or parameter changes.",
+    "date": "2026-12-07",
+    "detail": "No public operation changed. day180OutsideCaller reads in the window, edge month only, none in the window or could not check, from the window's own count and from months that lie wholly inside the window; no transaction is dated, so a call in a month the window only partly covers is not counted as in it. sourcesSeeingIt now counts the distinct sources among the project's served journey events, as its description says. lastSignOfLife is never older than the row's own last activity or a sign of life its evidence notes date. confidenceBasis names a status dispute only where statusDisputed is true, and otherwise says our own data contradicts the record. A day-180 window whose contracts had emitted no event by its end says why it cannot be called quiet, and a chain note that could not be read whole says how it stands beside day180Onchain. The start page answers two more questions (contracts that belong to no listed project, and a project's status history) and its events-bar question asks for every row in one page. cannotSee says SCF milestone updates are not read.",
+    "summary": "Partner-only cohort data: each project row past day 180 says whether an account outside the team called it inside its day-180 window (day180OutsideCaller), and the retention table counts those rows beside the events bar, including the projects under the bar that still had outside callers.",
     "surfaces": [
-      "mcp"
+      "api"
     ],
     "type": "fixed",
-    "version": "scout-mcp@1.10.1"
+    "version": "spec@1.9.175"
   },
-  "fetchedAt": "2026-11-27T22:04:11.266Z",
+  "fetchedAt": "2026-12-08T01:25:09.947Z",
   "openapi": {
     "components": {
       "parameters": {
@@ -3556,7 +3557,7 @@
                         "type": "boolean"
                       },
                       "paidShare": {
-                        "description": "Share of the budget SCF has paid, under its schedule. Null when the page's paid total does not split exactly (see split): never estimated.",
+                        "description": "Share of the budget SCF has paid, under its schedule. Null when the page's paid total does not split exactly (see split): never estimated. A share never falls while SCF's paid total for the page does not fall: an award read as paid in full stays at 1, with its dates, even when a later total does not split; a part-paid share that a later read puts lower, or cannot split, is null. That read's split is then not used for the page's other awards either: they are null too (one read as paid in full stays at 1), even beside split exact. When SCF's paid total falls, the lower share is served, dated between the two reads.",
                         "nullable": true,
                         "type": "number"
                       },
@@ -3627,7 +3628,7 @@
                   "type": "string"
                 },
                 "split": {
-                  "description": "Whether the paid total splits into one share per award. exact. ambiguous: more than one split fits, so those shares are null. no-fit: none fits (e.g. more paid than awarded). budgets-differ: the awarded submissions' budgets do not add up to the page's total. no-figures: the page has no paid or awarded total. no-schedule: a Build award outside rounds 30 and later. A row folding two pages reports the first page that does not split.",
+                  "description": "Whether the paid total splits into one share per award. exact: one split fits, at most leaving over exactly 1% of the budget of one Build award paid in full (SCF added that to at least 20 pages' paid totals in late November 2026 without saying why on the page; no share is read for it). ambiguous: more than one split fits, so those shares are null. no-fit: none fits (e.g. more paid than awarded beyond that 1%). budgets-differ: the awarded submissions' budgets do not add up to the page's total. no-figures: the page has no paid or awarded total. no-schedule: a Build award outside rounds 30 and later. A row folding two pages reports the first page that does not split.",
                   "enum": [
                     "exact",
                     "ambiguous",
@@ -5779,7 +5780,7 @@
       },
       "summary": "Agent-native data layer for the Stellar ecosystem: projects, builders, hackathons, SCF, audits, research.",
       "title": "Stellar Scout API",
-      "version": "1.9.173"
+      "version": "1.9.175"
     },
     "openapi": "3.1.0",
     "paths": {
@@ -23268,7 +23269,7 @@
       }
     ]
   },
-  "openapiVersion": "1.9.173",
+  "openapiVersion": "1.9.175",
   "operationCount": 44,
   "service": "stellar-light",
   "source": {
@@ -23280,7 +23281,7 @@
     "status": "https://stellarlight.xyz/api/status"
   },
   "status": {
-    "apiVersion": "1.9.173",
+    "apiVersion": "1.9.175",
     "docs": "https://stellarlight.xyz/scout",
     "endpoints": [
       "/api/status",

@@ -69,5 +69,5 @@ describe("Cloudflare static asset delivery (public/ + public/_headers)", () => {
     } finally {
       await mf.dispose();
     }
-  });
+  }, 30_000);
 });

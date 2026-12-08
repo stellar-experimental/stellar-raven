@@ -34646,7 +34646,7 @@
                             "type": "boolean"
                           },
                           "paidShare": {
-                            "description": "Share of the budget SCF has paid, under its schedule. Null when the page's paid total does not split exactly (see split): never estimated.",
+                            "description": "Share of the budget SCF has paid, under its schedule. Null when the page's paid total does not split exactly (see split): never estimated. A share never falls while SCF's paid total for the page does not fall: an award read as paid in full stays at 1, with its dates, even when a later total does not split; a part-paid share that a later read puts lower, or cannot split, is null. That read's split is then not used for the page's other awards either: they are null too (one read as paid in full stays at 1), even beside split exact. When SCF's paid total falls, the lower share is served, dated between the two reads.",
                             "nullable": true,
                             "type": "number"
                           },
@@ -34717,7 +34717,7 @@
                       "type": "string"
                     },
                     "split": {
-                      "description": "Whether the paid total splits into one share per award. exact. ambiguous: more than one split fits, so those shares are null. no-fit: none fits (e.g. more paid than awarded). budgets-differ: the awarded submissions' budgets do not add up to the page's total. no-figures: the page has no paid or awarded total. no-schedule: a Build award outside rounds 30 and later. A row folding two pages reports the first page that does not split.",
+                      "description": "Whether the paid total splits into one share per award. exact: one split fits, at most leaving over exactly 1% of the budget of one Build award paid in full (SCF added that to at least 20 pages' paid totals in late November 2026 without saying why on the page; no share is read for it). ambiguous: more than one split fits, so those shares are null. no-fit: none fits (e.g. more paid than awarded beyond that 1%). budgets-differ: the awarded submissions' budgets do not add up to the page's total. no-figures: the page has no paid or awarded total. no-schedule: a Build award outside rounds 30 and later. A row folding two pages reports the first page that does not split.",
                       "enum": [
                         "exact",
                         "ambiguous",
@@ -42896,7 +42896,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T01:35:15.691Z",
+  "generatedAt": "2026-12-08T01:25:09.947Z",
   "sources": {
     "lumenloop": {
       "fetchedAt": "2026-12-07T01:35:15.691Z",
@@ -42904,8 +42904,8 @@
       "tier": "guest"
     },
     "scout": {
-      "fetchedAt": "2026-11-27T22:04:11.266Z",
-      "openapiVersion": "1.9.173",
+      "fetchedAt": "2026-12-08T01:25:09.947Z",
+      "openapiVersion": "1.9.175",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
