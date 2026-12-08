@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  lumenloopContract,
   rewriteScoutRefs,
   scoutRefRewrites,
   scrubNonExposedScoutText,
@@ -198,5 +199,34 @@ describe("Scout schema descriptions remove excluded operation names", () => {
   it("preserves the existing excluded-path scrub", () => {
     expect(scrubNonExposedScoutSchemaRefs({ description: "Aggregated nightly from POST /api/feedback vote kinds." }))
       .toEqual({ description: "Aggregated nightly from upstream feedback vote kinds." });
+  });
+});
+
+describe("Lumenloop upstream prose scrub stays narrow and fail-closed", () => {
+  it("strips the exact projects_structure_suggest clause from terms_list while letting unknown excluded names fail closed", () => {
+    const clean = lumenloopContract({
+      name: "terms_list",
+      description:
+        "`types` are what an entry is, which projects_get answers as `type` and an owner sets with projects_structure_suggest's set_type, each with its description.",
+      when_to_use: "Load filter values."
+    });
+    expect(clean.description).toContain("which projects_get answers as `type`, each with its description.");
+    expect(() => assertNoNonExposedRefsInText(clean.description, "lumenloop.terms_list")).not.toThrow();
+
+    const leaked = lumenloopContract({
+      name: "terms_list",
+      description: "Call projects_vote to upvote an entry.",
+      when_to_use: "Load filter values."
+    });
+    expect(() => assertNoNonExposedRefsInText(leaked.description, "lumenloop.terms_list")).toThrow(/projects_vote/);
+
+    const wrongField = lumenloopContract({
+      name: "projects_get",
+      description: "Read one project.",
+      returns: "Returns type and an owner sets with projects_structure_suggest's set_type."
+    });
+    expect(() => assertNoNonExposedRefsInText(wrongField.description, "lumenloop.projects_get")).toThrow(
+      /projects_structure_suggest/
+    );
   });
 });

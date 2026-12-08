@@ -22,7 +22,12 @@ export const LUMENLOOP_ALLOWANCE_READ_OPS = new Set([
   "documents_search", "funding_search", "knowledge_search", "projects_search"
 ]);
 
-export const DEFERRED_LUMENLOOP_OPS = new Set(["projects_readings_list"]);
+export const DEFERRED_LUMENLOOP_OPS = new Set([
+  "activity_metrics_get",
+  "comments_list",
+  "projects_readings_list",
+  "signals_get"
+]);
 
 // The caller's tool list and exclusions together name the external wire surface.
 // Retired names remain guard targets in case upstream prose still names them.
@@ -44,6 +49,7 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "account_webhook_get",
   "account_webhook_set",
   "account_webhook_unset",
+  "activity_metrics_get",
   "asks_get",
   "asks_list",
   "asks_update",
@@ -55,6 +61,7 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "assistant_tools_get",
   "assistant_tools_list",
   "assistant_tools_manifest_get",
+  "comments_list",
   "documents_confirm",
   "documents_hide",
   "documents_placeholders_preview",
@@ -102,6 +109,7 @@ export const EXCLUDED_LUMENLOOP_OPS = new Set([
   "research_packs_create",
   "research_request",
   "research_writeups_create",
+  "signals_get",
   "team_add",
   "team_list",
   "team_promote",
