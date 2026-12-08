@@ -752,14 +752,66 @@ reason.
 
 The Nov 28 `17:02:11Z` producer `exception` was a cold-isolate `Error: Worker exceeded memory
 limit.` surfacing while awaiting an `OAUTH_KV` lookup before Raven handler code ran (Nov 23
-expired unread; zero recurrences inside the trailing 7-day window — see
+expired unread; zero recurrences inside the trailing 7-day windows on Nov 30 and Dec 8 — see
 [2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md)).
 
-Trigger: on any `usage-health` failed-invocation alert, read the producer trace in Workers Logs
-within 7 days; a second cold-isolate memory-limit termination starts a module-scope heap audit in
-`src/server.ts` and static catalog imports.
+The [2026-12-08 cold-boot audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
+answered the module-scope heap question: production isolate memory sits at P50 15–18 MiB and
+P99 20–25 MiB (32 MiB P99 / 34 MiB P99.9 on Nov 28) against the 128 MiB ceiling, with ~8.5–9.7 MiB
+module-scope retained heap. Cold-boot startup work is tracked separately below.
 
-Done when: triggered audit lands a fix, or trigger stays as a passive monitor.
+Trigger: on any `usage-health` failed-invocation alert, read the producer trace in Workers Logs
+within 7 days (`cf o11y telemetry query`, filtering `$workers.outcome` != `ok` and != `canceled`);
+a second memory-limit termination investigates **per-request peaks** (buffered upstream bodies,
+2 MiB artifact writes, full-catalog `structuredClone`, and rare 59–63 MiB hourly spikes) rather
+than static module-scope imports alone.
+
+Done when: triggered peak-memory audit lands a fix, or trigger stays as a passive monitor.
+
+### Reduce cold-boot startup CPU, eager data evaluation, and discovery blind spots
+
+Source: [2026-12-08 cold-boot and runtime-leanness audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
+(independent Fable, Astra, and Neon lanes on `2197092f` / deploy `307ce178`).
+
+Production `startupCpuTimeUs` sits at P90 150–190 ms and P99 290–420 ms (10–25%+ of invocations
+cold-start), dominated by V8 parsing the single `3.76 MB` JS file (~60 of 72 ms in Node harness).
+Cold boot eagerly evaluates `catalog/manifest.json` (`920 KB`), 64 unused `zod/v4/locales/*`
+files (`269 KB`, dragged in by lazy `@ai-sdk/*` named `z` imports), and `src/site.ts` +
+`src/demo/page.ts` (`128 KB`); `GET /` and `GET /docs` run full Zod catalog validation just to
+render 3 counts. Separately, `artifact_read` omits `ageMs` (needed under 10% head sampling) and
+`codemode.spec()` / `catalog()` / `describe()` emit no dispatch telemetry.
+
+Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rules):
+
+1. **PR 1 — Telemetry + zero-risk deferrals (free, zero model impact):**
+   - Log `ageMs` on `artifact_read` hits (`kind: "read" | "info"`) from `meta.createdAt`.
+   - Attach bounded discovery-helper counters (`spec`, full/compact `catalog`, `describe`,
+     in-execute `search`) at host dispatch to existing `execute` and `demo-execute` events.
+   - Generate static `CATALOG_COUNTS` from `scripts/build-family-text.mjs` so `/` and `/docs` stop
+     calling `getCatalog()`.
+   - Defer raw manifest construction inside `getCatalog()`, HTML templates (`src/site.ts`,
+     `src/demo/page.ts`) on non-HTML routes, `specs/super-spec.json` inside `codemode.spec()`,
+     and `src/adapters/stellar-docs-anchors.json` inside Docs anchor resolution.
+   - Verify: all bare gates + `test:smoke` + offline `workerd` check that `/health`, `/`, `/docs`,
+     OAuth 401, and `/mcp` `initialize`/`tools/list` never allocate the catalog + post-deploy log
+     check for the new telemetry fields.
+2. **PR 2 — Wrangler `Text` modules for large JSON (the measured startup win):**
+   - Move compact `catalog/manifest.json`, `specs/super-spec.json`, and
+     `src/adapters/stellar-docs-anchors.json` out of `server.js` via Wrangler `Text` rules + lazy
+     `JSON.parse` (spike measured −30% harness startup with unused locales stubbed, `71.9 → 50.6 ms`).
+   - Add a non-gate `scripts/measure-startup.mjs` harness (25 alternating runs); verify `Total Upload`
+     stays within +5% and confirm production `startupCpuTimeUs` P90/P99 drop 24h post-deploy.
+   - Stop if harness gain is <10%, upload grows >5%, or Vitest needs more than one small shim.
+3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
+   - Decide R2 artifact TTL (`7d` vs `1d` vs the 30-day retention item below) from `artifact_read.ageMs`.
+   - Decide `codemode.spec()` disposition (retire via ADR-0001 amendment only on near-zero organic
+     use across MCP + Playground) or Playground preamble steering if `catalog()` dumps dominate
+     (gated on Playground semantic eval per ADR-0008).
+   - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
+     (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
+
+Done when: PR 1 and PR 2 ship with verified startup/log measurements (or hit an explicit stop rule)
+and each PR 3 sub-item is either shipped or closed with telemetry evidence.
 
 ### Keep 30 days of observability data, including queries and responses
 
