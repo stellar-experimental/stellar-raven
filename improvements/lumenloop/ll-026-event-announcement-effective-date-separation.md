@@ -1,7 +1,8 @@
 ---
 id: ll-026
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: distinct announcement/effective/launch milestone facts belong in dated knowledge notes rather than separate structured timestamp fields on documents. Articles 5416 and 4809 preserve accurate NG date fields and prose."
 discovered: 2026-07-11
 evidence:
   - "2026-11-06 scope/progress reconciliation: .agents/rounds/2026-11-06-remaining-sweep/other.md, row ll-026; replay arguments and response hashes in research/audits/2026-11-06-remaining-sweep/other-receipt.json."
@@ -12,7 +13,10 @@ evidence:
   - https://www.cmegroup.com/media-room/press-releases/2026/2/11/cme_group_announcesfirsttradesfornewcardanochainlinkandstellarcr.html
   - https://github.com/lumenloop/lumenloop-backend/issues/40
   - 2026-08-11 review: issue #40 is open. It has no linked PR, checks, or reviews. Its only comment and latest timeline activity are kalepail's Raven tracking comment at 2026-07-13T22:54:35Z. `get_document({collection: "articles", id: 5416})` still gives the January 15 publication date and February 9 target only in prose. Article 4809 remains a separate retrospective record with no typed lifecycle relation.
+  - "2026-12-08 upstream declined typed milestone timestamp fields in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731."
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 live NG check on api.lumenloop.dev: documents_get({collection:'articles',id:5416}) (date 2026-01-15T17:00:49.000Z) and id:4809 (date 2026-03-02T18:28:00.000Z) preserve their distinct announcement and post-launch titles/dates without separate milestone timestamp fields."
   - date: 2026-11-09
     evidence: "2026-11-09 sweep at 2026-11-09T20:30:56.473991+00:00: still-repro. Article5416 correctly retains a January15 publication date and February9 planned launch pending regulatory review in prose. Retrospective4809 says launched in February. Neither exposes typed announcement/effective/trade/first-trade relations. This reproduces the metadata request without a wrong-date claim; these two summaries alone cannot establish the first-trade day. Read-only exact requests and response hashes: research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md; upstream issue state/comments freshly read; no maintainer comments or claimed fix."
   - date: 2026-11-06

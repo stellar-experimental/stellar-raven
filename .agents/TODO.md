@@ -306,9 +306,6 @@ Recheck only when the named trigger fires (full per-finding tables in the
   [Docs table](rounds/2026-11-05-truth-maintenance/docs.md) and
   [continuation table](rounds/2026-11-06-remaining-sweep/docs.md). Recheck pages after deployment
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
-- **ll-022, ll-023, ll-024:** original records lack reproducible errors; obtain original/corrected
-  records or an owner explanation before closure or renewal
-  ([table](rounds/2026-11-05-truth-maintenance/other.md)).
 - **cs-006:** Paxos `stellar.toml` wording still reproduces with no public owning repo. Hold until
   an intake repo is found or the owner authorizes published support contact.
 - **sk-031:** orphan legacy skill still live. Trigger: owner applies the workflow cleanup patch;
@@ -327,7 +324,9 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `improvements/resolved.json`):* 20 Lumenloop findings retired across `#634` and earlier
     Trigger 2 passes; `projects_get` still returns empty `knowledge`/`parts` where standalone
     `knowledge_search` notes exist (see `inventory/lumenloop.json` for current tool counts).
-  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover):* Switch `LUMENLOOP_API_BASE` defaults back
+  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover; upstream chief confirmed keeping Raven's
+    imported V1 key and pinging `lumenloop/lumenloop-ng#5627` on the flip checklist in
+    `#5627#issuecomment-7506326738`, 2026-12-08):* Switch `LUMENLOOP_API_BASE` defaults back
     from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
     comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
     `.github/workflows/refresh.yml` (env + comment), `eval/qa/remote-identity-guard.mjs`
@@ -732,15 +731,14 @@ protocol ceiling confirmed fixed upstream at `MaxSupportedProtocolVersion = 30` 
 at `scannedRef` `4e13b1b` via `stellarlight-code-scan`; `F3` SCF #46 deadline delta retired after
 live re-probe showed Lumenloop note `f1f75664` carries an explicit Discord-paste sourcing caveat
 beside the closed `2026-11-09` official web deadline; `SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`
-updated to alias-preserving `"Varial (formerly Freighter) wallet"` with 0 grade/list/holdout regressions.)*
+updated to alias-preserving `"Varial (formerly Freighter) wallet"` with 0 grade/list/holdout regressions;
+pre-`.com`-flip paid `p11` confirmation slice retired by owner on 2026-12-08 because Raven has run
+live on NG since 2026-12-04 and V1 rollback is no longer a live spend decision — the `p11` evidence-pack
+cleanup including dropping dead `match.passage.startOffset` stays queued for the next A/V-bearing QA
+run in `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`, and upstream confirmed keeping Raven's
+imported V1 key on the flip checklist per `#5627#issuecomment-7506326738` (rollback viability stays
+conditional on that version's bound key remaining usable).)*
 
-- **Before the `.com` cutover:** a capped NG-only paid confirmation slice over the Lumenloop-touching
-  Rung 2 cases (`documents_search` `match: "meaning"` after upstream `rerank-3`) on evidence pack
-  `p11`; the ledger's "Deferred Drift & Cutover Triggers" holds the `p11` scope (including the
-  dead `match.passage.startOffset` fallback to drop) and the rollback invariant: active prod now
-  uses the NG-only `service:raven` key, so `wrangler rollback e20098b0-7598-4455-8abd-ea22cd92abe6`
-  stays viable while that pre-rotation version's bound V1 key remains valid upstream (only restore
-  a V1 key manually if that version lacks a usable key).
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
   contact/application form (2026-12-04). It joins the post-2.2c maintenance lane as a named trigger
   only if a qualifying stale golden claim is identified (`golden-truth` skill).
@@ -1153,7 +1151,9 @@ delete it here.
 
 1. **Which source, if any, to test for facts no reached source holds.** Round item 1.3 classed every
    residual source gap ([CLASSIFICATION.md](rounds/2026-11-16-next-phase/items/1.3/CLASSIFICATION.md),
-   [LEAVES.md](rounds/2026-11-16-next-phase/items/1.3/LEAVES.md)). NBU waits upstream (`ll-039`);
+   [LEAVES.md](rounds/2026-11-16-next-phase/items/1.3/LEAVES.md)). NBU primary-document ingestion
+   waits on Lumenloop's research delegate (`ll-039`; curated note `01a23052-e65d-75c5-bc26-3857688d7c61`
+   already surfaces the statement via `knowledge_search`);
    Pi Network does not earn a source and is not forwarded (owner, 2026-11-17). The
    remaining candidate is an other-chain source for XRP Ledger (`ecosystem.chain-comparisons`,
    xrpl.org). Pass bar: more correct answers and no more wrong ones. No query/answer logging means

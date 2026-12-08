@@ -1,7 +1,8 @@
 ---
 id: ll-012
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: broad RWA category discovery uses the curated real-world-assets topic filter (terms_list vocabulary), not a free-text ranking change or typed deployment-state schema. Note that the tag mixes live issuers with planned integrations (e.g., DTCC) and callers inspect detail records; WisdomTree subproducts stay tracked separately in ll-030."
 discovered: 2026-07-10
 evidence:
   - "2026-12-05 NG recheck: the real-world-assets project tag recovers Benji, WisdomTree, Figure, Spiko and Etherfuse. The original broad query still misses them in its first 20 default or forced-meaning hits, and NG gives no typed product deployment state."
@@ -10,6 +11,7 @@ evidence:
   - exact-name probes could retrieve Benji, WisdomTree, Figure, Spiko, and Etherfuse records
   - Solo scratchpad 575 GT-11 primary process 3231
   - https://github.com/lumenloop/lumenloop-backend/issues/29
+  - "2026-12-08 upstream declined broad free-text ranking and typed deployment-state ask in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731 (pointing to the real-world-assets topic filter)."
 recurrences:
   - date: 2026-12-05
     evidence: "2026-12-05T13:30:27.976Z NG projects_search(terms=[real-world-assets],limit=50) returned 61 total and all five issuer controls on the first page alongside planned DTCC. Broad default and forced-meaning project searches still missed those controls. DTCC describes H1 2027 in prose."

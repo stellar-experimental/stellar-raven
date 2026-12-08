@@ -1,7 +1,8 @@
 ---
 id: ll-022
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: distinct milestone dates belong in dated knowledge notes rather than typed milestone schema fields on documents. No reproduced wrong date in current NG prose."
 discovered: 2026-07-11
 evidence:
   - "2026-11-09 sweep at 2026-11-09T20:30:52.486501+00:00: inconclusive. Article6461 still has May19 publication and no typed technical/deployment/announcement milestones. Current SDF page supports May19 publication; Circle notes distinguish May18 technical support. No wrong May8 Lumenloop content is captured. Latest issue38 correction is by kalepail/Raven, not owner validation. Missing evidence remains an actual wrong/unqualified date response or an owner schema decision, not merely absent optional fields. Read-only exact requests and response hashes: research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md; upstream issue state/comments freshly read; no maintainer comments or claimed fix."
@@ -10,7 +11,10 @@ evidence:
   - the same reconciliation contradicts 2026-05-08 as the SDF/Circle public live-announcement date and preserves earlier technical/domain milestones as distinct facts
   - reported upstream: https://github.com/lumenloop/lumenloop-backend/issues/38
   - 2026-08-11 review: issue #38 is open. It has no linked PR, checks, or reviews. Its only comment and latest timeline activity are kalepail's Raven tracking comment at 2026-07-13T22:54:35Z. `get_document({collection: "articles", id: 6461})` still returns a prose-only CCTP summary and no separately typed milestone or source-provenance fields.
+  - "2026-12-08 upstream declined typed milestone schema fields in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731."
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 live NG check on api.lumenloop.dev: documents_search({query:'Circle CCTP Stellar May 2026',limit:3}) reported total: 12 (3 rows returned) and knowledge_search({query:'Circle CCTP Stellar',limit:3}) reported total: 17 (3 rows returned); no typed milestone timestamps on documents, matching upstream's declined schema boundary."
   - date: 2026-11-06
     evidence: "2026-11-06 inconclusive: LL get_document articles6461 — CCTP live prose and publication timestamp, no typed technical/deployment/announcement milestones. No specific wrong May8 date reproduced; original file itself says proposed pending such a response. Evidence/owner state: .agents/rounds/2026-11-05-truth-maintenance/other.md, row ll-022."
   - date: 2026-08-11

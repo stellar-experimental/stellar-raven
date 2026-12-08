@@ -1,7 +1,8 @@
 ---
 id: ll-014
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: NG meaning and similarity rows expose match.via and score without row-level evidence spans or transcript passages. Raven surfaces match.via via the host unverified-match caveat and does not re-request spans."
 discovered: 2026-07-10
 evidence:
   - "2026-12-05 NG recheck: exact Soroswap project coverage is available and meaning/like hits say how they matched. Meaning hits still carry no supporting span or other evidence identifying what matched."
@@ -9,6 +10,7 @@ evidence:
   - repeated Soroswap semantic-similarity calls changed from an empty result to a ranked list during the same audit
   - Solo scratchpad 575 GT-18 primary process 3249 and independent blind process 3252
   - https://github.com/lumenloop/lumenloop-backend/issues/30 (filed 2026-07-13)
+  - "2026-12-08 upstream declined row-level spans and transcript passages in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731."
 recurrences:
   - date: 2026-12-07
     evidence: "2026-12-07T01:37Z live NG check on api.lumenloop.dev: projects_search({like:'soroswap',limit:6}) returned rank 4 aquarius (match.score 0.5195) ahead of rank 5 noether (0.6173) and rank 6 sushi (0.6037), confirming match.score reflects semantic closeness rather than final rank order (which combines co-coverage and topic weighting per lumenloop-ng#5792). Meaning and like rows still omit a supporting span or matched-entity provenance; upstream issue #30 remains open."
