@@ -778,7 +778,7 @@ cold-start), dominated by V8 parsing the single `3.76 MB` JS file (~60 of 72 ms 
 Cold boot eagerly evaluates `catalog/manifest.json` (`920 KB`), 64 unused `zod/v4/locales/*`
 files (`269 KB`, dragged in by lazy `@ai-sdk/*` named `z` imports), and `src/site.ts` +
 `src/demo/page.ts` (`128 KB`); `GET /` and `GET /docs` run full Zod catalog validation just to
-render 3 counts. Separately, `artifact_read` omits `ageMs` (needed under 10% head sampling) and
+render 3 counts. Separately, `artifact_read` omits `ageMs` (needed for self-contained retention queries across the 7-day log window and wide ABR-sampled scans) and
 `codemode.spec()` / `catalog()` / `describe()` emit no dispatch telemetry.
 
 Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rules):
