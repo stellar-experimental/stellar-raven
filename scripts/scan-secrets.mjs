@@ -137,24 +137,29 @@ function parseDiffHeaderPath(header) {
 }
 
 // Staged mode: parse `git diff --cached -U0 --no-renames` → added lines with file + line no.
-// `--no-renames` ensures renamed files (`git mv`) are scanned as additions so secrets
-// cannot ride into the repo through a rename.
+// `--no-renames` ensures renamed files (`git mv`) are scanned as additions and `T` covers
+// type changes (e.g. symlink -> regular file) so secrets cannot ride into the repo.
 function stagedAdditions(root) {
   const out = execFileSync(
     "git",
-    ["-c", "core.quotePath=false", "diff", "--cached", "--no-color", "-U0", "--no-renames", "--diff-filter=ACM"],
+    ["-c", "core.quotePath=false", "diff", "--cached", "--no-color", "-U0", "--no-renames", "--diff-filter=ACMT"],
     { cwd: root, encoding: "utf8", maxBuffer: 128 * 1024 * 1024 },
   );
   const adds = [];
-  let file = null,
-    lineNo = 0;
+  let file = null;
+  let lineNo = 0;
+  let inHunk = false;
   for (const line of out.split("\n")) {
-    if (line.startsWith("+++ ")) {
+    if (line.startsWith("diff --git ")) {
+      file = null;
+      inHunk = false;
+    } else if (!inHunk && line.startsWith("+++ ")) {
       file = parseDiffHeaderPath(line);
-    } else if (line.startsWith("@@")) {
+    } else if (line.startsWith("@@ ")) {
       const m = line.match(/\+(\d+)/);
       lineNo = m ? parseInt(m[1], 10) : 0;
-    } else if (line.startsWith("+") && !line.startsWith("+++")) {
+      inHunk = true;
+    } else if (inHunk && line.startsWith("+")) {
       if (file) adds.push({ file, line: lineNo, text: line.slice(1) });
       lineNo++;
     }
@@ -192,7 +197,7 @@ function treeLines(root, files) {
 
 // Staged filenames (for layer A). `--no-renames` surfaces pure renames (e.g. `git mv foo .env`) as additions.
 function stagedFiles(root) {
-  return execFileSync("git", ["diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACM"], {
+  return execFileSync("git", ["diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACMT"], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 128 * 1024 * 1024,
@@ -270,10 +275,11 @@ function tryGitleaks(mode, root) {
   // Share .gitleaks.toml allowlists with IGNORE_GLOBS so public hashes do not false-positive.
   const configPath = join(root, ".gitleaks.toml");
   const configArgs = existsSync(configPath) ? ["--config", configPath] : [];
-  // Keep tree mode in git-mode (`-1 HEAD`): `gitleaks dir` would scan untracked .env files.
+  // Keep tree mode in git-mode (`-1 --diff-merges=first-parent HEAD`): `gitleaks dir` would
+  // scan untracked .env files, and plain `-1 HEAD` emits no patch on GitHub Actions PR merges.
   const args = mode === "staged"
     ? ["git", "--staged", "--redact", ...configArgs]
-    : ["git", "--redact", "--log-opts=-1 HEAD", ...configArgs];
+    : ["git", "--redact", "--log-opts=-1 --diff-merges=first-parent HEAD", ...configArgs];
   try {
     execFileSync("gitleaks", args, { cwd: root, stdio: "inherit" });
     return true;

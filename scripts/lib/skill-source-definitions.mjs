@@ -9,7 +9,7 @@ export function readSourceDefinitions(path) {
   const ids = new Set();
   for (const source of definitions) {
     for (const field of ["id", "owner", "repo", "ref"]) {
-      const pattern = field === "ref" ? /^[\w./-]+$/ : /^[\w.-]+$/;
+      const pattern = field === "ref" ? /^[\w./-]+$/ : field === "id" ? /^[\w-]+$/ : /^[\w.-]+$/;
       if (typeof source[field] !== "string" || !pattern.test(source[field])) {
         throw new Error(`invalid skill source ${field}`);
       }

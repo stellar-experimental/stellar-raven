@@ -17,17 +17,30 @@ type RunnerEntry = {
 };
 
 const runnerByEnv = new WeakMap<object, RunnerEntry>();
+const canonicalEnvByCopy = new WeakMap<object, Env>();
 let executeRunnerModule: Promise<typeof import("./run.ts")> | undefined;
 
+/**
+ * Associate a per-request shallow `Env` wrapper (such as OAuth's `providerEnv` copy)
+ * with its underlying Worker `env` so both share the same cached execute runner without
+ * conflating distinct test or worker environments.
+ */
+export function registerCanonicalEnv(copy: Env, original: Env): Env {
+  const root = canonicalEnvByCopy.get(original as unknown as object) ?? original;
+  canonicalEnvByCopy.set(copy as unknown as object, root);
+  return copy;
+}
+
 export function getExecuteRunner(env: Env): Promise<ExecuteRunner> {
-  const modelBoundaryMaxTokens = modelBoundaryMaxTokensFromEnv(env as unknown as Record<string, unknown>);
-  const envKey = env as unknown as object;
+  const canonical = canonicalEnvByCopy.get(env as unknown as object) ?? env;
+  const modelBoundaryMaxTokens = modelBoundaryMaxTokensFromEnv(canonical as unknown as Record<string, unknown>);
+  const envKey = canonical as unknown as object;
   const cached = runnerByEnv.get(envKey);
   if (cached && cached.maxTokens === modelBoundaryMaxTokens) {
     return cached.promise;
   }
   const promise = (executeRunnerModule ??= import("./run.ts"))
-    .then(({ createExecuteRunner }) => createExecuteRunner(env, { modelBoundaryMaxTokens }))
+    .then(({ createExecuteRunner }) => createExecuteRunner(canonical, { modelBoundaryMaxTokens }))
     .catch((err) => {
       if (runnerByEnv.get(envKey)?.promise === promise) runnerByEnv.delete(envKey);
       throw err;

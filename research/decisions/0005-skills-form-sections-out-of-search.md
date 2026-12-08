@@ -55,8 +55,8 @@ completed (reviewer ≠ author).
 - Scoring lever 2 (0.75 section damping) and lever 4 (section keywords) still exist but
   only act in experiment arms that re-enable sections; the shipped catalog never scores a
   section.
-- Arm A stays buildable (`node scripts/build-catalog.mjs --skills-form A`) so future
-  rounds can rerun the control; arm C's evidence is banked in scratchpad 608.
+- Arm A stayed buildable (`node scripts/build-catalog.mjs --skills-form A`) until retired in the
+  2026-12-08 amendment below; arm C's evidence is banked in scratchpad 608.
 - Emitted text (instructions, demo, micro-map) may reference section *reads* but must not
   imply sections appear as search hits.
 
@@ -66,4 +66,15 @@ The "bundle pinned" control in this round's validity record meant "skill content
 which still describes what was measured. The bundle itself no longer exists (bodies are fetched
 from their pinned commit — see the amendment on ADR-0003), and section entries now carry their
 heading alone with no body excerpt or body-derived keywords, since nothing scores them in the
-shipped arm. Arm A still re-enables both. The arm-B decision and its evidence are unchanged.
+shipped arm. Arm A re-enabled both until retired in the 2026-12-08 amendment below. The arm-B decision and its evidence are unchanged.
+
+## Amendment (2026-12-08)
+
+Both experimental arms (`A` and `C`) and the `--skills-form` CLI flag are retired from
+`scripts/build-catalog.mjs` (`C` removed in `#645`, `A` removed here). Arm B has been the sole
+shipped representation for five months; arm A had zero CI test coverage, had not been run since
+July 2026, and broke when upstream skill prose (`stellar-dev/standards/ecosystem.md`) named
+Mintlify Docs MCP's `submit_feedback` tool, colliding with `EXCLUDED_SCOUT_NAME_RE`. Keeping the
+builder single-arm avoids weakening the exposure guard or maintaining brittle prose exceptions;
+historical arm A remains reproducible from git history (`824bc955`, `34a93cdc`) if ever needed.
+`--out <path>` and the build audit digests remain for variant manifest testing.

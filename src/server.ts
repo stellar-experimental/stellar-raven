@@ -11,7 +11,7 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerTools, SERVER_INSTRUCTIONS } from "./mcp/tools";
-import { getExecuteRunner } from "./executor/runner";
+import { getExecuteRunner, registerCanonicalEnv } from "./executor/runner";
 import { modelBoundaryMaxTokensFromEnv } from "./policy/truncate";
 import {
   allowDevUnauthenticated,
@@ -92,9 +92,8 @@ export const mcpHandler = {
       serverSecret: env.MCP_SERVER_SECRET
     });
     const oauthSubject = authSubjectFromProps(authProps);
-    const runner = await getExecuteRunner(env);
     registerTools(server, {
-      runExecute: (code, callContext) => runner(code, callContext),
+      runExecute: async (code, callContext) => (await getExecuteRunner(env))(code, callContext),
       executeContext: () => ({
         artifactOwner: resolveArtifactOwner(oauthSubject, accessContext),
         requestId,
@@ -152,7 +151,7 @@ function oauthProviderFor(origin: string): OAuthProvider<Env> {
 // would validate against the wrong resource. Each dispatch passes a copy with
 // the field cleared; never mutate or clear it on the shared object.
 function providerEnv(env: Env): Env {
-  return { ...env, OAUTH_PROVIDER: undefined } as unknown as Env;
+  return registerCanonicalEnv({ ...env, OAUTH_PROVIDER: undefined } as unknown as Env, env);
 }
 
 function isMcpPath(url: URL): boolean {

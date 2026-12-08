@@ -478,6 +478,89 @@ describe("host structural service evidence", () => {
       expect(result).toMatchObject({ caveat: "no-rows", data: { empty: { why: "none", next: [allowed] } } });
     });
 
+    it("filters and schema-validates Lumenloop error data.next before capping at 3, attaches exposure-checked hint, marks untrustedData, and never logs values", async () => {
+      const termsList = catalog.entries.find((e) => e.id === "lumenloop.terms_list")!;
+      const calls: OpLedgerCall[] = [];
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const providers = buildSandbox({ ...catalog, entries: [search, termsList] }, skillSource, env, {
+          fetchImpl: async () => Response.json({
+            success: false,
+            code: "invalid_input",
+            reason: "invalid_value",
+            retry: "after_fix",
+            field: "terms",
+            didYouMean: ["defi"],
+            data: {
+              detail: "dropped detail",
+              next: [
+                { tool: "research_request", args: { prompt: "blocked" } },
+                { tool: "projects_analytics_get", args: {} },
+                { tool: "documents_placeholders_preview", args: {} },
+                // Invalid args for terms_list (missing required vocabulary) must be rejected before the 3-slot cap:
+                { tool: "terms_list", args: {} },
+                { tool: "terms_list", args: { vocabulary: "topics" } },
+                { tool: "documents_search", args: { terms: ["defi"] } }
+              ]
+            }
+          }, { status: 400 }),
+          onOpCall: (call) => calls.push(call)
+        });
+        const result = await fnsOf(providers, "lumenloop").documents_search!({});
+        expect(result).toMatchObject({
+          ok: false,
+          error: {
+            didYouMean: ["defi"],
+            next: [
+              { tool: "terms_list", args: { vocabulary: "topics" } },
+              { tool: "documents_search", args: { terms: ["defi"] } }
+            ],
+            hint: expect.stringContaining("lumenloop.terms_list({ vocabulary })")
+          }
+        });
+        expect((result as { error: { hint?: string } }).error.hint).toContain("lumenloop.<tool>(args)");
+        expect(JSON.stringify(result)).not.toContain("research_request");
+        expect(calls[0]).toMatchObject({ outcome: "error", untrustedData: true });
+        expect(JSON.stringify(log.mock.calls)).not.toContain("defi");
+        expect(JSON.stringify(log.mock.calls)).not.toContain("research_request");
+      } finally {
+        log.mockRestore();
+      }
+    });
+
+    it("omits terms_list from the didYouMean hint when terms_list is not in the manifest, and preserves explicit meta.untrusted", async () => {
+      const calls: OpLedgerCall[] = [];
+      const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+        fetchImpl: async () => Response.json({
+          success: false,
+          code: "invalid_input",
+          field: "terms",
+          didYouMean: ["defi"],
+          meta: { untrusted: [".field"] }
+        }, { status: 400 }),
+        onOpCall: (call) => calls.push(call)
+      });
+      const result = await fnsOf(providers, "lumenloop").documents_search!({});
+      expect((result as { error: { hint?: string } }).error.hint).not.toContain("terms_list");
+      expect(calls[0]).toMatchObject({ outcome: "error", untrustedData: true });
+    });
+
+    it("omits error.next and untrustedData when all error data.next suggestions target non-exposed tools and meta.untrusted is absent", async () => {
+      const calls: OpLedgerCall[] = [];
+      const providers = buildSandbox({ ...catalog, entries: [search] }, skillSource, env, {
+        fetchImpl: async () => Response.json({
+          success: false,
+          code: "invalid_input",
+          data: { next: [{ tool: "projects_analytics_get", args: { project: "x" } }] }
+        }, { status: 400 }),
+        onOpCall: (call) => calls.push(call)
+      });
+      const result = await fnsOf(providers, "lumenloop").documents_search!({});
+      expect(result).toMatchObject({ ok: false, error: { code: "invalid_input" } });
+      expect("next" in (result as { error: Record<string, unknown> }).error).toBe(false);
+      expect(calls[0]?.untrustedData).toBeUndefined();
+    });
+
     it.each([
       [undefined, false],
       [{ untrusted: [".documents[].title"] }, true]

@@ -24,7 +24,11 @@ import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
 import { logEvent } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
 import { truncateForModel, truncateLogsForModel } from "../policy/truncate.ts";
-import { candidateEvidenceSection, evidenceCheckpointBlock } from "../policy/evidence-checkpoint.ts";
+import {
+  candidateEvidenceSection,
+  evidenceCheckpointBlock,
+  UNTRUSTED_DATA_GUIDANCE
+} from "../policy/evidence-checkpoint.ts";
 import { FAMILY_LINE, SEARCH_OPENING } from "./family-text.ts";
 
 export { SEARCH_KINDS };
@@ -431,12 +435,13 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
         outcome.logs.length > 0 ? `\n\n--- console (${outcome.logs.length} lines) ---\n${shapedLogs.text}` : "";
 
       if (!outcome.ok) {
+        const untrustedBlock = outcome.untrustedData ? `\n\n${UNTRUSTED_DATA_GUIDANCE}` : "";
         return {
           isError: true,
           content: [
             {
               type: "text" as const,
-              text: `Execution failed: ${shapedError ? shapedError.text : outcome.error}${logsBlock}`
+              text: `Execution failed: ${shapedError ? shapedError.text : outcome.error}${logsBlock}${untrustedBlock}`
             }
           ]
         };

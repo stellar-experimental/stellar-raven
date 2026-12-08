@@ -19,6 +19,11 @@ export const ALLOWED_LUMENLOOP_BASES = new Set([
 ]);
 const TIMEOUT_HINT =
   "The call timed out. Do not retry it in this script. Report this source as unavailable, not as missing data.";
+const MAX_DID_YOU_MEAN = 3;
+// Raw intake cap before host exposure + schema validation caps surviving suggestions at 3.
+const MAX_RAW_ERROR_NEXT = 16;
+const MAX_ERROR_NEXT_ARGS_CHARS = 512;
+const RESERVED_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 export function resolveLumenloopBase(envBase: string | undefined): string | null {
   if (envBase === undefined || envBase === "") {
@@ -78,11 +83,59 @@ type LumenloopEnvelope = {
   retry?: unknown;
   retryAfter?: unknown;
   field?: unknown;
+  didYouMean?: unknown;
   meta?: { untrusted?: unknown };
 };
 
 function machineLabel(value: unknown): value is string {
   return typeof value === "string" && value.length <= 64 && /^[A-Za-z][A-Za-z0-9_-]*$/u.test(value);
+}
+
+function boundedDidYouMean(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (!machineLabel(item) || seen.has(item)) continue;
+    seen.add(item);
+    out.push(item);
+    if (out.length >= MAX_DID_YOU_MEAN) break;
+  }
+  return out;
+}
+
+function hasReservedObjectKey(value: unknown, depth = 0): boolean {
+  if (depth > 16 || value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some((item) => hasReservedObjectKey(item, depth + 1));
+  for (const key of Object.keys(value)) {
+    if (RESERVED_OBJECT_KEYS.has(key)) return true;
+    if (hasReservedObjectKey((value as Record<string, unknown>)[key], depth + 1)) return true;
+  }
+  return false;
+}
+
+function boundedErrorNext(data: unknown): Array<{ tool: string; args: Record<string, unknown> }> {
+  if (data === null || typeof data !== "object" || Array.isArray(data)) return [];
+  const next = (data as { next?: unknown }).next;
+  if (!Array.isArray(next)) return [];
+  const out: Array<{ tool: string; args: Record<string, unknown> }> = [];
+  for (const item of next) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) continue;
+    const { tool, args } = item as { tool?: unknown; args?: unknown };
+    if (!machineLabel(tool)) continue;
+    if (args === null || typeof args !== "object" || Array.isArray(args)) continue;
+    if (hasReservedObjectKey(args)) continue;
+    let serialized: string;
+    try {
+      serialized = JSON.stringify(args);
+    } catch {
+      continue;
+    }
+    if (serialized.length > MAX_ERROR_NEXT_ARGS_CHARS) continue;
+    out.push({ tool, args: JSON.parse(serialized) as Record<string, unknown> });
+    if (out.length >= MAX_RAW_ERROR_NEXT) break;
+  }
+  return out;
 }
 
 function hasUntrustedData(paths: unknown): boolean {
@@ -185,17 +238,29 @@ export async function callLumenloop(
 
     if (!res.ok || body?.success !== true || body.data == null) {
       const { code, reason, retry, retryAfter, field } = body ?? {};
-      return errResult({
-        service: SERVICE,
-        kind: "error",
-        message: `lumenloop tool call failed (HTTP ${res.status})`,
-        status: res.status,
-        ...(machineLabel(code) ? { code } : {}),
-        ...(machineLabel(reason) ? { reason } : {}),
-        ...(retry === "never" || retry === "after_fix" || retry === "later" ? { retry } : {}),
-        ...retryDelay(res, retryAfter),
-        ...(typeof field === "string" && field.length <= 128 && /^[A-Za-z_][A-Za-z0-9_.[\]-]*$/u.test(field) ? { field } : {})
-      });
+      const didYouMean = boundedDidYouMean(body?.didYouMean);
+      const next = boundedErrorNext(body?.data);
+      const metaUntrusted = hasUntrustedData(body?.meta?.untrusted);
+      const hasUntrustedErrorFields = didYouMean.length > 0 || next.length > 0;
+      return {
+        ok: false,
+        error: {
+          service: SERVICE,
+          kind: "error",
+          message: `lumenloop tool call failed (HTTP ${res.status})`,
+          status: res.status,
+          ...(machineLabel(code) ? { code } : {}),
+          ...(machineLabel(reason) ? { reason } : {}),
+          ...(retry === "never" || retry === "after_fix" || retry === "later" ? { retry } : {}),
+          ...retryDelay(res, retryAfter),
+          ...(typeof field === "string" && field.length <= 128 && /^[A-Za-z_][A-Za-z0-9_.[\]-]*$/u.test(field) ? { field } : {}),
+          ...(didYouMean.length > 0 ? { didYouMean } : {}),
+          ...(next.length > 0 ? { next } : {})
+        },
+        ...(hasUntrustedErrorFields || metaUntrusted
+          ? { [lumenloopObservation]: { untrustedData: true, ...(metaUntrusted ? { metaUntrusted: true } : {}) } }
+          : {})
+      };
     }
 
     return {

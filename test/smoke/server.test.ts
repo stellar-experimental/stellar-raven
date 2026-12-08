@@ -2,7 +2,7 @@
 import { env, SELF } from "cloudflare:test";
 import { canaryPins } from "../../src/skills/canary.ts";
 import { getCatalog } from "../../src/catalog/load.ts";
-import { getExecuteRunner } from "../../src/executor/runner.ts";
+import { getExecuteRunner, registerCanonicalEnv } from "../../src/executor/runner.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { EXPECTED_TOOL_METADATA } from "../helpers/mcp-tool-metadata";
 
@@ -419,6 +419,10 @@ describe("shared execute runner cache (P27)", () => {
     const clonedEnv = { ...workerEnv } as Env;
     const rOther = await getExecuteRunner(clonedEnv);
     expect(rOther).not.toBe(r1);
+
+    // An OAuth providerEnv-registered shallow copy shares the canonical Worker runner.
+    const registeredCopy = registerCanonicalEnv({ ...workerEnv } as Env, workerEnv);
+    expect(await getExecuteRunner(registeredCopy)).toBe(r1);
 
     // Ownerless Playground call vs owner-bound MCP call share the runner without leaking artifact ownership.
     const [ownerless, owned] = await Promise.all([

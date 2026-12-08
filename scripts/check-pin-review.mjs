@@ -114,23 +114,19 @@ try {
 
 const ledger = readFileSync(join(ROOT, "ecosystem-skills/PIN-REVIEW.md"), "utf8");
 
-// Require a NEW ledger line matching the token (multiset line diff against baseLedger)
-// so a genuinely re-reviewed rollback A -> B -> A passes with a new dated line while
-// repeating a token inside existing prose or replaying an existing line still fails.
+// Require a genuinely NEW ledger line matching the token (normalized line absent from
+// baseLedger) so a newly dated rollback entry A -> B -> A passes while copying an old
+// receipt verbatim or repeating a token in existing prose still fails.
 function addedLines(baseText, currentText) {
-  const baseCounts = new Map();
+  const baseLines = new Set();
   for (const line of baseText.split(/\r?\n/)) {
     const t = line.trim();
-    if (!t) continue;
-    baseCounts.set(t, (baseCounts.get(t) ?? 0) + 1);
+    if (t) baseLines.add(t);
   }
   const added = [];
   for (const line of currentText.split(/\r?\n/)) {
     const t = line.trim();
-    if (!t) continue;
-    const prev = baseCounts.get(t) ?? 0;
-    if (prev > 0) baseCounts.set(t, prev - 1);
-    else added.push(t);
+    if (t && !baseLines.has(t)) added.push(t);
   }
   return added;
 }

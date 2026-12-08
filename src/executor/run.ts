@@ -126,6 +126,8 @@ export type ExecuteOutcome =
       sourceSummary: SourceSummary;
       /** Host-owned evidence classification; never inspects model-authored payload text. */
       evidenceSummary: ExecuteEvidenceSummary;
+      /** True when any completed or failed op in this run returned untrusted third-party data. */
+      untrustedData?: boolean;
       artifactReadBytes?: number;
     };
 
@@ -507,6 +509,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       // Global names come from the wired provider set, never a hard-coded list.
       // Hinting runs before redaction and truncation so those still run last.
       const hinted = withScriptHint(outcome.error, providers.map((provider) => provider.name));
+      const untrustedData = opLedger.some((call) => call.untrustedData);
       return {
         ok: false,
         error: redactSecrets(hinted, secrets),
@@ -515,6 +518,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
         operationSummary,
         sourceSummary,
         evidenceSummary,
+        ...(untrustedData ? { untrustedData: true } : {}),
         artifactReadBytes: artifactReadStats.bytes
       };
     }

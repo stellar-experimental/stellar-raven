@@ -226,6 +226,10 @@ describe("check-pin-review.mjs — the re-pin attestation gate", () => {
       write(mA, ledgerB);
       expect(check()).toBe(1);
 
+      // Copy-pasting the old receipt verbatim -> must ALSO fail (not a fresh attestation).
+      write(mA, `${ledgerB}\n- alpha ${SHA_A.slice(0, 12)} sel:${selA} initial A.\n`);
+      expect(check()).toBe(1);
+
       // Append a fresh dated rollback entry naming sel:A -> must pass.
       write(mA, `${ledgerB}\n- alpha ${SHA_A.slice(0, 12)} sel:${selA} intentional rollback to A.\n`);
       const ok = runCheck();

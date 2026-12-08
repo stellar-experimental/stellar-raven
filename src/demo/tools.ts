@@ -43,6 +43,7 @@ import {
 import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
 import {
   candidateEvidenceSection,
+  UNTRUSTED_DATA_GUIDANCE,
   detailOnlyHint,
   evidenceCheckpointBlock,
   type EvidenceRecoveryHint
@@ -542,9 +543,10 @@ export function buildDemoTools(opts: {
           })
         : "";
 
+      const untrustedFailureBlock = !outcome.ok && outcome.untrustedData ? `\n\n${UNTRUSTED_DATA_GUIDANCE}` : "";
       const text = outcome.ok
         ? `${outcome.result}\n\n${evidenceBlock}${candidateBlock}${evidenceCheckpoint}${truncationAdvisory}${logsBlock}`
-        : `Execution failed: ${shapedError ? shapedError.text : outcome.error}\n\n${evidenceBlock}${logsBlock}`;
+        : `Execution failed: ${shapedError ? shapedError.text : outcome.error}\n\n${evidenceBlock}${logsBlock}${untrustedFailureBlock}`;
       emit({ type: "tool-result", id, tool: "execute", ok: outcome.ok, output: text });
       return text;
     }

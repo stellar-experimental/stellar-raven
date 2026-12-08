@@ -868,10 +868,8 @@ export function assertBuildAuthorityIdsResolve(entries) {
   }
 }
 
-function buildSkills(manifest, texts, arm) {
+function buildSkills(manifest, texts) {
   const entries = [];
-  // Only arm A puts sections back in search; omit body-derived section keywords otherwise.
-  const emitSectionKeywords = arm === "A";
   const loadedOf = (sourceId, skillName, filePath) => {
     const key = `${sourceId}/${skillName}/${filePath}`;
     const loaded = texts.get(key);
@@ -933,19 +931,13 @@ function buildSkills(manifest, texts, arm) {
       // not a copy: heading + pinned location, no body excerpt. Sections are
       // out of search (below), so a description beyond the heading would be
       // upstream prose in a committed file that nothing reads.
-      for (const { heading, slug, startLine, endLine } of extractSkillSections(body)) {
+      for (const { heading, slug } of extractSkillSections(body)) {
         const sectionId = `${skillId}#${slug}`;
-        const keywords = emitSectionKeywords
-          ? guardedExtractKeywords(bodyLines.slice(startLine + 1, endLine).join("\n"), {
-              exclude: [sectionId, heading, "skills", "skill-section"]
-            })
-          : [];
         entries.push({
           ...skillEntryBase(),
           id: sectionId,
           kind: "skill-section",
           description: heading,
-          ...(keywords.length > 0 ? { keywords } : {}),
           // Sections remain exposed for exact-id reads and navigation, but
           // ADR-0005 keeps them out of search.
           searchable: false,
@@ -964,18 +956,12 @@ function buildSkills(manifest, texts, arm) {
         const headingLine = fileLines.find((l) => /^#{1,2} /.test(l));
         const heading = headingLine ? plainText(headingLine.replace(/^#+ /, "")) : file.path;
         const fileEntryId = `${skillId}#file:${file.path}`;
-        const fileKeywords = emitSectionKeywords
-          ? guardedExtractKeywords(fileLines.join("\n"), {
-              exclude: [fileEntryId, heading, "skills", "skill-section"]
-            })
-          : [];
         entries.push({
           ...skillEntryBase(),
           id: fileEntryId,
           kind: "skill-section",
           description: heading,
-          ...(fileKeywords.length > 0 ? { keywords: fileKeywords } : {}),
-          // Same search exclusion as ## sections (2026-07-13 A/B; see above).
+          // Same search exclusion as ## sections (ADR-0005).
           searchable: false,
           transport: transportFor(file)
         });
@@ -985,21 +971,7 @@ function buildSkills(manifest, texts, arm) {
   return entries;
 }
 
-// ADR-0005 experiment arms: B (default, whole skills searchable) and A (sections searchable;
-// Arm C was dropped; note upstream skill prose mentioning submit_feedback currently trips the
-// ADR-0003 guard when Arm A extracts section keywords).
-const SKILLS_FORM_ARMS = ["A", "B"];
-
-function applySkillsFormArm(entries, arm) {
-  if (arm === "B") return entries;
-  return entries.map((e) => {
-    if (e.service !== "skills" || e.kind !== "skill-section") return e;
-    const { searchable, ...rest } = e;
-    return rest;
-  });
-}
-
-/** SHA-256 hex of a stable JSON projection (audit output for arm runs). */
+/** SHA-256 hex of a stable JSON projection (audit output for manifest builds). */
 function sha256Json(value) {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
@@ -1109,18 +1081,16 @@ async function main() {
   assertScoutExclusionsResolve(stellarLight.openapi);
   assertSideEffectingOpsExcluded(stellarLight.openapi);
 
-  // Experiment-arm selection. Arm B is the shipped default. Any non-B arm
-  // requires --out so a variant can
-  // never overwrite the shipped manifest).
-  const armIdx = process.argv.indexOf("--skills-form");
-  const arm = armIdx >= 0 ? process.argv[armIdx + 1] : "B";
-  if (!SKILLS_FORM_ARMS.includes(arm)) {
-    throw new Error(`--skills-form must be one of ${SKILLS_FORM_ARMS.join("|")}, got "${arm}"`);
-  }
-  const outIdx = process.argv.indexOf("--out");
-  const outPath = outIdx >= 0 ? resolve(process.argv[outIdx + 1]) : OUT_PATH;
-  if (arm !== "B" && outIdx < 0) {
-    throw new Error(`--skills-form ${arm} requires --out <path>: variant manifests never overwrite ${OUT_PATH}`);
+  let outPath = OUT_PATH;
+  const cliArgs = process.argv.slice(2);
+  for (let i = 0; i < cliArgs.length; i++) {
+    const flag = cliArgs[i];
+    if (flag === "--out") {
+      if (!cliArgs[i + 1]) throw new Error("--out requires a file path");
+      outPath = resolve(cliArgs[++i]);
+    } else {
+      throw new Error(`unknown argument "${flag}" (only --out <path> is supported)`);
+    }
   }
 
   // Skill bodies are not vendored here: loadSkillTexts fetches each pinned
@@ -1137,29 +1107,26 @@ async function main() {
   const scoutEntries = attachOperationKeywords(attachRoutingPhrases(
     attachRoutingKeywords(scout.entries, scout.routingExtras), scout.routingPhraseExtras
   ));
-  const skillEntries = buildSkills(skillsManifest, skillTexts, arm);
+  const skillEntries = buildSkills(skillsManifest, skillTexts);
   const titleExtras = stellarDocsTitleExtras(stellarDocsEntries, stellarDocsTitles, [
     ...lumenloopEntries, ...scoutEntries, ...stellarDocsEntries, ...skillEntries
   ]);
-  const entries = applySkillsFormArm(
-    attachCardCaveats(attachKnownAliases(attachRetrievalProfiles(
-      [
-        ...lumenloopEntries,
-        ...scoutEntries,
-        // Docs ops carry page-title vocabulary (hundreds of distinct frequency-1
-        // tokens post-DF) — the default 64 cap truncates the alphabetical tail,
-        // so they get a roomier cap. Still bounded: 12 ops × ≤256 short tokens.
-        ...attachOperationKeywords(
-          stellarDocsEntries,
-          titleExtras,
-          { cap: 256 }
-        ),
-        ...stellarOrgEntries,
-        ...skillEntries
-      ].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-    ))),
-    arm
-  );
+  const entries = attachCardCaveats(attachKnownAliases(attachRetrievalProfiles(
+    [
+      ...lumenloopEntries,
+      ...scoutEntries,
+      // Docs ops carry page-title vocabulary (hundreds of distinct frequency-1
+      // tokens post-DF) — the default 64 cap truncates the alphabetical tail,
+      // so they get a roomier cap. Still bounded: 12 ops × ≤256 short tokens.
+      ...attachOperationKeywords(
+        stellarDocsEntries,
+        titleExtras,
+        { cap: 256 }
+      ),
+      ...stellarOrgEntries,
+      ...skillEntries
+    ].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  )));
 
   const ids = new Set();
   for (const entry of entries) {
@@ -1266,12 +1233,12 @@ async function main() {
     if (e.service === "skills") searchableCounts[e.kind] += 1;
   }
   console.log(
-    `skills-form arm ${arm} -> ${outPath}\n` +
+    `built -> ${outPath}\n` +
       `  manifest sha256 ${sha256Json(catalog)}\n` +
       `  searchable-projection sha256 ${sha256Json(searchableEntries.map((e) => e.id).sort())}\n` +
       `  operation-records sha256 ${sha256Json(entries.filter((e) => e.kind === "operation"))}\n` +
       `  searchable skills ${searchableCounts.skill} whole + ${searchableCounts["skill-section"]} sections ` +
-      `(exposed in every arm: ${exposedCounts.skill} whole + ${exposedCounts["skill-section"]} sections)`
+      `(exposed: ${exposedCounts.skill} whole + ${exposedCounts["skill-section"]} sections)`
   );
 
   const counts = {};

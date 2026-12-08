@@ -106,14 +106,14 @@ function validateObject(
 ): void {
   const props = schema.properties ?? {};
   for (const name of schema.required ?? []) {
-    if (obj[name] === undefined) {
+    if (!Object.prototype.hasOwnProperty.call(obj, name) || obj[name] === undefined) {
       issues.push({ path: path ? `${path}.${name}` : name, message: "required" });
     }
   }
   for (const [name, value] of Object.entries(obj)) {
     if (value === undefined) continue;
     const childPath = path ? `${path}.${name}` : name;
-    const propSchema = props[name];
+    const propSchema = Object.prototype.hasOwnProperty.call(props, name) ? props[name] : undefined;
     if (propSchema) {
       validateValue(value, propSchema, childPath, issues);
     } else if (schema.additionalProperties === false) {

@@ -64,8 +64,8 @@ function checkEcosystemSkills() {
   const skillIds = new Set();
   for (const source of manifest.sources) {
     for (const message of pinnedSourceFailures(source)) {
-      // Missing license_files is local provenance shape, not an upstream pin-resolution loss.
-      if (/license_files/i.test(message)) failShape(message);
+      // Missing license_files / LICENSE/NOTICE metadata is local provenance shape, not an upstream pin-resolution loss.
+      if (/(?:license_files|LICENSE\/NOTICE|license provenance)/i.test(message)) failShape(message);
       else failPin(message);
     }
     for (const skill of Array.isArray(source.skills) ? source.skills : []) {
@@ -136,7 +136,7 @@ if (failures.length) {
     // Only malformed pin coordinates, upstream 4xx (excluding 429), or blob-SHA integrity failures prove pin loss (exit 1).
     // Local shape/provenance errors, cache write errors, or transport/5xx/429 errors report as check errors (exit 2).
     const provenFetchPinLoss = fetchFailures.some(
-      (f) => /could not fetch .*: HTTP 4(?!29)\b/.test(f) || /integrity check failed for /.test(f)
+      (f) => /could not fetch .*: HTTP 4(?!29\b)\d\d\b/.test(f) || /integrity check failed for /.test(f)
     );
     if (pinFailures.length === 0 && !provenFetchPinLoss) {
       console.error(
