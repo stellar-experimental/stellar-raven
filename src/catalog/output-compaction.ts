@@ -177,11 +177,15 @@ type RenderOptions = {
   maxDepth?: number;
   /** Clip every field's prose to this many characters; 0 drops it. */
   docChars?: number;
+  /** Whether this schema is rendered for input (returned by default `describe`) or output (requires `{ includeOutputSchema: true }`). */
+  schemaKind?: "input" | "output";
 };
 
-function enumNote(values: readonly unknown[]): string {
+function enumNote(values: readonly unknown[], schemaKind: "input" | "output" = "output"): string {
   const sample = values.slice(0, ENUM_SAMPLE_VALUES).map((value) => JSON.stringify(value)).join(", ");
-  return `One of ${values.length} values (${sample}, …); codemode.describe lists them in the schema.`;
+  return schemaKind === "input"
+    ? `One of ${values.length} values (${sample}, …); codemode.describe(id) lists them in inputSchema.`
+    : `One of ${values.length} values (${sample}, …); see the upstream API schema for the full list.`;
 }
 
 function fieldsNote(names: readonly string[]): string {
@@ -222,7 +226,7 @@ function renderNode(node: unknown, level: number, notes: string[], options: Rend
 
   if (isLargeClosedEnum(node)) {
     const values = node.enum as unknown[];
-    notes.push(enumNote(values));
+    notes.push(enumNote(values, options.schemaKind));
     const { enum: _values, ...rest } = node;
     const kinds = new Set(values.map((value) => typeof value));
     const kind = kinds.size === 1 ? [...kinds][0] : undefined;

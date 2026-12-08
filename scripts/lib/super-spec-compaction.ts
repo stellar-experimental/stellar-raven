@@ -19,7 +19,7 @@ export function compactResponseSchema(entry: OutputEntry) {
   }
 
   const propertyNames = Object.keys(entry.outputSchema.properties ?? {}).sort();
-  const describeCall = `codemode.describe(${JSON.stringify(entry.id)})`;
+  const describeCall = `codemode.describe(${JSON.stringify(entry.id)}, { includeOutputSchema: true })`;
   return {
     ...(hasOwn(entry.outputSchema, "type") ? { type: entry.outputSchema.type } : {}),
     description:

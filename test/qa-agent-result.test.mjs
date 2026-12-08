@@ -622,4 +622,55 @@ describe("parseAgentResult — artifact continuation outcomes", () => {
       readBytes: null
     });
   });
+
+  it("detects leading truncation notices and artifact UUIDs even when a client clips the tail, while ignoring quoted markers", () => {
+    const uuid = "11111111-2222-4333-8444-555555555555";
+    const mkStream = (execInput, execResult) =>
+      [
+        JSON.stringify({
+          type: "assistant",
+          message: {
+            id: "m1",
+            content: [{ type: "tool_use", id: "t1", name: "mcp__raven__execute", input: { code: execInput } }]
+          }
+        }),
+        JSON.stringify({
+          type: "user",
+          message: {
+            content: [{ type: "tool_result", tool_use_id: "t1", content: [{ type: "text", text: execResult }] }]
+          }
+        }),
+        JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "done", num_turns: 1 })
+      ].join("\n");
+
+    const prefixOnly = parseAgentResult({
+      stdout: mkStream(
+        `async () => codemode.artifact.read("${uuid}")`,
+        `[TRUNCATED ~9000 tok -> 6000; artifact=${uuid}; see SOURCE BASIS at end]\n{"partial":true`
+      ),
+      stderr: "",
+      status: 0,
+      signal: null
+    });
+    expect(prefixOnly.artifacts.handlesObserved).toBe(1);
+    expect(prefixOnly.artifacts.readExecutes.truncated).toBe(1);
+    expect(prefixOnly.artifacts.finalProjection).toBe("truncated");
+
+    const quotedOnly = parseAgentResult({
+      stdout: mkStream(
+        `async () => codemode.artifact.read("${uuid}")`,
+        JSON.stringify({
+          ok: true,
+          note: "(result text) [TRUNCATED ~9000 tok -> 6000; artifact=absent; see SOURCE BASIS at end]",
+          marker: "--- SOURCE BASIS (result text) ---"
+        })
+      ),
+      stderr: "",
+      status: 0,
+      signal: null
+    });
+    expect(quotedOnly.artifacts.handlesObserved).toBe(0);
+    expect(quotedOnly.artifacts.readExecutes.bounded).toBe(1);
+    expect(quotedOnly.artifacts.readOutcomes.successful).toBe(1);
+  });
 });

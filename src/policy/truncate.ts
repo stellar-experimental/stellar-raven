@@ -5,6 +5,8 @@
  */
 
 export const DEFAULT_MAX_TOKENS = 6000;
+export const EXECUTE_ERROR_MAX_TOKENS = 1500;
+export const EXECUTE_LOGS_MAX_TOKENS = 1000;
 export const MIN_MODEL_BOUNDARY_MAX_TOKENS = 1000;
 export const MAX_MODEL_BOUNDARY_MAX_TOKENS = 32000;
 export const MODEL_BOUNDARY_MAX_TOKENS_ENV = "EXECUTE_MODEL_BOUNDARY_MAX_TOKENS";
@@ -233,16 +235,21 @@ function logsFooter(originalChars: number, maxTokens: number): string {
   return `\n--- TRUNCATED --- console output was ~${approxTokens} tokens (limit: ${maxTokens}). console.log is for diagnostics: log counts and previews, not whole payloads — return data from the script instead.`;
 }
 
+function errorFooter(originalChars: number, maxTokens: number): string {
+  const approxTokens = Math.round(originalChars / CHARS_PER_TOKEN);
+  return `\n--- TRUNCATED --- error message was ~${approxTokens} tokens (limit: ${maxTokens}). Throw a short diagnostic error instead of serializing a large payload into Error.message.`;
+}
+
 /**
- * Token budget for the `execute` tool's console-logs block, applied to the
- * joined lines AFTER shapeLogs' structural caps (line count / line length).
- * Deliberately equal to the result budget rather than tighter: logs are the
- * model's only diagnostic channel when a script fails, and clipping them
- * hurts most during debugging. This bound prevents payloads from bypassing
- * the result cap through console.log. Execute telemetry records when it fires
- * (`logsTruncated`); tighten it only when production data supports the change.
+ * UTF-16 code-unit budget for the `execute` tool's console-logs block, applied to
+ * the joined lines AFTER shapeLogs' structural caps (line count / line length).
+ * Capped at EXECUTE_LOGS_MAX_TOKENS (1,000 tokens = 4,000 chars, plus the short
+ * footer when clipped) so under the default 6,000-token result config ordinary
+ * ok responses stay under Claude Code's 50,000-char spill cliff (adversarial
+ * repeated host-marker escaping can expand raw text) and error responses stay
+ * under its 11,000-char error cut (multibyte UTF-8 occupies more bytes).
  */
-export function truncateLogsForModel(text: string, maxTokens = DEFAULT_MAX_TOKENS): Truncated {
+export function truncateLogsForModel(text: string, maxTokens = EXECUTE_LOGS_MAX_TOKENS): Truncated {
   maxTokens = modelBoundaryMaxTokensFromValue(maxTokens);
   const maxChars = maxTokens * CHARS_PER_TOKEN;
   const approxOriginalTokens = Math.round(text.length / CHARS_PER_TOKEN);
@@ -259,6 +266,43 @@ export function truncateLogsForModel(text: string, maxTokens = DEFAULT_MAX_TOKEN
     };
   }
   const returnedText = text.slice(0, maxChars) + logsFooter(text.length, maxTokens);
+  return {
+    text: returnedText,
+    truncated: true,
+    originalChars: text.length,
+    returnedChars: returnedText.length,
+    maxTokens,
+    maxChars,
+    approxOriginalTokens,
+    lossDetail: ""
+  };
+}
+
+/**
+ * UTF-16 code-unit budget for the `execute` tool's failure error string
+ * (`throw new Error(payload)`). Uses error-specific advice wording and defaults
+ * to EXECUTE_ERROR_MAX_TOKENS (1,500 tokens = 6,000 chars, plus the short footer
+ * when clipped) so error + 4,000-char logs + untrusted guidance fit inside
+ * Claude Code's 11,000-char error cut under default config (character-budgeted;
+ * multibyte UTF-8 occupies more bytes).
+ */
+export function truncateErrorForModel(text: string, maxTokens = EXECUTE_ERROR_MAX_TOKENS): Truncated {
+  maxTokens = modelBoundaryMaxTokensFromValue(maxTokens);
+  const maxChars = maxTokens * CHARS_PER_TOKEN;
+  const approxOriginalTokens = Math.round(text.length / CHARS_PER_TOKEN);
+  if (text.length <= maxChars) {
+    return {
+      text,
+      truncated: false,
+      originalChars: text.length,
+      returnedChars: text.length,
+      maxTokens,
+      maxChars,
+      approxOriginalTokens,
+      lossDetail: ""
+    };
+  }
+  const returnedText = text.slice(0, maxChars) + errorFooter(text.length, maxTokens);
   return {
     text: returnedText,
     truncated: true,

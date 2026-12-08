@@ -6,8 +6,10 @@ import { DEMO_CAPS } from "../src/demo/budget";
 import { DEMO_PREAMBLE, DEMO_SYSTEM_PROMPT } from "../src/demo/prompt";
 
 describe("demo system prompt", () => {
-  it("contains the complete production instructions plus the bounded preamble", () => {
-    expect(DEMO_SYSTEM_PROMPT.startsWith(SERVER_INSTRUCTIONS)).toBe(true);
+  it("contains the production instructions (without ownerless artifact guidance) plus the bounded preamble", () => {
+    expect(DEMO_SYSTEM_PROMPT.startsWith(SERVER_INSTRUCTIONS.slice(0, 200))).toBe(true);
+    expect(DEMO_SYSTEM_PROMPT).not.toContain("codemode.artifact.read");
+    expect(DEMO_SYSTEM_PROMPT).not.toContain("codemode.artifact.info");
     expect(DEMO_SYSTEM_PROMPT.endsWith(DEMO_PREAMBLE)).toBe(true);
     // The demo's turn budget is stated to the model (numbers enforced in
     // src/demo/budget.ts; drift here is a lie to the model, not a crash).

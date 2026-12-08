@@ -73,8 +73,8 @@ async function mcpCall(arguments_: Record<string, unknown>): Promise<McpSearchRe
  * renders it in full. Both must agree on everything except that prose: ids,
  * order, scores, tiers, payload keys, sections, totals, and confidence.
  */
-function withoutCardProse<T extends { description: string; signature?: string }>(card: T) {
-  const { description: _description, signature: _signature, ...facts } = card;
+function withoutCardProse<T extends { description: string; signature?: string; cardCaveat?: string }>(card: T) {
+  const { description: _description, signature: _signature, cardCaveat: _cardCaveat, ...facts } = card;
   return facts;
 }
 
@@ -95,8 +95,8 @@ function rankingFacts(facts: SearchFacts) {
 async function mcpFacts(arguments_: Record<string, unknown>) {
   const result = await mcpCall(arguments_);
   expect(result.isError).toBeFalsy();
-  const facts = result.structuredContent as SearchFacts & { nextSteps: string };
-  expect(result.content?.[0]?.text).toBe(JSON.stringify(facts));
+  expect(result.structuredContent).toBeUndefined();
+  const facts = JSON.parse(result.content?.[0]?.text ?? "{}") as SearchFacts & { nextSteps: string };
   return rankingFacts(facts);
 }
 
@@ -193,7 +193,8 @@ describe("MCP and sandbox search-resolution parity", () => {
     const args = { query: "docs search", service: "stellardocs" };
     const mcp = await mcpCall(args);
     expect(mcp.isError).toBe(true);
-    const structured = mcp.structuredContent as SearchFacts & { nextSteps: string };
+    expect(mcp.structuredContent).toBeUndefined();
+    const structured = JSON.parse(mcp.content?.[0]?.text ?? "{}") as SearchFacts & { nextSteps: string };
     expect(structured).toEqual({
       hits: [],
       total: 0,
@@ -204,7 +205,6 @@ describe("MCP and sandbox search-resolution parity", () => {
       recoveryMetadata: { serviceFilterExcludedSkills: [] },
       nextSteps: 'Unknown service "stellardocs" — service filter values are exact-match. Valid services: lumenloop, scout, skills, stellarDocs, stellarOrg. Retry with one of those exact values, or drop the `service` filter.'
     });
-    expect(mcp.content?.[0]?.text).toBe(JSON.stringify(structured));
 
     expect(await sandboxSearch(args)).toEqual({
       ok: false,
@@ -235,7 +235,8 @@ describe("MCP and sandbox search-resolution parity", () => {
     const args = { query: "builder directory", recoverFrom: ["scout.getBuilder"] };
     const mcp = await mcpCall(args);
     expect(mcp.isError).toBe(true);
-    const structured = mcp.structuredContent as SearchFacts & { nextSteps: string };
+    expect(mcp.structuredContent).toBeUndefined();
+    const structured = JSON.parse(mcp.content?.[0]?.text ?? "{}") as SearchFacts & { nextSteps: string };
     expect(structured).toEqual({
       hits: [],
       total: 0,
@@ -246,7 +247,6 @@ describe("MCP and sandbox search-resolution parity", () => {
       recoveryMetadata: { serviceFilterExcludedSkills: [] },
       nextSteps: 'Unknown recoverFrom operation id(s): "scout.getBuilder". Recovery ids are exact-match; discover valid operations with search first.'
     });
-    expect(mcp.content?.[0]?.text).toBe(JSON.stringify(structured));
 
     expect(await sandboxSearch(args)).toEqual({
       ok: false,

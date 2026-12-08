@@ -23,7 +23,12 @@ import type { ExecuteCallContext, ExecuteRunner } from "../executor/run.ts";
 import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
 import { logEvent } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
-import { truncateForModel, truncateLogsForModel } from "../policy/truncate.ts";
+import {
+  EXECUTE_ERROR_MAX_TOKENS,
+  EXECUTE_LOGS_MAX_TOKENS,
+  truncateErrorForModel,
+  truncateLogsForModel
+} from "../policy/truncate.ts";
 import {
   candidateEvidenceSection,
   evidenceCheckpointBlock,
@@ -43,15 +48,15 @@ export const SEARCH_DEFAULT_LIMIT = 7;
 export const SEARCH_CARD_DESCRIPTION_CHARS = 220;
 export const SEARCH_NEXT_STEPS_MAX_CHARS = 400;
 
-/** The `limit` input, telling the model the default of the surface that serves it. */
-export function searchLimitSchema(defaultLimit: number) {
+/** The `limit` input, telling the model the default and max of the surface that serves it. */
+export function searchLimitSchema(defaultLimit: number, maxLimit = 50) {
   return z
     .number()
     .int()
     .min(1)
-    .max(50)
+    .max(maxLimit)
     .optional()
-    .describe(`Maximum number of hits to return (default ${defaultLimit}, max 50).`);
+    .describe(`Maximum number of hits to return (default ${defaultLimit}, max ${maxLimit}).`);
 }
 
 export const rankedSearchInputSchema = {
@@ -123,9 +128,9 @@ ${UPSTREAM_DOC_LINKS}`;
 
 export const EXECUTE_DESCRIPTION = `Run one JavaScript async arrow function in a sandbox with no network. It calls only operations found with \`search\`.
 
-The ONLY globals are \`lumenloop\`, \`scout\`, \`stellarDocs\`, \`stellarOrg\`, \`codemode\`, and standard JavaScript (\`fetch()\` fails). Operation ids such as \`scout.searchResearch\` are called inside this script, never as top-level tools. Ids are exact-match: copy them from search hits.
+The ONLY globals are \`lumenloop\`, \`scout\`, \`stellarDocs\`, \`stellarOrg\`, \`codemode\`, and standard JavaScript (\`fetch()\` fails). Call operation ids like \`scout.searchResearch\` inside this script, never as top-level tools. Ids are exact-match: copy them from search hits.
 
-Compose in ONE script: independent calls in parallel, then follow-ups built from their results, then return a small projection. The return value is the result, capped near 6k tokens: select fields and slice arrays in the script. A list row is a summary; call the detail operation before answering specifics.
+Compose in ONE script: independent calls in parallel, then follow-ups built from their results, then return a small projection. The return value is the result, capped near 6k tokens: select fields and slice arrays. A list row is a summary; call the detail operation before answering specifics.
 
 async () => {
   const [dir, docs] = await Promise.all([
@@ -137,11 +142,11 @@ async () => {
   return { project: detail?.ok ? detail.data.item : null, docs: docs.ok ? docs.data.hits.map(h => h.url) : docs.error };
 }
 
-Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.<outputKey>\` (\`items\` or \`documents\`, per \`outputKeys\`), never \`r.items\`. Artifact reads resolve to the same envelope shape. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
+Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.<outputKey>\` (\`items\` or \`documents\`, per \`outputKeys\`), never \`r.items\`. Artifact reads use the same envelope. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
 
 Helpers:
-- \`codemode.describe(id)\`: full prose and bounded output schema.
-- \`codemode.search(query)\`: search, mid-script.
+- \`codemode.describe(id)\`: full prose & output types (\`{ includeOutputSchema: true }\` for JSON).
+- \`codemode.search(query)\`: search mid-script.
 - \`codemode.skill.read(id, { sections: [...] })\`: playbook sections; \`r.data.sections\` is an ARRAY of { section, content, url }.`;
 
 /**
@@ -154,7 +159,7 @@ Helpers:
  */
 export const SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`search\` discovers service operations and skills. \`execute\` composes them in sandboxed JavaScript.
 
-Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output schema. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
+Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output types (pass \`{ includeOutputSchema: true }\` for JSON schema). Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
 
 Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. error.kind is "error" or "soft-empty" (inconclusive, NOT evidence of absence). \`asOf\` is an upstream-stated date, or the observation time when \`asOfBasis\` is "observed". An ok \`caveat\` is "no-rows" or "unverified-match". A closed-world exact empty applies only there. For an open-world identity, history, or topic question, ok results with a \`caveat\`, or off-target or adjacent rows, ground nothing: make one broad pass. Use \`lumenloop.documents_search\` for content and speech, \`scout.searchResearch\` for history, and \`stellarDocs.search_docs\` for technical text. Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context.
 
@@ -196,6 +201,23 @@ export function compactCard<T extends SearchCard>(catalog: Catalog, card: T): T 
 const PRIOR_ART_NEXT_STEP =
   " Designing something new? Before the architecture, make one bounded prior-art pass in the same script: `scout.searchRepos`, `scout.searchProjects`.";
 
+export function hasBuildPlaybookHit(
+  catalog: Catalog,
+  hits: ReadonlyArray<Pick<SearchHit, "id">>
+): boolean {
+  return hits.some(
+    (hit) => catalog.entries.find((e) => e.id === hit.id)?.buildAuthorityRoles !== undefined
+  );
+}
+
+export type SearchNextStepsOptions = {
+  buildPlaybookHit?: boolean;
+  /** False when the caller already hit the surface's maximum page limit. */
+  canRaiseLimit?: boolean;
+  /** False when the surface has no further top-level `search` calls left. */
+  canSearchAgain?: boolean;
+};
+
 /**
  * The one hint a search response carries. It says what to do with this page
  * and nothing the tool descriptions already say; test/server.test.ts holds the
@@ -203,13 +225,24 @@ const PRIOR_ART_NEXT_STEP =
  */
 export function searchNextSteps(
   page: Pick<SearchPage, "hits" | "truncated" | "widerCandidates">,
-  options: { buildPlaybookHit?: boolean } = {}
+  options: SearchNextStepsOptions = {}
 ): string {
   const { hits, truncated, widerCandidates } = page;
+  const canRaiseLimit = options.canRaiseLimit ?? true;
+  const canSearchAgain = options.canSearchAgain ?? true;
+  const truncatedAdvice = !truncated
+    ? ""
+    : !canSearchAgain
+      ? " More entries matched than shown: use `codemode.search` inside `execute` if none of these fit."
+      : canRaiseLimit
+        ? " More entries matched than shown: raise `limit` or vary the query if none of these fit."
+        : " More entries matched than shown: vary the query if none of these fit.";
   const base =
     hits.length > 0
-      ? `Compose the relevant hits in ONE \`execute\` script, copying each id and input field exactly.${truncated ? " More entries matched than shown: raise `limit` or vary the query if none of these fit." : ""}`
-      : "No hits. Try another source family, different vocabulary (an entity name, then a capability phrase), or drop the filters. One empty search does not show that a capability is missing.";
+      ? `Compose the relevant hits in ONE \`execute\` script, copying each id and input field exactly.${truncatedAdvice}`
+      : canSearchAgain
+        ? "No hits. Try another source family, different vocabulary (an entity name, then a capability phrase), or drop the filters. One empty search does not show that a capability is missing."
+        : "No hits. Use `codemode.search` inside `execute` with another source family, different vocabulary, or dropped filters. One empty search does not show that a capability is missing.";
   if (widerCandidates.some((candidate) => candidate.basis === "short-query-directory")) {
     return `${base} This one-word query matched no operation name: if no hit names the entity, look it up with the directory operation in \`widerCandidates\`.`;
   }
@@ -281,7 +314,6 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
         });
         return {
           content: [{ type: "text" as const, text }],
-          structuredContent: structured,
           ...(isError === undefined ? {} : { isError })
         };
       };
@@ -334,9 +366,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
             serviceFilterExcludedSkills: page.recoveryMetadata.serviceFilterExcludedSkills.map(card)
           },
           nextSteps: searchNextSteps(page, {
-            buildPlaybookHit: page.hits.some(
-              (hit) => catalog.entries.find((e) => e.id === hit.id)?.buildAuthorityRoles !== undefined
-            )
+            buildPlaybookHit: hasBuildPlaybookHit(catalog, page.hits)
           })
         },
         page
@@ -398,21 +428,76 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
           }
         };
       }
-      // Logs get their own token budget at the model boundary (equal to the
-      // result cap) — shapeLogs' structural caps alone still admit ~50k
-      // tokens, which would smuggle payloads past the result cap via
-      // console.log. Rationale + tuning note in src/policy/truncate.ts.
-      const shapedLogs = truncateLogsForModel(outcome.logs.join("\n"), options.modelBoundaryMaxTokens);
-      // Error text is model-authored too (`throw new Error(payload)`) — same
-      // budget as the result, or it becomes the third smuggling channel.
-      const shapedError = outcome.ok ? null : truncateForModel(outcome.error, options.modelBoundaryMaxTokens);
+      // Diagnostic logs and error text get tighter UTF-16 code-unit budgets than
+      // normal results (1,000 / 1,500 tokens at CHARS_PER_TOKEN = 4, clamped further
+      // if modelBoundaryMaxTokens is set lower). Under the default 6,000-token result
+      // budget this keeps ordinary ok responses well under Claude Code's 50,000-char
+      // spill cliff (adversarial repeated host-marker escaping can expand raw text)
+      // and worst-case isError responses under its 11,000-char error cut (UTF-16
+      // character bounds; multibyte UTF-8 text occupies more bytes).
+      const logsMaxTokens =
+        options.modelBoundaryMaxTokens !== undefined
+          ? Math.min(options.modelBoundaryMaxTokens, EXECUTE_LOGS_MAX_TOKENS)
+          : EXECUTE_LOGS_MAX_TOKENS;
+      const errorMaxTokens =
+        options.modelBoundaryMaxTokens !== undefined
+          ? Math.min(options.modelBoundaryMaxTokens, EXECUTE_ERROR_MAX_TOKENS)
+          : EXECUTE_ERROR_MAX_TOKENS;
+      const shapedLogs = truncateLogsForModel(outcome.logs.join("\n"), logsMaxTokens);
+      const shapedError = outcome.ok ? null : truncateErrorForModel(outcome.error, errorMaxTokens);
+
+      const logsBlock =
+        outcome.logs.length > 0 ? `\n\n--- console (${outcome.logs.length} lines) ---\n${shapedLogs.text}` : "";
+
+      let responseText: string;
+      if (!outcome.ok) {
+        const untrustedBlock = outcome.untrustedData ? `\n\n${UNTRUSTED_DATA_GUIDANCE}` : "";
+        responseText = `Execution failed: ${shapedError ? shapedError.text : outcome.error}${untrustedBlock}${logsBlock}`;
+      } else {
+        const operationSummary = outcome.operationSummary;
+        const noData = operationSummary.total > 0 && operationSummary.ok === 0;
+        const allSuccessfulCallsEmpty =
+          operationSummary.ok > 0 && outcome.evidenceSummary.kind === "service-inconclusive";
+        const recoveryBlock = allSuccessfulCallsEmpty
+          ? `\n\n--- EVIDENCE RECOVERY ---\nAll ${operationSummary.ok} successful service call(s) returned structurally empty collections. Each carries \`caveat: "no-rows"\`; they do not ground an open-world negative. ${outcome.recoveryHint ? "Use the exact recovery guidance below." : "Make one broad pass before making an open-world negative."} For a closed-world question, report the empty result only at the named source's scope.`
+          : !noData
+            ? ""
+          : operationSummary.error > 0 && operationSummary.softEmpty === 0
+            ? `\n\n--- SERVICE ERRORS ---\nAll ${operationSummary.total} service calls failed. Errors do not establish absence or an open-world negative: follow each failure's hint before broadening.`
+            : operationSummary.error === 0
+              ? `\n\n--- EVIDENCE RECOVERY ---\nAll ${operationSummary.total} service calls soft-emptied. This cannot ground an open-world negative: follow the calls' hints and make one broad pass. For a closed-world question, report the empty result only at the named source's scope.`
+              : `\n\n--- INCONCLUSIVE SERVICE OUTCOMES ---\n${operationSummary.error} service call(s) errored and ${operationSummary.softEmpty} soft-emptied. Neither outcome establishes absence or an open-world negative: follow each error's hint, then use any applicable soft-empty hint before broadening.`;
+
+        // Scout project/repo operations serve ordinary lookup and landscape requests too. Treat
+        // them as a build-stage preflight only when the same execute read an exact
+        // catalog-declared build-authority playbook; any-skill reads stay off this
+        // composition cue so landscape/list requests never inherit a build cap.
+        const hasPriorArtPreflight = Boolean(
+          outcome.operationSummary.priorArtCandidates && outcome.evidenceSummary.buildAuthoritySkillIds?.length
+        );
+
+        const candidateBlock = candidateEvidenceSection({
+          candidateEvidence: outcome.operationSummary.candidateEvidence,
+          uncorroboratedEvidence: outcome.operationSummary.uncorroboratedEvidence,
+          hasPriorArtPreflight,
+          priorArtBlockRenders: hasPriorArtPreflight,
+          exactEvidence: outcome.exactEvidence
+        });
+
+        const priorArtEvidenceBlock =
+          hasPriorArtPreflight
+            ? `\n\n--- PRIOR-ART CANDIDATES ---\nThis build-stage run paired an implementation playbook with ${outcome.operationSummary.priorArtCandidates} Scout project/repository discovery or detail call(s). These rows are decision input, not reuse clearance: return no more than three directly relevant candidates with exact URL, role/applicability, freshness/provenance, and limitations. License, audit, deployment, compatibility, security, maintenance, and production readiness remain unknown unless the returned evidence directly establishes each claim; rank, stars, funding, directory status, and public source do not.`
+            : "";
+        const evidenceCheckpoint = evidenceCheckpointBlock(outcome.recoveryHint);
+        responseText = `${outcome.result}${recoveryBlock}${candidateBlock}${priorArtEvidenceBlock}${evidenceCheckpoint}${logsBlock}`;
+      }
 
       logEvent("execute", {
         ok: outcome.ok,
         ms: Date.now() - t0,
         codeChars: args.code.length,
         resultOriginalChars: outcome.ok ? (outcome.resultOriginalChars ?? outcome.result.length) : null,
-        resultReturnedChars: outcome.ok ? (outcome.resultReturnedChars ?? outcome.result.length) : null,
+        resultReturnedChars: outcome.ok ? responseText.length : null,
         resultOriginalApproxTokens: outcome.ok ? outcome.resultApproxOriginalTokens : null,
         resultLimitTokens: outcome.ok ? outcome.resultMaxTokens : null,
         resultLimitChars: outcome.ok ? outcome.resultMaxChars : null,
@@ -431,65 +516,15 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
           : null
       });
 
-      const logsBlock =
-        outcome.logs.length > 0 ? `\n\n--- console (${outcome.logs.length} lines) ---\n${shapedLogs.text}` : "";
-
       if (!outcome.ok) {
-        const untrustedBlock = outcome.untrustedData ? `\n\n${UNTRUSTED_DATA_GUIDANCE}` : "";
         return {
           isError: true,
-          content: [
-            {
-              type: "text" as const,
-              text: `Execution failed: ${shapedError ? shapedError.text : outcome.error}${logsBlock}${untrustedBlock}`
-            }
-          ]
+          content: [{ type: "text" as const, text: responseText }]
         };
       }
 
-      const operationSummary = outcome.operationSummary;
-      const noData = operationSummary.total > 0 && operationSummary.ok === 0;
-      const allSuccessfulCallsEmpty =
-        operationSummary.ok > 0 && outcome.evidenceSummary.kind === "service-inconclusive";
-      const recoveryBlock = allSuccessfulCallsEmpty
-        ? `\n\n--- EVIDENCE RECOVERY ---\nAll ${operationSummary.ok} successful service call(s) returned structurally empty collections. Each carries \`caveat: "no-rows"\`; they do not ground an open-world negative. ${outcome.recoveryHint ? "Use the exact recovery guidance below." : "Make one broad pass before making an open-world negative."} For a closed-world question, report the empty result only at the named source's scope.`
-        : !noData
-          ? ""
-        : operationSummary.error > 0 && operationSummary.softEmpty === 0
-          ? `\n\n--- SERVICE ERRORS ---\nAll ${operationSummary.total} service calls failed. Errors do not establish absence or an open-world negative: follow each failure's hint before broadening.`
-          : operationSummary.error === 0
-            ? `\n\n--- EVIDENCE RECOVERY ---\nAll ${operationSummary.total} service calls soft-emptied. This cannot ground an open-world negative: follow the calls' hints and make one broad pass. For a closed-world question, report the empty result only at the named source's scope.`
-            : `\n\n--- INCONCLUSIVE SERVICE OUTCOMES ---\n${operationSummary.error} service call(s) errored and ${operationSummary.softEmpty} soft-emptied. Neither outcome establishes absence or an open-world negative: follow each error's hint, then use any applicable soft-empty hint before broadening.`;
-
-      // Scout project/repo operations serve ordinary lookup and landscape requests too. Treat
-      // them as a build-stage preflight only when the same execute read an exact
-      // catalog-declared build-authority playbook; any-skill reads stay off this
-      // composition cue so landscape/list requests never inherit a build cap.
-      const hasPriorArtPreflight = Boolean(
-        outcome.operationSummary.priorArtCandidates && outcome.evidenceSummary.buildAuthoritySkillIds?.length
-      );
-
-      const candidateBlock = candidateEvidenceSection({
-        candidateEvidence: outcome.operationSummary.candidateEvidence,
-        uncorroboratedEvidence: outcome.operationSummary.uncorroboratedEvidence,
-        hasPriorArtPreflight,
-        priorArtBlockRenders: hasPriorArtPreflight,
-        exactEvidence: outcome.exactEvidence
-      });
-
-      const priorArtEvidenceBlock =
-        hasPriorArtPreflight
-          ? `\n\n--- PRIOR-ART CANDIDATES ---\nThis build-stage run paired an implementation playbook with ${outcome.operationSummary.priorArtCandidates} Scout project/repository discovery or detail call(s). These rows are decision input, not reuse clearance: return no more than three directly relevant candidates with exact URL, role/applicability, freshness/provenance, and limitations. License, audit, deployment, compatibility, security, maintenance, and production readiness remain unknown unless the returned evidence directly establishes each claim; rank, stars, funding, directory status, and public source do not.`
-          : "";
-      const evidenceCheckpoint = evidenceCheckpointBlock(outcome.recoveryHint);
-
       return {
-        content: [
-          {
-            type: "text" as const,
-            text: `${outcome.result}${recoveryBlock}${candidateBlock}${priorArtEvidenceBlock}${evidenceCheckpoint}${logsBlock}`
-          }
-        ]
+        content: [{ type: "text" as const, text: responseText }]
       };
     }
   );

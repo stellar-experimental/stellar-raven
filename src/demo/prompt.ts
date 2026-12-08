@@ -25,4 +25,9 @@ For named-entity status, eligibility, launch, or access questions, retrieve enti
 
 In \`execute\` scripts, \`Promise.all\` accepts an ARRAY only — never \`Promise.all({ ... })\`; use \`const [a, b] = await Promise.all([callA, callB])\`, then build a named result object. Prefer named result objects for multi-call fanout so return variables are defined by construction. Avoid lossy projection false negatives: before filtering list rows, inspect row keys or filter against raw row JSON and include nested/common variants instead of assuming one field such as \`description\`, \`region\`, or \`country\`. Return compact selected fields only from \`execute\`; for broad directory, regional, or aggregate questions, use targeted fanout when appropriate, then return counts, top 5-8 named rows, and source/provenance fields needed for the answer. Aggregate, slice arrays, and project columns inside the sandbox after filtering, not before.`;
 
-export const DEMO_SYSTEM_PROMPT = `${SERVER_INSTRUCTIONS}\n\n${DEMO_PREAMBLE}`;
+const PLAYGROUND_SERVER_INSTRUCTIONS = SERVER_INSTRUCTIONS.replace(
+  " Read listed artifacts with `codemode.artifact.info(id)` / `codemode.artifact.read(id)`, then return a compact projection.",
+  ""
+);
+
+export const DEMO_SYSTEM_PROMPT = `${PLAYGROUND_SERVER_INSTRUCTIONS}\n\n${DEMO_PREAMBLE}`;

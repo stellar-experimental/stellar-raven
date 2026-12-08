@@ -12,7 +12,9 @@
  *
  * Changes from upstream: TypeScript annotations added; array item types that are unions or
  * literals wrap in `Array<T>` (`formatArrayType`) instead of bare `T[]` so union arrays
- * never render as `"a" | "b"[]` (2026-12-06 assurance remediation).
+ * never render as `"a" | "b"[]` (2026-12-06 assurance remediation); object-property JSDoc
+ * also lifts `items.description`, `allOf[0].description`, and `@deprecated` (2026-12-08
+ * runtime-hardening so `signature` stays a lossless superset of omitted JSON `outputSchema`).
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -240,18 +242,44 @@ export function jsonSchemaToTypeString(schema: JsonSchema, indent: string, ctx: 
         }
         const isRequired = required.has(propName);
         const propType = jsonSchemaToTypeString(propSchema, indent + "    ", nextCtx);
-        const desc = propSchema.description;
+        const desc = typeof propSchema.description === "string" && propSchema.description.length > 0
+          ? propSchema.description
+          : undefined;
+        const itemDesc =
+          propSchema.type === "array" &&
+          propSchema.items &&
+          typeof propSchema.items === "object" &&
+          !Array.isArray(propSchema.items) &&
+          typeof propSchema.items.description === "string" &&
+          propSchema.items.description.length > 0
+            ? propSchema.items.description
+            : undefined;
+        const allOfDesc =
+          Array.isArray(propSchema.allOf) &&
+          propSchema.allOf[0] &&
+          typeof propSchema.allOf[0] === "object" &&
+          typeof propSchema.allOf[0].description === "string" &&
+          propSchema.allOf[0].description.length > 0
+            ? propSchema.allOf[0].description
+            : undefined;
+        const extraDesc = itemDesc ?? allOfDesc;
+        const combinedDesc =
+          desc && extraDesc && !desc.includes(extraDesc)
+            ? `${desc} ${extraDesc}`
+            : (desc ?? extraDesc);
         const format = propSchema.format;
-        if (desc || format) {
-          const descText = desc ? escapeJsDoc(desc.replace(/\r?\n/g, " ")) : undefined;
-          const formatTag = format ? `@format ${escapeJsDoc(format)}` : undefined;
-          if (descText && formatTag) {
+        const deprecated = propSchema.deprecated === true;
+        if (combinedDesc || format || deprecated) {
+          const docLines: string[] = [];
+          if (combinedDesc) docLines.push(escapeJsDoc(combinedDesc.replace(/\r?\n/g, " ")));
+          if (format) docLines.push(`@format ${escapeJsDoc(format)}`);
+          if (deprecated) docLines.push("@deprecated");
+          if (docLines.length > 1) {
             lines.push(`${indent}    /**`);
-            lines.push(`${indent}     * ${descText}`);
-            lines.push(`${indent}     * ${formatTag}`);
+            for (const docLine of docLines) lines.push(`${indent}     * ${docLine}`);
             lines.push(`${indent}     */`);
           } else {
-            lines.push(`${indent}    /** ${descText ?? formatTag} */`);
+            lines.push(`${indent}    /** ${docLines[0]} */`);
           }
         }
         const quotedName = quoteProp(propName);

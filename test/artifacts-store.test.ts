@@ -294,4 +294,30 @@ describe("artifact store", () => {
     ).resolves.toEqual(notFound);
     await expect(read(bucket, "owner", "../bad")).resolves.toEqual(notFound);
   });
+
+  it("accepts stored metadata with empty-string opLedger and rejects missing opLedger", async () => {
+    const realBucket = new MemoryR2Bucket();
+    const bucket = realBucket as unknown as R2Bucket;
+    const written = await put(bucket, "owner", input({ opLedger: [] }));
+    if (!written.ok) throw new Error("unexpected skip");
+    const stored = [...realBucket.objects.values()][0]!;
+
+    const now = new Date("2026-07-08T00:00:00.000Z");
+    stored.customMetadata = { ...stored.customMetadata, opLedger: "" };
+    const infoOk = await info(bucket, "owner", written.artifact.id, now);
+    expect(infoOk.ok).toBe(true);
+    const readOk = await read(bucket, "owner", written.artifact.id, now);
+    expect(readOk.ok).toBe(true);
+
+    const { opLedger: _removed, ...withoutLedger } = stored.customMetadata;
+    stored.customMetadata = withoutLedger;
+    await expect(info(bucket, "owner", written.artifact.id, now)).resolves.toEqual({
+      ok: false,
+      error: { kind: "not-found" }
+    });
+    await expect(read(bucket, "owner", written.artifact.id, now)).resolves.toEqual({
+      ok: false,
+      error: { kind: "not-found" }
+    });
+  });
 });

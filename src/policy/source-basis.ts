@@ -7,9 +7,6 @@ export const SOURCE_BASIS_REASON_MAX_CHARS = 64;
 export const SOURCE_BASIS_MARKER = "--- SOURCE BASIS ---";
 export const SOURCE_METADATA_MARKER = "--- SOURCE METADATA ---";
 
-const ESCAPED_SOURCE_BASIS_MARKER = "--- SOURCE BASIS (result text) ---";
-const ESCAPED_SOURCE_METADATA_MARKER = "--- SOURCE METADATA (result text) ---";
-
 const MAX_URLS = 5;
 const INITIAL_MAX_CALLS = 14;
 const INITIAL_MAX_SOURCE_METADATA = 12;
@@ -169,14 +166,20 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
   return { ...base, kind: "string", stringChars: truncated.originalChars };
 }
 
+const HOST_BLOCK_MARKER_PATTERN =
+  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+(?: lines)?\)|demo advisory|host evidence summary) ---/g;
+const LEADING_TRUNCATION_NOTICE_PATTERN =
+  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])$/gm;
+
 /**
- * A model-returned string must not impersonate a host-appended boundary.
- * The final exact marker is therefore always the authoritative host block.
+ * A model-returned string, log line, or error message must not impersonate a
+ * host-appended boundary or leading truncation notice. Every reserved host
+ * marker is escaped so host-emitted blocks remain authoritative.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
   return text
-    .replaceAll(SOURCE_BASIS_MARKER, ESCAPED_SOURCE_BASIS_MARKER)
-    .replaceAll(SOURCE_METADATA_MARKER, ESCAPED_SOURCE_METADATA_MARKER);
+    .replace(HOST_BLOCK_MARKER_PATTERN, "--- $1 (result text) ---")
+    .replace(LEADING_TRUNCATION_NOTICE_PATTERN, "(result text) $1");
 }
 
 export function buildSourceBasisManifest(
@@ -270,15 +273,21 @@ function serializeManifest(
   if (input.calls.some((call) => call.wordsOnlyFallback)) {
     provenance.push("Lumenloop reported words_only fallback to lexical search.");
   }
-  if (isCompactFooter(input, sourceMetadata)) {
-    // A clean ok-only run: shape, URLs, and artifact state carry nothing here.
+  if (input.truncated === false) {
+    // Untruncated results already show the full payload; shape, canonicalUrls,
+    // and `artifact: absent (not-truncated)` add noise without new provenance.
     const compact = [SOURCE_METADATA_MARKER, ...provenance, `calls: ${callsLine(input.calls, limits.callLimit)}`];
+    if (sourceMetadata.entries.length > 0) {
+      compact.push(
+        `sourceMetadata: ${sourceMetadataLine(sourceMetadata, limits.sourceMetadataLimit)}`
+      );
+    }
     if (input.observedAt) compact.push(`observedAt: ${truncateAtom(input.observedAt, MAX_ATOM_CHARS)}`);
-    compact.push(`guidance: ${guidanceLine(input, true)}`);
+    compact.push(`guidance: ${guidanceLine(input, isCompactFooter(input, sourceMetadata))}`);
     return compact.join("\n");
   }
   const lines = [
-    input.truncated === false ? SOURCE_METADATA_MARKER : SOURCE_BASIS_MARKER,
+    SOURCE_BASIS_MARKER,
     ...provenance,
     `shape: ${shapeLine(input.shape, limits.shapeDetailLimit)}`,
     `calls: ${callsLine(input.calls, limits.callLimit)}`
@@ -347,7 +356,11 @@ function callsLine(calls: SourceBasisCall[], limit: number): string {
     const marks = [
       call.outcome === "ok" && call.caveat ? `caveat: ${call.caveat}` : "",
       call.outcome === "ok" && call.exactRows?.length
-        ? `exact: ${call.exactRows.map((row) => truncateAtom(row.key, MAX_ATOM_CHARS)).join(", ")}`
+        ? (() => {
+            const shownRows = call.exactRows.slice(0, 5).map((row) => truncateAtom(row.key, MAX_ATOM_CHARS));
+            const more = call.exactRows.length - shownRows.length;
+            return `exact: ${shownRows.join(", ")}${more > 0 ? ` (+${more} more)` : ""}`;
+          })()
         : ""
     ].filter(Boolean);
     const caveat = marks.length > 0 ? ` [${marks.join("; ")}]` : "";
@@ -457,7 +470,7 @@ function callTotals(calls: SourceBasisCall[]): string {
 }
 
 function truncateAtom(value: string, maxChars: number): string {
-  const cleaned = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const cleaned = escapeSourceManifestMarkerCollisions(value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim());
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, Math.max(0, maxChars - 3))}...`;
 }

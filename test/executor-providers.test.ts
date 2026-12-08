@@ -28,6 +28,7 @@ import {
   put as putArtifact,
   type ArtifactPutInput
 } from "../src/artifacts/store.ts";
+import { jsonSchemaToType } from "../src/catalog/vendor/json-schema-types.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -724,6 +725,16 @@ describe("host structural service evidence", () => {
       expect(miss).toMatchObject({ ok: true, caveat: "unverified-match" });
       expect(miss).not.toHaveProperty("exactRows");
       expect(calls[1]).not.toHaveProperty("exactRows");
+
+      const twentyFive = {
+        results: Array.from({ length: 25 }, (_, i) =>
+          row("sep", `sep-${String(i + 1).padStart(4, "0")}`, {
+            url: `${SEP}/sep-${String(i + 1).padStart(4, "0")}.md`
+          })
+        )
+      };
+      const query25 = Array.from({ length: 25 }, (_, i) => `SEP-${i + 1}`).join(" ");
+      expect(exactRowsOf(research, { query: query25 }, twentyFive)).toHaveLength(25);
     });
   });
 
@@ -1012,7 +1023,7 @@ describe("codemode.artifact provider", () => {
     const bucket = new MemoryR2Bucket() as unknown as R2Bucket;
     const written = await putArtifact(bucket, "owner-a", artifactInput());
     if (!written.ok) throw new Error("unexpected skip");
-    const stats: Array<{ count: number; bytes: number }> = [];
+    const stats: Array<{ count: number; hits: number; bytes: number }> = [];
     const codemode = fnsOf(
       buildSandbox(catalog, skillSource, env, {
         artifact: {
@@ -1034,7 +1045,7 @@ describe("codemode.artifact provider", () => {
       ok: false,
       error: { kind: "error", message: "artifact read cap exceeded: max 4 reads per execute" }
     });
-    expect(stats.at(-1)).toEqual({ count: 5, bytes: written.artifact.bytes * 4 });
+    expect(stats.at(-1)).toEqual({ count: 5, hits: 4, bytes: written.artifact.bytes * 4 });
   });
 
   it("caps artifact_info per execute and logs hit/miss telemetry with bytes zero", async () => {
@@ -1102,7 +1113,7 @@ describe("codemode.artifact provider", () => {
     const bucket = new MemoryR2Bucket() as unknown as R2Bucket;
     const written = await putArtifact(bucket, "owner-a", artifactInput());
     if (!written.ok) throw new Error("unexpected skip");
-    const stats: Array<{ count: number; bytes: number }> = [];
+    const stats: Array<{ count: number; hits: number; bytes: number }> = [];
     const codemode = fnsOf(
       buildSandbox(catalog, skillSource, env, {
         artifact: {
@@ -1129,7 +1140,7 @@ describe("codemode.artifact provider", () => {
         .sort((a, b) => a - b);
 
       expect(readCounts).toEqual([1, 2, 3, 4]);
-      expect(stats.at(-1)).toEqual({ count: 4, bytes: written.artifact.bytes * 4 });
+      expect(stats.at(-1)).toEqual({ count: 4, hits: 4, bytes: written.artifact.bytes * 4 });
     } finally {
       logSpy.mockRestore();
     }
@@ -1955,9 +1966,18 @@ describe("codemode fns", () => {
       JSON.stringify(full.entries.map(({ inputSchema: _i, outputSchema: _o, ...rest }) => rest))
     );
     for (const entry of catalog.entries.filter((e) => e.kind === "operation")) {
-      const described = (await codemode.describe!(entry.id)) as { signature?: string; outputSchema?: unknown };
+      const described = (await codemode.describe!(entry.id)) as {
+        signature?: string;
+        outputSchema?: unknown;
+        cardCaveat?: string;
+      };
       expect(described.signature, entry.id).toBe(renderSignature(entry));
-      expect(JSON.stringify(described.outputSchema), entry.id).toBe(JSON.stringify(describeOutputSchema(entry)));
+      expect(described.outputSchema, entry.id).toBeUndefined();
+      if (entry.cardCaveat) expect(described.cardCaveat, entry.id).toBe(entry.cardCaveat);
+      const withOut = (await codemode.describe!(entry.id, { includeOutputSchema: true })) as {
+        outputSchema?: unknown;
+      };
+      expect(JSON.stringify(withOut.outputSchema), entry.id).toBe(JSON.stringify(describeOutputSchema(entry)));
     }
   });
 
@@ -1998,9 +2018,24 @@ describe("codemode fns", () => {
     const compactSchema = superSpec.paths["/scout/searchProjects"]!.get!.responses?.["200"]
       ?.content?.["application/json"]?.schema;
     expect(compactSchema?.["x-codemode-describe"]).toBe(
-      'codemode.describe("scout.searchProjects")'
+      'codemode.describe("scout.searchProjects", { includeOutputSchema: true })'
     );
     expect(compactSchema?.properties).toEqual({ codeReferences: {}, meta: {}, projects: {} });
+    // Following the published x-codemode-describe pointer returns outputSchema.
+    const pointerMatch = /^codemode\.describe\(("[^"]+"),\s*(\{[^}]+\})\)$/.exec(
+      String(compactSchema?.["x-codemode-describe"] ?? "")
+    );
+    expect(pointerMatch).not.toBeNull();
+    const pointerId = JSON.parse(pointerMatch![1]!) as string;
+    const pointerOpts = pointerMatch![2]!.includes("includeOutputSchema: true")
+      ? { includeOutputSchema: true }
+      : undefined;
+    const viaPointer = (await codemode.describe!(pointerId, pointerOpts)) as {
+      ok: boolean;
+      outputSchema?: unknown;
+    };
+    expect(viaPointer.ok).toBe(true);
+    expect(viaPointer.outputSchema).toBeDefined();
     const r = (await codemode.describe!("scout.searchProjects")) as {
       ok: boolean;
       signature: string;
@@ -2018,15 +2053,34 @@ describe("codemode fns", () => {
     expect(r.signature).toContain(
       "scout.searchProjects(input: SearchProjectsInput): Promise<{ ok: true, data: SearchProjectsOutput }"
     );
-    // Input schema is raw; oversized output schema is shortened to fit rather than compacted to empty stubs.
+    // Input schema is raw; outputSchema is omitted by default (signature already carries full output types + item notes),
+    // and can still be requested explicitly with { includeOutputSchema: true }.
     expect(r.inputSchema).toEqual(entry.inputSchema);
-    expect(r.outputSchema).toHaveProperty("x-codemode-shortened");
-    expect(JSON.stringify(r.outputSchema).length).toBeGreaterThan(
+    expect(r.outputSchema).toBeUndefined();
+    const withOutput = (await codemode.describe!("scout.searchProjects", { includeOutputSchema: true })) as {
+      outputSchema?: unknown;
+    };
+    expect(withOutput.outputSchema).toHaveProperty("x-codemode-shortened");
+    expect(JSON.stringify(withOutput.outputSchema).length).toBeGreaterThan(
       JSON.stringify(compactSchema).length
     );
     // One-line envelope reminder.
     expect(r.usage).toContain("callable line");
     expect(r.usage).toContain("r.data");
+  });
+
+  it("lifts array items.description and @deprecated into describe signature and preserves cardCaveat in codemode.search", async () => {
+    const stablecoins = (await codemode.describe!("scout.getStablecoins")) as { signature: string; cardCaveat?: string };
+    expect(stablecoins.signature).toContain("Identity is (code, issuer)");
+    expect(stablecoins.cardCaveat).toBeTruthy();
+    const repos = (await codemode.describe!("scout.searchRepos")) as { signature: string };
+    expect(repos.signature).toContain("@deprecated");
+    const s = (await codemode.search!({ query: "lumenloop.documents_search", limit: 1.7 })) as {
+      hits: Array<{ id: string; cardCaveat?: string }>;
+    };
+    expect(s.hits).toHaveLength(1);
+    expect(s.hits[0]?.id).toBe("lumenloop.documents_search");
+    expect(s.hits[0]?.cardCaveat).toBeTruthy();
   });
 
   it("describe is a strict superset of the search hit: the hit stubs, describe carries the full type", async () => {
@@ -2252,5 +2306,45 @@ describe("skill_read telemetry", () => {
     expect(e).not.toHaveProperty("error");
     expect(JSON.stringify(e)).not.toContain("could not fetch");
     expect(typeof e.ms).toBe("number");
+  });
+
+  it("logs raw finite fractional requestedLimit separately from floored effectiveLimit", async () => {
+    const events: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "search") events.push(parsed);
+      } catch {
+        // ignore
+      }
+    });
+    try {
+      const fns = fnsOf(buildSandbox(catalog, skillSource, env), "codemode") as Record<string, Function>;
+      const res = (await fns.search!({ query: "soroban", limit: 1.7 })) as { ok: boolean; hits: unknown[] };
+      expect(res.ok).toBe(true);
+      expect(res.hits).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(events).toHaveLength(1);
+    expect(events[0]!.requestedLimit).toBe(1.7);
+    expect(events[0]!.effectiveLimit).toBe(1);
+  });
+
+  it("preserves nonempty items.description when parent description is an empty string", () => {
+    const rendered = jsonSchemaToType(
+      {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            description: "",
+            items: { type: "string", description: "Row item note" }
+          }
+        }
+      },
+      "EmptyParentDesc"
+    );
+    expect(rendered).toContain("Row item note");
   });
 });

@@ -125,6 +125,13 @@ export function prepareDemoStep({
 }): { activeTools?: never[]; system?: string } | undefined {
   const signals = demoStepSignals(steps);
   const operations = budget?.latestOperations ?? null;
+  // When the host-owned turn budget has observed an execute or refusal, drive
+  // execute recovery from that authoritative state rather than prose matching on
+  // tool-result strings (quoted markers are also escaped at the model boundary).
+  const hasHostExecuteOutcome =
+    budget !== undefined && (budget.executeCalls > 0 || budget.executeRefusals > 0);
+  const hostExecuteFailed = hasHostExecuteOutcome && budget.latestExecuteFailed;
+  const hostExecuteTruncated = hasHostExecuteOutcome && budget.latestExecuteTruncated;
   const operationRecovery =
     operations !== null &&
     operations.total > 0 &&
@@ -134,6 +141,9 @@ export function prepareDemoStep({
   const noRowsServiceEvidence =
     budget?.latestExecuteEvidence === "service-inconclusive" && (operations?.ok ?? 0) > 0;
   const recoveryHint = budget?.latestRecoveryHint ?? null;
+  const needsSignalRecovery =
+    signals.evidenceState === "navigation-only" ||
+    (!hasHostExecuteOutcome && signals.evidenceState === "needs-recovery");
 
   if (stepNumber === DEMO_CAPS.maxSteps - 1) {
     return {
@@ -143,12 +153,13 @@ export function prepareDemoStep({
   }
 
   if (
+    !hostExecuteFailed &&
+    !hostExecuteTruncated &&
     !operationRecovery &&
     !noHostEvidence &&
     !noRowsServiceEvidence &&
     recoveryHint === null &&
-    signals.evidenceState !== "navigation-only" &&
-    signals.evidenceState !== "needs-recovery"
+    !needsSignalRecovery
   ) {
     return undefined;
   }
@@ -157,9 +168,11 @@ export function prepareDemoStep({
     0,
     DEMO_CAPS.maxExecuteCallsPerTurn - (budget?.executeCalls ?? signals.executeResults)
   );
-  const usesRecoveryHint = !noHostEvidence && recoveryHint !== null;
+  const usesRecoveryHint = !hostExecuteFailed && !noHostEvidence && recoveryHint !== null;
   const reason =
-    noHostEvidence
+    hostExecuteFailed
+      ? "The latest observed execute result failed at the top level."
+      : noHostEvidence
       ? "The latest execute returned no host-observed service, skill-content, or artifact evidence; catalog/spec/search results and model-authored constants are navigation or unsupported data, not factual grounding."
       : noRowsServiceEvidence
         ? "The latest successful service response contained no result rows. It is ok data, not a soft-empty or error result: an exact closed-world empty holds only at that source's scope, and it grounds no open-world negative."
@@ -175,7 +188,7 @@ export function prepareDemoStep({
           ? "The host-observed operations returned only errors, with no successful operation evidence."
           : signals.evidenceState === "navigation-only"
             ? "The observed search results are navigation metadata, not factual evidence."
-            : signals.executeFailures > 0
+            : hostExecuteFailed || (!hasHostExecuteOutcome && signals.executeFailures > 0)
               ? "The latest observed execute result failed at the top level."
               : "The latest observed execute result was explicitly truncated.";
   const action =

@@ -9,12 +9,16 @@ import { validateArgs } from "../src/policy/validate.ts";
 import { redactSecrets, secretsFromEnv } from "../src/policy/redact.ts";
 import {
   DEFAULT_MAX_TOKENS,
+  EXECUTE_ERROR_MAX_TOKENS,
+  EXECUTE_LOGS_MAX_TOKENS,
   MODEL_BOUNDARY_MAX_TOKENS_ENV,
   modelBoundaryMaxTokensFromEnv,
   modelBoundaryMaxTokensFromValue,
+  truncateErrorForModel,
   truncateForModel,
   truncateLogsForModel
 } from "../src/policy/truncate.ts";
+import { exactEvidenceSentences, MAX_EXACT_EVIDENCE_SENTENCES } from "../src/policy/exact-evidence.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -326,17 +330,72 @@ describe("truncation at the model boundary", () => {
     expect(returnedChars).toBe(logs.length);
   });
 
-  it("clips oversized console logs with a logs-specific footer", () => {
-    // Payload smuggled via console.log: 100 max-length lines ≈ 200k chars,
-    // far past the ~6k-token budget.
+  it("clips oversized console logs with a logs-specific footer at the 1k-token default", () => {
+    // Payload smuggled via console.log: 100 max-length lines ≈ 200k chars.
     const logs = Array.from({ length: 100 }, () => "x".repeat(2_000)).join("\n");
     const { text, truncated, originalChars, returnedChars, maxChars } = truncateLogsForModel(logs);
     expect(truncated).toBe(true);
-    expect(text.length).toBeLessThan(26_000);
+    expect(text.length).toBeLessThan(4_500);
     expect(text).toContain("--- TRUNCATED ---");
     expect(text).toContain("log counts and previews");
     expect(originalChars).toBe(logs.length);
     expect(returnedChars).toBe(text.length);
-    expect(maxChars).toBe(24_000);
+    expect(maxChars).toBe(EXECUTE_LOGS_MAX_TOKENS * 4);
+  });
+
+  it("clips oversized error text with an error-specific footer at the 1.5k-token default", () => {
+    const err = "e".repeat(20_000);
+    const { text, truncated, originalChars, returnedChars, maxChars } = truncateErrorForModel(err);
+    expect(truncated).toBe(true);
+    expect(text.length).toBeLessThan(6_500);
+    expect(text).toContain("--- TRUNCATED ---");
+    expect(text).toContain("error message was");
+    expect(text).not.toContain("select only the fields you need");
+    expect(originalChars).toBe(err.length);
+    expect(returnedChars).toBe(text.length);
+    expect(maxChars).toBe(EXECUTE_ERROR_MAX_TOKENS * 4);
+  });
+
+  it("caps, deduplicates, bounds key length, and notes omitted exact-evidence sentences globally across calls", () => {
+    const longKey = "k".repeat(200);
+    const calls = [
+      {
+        op: "scout.searchResearch",
+        rows: [
+          { key: "dup-key", url: "https://example.org/dup" },
+          { key: "dup-key", url: "https://example.org/dup" },
+          { key: longKey, url: "https://example.org/long" },
+          { key: "u-3", url: "https://example.org/3" },
+          { key: "u-4", url: "https://example.org/4" }
+        ]
+      },
+      {
+        op: "lumenloop.documents_search",
+        rows: [
+          { key: "u-5", url: "https://example.org/5" },
+          { key: "u-6", url: "https://example.org/6" },
+          { key: "u-7", url: "https://example.org/7" }
+        ]
+      }
+    ];
+    const text = exactEvidenceSentences(calls);
+    const count = (text.match(/ Exception: /g) ?? []).length;
+    expect(count).toBe(MAX_EXACT_EVIDENCE_SENTENCES);
+    expect(text).toContain("Any other non-exact rows stay candidates.");
+    expect(text).not.toContain("The other rows stay candidates.");
+    expect(text).toContain("2 additional exact matches omitted here");
+    expect(text).not.toContain(longKey);
+    expect(text).toContain(`${"k".repeat(93)}...`);
+  });
+
+  it("applies UTF-16 code-unit bounds consistently on multibyte error and log strings", () => {
+    const multibyteError = "星".repeat(8_000);
+    const multibyteLogs = "光".repeat(6_000);
+    const err = truncateErrorForModel(multibyteError);
+    const logs = truncateLogsForModel(multibyteLogs);
+    expect(err.truncated).toBe(true);
+    expect(logs.truncated).toBe(true);
+    expect(err.returnedChars).toBeLessThan(6_500);
+    expect(logs.returnedChars).toBeLessThan(4_500);
   });
 });
