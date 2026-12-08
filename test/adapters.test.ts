@@ -106,6 +106,11 @@ describe("lumenloop adapter", () => {
   });
 
   it("forwards bounded untrusted didYouMean and data.next while dropping free-form detail, hint, and reserved keys", async () => {
+    const cleanDepth16Args = JSON.parse('{"a":'.repeat(16) + "1" + "}".repeat(16));
+    const deepCleanArgs = JSON.parse('{"a":'.repeat(17) + "1" + "}".repeat(17));
+    const deepReservedArgs = JSON.parse(
+      '{"a":'.repeat(17) + '{"__proto__":{"deep":true}}' + "}".repeat(17)
+    );
     const payload = {
       success: false,
       error: "Free-form upstream error.",
@@ -122,6 +127,9 @@ describe("lumenloop adapter", () => {
           { tool: "bad tool", args: {} },
           { tool: "projects_search", args: { query: "x".repeat(600) } },
           { tool: "projects_search", args: JSON.parse('{"__proto__":{"polluted":true}}') },
+          { tool: "projects_search", args: deepCleanArgs },
+          { tool: "projects_search", args: deepReservedArgs },
+          { tool: "projects_search", args: cleanDepth16Args },
           { tool: "documents_search", args: { terms: ["defi"] } }
         ]
       }
@@ -142,6 +150,7 @@ describe("lumenloop adapter", () => {
       didYouMean: ["defi", "payments", "anchors"],
       next: [
         { tool: "terms_list", args: { vocabulary: "topics" } },
+        { tool: "projects_search", args: cleanDepth16Args },
         { tool: "documents_search", args: { terms: ["defi"] } }
       ]
     });

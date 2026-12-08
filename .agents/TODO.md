@@ -172,9 +172,12 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
 - **SCF.** Run 2.2c (2026-12-04, outcome X, merged in #610) extended `q-scf-current-round` to 2026-12-11 with no
   judge-facing change: at 2026-12-04T19:24Z the official awards page contradicted itself (the SCF
   #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
-  mirrors that page, and no second independent class pinned a clean phase. The post-2.2c
-  maintenance lane (due 2026-12-11) re-probes and pins the observed phase; the orchestrator or owner
-  owns that follow-up (no timer was scheduled). (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
+  mirrors that page, and no second independent class pinned a clean phase. Re-checked live on
+  2026-12-08: `https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg` still reads "Panel
+  Review" with the Nov 23–Dec 3 Community Vote window. The post-2.2c maintenance lane (due
+  2026-12-11; isolated maintenance-exception session, held by owner until scheduled) re-probes and
+  pins the observed phase; the orchestrator or owner owns that follow-up (no timer was scheduled).
+  (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
 Round items carry the work. Item 1.4 staged it as timer-started dated runs
@@ -1055,11 +1058,16 @@ Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-p
 
 Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
 lane and folded four-finding golden check) and `systemctl --user list-timers` on agentpc shows no
-`raven-dated` or `raven-watchdog` unit. Run Phase B waves `P3`–`P4` (Tier B/C rounds prune),
-Priority 3 (`eval/qa/compiled/` case-file move, opening the QA comparison epoch), and strict
-erasable TS migration waves `T1`–`T8` (including updating `qaImplementationSha256` and deleting the
-three test-only `eval/qa/` helpers `diagnose-stable-evidence.mjs`, `planning-text.mjs`, and
-`cluster-missing-facts.mjs` in QA epoch `T7`).
+`raven-dated` or `raven-watchdog` unit. (State on 2026-12-08: `agentpc` timers verified clear — `0`
+`raven-dated`/`raven-watchdog` units — and `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` is
+intact and unread; the remaining post-2.2c blockers are the maintenance lane due `2026-12-11` and
+its separate `eval/corpus/PROVENANCE.md` guide audit or owner acceptance.) Run Phase B waves
+`P3`–`P4` (Tier B/C rounds prune), Priority 3 (`eval/qa/compiled/` case-file move, opening the QA
+comparison epoch), and strict erasable TS migration waves `T1`–`T8` (including updating
+`qaImplementationSha256` and deleting the three test-only `eval/qa/` helpers
+`diagnose-stable-evidence.mjs`, `planning-text.mjs`, and `cluster-missing-facts.mjs` together with
+`test/qa-stable-evidence.test.mjs`, `test/qa-planning-text.test.mjs`, and the
+`cluster-missing-facts.mjs` entry in `test/quarantine-reader-rejection.test.ts` in QA epoch `T7`).
 
 Done when: `P3`–`P4`, the `eval/qa/compiled/` move, and `T1`–`T8` merge with independent reviews and
 green baseline/eval gates.
