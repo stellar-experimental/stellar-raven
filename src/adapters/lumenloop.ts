@@ -105,7 +105,8 @@ function boundedDidYouMean(value: unknown): string[] {
 }
 
 function hasReservedObjectKey(value: unknown, depth = 0): boolean {
-  if (depth > 16 || value === null || typeof value !== "object") return false;
+  if (depth > 16) return true;
+  if (value === null || typeof value !== "object") return false;
   if (Array.isArray(value)) return value.some((item) => hasReservedObjectKey(item, depth + 1));
   for (const key of Object.keys(value)) {
     if (RESERVED_OBJECT_KEYS.has(key)) return true;
