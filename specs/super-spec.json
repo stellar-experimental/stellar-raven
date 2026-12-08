@@ -220,7 +220,7 @@
     "description": "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout (Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation with operationId 'lumenloop.projects_search' is invoked inside the execute tool's sandbox as `await lumenloop.projects_search(args)` — args is ONE object matching the operation's requestBody schema (POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. `asOf` is the upstream data date (dataAsOf or asOf) when the payload states one, else the host observation time, and `asOfBasis` names which; `caveat` is \"no-rows\" or \"unverified-match\" when the host can show it. Every path in this spec is callable — exposure is filtered at build time, so nothing uncallable is described. Auth is handled host-side — code never sees keys.",
     "title": "stellar-raven-codemode — unified super spec",
     "version": "1.0.0",
-    "x-generatedAt": "2026-12-07T01:35:15.691Z"
+    "x-generatedAt": "2026-12-08T01:25:09.947Z"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -7470,7 +7470,7 @@
   "x-generated": {
     "builder": "scripts/build-super-spec.mjs",
     "catalogEntries": 148,
-    "generatedAt": "2026-12-07T01:35:15.691Z"
+    "generatedAt": "2026-12-08T01:25:09.947Z"
   },
   "x-services": {
     "lumenloop": {
@@ -7481,7 +7481,7 @@
     },
     "scout": {
       "base": "https://stellarlight.xyz",
-      "fetchedAt": "2026-11-27T22:04:11.266Z",
+      "fetchedAt": "2026-12-08T01:25:09.947Z",
       "note": "Read-only keyless API, carried near-verbatim from the upstream OpenAPI (components namespaced 'scout.*').",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
