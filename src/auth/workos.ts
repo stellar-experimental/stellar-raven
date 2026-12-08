@@ -288,6 +288,9 @@ async function completeCallback(
   }
 
   const scopes = parked.oauthReq.scope ?? [];
+  // Leave `revokeExistingGrants` to the provider default (workers-oauth-provider >= 1.4.0):
+  // false for CIMD clients so separate accounts/devices sharing one published client_id
+  // coexist, and true for DCR clients whose client_id is per-installation.
   const { redirectTo } = await provider.completeAuthorization({
     request: parked.oauthReq,
     userId: subject,

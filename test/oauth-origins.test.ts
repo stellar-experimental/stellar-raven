@@ -612,3 +612,276 @@ describe("token endpoint", () => {
     expect(env.OAUTH_KV.expirationTtl.get(key)).toBe(100 * 24 * 60 * 60);
   });
 });
+
+describe("CIMD grant coexistence and metadata fallback", () => {
+  const provider = providerFor(CANONICAL);
+  const CIMD_CLIENT_ID = "https://claude.ai/oauth/client-metadata.json";
+  const CIMD_REDIRECT_URI = "https://claude.ai/api/mcp/auth_callback";
+
+  /** Complete consent -> WorkOS /callback -> /token through the real WorkOSAuthHandler. */
+  async function authorizeViaCallback(
+    env: TestEnv,
+    clientId: string,
+    redirectUri: string,
+    workosUserId: string
+  ): Promise<{ access_token: string; refresh_token: string }> {
+    const authUrl = await authorizeUrl(CANONICAL, clientId, redirectUri, {
+      resource: mcpResource(CANONICAL)
+    });
+    const consent = await consentPost(provider, env, authUrl);
+    expect(consent.status).toBe(302);
+    const workosLocation = new URL(consent.headers.get("location")!);
+    const state = workosLocation.searchParams.get("state")!;
+    const setCookie = consent.headers.get("set-cookie") ?? "";
+    const binding = setCookie.match(/__Host-MCP_STATE=([^;]+)/)?.[1];
+    expect(state).toBeTruthy();
+    expect(binding).toBeTruthy();
+
+    const callback = await call(
+      provider,
+      new Request(`${CANONICAL}/callback?code=workos-code-${workosUserId}&state=${encodeURIComponent(state)}`, {
+        redirect: "manual",
+        headers: { cookie: `__Host-MCP_STATE=${binding}` }
+      }),
+      env
+    );
+    expect(callback.status).toBe(302);
+    const clientRedirect = new URL(callback.headers.get("location")!);
+    const code = clientRedirect.searchParams.get("code");
+    expect(code).toBeTruthy();
+
+    const tokenRes = await call(
+      provider,
+      new Request(`${CANONICAL}/token`, {
+        method: "POST",
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          client_id: clientId,
+          code: code!,
+          code_verifier: VERIFIER,
+          redirect_uri: redirectUri,
+          resource: mcpResource(CANONICAL)
+        })
+      }),
+      env
+    );
+    expect(tokenRes.status).toBe(200);
+    return tokenRes.json();
+  }
+
+  function stubCimdAndWorkos(opts: { workosUserId: string; cimdStatus?: number }) {
+    vi.stubGlobal("Cloudflare", { compatibilityFlags: { global_fetch_strictly_public: true } });
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === "https://api.workos.com/user_management/authenticate") {
+        return Response.json({ user: { id: opts.workosUserId }, access_token: "never-stored" });
+      }
+      if (url === CIMD_CLIENT_ID) {
+        if (opts.cimdStatus && opts.cimdStatus !== 200) {
+          return new Response("upstream unavailable", { status: opts.cimdStatus });
+        }
+        return Response.json({
+          client_id: CIMD_CLIENT_ID,
+          client_name: "Claude",
+          redirect_uris: [CIMD_REDIRECT_URI],
+          token_endpoint_auth_method: "none",
+          grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"]
+        });
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  it("keeps both grants active across refresh rotations when the same user authorizes a shared CIMD client twice", async () => {
+    stubCimdAndWorkos({ workosUserId: "user_shared_1" });
+    const env = testEnv();
+
+    const first = await authorizeViaCallback(env, CIMD_CLIENT_ID, CIMD_REDIRECT_URI, "user_shared_1");
+    const second = await authorizeViaCallback(env, CIMD_CLIENT_ID, CIMD_REDIRECT_URI, "user_shared_1");
+
+    const grantKeys = [...env.OAUTH_KV.store.keys()].filter((key) => key.startsWith("grant:"));
+    expect(grantKeys).toHaveLength(2);
+
+    const rotated: Array<{ access_token: string; refresh_token: string }> = [];
+    for (const tokens of [first, second]) {
+      const mcp = await call(
+        provider,
+        new Request(`${CANONICAL}/mcp`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${tokens.access_token}` }
+        }),
+        env
+      );
+      expect(mcp.status).toBe(200);
+
+      const refreshed = await call(
+        provider,
+        new Request(`${CANONICAL}/token`, {
+          method: "POST",
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            client_id: CIMD_CLIENT_ID,
+            refresh_token: tokens.refresh_token,
+            resource: mcpResource(CANONICAL)
+          })
+        }),
+        env
+      );
+      expect(refreshed.status).toBe(200);
+      const body = (await refreshed.json()) as { access_token: string; refresh_token: string };
+      expect(body.access_token).toBeTruthy();
+      expect(body.refresh_token).toBeTruthy();
+      expect(body.refresh_token).not.toBe(tokens.refresh_token);
+      rotated.push(body);
+    }
+
+    expect(rotated[0]!.refresh_token).not.toBe(rotated[1]!.refresh_token);
+
+    // After both initial rotations finish, both rotated grants must stay usable independently.
+    for (const tokens of rotated) {
+      const mcp = await call(
+        provider,
+        new Request(`${CANONICAL}/mcp`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${tokens.access_token}` }
+        }),
+        env
+      );
+      expect(mcp.status).toBe(200);
+
+      const secondRotation = await call(
+        provider,
+        new Request(`${CANONICAL}/token`, {
+          method: "POST",
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            client_id: CIMD_CLIENT_ID,
+            refresh_token: tokens.refresh_token,
+            resource: mcpResource(CANONICAL)
+          })
+        }),
+        env
+      );
+      expect(secondRotation.status).toBe(200);
+      const body = (await secondRotation.json()) as { refresh_token: string };
+      expect(body.refresh_token).toBeTruthy();
+      expect(body.refresh_token).not.toBe(tokens.refresh_token);
+    }
+  });
+
+  it("still revokes the earlier grant and bearer token when the same user re-authorizes a DCR client", async () => {
+    stubCimdAndWorkos({ workosUserId: "user_dcr_1" });
+    const env = testEnv();
+    const clientId = await registered(provider, env, CANONICAL, [HTTPS_CALLBACK]);
+
+    const first = await authorizeViaCallback(env, clientId, HTTPS_CALLBACK, "user_dcr_1");
+    const second = await authorizeViaCallback(env, clientId, HTTPS_CALLBACK, "user_dcr_1");
+
+    const grantKeys = [...env.OAUTH_KV.store.keys()].filter((key) => key.startsWith("grant:"));
+    expect(grantKeys).toHaveLength(1);
+
+    const staleMcp = await call(
+      provider,
+      new Request(`${CANONICAL}/mcp`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${first.access_token}` }
+      }),
+      env
+    );
+    expect(staleMcp.status).toBe(401);
+
+    const currentMcp = await call(
+      provider,
+      new Request(`${CANONICAL}/mcp`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${second.access_token}` }
+      }),
+      env
+    );
+    expect(currentMcp.status).toBe(200);
+
+    const staleRefresh = await call(
+      provider,
+      new Request(`${CANONICAL}/token`, {
+        method: "POST",
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: clientId,
+          refresh_token: first.refresh_token,
+          resource: mcpResource(CANONICAL)
+        })
+      }),
+      env
+    );
+    expect(staleRefresh.status).toBe(400);
+    expect(await staleRefresh.json()).toMatchObject({ error: "invalid_grant" });
+
+    const currentRefresh = await call(
+      provider,
+      new Request(`${CANONICAL}/token`, {
+        method: "POST",
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: clientId,
+          refresh_token: second.refresh_token,
+          resource: mcpResource(CANONICAL)
+        })
+      }),
+      env
+    );
+    expect(currentRefresh.status).toBe(200);
+  });
+
+  it("keeps refreshing a CIMD grant via the KV last-good copy when the metadata host returns 503", async () => {
+    stubCimdAndWorkos({ workosUserId: "user_cimd_fallback" });
+    const env = testEnv();
+
+    const tokens = await authorizeViaCallback(env, CIMD_CLIENT_ID, CIMD_REDIRECT_URI, "user_cimd_fallback");
+    const cachedKeys = [...env.OAUTH_KV.store.keys()].filter((key) => key.startsWith("cimd:v2:"));
+    expect(cachedKeys).toHaveLength(1);
+    expect(env.OAUTH_KV.expirationTtl.get(cachedKeys[0]!)).toBeGreaterThan(0);
+
+    // Simulate the CIMD host going down before the client's next refresh.
+    const outageFetch = stubCimdAndWorkos({ workosUserId: "user_cimd_fallback", cimdStatus: 503 });
+
+    const refreshed = await call(
+      provider,
+      new Request(`${CANONICAL}/token`, {
+        method: "POST",
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: CIMD_CLIENT_ID,
+          refresh_token: tokens.refresh_token,
+          resource: mcpResource(CANONICAL)
+        })
+      }),
+      env
+    );
+    expect(refreshed.status).toBe(200);
+    expect(outageFetch).toHaveBeenCalledWith(CIMD_CLIENT_ID, expect.anything());
+    const rotated = (await refreshed.json()) as { access_token: string; refresh_token: string };
+    expect(rotated.access_token).toBeTruthy();
+    expect(rotated.refresh_token).toBeTruthy();
+
+    // Removing the KV last-good copy proves the 200 above relied on KV fallback.
+    await env.OAUTH_KV.delete(cachedKeys[0]!);
+    const withoutFallback = await call(
+      provider,
+      new Request(`${CANONICAL}/token`, {
+        method: "POST",
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          client_id: CIMD_CLIENT_ID,
+          refresh_token: rotated.refresh_token,
+          resource: mcpResource(CANONICAL)
+        })
+      }),
+      env
+    );
+    expect(withoutFallback.status).toBe(401);
+    expect(await withoutFallback.json()).toMatchObject({ error: "invalid_client" });
+  });
+});
