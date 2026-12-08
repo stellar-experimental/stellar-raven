@@ -1,16 +1,16 @@
 {
-  "changelogEntryCount": 431,
+  "changelogEntryCount": 432,
   "changelogLatest": {
-    "date": "2026-12-07",
-    "detail": "No public operation changed. day180OutsideCaller reads in the window, edge month only, none in the window or could not check, from the window's own count and from months that lie wholly inside the window; no transaction is dated, so a call in a month the window only partly covers is not counted as in it. sourcesSeeingIt now counts the distinct sources among the project's served journey events, as its description says. lastSignOfLife is never older than the row's own last activity or a sign of life its evidence notes date. confidenceBasis names a status dispute only where statusDisputed is true, and otherwise says our own data contradicts the record. A day-180 window whose contracts had emitted no event by its end says why it cannot be called quiet, and a chain note that could not be read whole says how it stands beside day180Onchain. The start page answers two more questions (contracts that belong to no listed project, and a project's status history) and its events-bar question asks for every row in one page. cannotSee says SCF milestone updates are not read.",
-    "summary": "Partner-only cohort data: each project row past day 180 says whether an account outside the team called it inside its day-180 window (day180OutsideCaller), and the retention table counts those rows beside the events bar, including the projects under the bar that still had outside callers.",
+    "date": "2026-12-08",
+    "detail": "No public operation changed. The day-180 hackathon kind counts an entry of the project itself at an event that ended inside the window, whenever the event started. The day-180 code kind counts only repositories and packages that hold Stellar code (the monthly table still counts every public repository), and day180Signals names what it left out. A launch our own read shows as not launched, at medium or high confidence, is no longer counted from SCF's payment alone, and a first TVL day (DefiLlama's listing day) bounds a launch instead of dating it. A looked-and-none reading is [] rather than null on day180Signals and buildAwards. Spec lines that described a field differently from the data it holds were corrected, and a definition names the fields that quote text written by others.",
+    "summary": "Partner-only cohort data: rebuilt with corrected launch days, dated outside callers and plain-word notes; every error answer links back to the start page; award rows carry a stable id; scfAwardedKnownUsd and scfAwardsWithoutAmount keep an award with no amount from blanking a project's total.",
     "surfaces": [
       "api"
     ],
     "type": "fixed",
-    "version": "spec@1.9.175"
+    "version": "spec@1.9.176"
   },
-  "fetchedAt": "2026-12-08T01:25:09.947Z",
+  "fetchedAt": "2026-12-08T19:46:02.707Z",
   "openapi": {
     "components": {
       "parameters": {
@@ -5780,7 +5780,7 @@
       },
       "summary": "Agent-native data layer for the Stellar ecosystem: projects, builders, hackathons, SCF, audits, research.",
       "title": "Stellar Scout API",
-      "version": "1.9.175"
+      "version": "1.9.176"
     },
     "openapi": "3.1.0",
     "paths": {
@@ -23269,7 +23269,7 @@
       }
     ]
   },
-  "openapiVersion": "1.9.175",
+  "openapiVersion": "1.9.176",
   "operationCount": 44,
   "service": "stellar-light",
   "source": {
@@ -23281,7 +23281,7 @@
     "status": "https://stellarlight.xyz/api/status"
   },
   "status": {
-    "apiVersion": "1.9.175",
+    "apiVersion": "1.9.176",
     "docs": "https://stellarlight.xyz/scout",
     "endpoints": [
       "/api/status",

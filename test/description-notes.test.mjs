@@ -202,31 +202,23 @@ describe("Scout schema descriptions remove excluded operation names", () => {
   });
 });
 
-describe("Lumenloop upstream prose scrub stays narrow and fail-closed", () => {
-  it("strips the exact projects_structure_suggest clause from terms_list while letting unknown excluded names fail closed", () => {
-    const clean = lumenloopContract({
+describe("Lumenloop upstream prose fails closed on excluded tool mentions", () => {
+  it("lets excluded write-tool names surface to assertNoNonExposedRefsInText", () => {
+    const suggestLeak = lumenloopContract({
       name: "terms_list",
       description:
-        "`types` are what an entry is, which projects_get answers as `type` and an owner sets with projects_structure_suggest's set_type, each with its description.",
+        "`types` are what an entry is, which projects_get answers as `type` and an owner sets with projects_structure_suggest's set_type.",
       when_to_use: "Load filter values."
     });
-    expect(clean.description).toContain("which projects_get answers as `type`, each with its description.");
-    expect(() => assertNoNonExposedRefsInText(clean.description, "lumenloop.terms_list")).not.toThrow();
+    expect(() => assertNoNonExposedRefsInText(suggestLeak.description, "lumenloop.terms_list")).toThrow(
+      /projects_structure_suggest/
+    );
 
-    const leaked = lumenloopContract({
+    const voteLeak = lumenloopContract({
       name: "terms_list",
       description: "Call projects_vote to upvote an entry.",
       when_to_use: "Load filter values."
     });
-    expect(() => assertNoNonExposedRefsInText(leaked.description, "lumenloop.terms_list")).toThrow(/projects_vote/);
-
-    const wrongField = lumenloopContract({
-      name: "projects_get",
-      description: "Read one project.",
-      returns: "Returns type and an owner sets with projects_structure_suggest's set_type."
-    });
-    expect(() => assertNoNonExposedRefsInText(wrongField.description, "lumenloop.projects_get")).toThrow(
-      /projects_structure_suggest/
-    );
+    expect(() => assertNoNonExposedRefsInText(voteLeak.description, "lumenloop.terms_list")).toThrow(/projects_vote/);
   });
 });
