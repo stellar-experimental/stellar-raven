@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-04T19:24:56Z",
+  "synced_at": "2026-12-08T20:01:01Z",
   "status": "complete",
   "skill_count": 8,
   "sources": [
@@ -10,9 +10,9 @@
       "repo": "stellar-dev-skill",
       "path": "skills",
       "ref": "main",
-      "commit": "052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc",
-      "commit_date": "2026-12-03T22:32:38Z",
-      "url": "https://github.com/stellar/stellar-dev-skill/tree/052e1ccbbfbd5178304185d3bd5ab78d7c6ac3cc/skills",
+      "commit": "40801dbb526ba3f53faa5fc73daef5efc9ce9f9e",
+      "commit_date": "2026-12-08T18:31:01Z",
+      "url": "https://github.com/stellar/stellar-dev-skill/tree/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills",
       "license_files": [
         "LICENSE"
       ],
@@ -112,8 +112,8 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 14602,
-              "sha": "41fe67dff179eaa8fc28dc8caf700271985a5c65"
+              "size": 14634,
+              "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21"
             },
             {
               "path": "horizon.md",
