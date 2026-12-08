@@ -223,6 +223,24 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/lumenloop/ll-010-roundup-rwa-milestones-unscoped.md"
     },
     {
+      "id": "ll-011",
+      "title": "The carried Blockaid article still leads with “Contained a $10M” and describes additional recovery as being pursued. Its summary is a…",
+      "service": "lumenloop",
+      "discovered": "2026-07-10",
+      "resolved": "2026-12-08",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/24"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-08 live keyless check on api.lumenloop.dev: documents_get({collection:\"research\",id:66}) returns document:null; documents_get({collection:\"articles\",id:6520}) (id 01a1da47-6791-75cf-a5bc-c5ecec451b84) carries the corrected YieldBlox community Blend pool and 61.25M XLM / 1M USDC / 48M XLM summary while preserving Blockaid headline; knowledge_search({document:\"01a1da47-6791-75cf-a5bc-c5ecec451b84\"}) returns dated SLP-6 freeze note 01a22ec4-ca3e-7af2-8b77-6f18455502b5.",
+      "reviewEvidence": "Independent 2026-12-08 evaluations by Codex Astra (gpt-6.2-astra, high effort) and Claude Fable (claude-fable-5-2, high effort), adjudicated by Gemini Neon: Astra independently verified research/66 absence, corrected articles/6520 summary, and live knowledge_search({document:\"01a1da47-6791-75cf-a5bc-c5ecec451b84\"}) returning SLP-6 note; Fable independently recommended fixed-upstream retirement; source SHA 063dede277dc349703c31f5460ea0c2d7e4e5b61 and zero active code/test/eval consumers verified. Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7523415967",
+      "sourceCommit": "063dede277dc349703c31f5460ea0c2d7e4e5b61",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/063dede277dc349703c31f5460ea0c2d7e4e5b61/improvements/lumenloop/ll-011-yieldblox-incident-unit-status-errors.md"
+    },
+    {
       "id": "ll-013",
       "title": "NG distinguishes approved awards from funding status on submission rows. LOBSTR's project profile still labels the same $267,462.64 as…",
       "service": "lumenloop",
@@ -310,6 +328,24 @@
       "reviewEvidence": "Independent Fable reviewer Solo 3645 re-derived upstream context and live trigger",
       "sourceCommit": "29557089d9a315aeeff2ae9f5b01bf201e55aed1",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/29557089d9a315aeeff2ae9f5b01bf201e55aed1/improvements/lumenloop/ll-021-scf-43-recap-discoverability.md"
+    },
+    {
+      "id": "ll-027",
+      "title": "Lumenloop's RedStone article summary (article 8068) gives an unqualified nine-asset count that cannot be reconciled on its own with…",
+      "service": "lumenloop",
+      "discovered": "2026-07-11",
+      "resolved": "2026-12-08",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/41"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-08 live keyless check on api.lumenloop.dev: documents_get({collection:\"articles\",id:8068}) (id 01a1da47-6cb9-7879-89da-43a00c906d6b) pairs with knowledge_search({document:\"01a1da47-6cb9-7879-89da-43a00c906d6b\"}) returning curated note 01a23051-98e3-7a89-b24a-0e49a52babbe, which dates the count to June 4, 2026, defines the unit as SEP-40 priced assets, and enumerates all nine assets (XLM, USDC, EURC, PYUSD, CETES, USTRY, TESOURO, SolvBTC, xSolvBTC); nine assets vs Scout ten feeds was never shown to conflict.",
+      "reviewEvidence": "Independent 2026-12-08 evaluations by Claude Fable (claude-fable-5-2, high effort) and Codex Astra (gpt-6.2-astra, high effort), adjudicated by Gemini Neon and approved by owner: both independently verified curated note 01a23051-98e3-7a89-b24a-0e49a52babbe via knowledge_search({document:\"01a1da47-6cb9-7879-89da-43a00c906d6b\"}) resolves the dated/unit/enumerated count basis under upstream knowledge-note boundary; source SHA a59eff47858d8d7617b568b44f6771d423f5eb01 and zero active code/test/eval consumers verified. Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7523415967",
+      "sourceCommit": "a59eff47858d8d7617b568b44f6771d423f5eb01",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/a59eff47858d8d7617b568b44f6771d423f5eb01/improvements/lumenloop/ll-027-redstone-asset-feed-scope.md"
     },
     {
       "id": "ll-028",

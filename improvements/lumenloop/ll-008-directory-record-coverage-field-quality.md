@@ -12,6 +12,8 @@ evidence:
   - GT-18 recurrence 2026-07-10: Soroswap resolves as Financial Protocols in Lumenloop while sibling Scout records use Protocol/Contract and DEX type fields
   - https://github.com/lumenloop/stellar-ecosystem-db/issues/3
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 upstream chief routed MoneyGram description edit to research delegate (https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506326738); live NG projects_get({project:'moneygram'}) still pairs 'over 200 countries and territories' with the SDF partnership."
   - date: 2026-12-05
     evidence: "2026-12-05T13:28:07.380Z NG projects_get(project=moneygram) returns the unqualified 200-plus-country profile. At 13:31:56.124Z, projects_search(query=Lobstr, match=words, limit=10) with region=indonesia returns ultra-stellar but not lobstr; region=estonia returns lobstr."
   - date: 2026-11-14

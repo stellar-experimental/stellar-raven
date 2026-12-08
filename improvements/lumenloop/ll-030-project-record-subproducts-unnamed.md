@@ -13,6 +13,8 @@ evidence:
   - live re-execution 2026-09-04T07:00:31.027Z through production Raven used the host-side LumenLoop credential without exposing it; all three original calls returned ok and reproduced the record-content gap
   - upstream issue filed 2026-09-09: https://github.com/lumenloop/lumenloop-backend/issues/44
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 upstream chief routed WisdomTree parts addition to research delegate (https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506326738); live NG projects_get({project:'wisdomtree',include:['tokens']}) still returns parts: [] and tokens.total: 0."
   - date: 2026-12-07
     evidence: "2026-12-07T01:37Z live NG check on api.lumenloop.dev: projects_get({project:'wisdomtree',include:['tokens']}) returns tokens.items: [] (total: 0) and item.description 'WisdomTree Prime is a retail financial app for investing in WisdomTree's tokenized digital funds and the WisdomTree Gold Token. The fund tokens are issued on several blockchains, including Stellar.' The historical '13 digital funds' count wording is gone, but no individual fund names or tickers (such as CRDT or CRDYX) appear anywhere in the project record or tokens list; upstream issue #44 remains open."
   - date: 2026-11-20

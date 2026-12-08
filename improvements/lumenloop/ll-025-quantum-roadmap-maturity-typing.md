@@ -8,8 +8,11 @@ evidence:
   - P4 N2 candidate reads the 2026-06-09 quantum-post-quantum roadmap as stating ML-DSA host functions and native signer support were still missing and staged for 2026/2027; solo://proj/49/scratchpad/super-corpus-rebuild--585
   - Live comparison on 2026-07-13: https://lumenloop.com/news/introducing-quantum-preparedness-plan summarizes the roadmap in present-tense/immediate language, while https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan retains the missing-today and future/expected qualifiers.
   - https://github.com/lumenloop/lumenloop-backend/issues/37
+  - "2026-12-08 upstream declined the typed maturity/horizon schema ask in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731; Raven narrowed this finding strictly to the live editorial misstatement in articles/8228 longSummary and flagged it for the curation delegate in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7523415967."
   - 2026-08-11 review: issue #37 is open. It has no linked PR, checks, or reviews. Its only comment and latest timeline activity are kalepail's Raven tracking comment at 2026-07-13T22:54:35Z. `get_document({collection: "articles", id: 8228})` still says Stage 1 (2026) adds host functions and enterprise wallets can shift immediately, without a structured maturity, deployment state, or target-horizon field.
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 live NG check on api.lumenloop.dev: documents_get({collection:'articles',id:8228}) short summary is staged, but longSummary still states 'Enterprise wallets can shift to quantum-safe contract accounts immediately.' Primary SDF post (https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan) states 'Enterprise wallets are expected to be able to move to quantum-safe signing in 2026 through Soroban contract accounts.' Typed-maturity schema ask was declined in #5627#issuecomment-7506329731; editorial sentence bug flagged for delegate in #5627#issuecomment-7523415967."
   - date: 2026-11-20
     evidence: "POST /v1/tools/get_document {collection: 'articles', id: 8228} still states enterprise wallets can shift immediately without structured maturity/deployment fields; issue #37 remains open."
   - date: 2026-11-09
@@ -24,20 +27,30 @@ recurrences:
 
 ## Finding
 
-Lumenloop roadmap summaries do not reliably distinguish planned capabilities
-from shipped ones. The June 9 post describes ML-DSA host functions and native
-signer support as absent and staged, but untyped summarization can restate the
-roadmap as current network functionality.
+Article 8228 (`01a1da47-6e73-7c0c-9535-fc250b3f4191`, "Introducing the Quantum
+Preparedness Plan") still states in its `longSummary` that `"Enterprise wallets
+can shift to quantum-safe contract accounts immediately."` SDF's linked June 9
+primary post instead states `"Enterprise wallets are expected to be able to move
+to quantum-safe signing in 2026 through Soroban contract accounts."` (The
+original typed maturity/horizon schema ask was declined upstream on 2026-12-08;
+only this reproduced editorial wording defect remains open.)
 
 ## Evidence
 
-- `get_document({collection: "articles", id: 8228})` and the [Lumenloop summary](https://lumenloop.com/news/introducing-quantum-preparedness-plan) still state that Stage 1 "adds" host functions and enterprise wallets can shift "immediately" without structured maturity or deployment-state fields (confirmed 2026-11-09 and 2026-11-20).
-- The [linked primary source](https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan) states the quantum-safe signer and required primitives are missing as of its publication date and frames Stage 1 and Stage 2 as staged roadmap work.
-- Later protocol progress ([CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) Implemented for Protocol 30; Testnet on Protocol 30 while Mainnet runs Protocol 29 as of 2026-11-09) does not rewrite the dated June 9 roadmap or ship native classic-account signers.
-- Upstream issue: https://github.com/lumenloop/lumenloop-backend/issues/37.
+- Live NG check on 2026-12-08: `documents_get({collection: "articles", id: 8228})`
+  short summary uses staged roadmap phrasing, while `longSummary` still states
+  `"Enterprise wallets can shift to quantum-safe contract accounts immediately."`
+- The [linked primary source](https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan)
+  (re-read live 2026-12-08) states `"Enterprise wallets are expected to be able
+  to move to quantum-safe signing in 2026 through Soroban contract accounts."`
+- Later protocol progress ([CAP-0087](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md))
+  does not change what the dated June 9 roadmap post stated.
+- Upstream refs: https://github.com/lumenloop/lumenloop-backend/issues/37,
+  https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731,
+  https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7523415967.
 
 ## Recommendation
 
-Expose capability state (`shipped`, `testnet`, `planned`, `research`) and
-target horizon separately from publication date. Generated summaries must retain
-the source's future tense and avoid inferring deployment from a roadmap mention.
+Correct the sentence in `articles/8228` `longSummary` so it reflects the source's
+conditional 2026 roadmap wording instead of immediate migration. Do not re-request
+typed maturity or horizon schema fields (declined upstream).

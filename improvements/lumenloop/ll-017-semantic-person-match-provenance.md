@@ -1,7 +1,8 @@
 ---
 id: ll-017
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: NG delivers per-row match.via (distinguishing words vs meaning matches, surfaced by Raven's unverified-match caveat), while row-level matched text spans, transcript passages, and person entity-link fields are declined upstream."
 discovered: 2026-07-10
 evidence:
   - "2026-11-09 sweep at 2026-11-09T20:31:07.666940+00:00: partial. Tyler and negative-control Strupey both return _weak_match=true, _top_similarity (.231/.259), and an explicit generic-filler warning. Tyler includes exact-name AV1487 and article625 mixed with unrelated content. AV passage query still returns topic neighbors without row-level exact-person relation/span. Existing aggregate safety improvement remains deployed; it does not resolve the row-level request. Read-only exact requests and response hashes: research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md; upstream issue state/comments freshly read; no maintainer comments or claimed fix."
@@ -17,7 +18,10 @@ evidence:
   - 2026-07-14 forward-normalized semantic rows fixed the playground's collection-projection miss and passed exact wording 3/3, but both GPT-5.4 playground and Sonnet main-MCP answers still inferred one unsupported adjacent detail
   - Solo scratchpad 611 evidence-poor retrieval review
   - https://github.com/lumenloop/lumenloop-backend/issues/36
+  - "2026-12-08 upstream declined row-level spans and transcript passages in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731."
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 NG contract check: V1 search_content_semantic and find_av_passages are retired on NG in favor of documents_search, which exposes per-row match.via ('words' vs 'meaning') and removed match.passage (changelog 334). Per-row spans and person entity links are declined upstream."
   - date: 2026-11-14
     evidence: "2026-11-14T02:36Z POST https://api.lumenloop.com/v1/tools/search_content_semantic with query 'Tyler van der Hoeven' and with the negative control 'Strupey' (limit 10): both return _weak_match true (top similarity 0.231 and 0.259) and 30 rows. The control scores higher than the real name, and none of its 30 rows contains the token. Row keys are id, slug, title, summary, long_summary, similarity, dates, url, domain, channel and platform: no per-row exact-match flag, entity link or matched span. Still reproduces."
   - date: 2026-11-06

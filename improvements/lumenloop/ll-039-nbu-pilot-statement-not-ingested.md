@@ -10,6 +10,8 @@ evidence:
   - "The Decrypt headline calls the pilot a central-bank pilot. The NBU statement says the pilot is not the e-hryvnia. A reader who has only the held rows cannot see the NBU statement. This is a third party's wording, not a defect in a Lumenloop record."
   - upstream issue filed 2026-11-17: https://github.com/lumenloop/lumenloop-backend/issues/52
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 upstream chief routed NBU statement intake to research delegate (https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506326738); live NG documents_search for 'NBU Welcomes Ministry of Digital Transformation' still returns total: 0 (curated note 01a23052-e65d-75c5-bc26-3857688d7c61 already surfaces the statement via knowledge_search)."
   - date: 2026-12-07
     evidence: "2026-12-07T01:46Z live NG check on api.lumenloop.dev: curated knowledge note 01a23052-e65d-75c5-bc26-3857688d7c61 (titled 'NBU said the 2021 TASCOMBANK and Bitt pilot on Stellar was not an e-hryvnia issuance', citing the bank.gov.ua URL and referencing the SDF/CoinDesk/Decrypt pilot articles in refs) now surfaces the NBU correction via knowledge_search. However, documents_search words queries for the exact NBU title ('NBU Welcomes Ministry of Digital Transformation' and 'NBU Welcomes Ministry of Digital Transformation Pilot Project programmable electronic money') return 0 documents (empty.why: 'no_match'), and broad TASCOMBANK/bank.gov.ua document searches return no bank.gov.ua article; upstream issue #52 remains open."
 ---

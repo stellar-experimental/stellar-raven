@@ -1,7 +1,8 @@
 ---
 id: ll-016
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream design boundary: dated historical context and conflicting accounts belong in dated knowledge notes rather than structured claimant/dispute schema fields on documents. No false causal sentence is reproduced."
 discovered: 2026-07-10
 evidence:
   - "2026-11-06 scope/progress reconciliation: .agents/rounds/2026-11-06-remaining-sweep/other.md, row ll-016; replay arguments and response hashes in research/audits/2026-11-06-remaining-sweep/other-receipt.json."
@@ -9,7 +10,10 @@ evidence:
   - Ripple's contemporaneous response disputes that causal interpretation
   - Solo scratchpad 575 GT-27 primary 3270 and blind 3272
   - https://github.com/lumenloop/lumenloop-backend/issues/31
+  - "2026-12-08 upstream declined typed claimant/dispute schema fields in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506329731."
 recurrences:
+  - date: 2026-12-08
+    evidence: "2026-12-08 live NG check on api.lumenloop.dev: documents_search({query:'Stellar 2014 fork Ripple SCP',limit:3}) returned 3 items and knowledge_search returned 0 notes; documents carry no structured claimant/dispute fields, matching upstream's declined schema boundary."
   - date: 2026-11-09
     evidence: "2026-11-09 sweep at 2026-11-09T20:31:07.539990+00:00: still-repro. Historical query returns candidate articles4640/1912/78/4644/575/3899/3908/5374 without typed claimant, target-event, dispute, or corroboration relations. This confirms the scoped provenance request; no new false causal sentence is established by absent optional fields. Read-only exact requests and response hashes: research/audits/2026-11-09-improvements-sweep/lane-lumenloop.md; upstream issue state/comments freshly read; no maintainer comments or claimed fix."
   - date: 2026-11-06
