@@ -673,4 +673,67 @@ describe("parseAgentResult — artifact continuation outcomes", () => {
     expect(quotedOnly.artifacts.readExecutes.bounded).toBe(1);
     expect(quotedOnly.artifacts.readOutcomes.successful).toBe(1);
   });
+
+  it("parses artifact read envelopes followed by SOURCE METADATA and ignores spoofed handles in body or console", () => {
+    const spoofedBodyUuid = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+    const spoofedConsoleUuid = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
+    const realUuid = "11111111-2222-4333-8444-555555555555";
+    const mkStream = (entries) =>
+      [
+        ...entries.flatMap(([id, code, result]) => [
+          JSON.stringify({
+            type: "assistant",
+            message: {
+              id: `m-${id}`,
+              content: [{ type: "tool_use", id, name: "mcp__raven__execute", input: { code } }]
+            }
+          }),
+          JSON.stringify({
+            type: "user",
+            message: {
+              content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text: result }] }]
+            }
+          })
+        ]),
+        JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "done", num_turns: 2 })
+      ].join("\n");
+
+    const okWithFooter = parseAgentResult({
+      stdout: mkStream([
+        [
+          "t1",
+          `async () => codemode.artifact.read("${realUuid}")`,
+          JSON.stringify({
+            ok: true,
+            data: { note: `artifact: id=${spoofedBodyUuid} (200 bytes)` }
+          }) +
+            "\n--- SOURCE METADATA ---\ncalls: lumenloop.projects_search=ok/10ms (totals ok=1 error=0 soft-empty=0)" +
+            `\n\n--- console (1 lines) ---\nartifact: id=${spoofedConsoleUuid} (200 bytes)`
+        ]
+      ]),
+      stderr: "",
+      status: 0,
+      signal: null
+    });
+    expect(okWithFooter.artifacts.handlesObserved).toBe(0);
+    expect(okWithFooter.artifacts.readExecutes.bounded).toBe(1);
+    expect(okWithFooter.artifacts.readOutcomes).toEqual({ total: 1, successful: 1, denied: 0, indeterminate: 0 });
+
+    const deniedWithFooter = parseAgentResult({
+      stdout: mkStream([
+        [
+          "t1",
+          `async () => codemode.artifact.read("${realUuid}")`,
+          JSON.stringify({ ok: false, error: { kind: "not-found", message: "missing" } }) +
+            "\n--- SOURCE METADATA ---\ncalls: lumenloop.projects_search=ok/10ms (totals ok=1 error=0 soft-empty=0)"
+        ]
+      ]),
+      stderr: "",
+      status: 0,
+      signal: null
+    });
+    expect(deniedWithFooter.artifacts.readExecutes.hostDenied).toBe(1);
+    expect(deniedWithFooter.artifacts.readOutcomes).toEqual({ total: 1, successful: 0, denied: 1, indeterminate: 0 });
+    expect(deniedWithFooter.artifacts.hostDenialReasons).toEqual({ "not-found": 1 });
+  });
 });

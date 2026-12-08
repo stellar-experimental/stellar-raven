@@ -17,7 +17,7 @@ import {
 } from "../catalog/search.ts";
 import type { Catalog } from "../catalog/types.ts";
 import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
-import { loadCatalog } from "../catalog/load-async.ts";
+import { loadCatalog } from "../catalog/load.ts";
 import { SEARCH_KINDS, RETRIEVAL_REASONS } from "../catalog/types.ts";
 import type { ExecuteCallContext, ExecuteRunner } from "../executor/run.ts";
 import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
@@ -45,11 +45,12 @@ const EXECUTE_TOOL_TITLE = "Run Stellar research code";
 const SOURCE_BASIS_TELEMETRY_CALL_LIMIT = 12;
 /** The public page is seven cards; `limit` changes it. The catalog default stays the ranker's own. */
 export const SEARCH_DEFAULT_LIMIT = 7;
+export const SEARCH_MAX_LIMIT = 50;
 export const SEARCH_CARD_DESCRIPTION_CHARS = 220;
 export const SEARCH_NEXT_STEPS_MAX_CHARS = 400;
 
 /** The `limit` input, telling the model the default and max of the surface that serves it. */
-export function searchLimitSchema(defaultLimit: number, maxLimit = 50) {
+export function searchLimitSchema(defaultLimit: number, maxLimit = SEARCH_MAX_LIMIT) {
   return z
     .number()
     .int()
@@ -346,10 +347,11 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
         }, null, true);
       }
 
+      const effectiveLimit = args.limit ?? SEARCH_DEFAULT_LIMIT;
       const { page, recovery } = recoveryStage.resolve({
         query: args.query,
         kind: args.kind,
-        limit: args.limit ?? SEARCH_DEFAULT_LIMIT,
+        limit: effectiveLimit,
         reason: args.reason
       });
       const { total, truncated, confidence } = page;
@@ -366,7 +368,8 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
             serviceFilterExcludedSkills: page.recoveryMetadata.serviceFilterExcludedSkills.map(card)
           },
           nextSteps: searchNextSteps(page, {
-            buildPlaybookHit: hasBuildPlaybookHit(catalog, page.hits)
+            buildPlaybookHit: hasBuildPlaybookHit(catalog, page.hits),
+            canRaiseLimit: effectiveLimit < SEARCH_MAX_LIMIT
           })
         },
         page

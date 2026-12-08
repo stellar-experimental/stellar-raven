@@ -11,15 +11,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { extractExecuteOps } from "../plan/grade-plan.mjs";
 import { assertNotPlaygroundQuarantine } from "../playground/artifact-contract.mjs";
+import { splitExecuteResult } from "./execute-result.mjs";
 
 /**
  * SOURCE BASIS and TRUNCATED both mark a loss boundary. Historical composition
  * stamps from before 2026-07-10 are not comparable on truncation counts.
  */
-const LEADING_TRUNCATION_RE =
-  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
-const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
-const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
 const isExecuteEntry = (t) => (t?.tool ?? "").endsWith("execute");
 
 /** Analyze one results row; returns the per-case record. */
@@ -44,9 +41,7 @@ export function analyzeRow(row) {
   for (const e of executeEntries) {
     if (typeof e.result !== "string") continue;
     resultsCaptured++;
-    const consoleMatch = CONSOLE_HEADER_RE.exec(e.result);
-    const beforeConsole = consoleMatch ? e.result.slice(0, consoleMatch.index) : e.result;
-    if (LEADING_TRUNCATION_RE.test(beforeConsole) || TRUNCATION_LINE_RE.test(beforeConsole)) truncatedResults++;
+    if (splitExecuteResult(e.result).truncated) truncatedResults++;
     if (e.isError || e.result.startsWith("Execution failed:")) executionFailures++;
   }
 

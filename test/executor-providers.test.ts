@@ -2347,9 +2347,12 @@ describe("skill_read telemetry", () => {
     );
     expect(rendered).toContain("Row item note");
   });
+});
 
+describe("artifact_read ageMs and codemodeHelpers telemetry", () => {
   it("logs artifact ageMs on info and read hits, omits it on misses, and counts codemode helper dispatches lazily", async () => {
-    const bucket = new MemoryR2Bucket() as unknown as R2Bucket;
+    const rawBucket = new MemoryR2Bucket();
+    const bucket = rawBucket as unknown as R2Bucket;
     const createdAt = new Date(Date.now() - 12_000);
     const written = await putArtifact(bucket, "owner-age", {
       body: JSON.stringify({ rows: [1] }),
@@ -2409,5 +2412,93 @@ describe("skill_read telemetry", () => {
     expect(typeof readHit?.ageMs).toBe("number");
     expect(readHit!.ageMs as number).toBeGreaterThanOrEqual(10_000);
     expect(readMiss).not.toHaveProperty("ageMs");
+  });
+
+  it("omits artifact ageMs on future-skewed or malformed createdAt metadata", async () => {
+    const rawBucket = new MemoryR2Bucket();
+    const bucket = rawBucket as unknown as R2Bucket;
+
+    const futureWritten = await putArtifact(bucket, "owner-skew", {
+      body: JSON.stringify({ rows: [1] }),
+      mime: "application/json",
+      capTokens: 6000,
+      originalChars: 12,
+      opLedger: [],
+      catalogGeneratedAt: catalog.generatedAt,
+      now: new Date(Date.now() + 60_000)
+    });
+    if (!futureWritten.ok) throw new Error("unexpected skip");
+
+    const malformedWritten = await putArtifact(bucket, "owner-skew", {
+      body: JSON.stringify({ rows: [2] }),
+      mime: "application/json",
+      capTokens: 6000,
+      originalChars: 12,
+      opLedger: [],
+      catalogGeneratedAt: catalog.generatedAt
+    });
+    if (!malformedWritten.ok) throw new Error("unexpected skip");
+    for (const [key, stored] of rawBucket.objects.entries()) {
+      if (key.endsWith(`/${malformedWritten.artifact.id}`)) {
+        stored.customMetadata.createdAt = "not-a-date";
+      }
+    }
+
+    const events: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "artifact_read") events.push(parsed);
+      } catch {
+        // ignore
+      }
+    });
+    try {
+      const fns = fnsOf(
+        buildSandbox(catalog, skillSource, env, {
+          artifact: { bucket, owner: "owner-skew" }
+        }),
+        "codemode"
+      ) as Record<string, Function>;
+
+      const futureInfo = (await fns.artifact_info!(futureWritten.artifact.id)) as { ok: boolean };
+      const futureRead = (await fns.artifact_read!(futureWritten.artifact.id)) as { ok: boolean };
+      const malformedInfo = (await fns.artifact_info!(malformedWritten.artifact.id)) as { ok: boolean };
+      const malformedRead = (await fns.artifact_read!(malformedWritten.artifact.id)) as { ok: boolean };
+      expect([futureInfo.ok, futureRead.ok, malformedInfo.ok, malformedRead.ok]).toEqual([true, true, true, true]);
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(events).toHaveLength(4);
+    for (const event of events) {
+      expect(event.hit).toBe(true);
+      expect(event).not.toHaveProperty("ageMs");
+    }
+  });
+
+  it("returns an error envelope instead of throwing when a lazy superSpec loader rejects", async () => {
+    const helperCalls: string[] = [];
+    const fns = fnsOf(
+      buildSandbox(catalog, skillSource, env, {
+        superSpec: async () => {
+          throw new Error("internal-boom-secret");
+        },
+        onHelperCall: (helper) => helperCalls.push(helper)
+      }),
+      "codemode"
+    ) as Record<string, Function>;
+
+    const result = (await fns.spec!()) as { ok: boolean; error?: { service?: string; kind?: string; message?: string } };
+    expect(helperCalls).toEqual(["spec"]);
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        service: "codemode",
+        kind: "error",
+        message: "the unified super spec failed to load — use codemode.catalog() / codemode.search instead"
+      }
+    });
+    expect(JSON.stringify(result)).not.toContain("internal-boom-secret");
   });
 });

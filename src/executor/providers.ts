@@ -855,14 +855,23 @@ function cachedCatalogView(catalog: Catalog, compact: boolean): CatalogView {
   return view;
 }
 
-/** Per-execute counts of host-dispatched `codemode.*` discovery helpers (telemetry only). */
+/**
+ * Per-execute counts of host-dispatched `codemode.*` discovery helpers (telemetry only).
+ * Counts all host dispatches before argument validation (including rejected calls and
+ * `kind`/`service`-filtered `catalog` views; non-`compact: true` `catalog` calls increment
+ * `catalogFull`).
+ */
 export type CodemodeHelperCounts = {
   spec: number;
+  /** Non-`compact: true` `codemode.catalog(...)` dispatch attempts (includes filtered/rejected calls). */
   catalogFull: number;
   catalogCompact: number;
   describe: number;
   search: number;
 };
+
+/** Preloaded super-spec object or lazy async loader. */
+export type SuperSpecSource = Record<string, unknown> | (() => Promise<unknown>);
 
 export function emptyCodemodeHelperCounts(): CodemodeHelperCounts {
   return { spec: 0, catalogFull: 0, catalogCompact: 0, describe: 0, search: 0 };
@@ -872,13 +881,13 @@ function artifactAgeMs(createdAt: string): number | null {
   const createdMs = Date.parse(createdAt);
   if (!Number.isFinite(createdMs)) return null;
   const age = Date.now() - createdMs;
-  return age >= 0 ? Math.round(age) : null;
+  return age >= 0 ? age : null;
 }
 
 export function buildCodemodeProvider(
   catalog: Catalog,
   skillSource: SkillSource,
-  superSpec?: unknown | (() => Promise<unknown>),
+  superSpec?: SuperSpecSource,
   hooks?: {
     /**
      * Fired when skill_read successfully returns skill content. ADVICE-ONLY
@@ -886,7 +895,10 @@ export function buildCodemodeProvider(
      * footer — it must never affect which result bytes are kept.
      */
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
-    /** Telemetry-only dispatch hook for `codemode.spec`/`catalog`/`describe`/`search`. */
+    /**
+     * Telemetry-only dispatch hook for `codemode.spec`/`catalog`/`describe`/`search`.
+     * Fires on every host dispatch before argument validation (including filtered/rejected calls).
+     */
     onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
   },
   artifact?: ArtifactSandboxDeps
@@ -914,7 +926,24 @@ export function buildCodemodeProvider(
   const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {
     spec: async () => {
             hooks?.onHelperCall?.("spec");
-            const rawSpec = typeof superSpec === "function" ? await (superSpec as () => Promise<unknown>)() : superSpec;
+            let rawSpec: unknown;
+            if (typeof superSpec === "function") {
+              try {
+                rawSpec = await superSpec();
+              } catch {
+                return {
+                  ok: false,
+                  error: {
+                    service: "codemode",
+                    kind: "error",
+                    message:
+                      "the unified super spec failed to load — use codemode.catalog() / codemode.search instead"
+                  }
+                };
+              }
+            } else {
+              rawSpec = superSpec;
+            }
             if (rawSpec === undefined) {
               return {
                 ok: false,
@@ -937,6 +966,7 @@ export function buildCodemodeProvider(
           },
 
           catalog: async (arg?: unknown) => {
+            // Counts all host dispatches before argument validation (including filtered/rejected calls).
             const requestedCompact =
               arg !== null && typeof arg === "object" && !Array.isArray(arg) && (arg as CatalogArg).compact === true;
             hooks?.onHelperCall?.(requestedCompact ? "catalogCompact" : "catalogFull");
@@ -1364,7 +1394,7 @@ export function buildSandbox(
   env: AdapterEnv,
   deps?: {
     fetchImpl?: FetchLike;
-    superSpec?: unknown | (() => Promise<unknown>);
+    superSpec?: SuperSpecSource;
     onSkillRead?: (skillId: string, roles: readonly BuildAuthorityRole[]) => void;
     onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
     onOpCall?: (call: OpLedgerCall) => void;

@@ -74,6 +74,25 @@ describe("checkSkillHygiene", () => {
     expect(checkSkillHygiene(root)[0].message).toMatch(/1100 characters/);
   });
 
+  it("rejects unquoted YAML colons in frontmatter values while accepting quoted ones", () => {
+    const broken = tree({
+      ".agents/skills/demo/SKILL.md": "---\nname: demo\ndescription: Investigate logs: MCP and traces.\n---\n"
+    });
+    expect(checkSkillHygiene(broken)).toEqual([
+      expect.objectContaining({
+        file: ".agents/skills/demo/SKILL.md",
+        line: 3,
+        rule: "skill-frontmatter",
+        message: expect.stringContaining("unquoted YAML colon")
+      })
+    ]);
+
+    const quoted = tree({
+      ".agents/skills/demo/SKILL.md": '---\nname: demo\ndescription: "Investigate logs: MCP and traces."\n---\n'
+    });
+    expect(checkSkillHygiene(quoted)).toEqual([]);
+  });
+
   it.each([
     ["finding-id", "See sd-077 for the bug."],
     ["finding-id", "Track wai-001 and cs-123."],

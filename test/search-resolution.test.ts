@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/client";
 import { McpServer, InMemoryTransport } from "@modelcontextprotocol/server";
-import { getCatalog } from "../src/catalog/load.ts";
+import { loadCatalog } from "../src/catalog/load.ts";
 import {
   prepareCatalogSearch
 } from "../src/catalog/search-resolution.ts";
 import {
   recoveryCandidates,
   searchCatalogPage,
+  type Catalog,
   type RecoveryCandidate,
   type SearchConfidence,
   type SearchHit,
@@ -34,7 +35,7 @@ type McpSearchResult = {
   structuredContent?: unknown;
 };
 
-const catalog = getCatalog();
+let catalog: Catalog;
 const env = {
   LUMENLOOP_API_KEY: "test-key-not-real-1234",
   MINTLIFY_ASSISTANT_API_KEY: "test"
@@ -46,6 +47,7 @@ let sandboxSearch: (arg?: unknown) => Promise<unknown>;
 let logSpy: ReturnType<typeof vi.spyOn>;
 
 beforeAll(async () => {
+  catalog = await loadCatalog();
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   server = new McpServer({ name: "search-resolution-test", version: "0.0.0" });
   registerTools(server);

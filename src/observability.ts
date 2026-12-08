@@ -2,7 +2,7 @@
  * Structured Workers Logs events (`console.log` JSON lines) grouped per invocation.
  * Keep fields flat and small (counts, statuses, catalog ids, durations). Never log
  * secrets, queries, code, results, answers, content-derived hashes, or provider error text.
- * See ARCHITECTURE.md for telemetry fields and usage/README.md for Tail Worker collection.
+ * See ALLOWED_EVENT_FIELDS below for telemetry fields and usage/README.md for Tail Worker collection.
  */
 
 import { sha256HexPrefix } from "./auth/crypto.ts";

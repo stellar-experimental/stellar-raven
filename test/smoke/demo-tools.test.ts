@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCatalog } from "../../src/catalog/load";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { loadCatalog } from "../../src/catalog/load";
 import { outputSchemaProperties } from "../../src/catalog/output-compaction";
 import { buildDemoTools, evidenceLabel, evidenceOutcome } from "../../src/demo/tools";
 import { createDemoToolBudget, type DemoToolBudget } from "../../src/demo/budget";
@@ -10,11 +10,16 @@ import type { ExecuteRunner } from "../../src/executor/run";
 import { EXECUTE_DESCRIPTION, SEARCH_CARD_DESCRIPTION_CHARS } from "../../src/mcp/tools";
 import { CORROBORATION_GUARD } from "../../src/policy/corroboration";
 
-const DOCUMENTS_SEARCH_OUTPUT_KEYS = Object.keys(
-  outputSchemaProperties(
-    getCatalog().entries.find((e) => e.id === "lumenloop.documents_search")!.outputSchema
-  )
-).sort();
+let DOCUMENTS_SEARCH_OUTPUT_KEYS: string[] = [];
+
+beforeAll(async () => {
+  const catalog = await loadCatalog();
+  DOCUMENTS_SEARCH_OUTPUT_KEYS = Object.keys(
+    outputSchemaProperties(
+      catalog.entries.find((e) => e.id === "lumenloop.documents_search")!.outputSchema
+    )
+  ).sort();
+});
 
 type ToolWithExecute = {
   execute: (args: Record<string, unknown>) => Promise<unknown>;
@@ -551,7 +556,7 @@ describe("demo tools at the worker boundary", () => {
 
   it("preserves manifest cardCaveat within 220 chars on Playground search cards", async () => {
     const { search } = makeTools();
-    const entry = getCatalog().entries.find((e) => e.id === "lumenloop.documents_search")!;
+    const entry = (await loadCatalog()).entries.find((e) => e.id === "lumenloop.documents_search")!;
     expect(entry.cardCaveat).toBeTruthy();
 
     const result = (await search.execute({
@@ -1043,5 +1048,29 @@ describe("demo tools at the worker boundary", () => {
       evidenceOutcome: "no-operations",
       codemodeHelpers: { spec: 0, catalogFull: 0, catalogCompact: 1, describe: 0, search: 0 }
     });
+  });
+
+  it("points invalid service and recoverFrom errors on the final allowed search to codemode.search inside execute", async () => {
+    const badServiceBudget = createDemoToolBudget();
+    badServiceBudget.searchCalls = 2; // 1 search remaining (DEMO_CAPS.maxSearchCallsPerTurn === 3)
+    const { search: badServiceSearch } = makeTools(badServiceBudget);
+    const badService = (await badServiceSearch.execute({
+      query: "soroban",
+      service: "not-a-service"
+    })) as { nextSteps: string };
+    expect(badService.nextSteps).toContain("No top-level search calls remain");
+    expect(badService.nextSteps).toContain("codemode.search");
+    expect(badService.nextSteps).not.toContain("Retry with one of those exact values");
+
+    const badRecoverBudget = createDemoToolBudget();
+    badRecoverBudget.searchCalls = 2;
+    const { search: badRecoverSearch } = makeTools(badRecoverBudget);
+    const badRecover = (await badRecoverSearch.execute({
+      query: "soroban",
+      recoverFrom: ["scout.notARealOp"]
+    })) as { nextSteps: string };
+    expect(badRecover.nextSteps).toContain("no top-level search calls remain");
+    expect(badRecover.nextSteps).toContain("codemode.search");
+    expect(badRecover.nextSteps).not.toContain("discover valid operations with search first");
   });
 });

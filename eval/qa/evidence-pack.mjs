@@ -1,3 +1,5 @@
+import { splitExecuteResult } from "./execute-result.mjs";
+
 const EVIDENCE_PACK_MAX_CHARS = 12000;
 // p10 treats Lumenloop NG media records as A/V: a row's own `kind: "media"`, a kindless row with a
 // `media` object or `match.passage.startOffset`, or a kindless row of a media-only documents_search
@@ -6,9 +8,10 @@ const EVIDENCE_PACK_MAX_CHARS = 12000;
 // transcripts build the same evidence, plus the p9 entity lists, the p8 claim-word fallback, the p7
 // claim-support spans, the audit-only omissions, the p6 A/V created_at exclusions, and the p5
 // evidence boundaries.
-// p11 strips the leading single-line truncation+artifact notice before JSON parsing, ignores
-// escaped console headers, and scopes result-truncation markers strictly before the console block
-// so clipped console logs cannot mark an untruncated result as truncated.
+// p11 strips the leading single-line truncation+artifact notice and host-appended advisory/footer
+// sections before body parsing, ignores escaped console headers, and scopes result-truncation
+// markers strictly before the console block so clipped console logs cannot mark an untruncated
+// result as truncated.
 export const PACK_VERSION = "p11";
 const MAX_CANONICAL_URLS = 8;
 const MAX_CITED_SOURCE_TITLES = 24;
@@ -41,15 +44,6 @@ const FALLBACK_STOP_WORDS = new Set([
   "then", "there", "these", "they", "this", "those", "through", "under", "very", "were", "what",
   "when", "where", "which", "while", "will", "with", "would", "your"
 ]);
-const LEADING_TRUNCATION_RE =
-  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
-const SOURCE_BASIS_RE = /\n--- SOURCE BASIS ---(?:\n|$)/;
-// Host provenance sidecar on untruncated results (src/policy/source-basis.ts).
-// It does not signal a loss boundary or set `truncated`, unlike SOURCE BASIS.
-const SOURCE_METADATA_RE = /\n--- SOURCE METADATA ---(?:\n|$)/;
-const LEGACY_TRUNCATION_RE = /\n--- TRUNCATED ---(?:\s|$)/;
-const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
-
 function stripAnsi(value) {
   return String(value ?? "").replace(/\u001b\[[0-9;]*m/g, "");
 }
@@ -292,43 +286,6 @@ function extractCaseEvidenceTerms({ candidateAnswer = "", question = "", golden 
 
 function shouldIncludeTranscriptEvidence(tags = {}) {
   return tags.freshness !== "stable";
-}
-
-function splitExecuteResult(result) {
-  const text = stripAnsi(result);
-  const leadingMatch = LEADING_TRUNCATION_RE.exec(text);
-  const bodyStart = leadingMatch ? leadingMatch[0].length : 0;
-  const matchIndex = (re, haystack) => {
-    const match = re.exec(haystack);
-    return match ? match.index : -1;
-  };
-  const consoleAt = matchIndex(CONSOLE_HEADER_RE, text);
-  // Result-boundary markers only live before the console block; a clipped
-  // console log carries its own `--- TRUNCATED --- console output was ...`
-  // footer and must not mark an untruncated result body as truncated.
-  const beforeConsole = consoleAt >= 0 ? text.slice(0, consoleAt) : text;
-  const sourceBasisAt = matchIndex(SOURCE_BASIS_RE, beforeConsole);
-  const sourceMetadataAt = matchIndex(SOURCE_METADATA_RE, beforeConsole);
-  const legacyTruncationAt = matchIndex(LEGACY_TRUNCATION_RE, beforeConsole);
-  const bodyEnd = [sourceBasisAt, sourceMetadataAt, legacyTruncationAt, consoleAt]
-    .filter((index) => index >= bodyStart)
-    .reduce((earliest, index) => Math.min(earliest, index), text.length);
-  const sectionEnd = (start) => {
-    if (start < 0) return -1;
-    const nextSectionAt = beforeConsole.indexOf("\n\n--- ", start + 2);
-    const candidates = [nextSectionAt, consoleAt].filter((index) => index > start);
-    return candidates.length ? Math.min(...candidates) : beforeConsole.length;
-  };
-  return {
-    body: text.slice(bodyStart, bodyEnd),
-    sourceBasis:
-      sourceBasisAt >= 0 ? text.slice(sourceBasisAt + 1, sectionEnd(sourceBasisAt)) : "",
-    sourceMetadata:
-      sourceMetadataAt >= 0 ? text.slice(sourceMetadataAt + 1, sectionEnd(sourceMetadataAt)) : "",
-    legacyTruncation:
-      legacyTruncationAt >= 0 ? text.slice(legacyTruncationAt + 1, sectionEnd(legacyTruncationAt)) : "",
-    truncated: leadingMatch !== null || sourceBasisAt >= 0 || legacyTruncationAt >= 0
-  };
 }
 
 function executeEntries(transcript) {
@@ -1437,6 +1394,17 @@ export function packSourceEvidenceText(pack) {
   return kept.join("\n");
 }
 
+function sourceMetadataValuesText(section) {
+  if (!section) return "";
+  const values = [];
+  for (const block of section.matchAll(/sourceMetadata:\s*([^\n]+)/g)) {
+    for (const entry of block[1].matchAll(/(?:^|;\s*)\S+\s+([\w.[\]-]+)=("(?:[^"\\]|\\.)*"|[^;\s]+)/g)) {
+      values.push(`${entry[1].replace(/\[\d+\]/g, "").split(".").at(-1)}=${entry[2]}`);
+    }
+  }
+  return values.join("; ");
+}
+
 export function findTranscriptEvidencePackOmissions({
   transcript = [],
   transcriptEvidence = "",
@@ -1444,7 +1412,13 @@ export function findTranscriptEvidencePackOmissions({
 } = {}) {
   transcriptEvidence = packSourceEvidenceText(transcriptEvidence);
   const exactTerms = exactSupportTerms(claims.join("\n"));
-  const fullTranscriptResults = executeEntries(transcript).map((entry) => stripAnsi(entry.result));
+  const fullTranscriptResults = executeEntries(transcript).map((entry) => {
+    const parts = splitExecuteResult(entry.result);
+    const meta = [sourceMetadataValuesText(parts.sourceMetadata), sourceMetadataValuesText(parts.sourceBasis)]
+      .filter(Boolean)
+      .join("\n");
+    return meta ? `${parts.body}\n${meta}` : parts.body;
+  });
   const supportedTerms = exactTerms.filter((term) =>
     fullTranscriptResults.some((result) => containsExactSupport(result, term))
   );
@@ -1768,7 +1742,7 @@ function collectSupportSegments(entries) {
     if (parsed !== null && typeof parsed === "object") {
       walkSupportSegments(parsed, "", "", "", base, segments, entryAv);
     } else if (prefixValue !== null && typeof prefixValue === "object") {
-      // A complete JSON object followed by host text, such as an evidence checkpoint.
+      // A complete JSON object followed by trailing non-JSON result text (host footers are already stripped).
       walkSupportSegments(prefixValue, "", "", "", base, segments, entryAv);
       textLines(parts.body.slice(leading + prefix.length));
     } else if (/^\s*[\[{]/.test(parts.body)) {

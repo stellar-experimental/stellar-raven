@@ -512,10 +512,13 @@ Two upstream `@cloudflare/codemode` bugs reproduce through `0.5.6`:
   on short-token prefixes (Raven mirrors the rule; reverse-prefix deletion and Porter stemming
   failed coverage — do not use query exceptions or a tuned length threshold).
 - **`cs-012`** ([Cloudflare #2897](https://github.com/cloudflare/agents/issues/2897)): non-Error
-  throws reach Raven as `error: undefined` (`ok: true`; no local workaround). Upstream
+  throws reach `@cloudflare/codemode` as `error: undefined` (`ok: true`). Raven currently carries a
+  local throw-safety wrapper (`wrapExecuteCodeForThrowSafety` in `src/executor/run.ts`, landed in
+  `2197092f`) so non-Error and empty-message throws surface as `ok: false`. Upstream
   [#2898](https://github.com/cloudflare/agents/pull/2898) (open) turns them into `ok: false` with
   `String(err)` (model-facing) and reserves `String`, `Object`, `Proxy`, `JSON`, `Math`,
-  `Uint8Array`, `ArrayBuffer`, `btoa`, `atob` (none collides with Raven).
+  `Uint8Array`, `ArrayBuffer`, `btoa`, `atob` (none collides with Raven); remove the local wrapper
+  and retire `cs-012` once an upstream release carries the fix.
 
 Trigger: `@cloudflare/codemode` release past `0.5.6` carrying either fix. For `cs-012`, re-run the
 [item 5.2 scratch repro](rounds/2026-11-16-next-phase/items/5.2/EXEC.md) and retire `cs-012` via
@@ -625,15 +628,16 @@ Done when: for both questions, the top-ranked operation can return the canonical
 calls use `{ ok: true, data }`. One 2026-11-09 Playground check hit and recovered from reading
 `spec.data.signature` ([record](../research/audits/2026-11-09-playground-product-decision.md)).
 
-Held: single recovered failure does not justify a standalone model-facing eval. Verified NG-era
-measurements (2026-12-03): returning `await codemode.describe(id)` whole clips 10/53 ops
-(including 6/8 NG reads) past the 24,000-char model boundary because `signature` duplicates the
-JSON `inputSchema`/`outputSchema`; omitting the duplicate JSON schemas brings 53/53 ops under
-24,000 chars. Fold in `codemode.search` inside `execute` (`src/executor/providers.ts:1031-1040`),
-which currently omits `cardCaveat` for the 3 NG search ops, if touching `providers.ts`. Trigger:
-repeated `spec.data.*` shape errors or `codemode.describe` truncation spills in Playground/QA
-transcripts or production logs, or the next measured change to `src/mcp/tools.ts`,
-`src/demo/tools.ts`, or `src/executor/providers.ts`.
+Held: single recovered failure does not justify a standalone model-facing eval. In `2197092f`,
+`codemode.describe` made `outputSchema` opt-in (`{ includeOutputSchema: true }`) and
+`codemode.search` inside `execute` (`src/executor/providers.ts`) gained `cardCaveat` propagation.
+Default `codemode.describe(id)` now brings **52/53** exposed operations under the 24,000-char model
+boundary (`wrangler.jsonc`); the sole remaining default exception is `lumenloop.documents_search` at
+**31,384 chars** (`signature` 14,694 + retained `inputSchema` 8,599 + `description` 6,881; omitting
+`inputSchema` would bring 53/53 under cap at 22,770 chars, but `inputSchema` carries validation
+bounds not encoded in `signature`). Trigger: repeated `spec.data.*` shape errors, `codemodeHelpers.describe`
+telemetry, or `codemode.describe` truncation spills in Playground/QA transcripts or production logs,
+or the next measured change to `src/mcp/tools.ts`, `src/demo/tools.ts`, or `src/executor/providers.ts`.
 
 Done when: one reviewed, measured change (docs or forward-only shape change) clarifies the shape.
 
@@ -756,14 +760,15 @@ expired unread; zero recurrences inside the trailing 7-day windows on Nov 30 and
 [2026-11-30 ledger](rounds/2026-11-30-observability-and-sdf-followups.md)).
 
 The [2026-12-08 cold-boot audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
-answered the module-scope heap question: production isolate memory sits at P50 15–18 MiB and
-P99 20–25 MiB (32 MiB P99 / 34 MiB P99.9 on Nov 28) against the 128 MiB ceiling, with ~8.5–9.7 MiB
-module-scope retained heap. Cold-boot startup work is tracked separately below.
+answered the module-scope heap question: production isolate memory stays well below the 128 MiB
+ceiling with substantial headroom after PR `#644` (exact production quantiles are kept in
+owner-controlled private storage; local module-scope retained heap is ~8.5–9.7 MiB). Cold-boot
+startup work is tracked separately below.
 
 Trigger: on any `usage-health` failed-invocation alert, read the producer trace in Workers Logs
 within 7 days (`cf o11y telemetry query`, filtering `$workers.outcome` != `ok` and != `canceled`);
 a second memory-limit termination investigates **per-request peaks** (buffered upstream bodies,
-2 MiB artifact writes, full-catalog `structuredClone`, and rare 59–63 MiB hourly spikes) rather
+2 MiB artifact writes, full-catalog `structuredClone`, and occasional per-request spikes) rather
 than static module-scope imports alone.
 
 Done when: triggered peak-memory audit lands a fix, or trigger stays as a passive monitor.
@@ -773,28 +778,32 @@ Done when: triggered peak-memory audit lands a fix, or trigger stays as a passiv
 Source: [2026-12-08 cold-boot and runtime-leanness audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
 (independent Fable, Astra, and Neon lanes on `2197092f` / deploy `307ce178`).
 
-Production `startupCpuTimeUs` sits at P90 150–190 ms and P99 290–420 ms (10–25%+ of invocations
-cold-start), dominated by V8 parsing the single `3.76 MB` JS file (~60 of 72 ms in Node harness).
-Cold boot eagerly evaluates `catalog/manifest.json` (`920 KB`), 64 unused `zod/v4/locales/*`
-files (`269 KB`, dragged in by lazy `@ai-sdk/*` named `z` imports), and `src/site.ts` +
-`src/demo/page.ts` (`128 KB`); `GET /` and `GET /docs` run full Zod catalog validation just to
-render 3 counts. Separately, `artifact_read` omits `ageMs` (needed for self-contained retention queries across the 7-day log window and wide ABR-sampled scans) and
-`codemode.spec()` / `catalog()` / `describe()` emit no dispatch telemetry.
+Pre-PR-1 baseline: production `startupCpuTimeUs` reached high-tail latencies hundreds of milliseconds
+above Wrangler's warm-machine `82 ms` deploy readout (with a material share of invocations
+cold-starting; exact production quantiles stay in owner-controlled private storage), dominated by V8
+parsing the single `3.76 MB` JS file (~60 of 72 ms in Node harness). Cold boot eagerly evaluated
+`catalog/manifest.json` (`920 KB`), 64 unused `zod/v4/locales/*` files (`269 KB`, dragged in by lazy
+`@ai-sdk/*` named `z` imports), and `src/site.ts` + `src/demo/page.ts` (`128 KB`); `GET /` and
+`GET /docs` ran full Zod catalog validation just to render 3 counts. Separately, `artifact_read`
+omitted `ageMs` (needed for self-contained retention queries across the 7-day log window and wide
+ABR-sampled scans) and `codemode.spec()` / `catalog()` / `describe()` emitted no dispatch telemetry.
 
 Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rules):
 
-1. **PR 1 — Telemetry + zero-risk deferrals (free, zero model impact):**
-   - Log `ageMs` on `artifact_read` hits (`kind: "read" | "info"`) from `meta.createdAt`.
-   - Attach bounded discovery-helper counters (`spec`, full/compact `catalog`, `describe`,
-     in-execute `search`) at host dispatch to existing `execute` and `demo-execute` events.
-   - Generate static `CATALOG_COUNTS` from `scripts/build-family-text.mjs` so `/` and `/docs` stop
-     calling `getCatalog()`.
-   - Defer raw manifest construction inside `getCatalog()`, HTML templates (`src/site.ts`,
-     `src/demo/page.ts`) on non-HTML routes, `specs/super-spec.json` inside `codemode.spec()`,
-     and `src/adapters/stellar-docs-anchors.json` inside Docs anchor resolution.
-   - Verify: all bare gates + `test:smoke` + offline `workerd` check that `/health`, `/`, `/docs`,
-     OAuth 401, and `/mcp` `initialize`/`tools/list` never allocate the catalog + post-deploy log
-     check for the new telemetry fields.
+1. **PR 1 — Telemetry + zero-risk deferrals (landed on `main`; free, zero model impact):**
+   - Logged `ageMs` on `artifact_read` hits (`kind: "read" | "info"`) from `meta.createdAt` (omitted
+     on misses, errors, and invalid/future timestamps).
+   - Attached bounded `codemodeHelpers` dispatch counters (`spec`, `catalogFull`, `catalogCompact`,
+     `describe`, `search`) to existing `execute` and `demo-execute` events.
+   - Generated static `CATALOG_COUNTS` from `scripts/build-family-text.mjs` so `/` and `/docs` never
+     read or validate the runtime catalog.
+   - Folded `src/catalog/load.ts` into a single async `loadCatalog()` loader and deferred HTML
+     templates (`src/site.ts`, `src/demo/page.ts`), `specs/super-spec.json` (`codemode.spec()`), and
+     `src/adapters/stellar-docs-anchors.json` (Docs search anchor resolution).
+   - Verified locally via all bare gates, `test:smoke`, static `esbuild` import-graph guard
+     (`test/site-lazy-counts.test.ts`), and isolated offline `workerd` cold-boot smoke test
+     (`test/smoke/cold-boot-lazy.test.ts`). Remaining post-deploy check: confirm `artifact_read.ageMs`
+     and `codemodeHelpers` appear in Workers Logs after deploy.
 2. **PR 2 — Wrangler `Text` modules for large JSON (the measured startup win):**
    - Move compact `catalog/manifest.json`, `specs/super-spec.json`, and
      `src/adapters/stellar-docs-anchors.json` out of `server.js` via Wrangler `Text` rules + lazy
@@ -803,15 +812,20 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      stays within +5% and confirm production `startupCpuTimeUs` P90/P99 drop 24h post-deploy.
    - Stop if harness gain is <10%, upload grows >5%, or Vitest needs more than one small shim.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
-   - Decide R2 artifact TTL (`7d` vs `1d` vs the 30-day retention item below) from `artifact_read.ageMs`.
-   - Decide `codemode.spec()` disposition (retire via ADR-0001 amendment only on near-zero organic
-     use across MCP + Playground) or Playground preamble steering if `catalog()` dumps dominate
-     (gated on Playground semantic eval per ADR-0008).
+   - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
+     `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
+     produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
+     separate miss-rate/expired evidence).
+   - Decide `codemode.spec()` disposition from `codemodeHelpers.spec` (retire via ADR-0001 amendment
+     only on near-zero organic use across MCP + Playground), or Playground preamble steering if
+     `codemodeHelpers.catalogFull` paired with `resultOriginalChars` / `resultTruncated` confirms
+     oversized full-catalog dumps (note `catalogFull` counts all non-compact dispatch attempts,
+     including filtered/rejected calls; gated on Playground semantic eval per ADR-0008).
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
-Done when: PR 1 and PR 2 ship with verified startup/log measurements (or hit an explicit stop rule)
-and each PR 3 sub-item is either shipped or closed with telemetry evidence.
+Done when: PR 1 post-deploy log check and PR 2 ship with verified startup/log measurements (or hit an
+explicit stop rule) and each PR 3 sub-item is either shipped or closed with telemetry evidence.
 
 ### Keep 30 days of observability data, including queries and responses
 

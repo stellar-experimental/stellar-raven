@@ -24,7 +24,7 @@ import { authenticateApiKey } from "./auth/api-keys";
 import { demoLoginRedirect } from "./auth/workos";
 import { verifyDemoCookie } from "./demo/auth";
 import { logEvent } from "./observability";
-import { loadCatalog } from "./catalog/load-async";
+import { loadCatalog } from "./catalog/load";
 import { runAndStoreSkillCanary } from "./skills/canary";
 import {
   LOOPBACK_HOSTNAMES,

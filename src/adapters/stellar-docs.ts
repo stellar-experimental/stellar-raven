@@ -6,7 +6,6 @@
  * sections contain none return `soft-empty`.
  */
 import type { CatalogEntry } from "../catalog/types.ts";
-import anchorIndex from "./stellar-docs-anchors.json";
 import {
   errResult,
   okResult,
@@ -271,15 +270,30 @@ function firstHeading(content: string): string | undefined {
   return atxHeading(firstLine(content), 6);
 }
 
-/** A section alone cannot disambiguate repeated headings or predict custom IDs. */
-export function sectionAnchor(path: string, heading: string): string | undefined {
-  const pages = anchorIndex.pages as Record<string, Record<string, string[]>>;
+type AnchorPages = Record<string, Record<string, string[]>>;
+
+let cachedAnchorPages: AnchorPages | undefined;
+
+async function loadAnchorPages(): Promise<AnchorPages> {
+  if (!cachedAnchorPages) {
+    const { default: anchorIndex } = await import("./stellar-docs-anchors.json");
+    cachedAnchorPages = anchorIndex.pages as AnchorPages;
+  }
+  return cachedAnchorPages;
+}
+
+function lookupAnchor(pages: AnchorPages, path: string, heading: string): string | undefined {
   if (!Object.hasOwn(pages, path)) return undefined;
   const page = pages[path]!;
   const text = heading.replace(/`([^`]+)`/g, "$1").replace(/\u200b/g, "").trim();
   if (!Object.hasOwn(page, text)) return undefined;
   const ids = page[text]!;
   return ids.length === 1 ? ids[0] : undefined;
+}
+
+/** A section alone cannot disambiguate repeated headings or predict custom IDs. */
+export async function sectionAnchor(path: string, heading: string): Promise<string | undefined> {
+  return lookupAnchor(await loadAnchorPages(), path, heading);
 }
 
 /** The first H1 anywhere in a page. */
@@ -523,11 +537,17 @@ export async function callStellarDocs(
     }
 
     const ordered = mapping.groupBy === "page" ? groupPages(scoped, terms) : scoped;
-    const hits = ordered.slice(0, requested).map((section) => {
+    const preparedHits = ordered.slice(0, requested).map((section) => {
       const url = `${siteOrigin}${section.path}`;
       const content = cleanContent(section.content, linkBase(url, section.isIndex), siteOrigin);
       const heading = firstHeading(content);
-      const anchor = heading && !atxHeading(firstLine(content), 1) ? sectionAnchor(section.path, heading) : undefined;
+      const needsAnchor = Boolean(heading && !atxHeading(firstLine(content), 1));
+      return { section, url, content, heading, needsAnchor };
+    });
+    const anchorPages = preparedHits.some((hit) => hit.needsAnchor) ? await loadAnchorPages() : undefined;
+    const hits = preparedHits.map(({ section, url, content, heading, needsAnchor }) => {
+      const anchor =
+        needsAnchor && anchorPages && heading ? lookupAnchor(anchorPages, section.path, heading) : undefined;
       return {
         url: anchor ? `${url}#${encodeURIComponent(anchor)}` : url,
         path: section.path,

@@ -1,7 +1,7 @@
 /** Model-facing text budgets and contract checks; client limits live in test/helpers/mcp-tool-metadata.ts. */
 import { describe, expect, it } from "vitest";
 import { assertGeneratedTextNoNonExposedRefs } from "../scripts/build-family-text.mjs";
-import { getCatalog } from "../src/catalog/load";
+import { loadCatalog } from "../src/catalog/load";
 import {
   CLAUDE_CODE_INSTRUCTIONS_CAP_CHARS,
   CLAUDE_CODE_TOOL_DESCRIPTION_CAP_CHARS,
@@ -108,9 +108,9 @@ describe("tool descriptions — one contract inside the character cap", () => {
     }
   });
 
-  it("the search opening names every operation family of the catalog and says hits are not evidence", () => {
+  it("the search opening names every operation family of the catalog and says hits are not evidence", async () => {
     const families = new Set(
-      getCatalog().entries.filter((entry) => entry.kind === "operation").map((entry) => entry.service)
+      (await loadCatalog()).entries.filter((entry) => entry.kind === "operation").map((entry) => entry.service)
     );
     const firstLine = SEARCH_DESCRIPTION.split("\n")[0]!;
     for (const family of families) expect(firstLine, family).toContain(family);
@@ -152,8 +152,8 @@ describe("tool descriptions — one contract inside the character cap", () => {
     }
   });
 
-  it("names only exposed operations, and its worked example matches their schemas", () => {
-    const catalog = getCatalog();
+  it("names only exposed operations, and its worked example matches their schemas", async () => {
+    const catalog = await loadCatalog();
     const operations = new Map(
       catalog.entries.filter((entry) => entry.kind === "operation").map((entry) => [entry.id, entry])
     );

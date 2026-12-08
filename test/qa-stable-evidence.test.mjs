@@ -67,10 +67,24 @@ describe("offline stable evidence diagnostic", () => {
       execute("methodName", { isError: true }),
       execute("Execution failed: methodName"),
       execute("{}\n--- SOURCE METADATA ---\nmethodName"),
+      execute("{}\n\n--- EVIDENCE RECOVERY ---\nmethodName"),
       execute("{}\n\n--- console (1) ---\nmethodName")
     ]));
     expect(result.claims[0].matches).toEqual([]);
     expect(result.claims[0].status).toBe("uncertain");
+  });
+
+  it("does not mark an intact result as truncated when only the console block is clipped", () => {
+    const clippedConsole =
+      '{"name":"Other"}\n\n--- console (10 lines) ---\nline1\n--- TRUNCATED --- console output was ~2000 tokens (limit: 1000).';
+    const result = diagnoseRow(row("Claims `missingMethod` exists.", [execute(clippedConsole)]));
+    expect(result.evidenceLosses).toEqual([]);
+    expect(result.claims[0]).toMatchObject({ status: "uncertain", reason: "no-match-in-saved-evidence" });
+
+    const consoleBracketMarker = '{"name":"Other"}\n\n--- console (1 lines) ---\nfoo [truncated] bar';
+    const bracketResult = diagnoseRow(row("Claims `missingMethod` exists.", [execute(consoleBracketMarker)]));
+    expect(bracketResult.evidenceLosses).toEqual([]);
+    expect(bracketResult.claims[0]).toMatchObject({ status: "uncertain", reason: "no-match-in-saved-evidence" });
   });
 
   it("does not treat a matching number as proof of the full claim", () => {

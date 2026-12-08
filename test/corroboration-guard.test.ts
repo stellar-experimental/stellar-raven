@@ -17,7 +17,7 @@ import {
 import { withExactEvidence } from "../src/policy/exact-evidence";
 import { summarizeOperationLedger } from "../src/executor/run";
 import type { OpLedgerCall } from "../src/executor/providers";
-import { getCatalog } from "../src/catalog/load";
+import { loadCatalog } from "../src/catalog/load";
 
 describe("the guard sentence", () => {
   it("names no operation ids", () => {
@@ -136,8 +136,8 @@ describe("the call ledger", () => {
     expect(sectionOf(summary)).toBe(`\n\n${CORROBORATION_GUARD}`);
   });
 
-  it("derives the family from the operation id, which every catalog operation id starts with", () => {
-    for (const entry of getCatalog().entries.filter((e) => e.kind === "operation")) {
+  it("derives the family from the operation id, which every catalog operation id starts with", async () => {
+    for (const entry of (await loadCatalog()).entries.filter((e) => e.kind === "operation")) {
       expect(entry.id.split(".", 1)[0], entry.id).toBe(entry.service);
     }
   });

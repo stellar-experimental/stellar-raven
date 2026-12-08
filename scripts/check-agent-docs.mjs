@@ -104,6 +104,26 @@ export function parseFrontmatter(text) {
   return fields;
 }
 
+/** Reject unquoted YAML plain scalars containing `: ` (nested mapping syntax error in strict YAML). */
+function frontmatterSyntaxFindings(rel, text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return [];
+  const findings = [];
+  const lines = match[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const pair = lines[i].match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (!pair) continue;
+    const raw = pair[2].trim();
+    if (!raw || /^[>|][+-]?$/.test(raw) || /^(["']).*\1$/.test(raw)) continue;
+    if (/(?::\s|:$)/.test(raw)) {
+      findings.push(
+        finding(rel, i + 2, "skill-frontmatter", `${pair[1]} has unquoted YAML colon; quote or fold the value`)
+      );
+    }
+  }
+  return findings;
+}
+
 /** Replace fenced blocks and inline code with spaces, keeping offsets and line numbers. */
 function maskCode(text) {
   const blank = (span) => span.replace(/[^\n]/g, " ");
@@ -163,11 +183,13 @@ export function checkSkillHygiene(rootDir) {
       findings.push(finding(rel, 0, "skill-frontmatter", "skill directory has no SKILL.md"));
       continue;
     }
-    const fields = parseFrontmatter(readFileSync(file, "utf8"));
+    const rawSkill = readFileSync(file, "utf8");
+    const fields = parseFrontmatter(rawSkill);
     if (!fields) {
       findings.push(finding(rel, 1, "skill-frontmatter", "missing YAML frontmatter"));
       continue;
     }
+    findings.push(...frontmatterSyntaxFindings(rel, rawSkill));
     if (fields.name !== name) {
       findings.push(finding(rel, 1, "skill-frontmatter", `name '${fields.name ?? ""}' must equal the directory name '${name}'`));
     }

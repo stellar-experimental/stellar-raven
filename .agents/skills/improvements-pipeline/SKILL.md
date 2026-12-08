@@ -1,6 +1,6 @@
 ---
 name: improvements-pipeline
-description: Maintain the improvements/ upstream-findings pipeline: file verified defects, resolve intake targets, run probes, regenerate INDEX.md, and verify upstream fixes live.
+description: "Maintain the improvements/ upstream-findings pipeline: file verified defects, resolve intake targets, run probes, regenerate INDEX.md, and verify upstream fixes live."
 ---
 # Improvements Pipeline
 

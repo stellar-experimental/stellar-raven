@@ -18,7 +18,7 @@
  */
 import { tracing } from "cloudflare:workers";
 import { DynamicWorkerExecutor, normalizeCode } from "@cloudflare/codemode";
-import { loadCatalog } from "../catalog/load-async.ts";
+import { loadCatalog } from "../catalog/load.ts";
 import { detailTargetsFromSources, recoveryCandidatesFromSources } from "../catalog/search.ts";
 import type { BuildAuthorityRole, Catalog } from "../catalog/types.ts";
 import {
@@ -28,15 +28,6 @@ import {
   type CodemodeHelperCounts,
   type OpLedgerCall
 } from "./providers.ts";
-
-let cachedSuperSpec: unknown | undefined;
-async function loadSuperSpec(): Promise<unknown> {
-  if (cachedSuperSpec === undefined) {
-    const mod = await import("../../specs/super-spec.json");
-    cachedSuperSpec = mod.default;
-  }
-  return cachedSuperSpec;
-}
 import { createSkillSource } from "../skills/source.ts";
 import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
 import { truncateForModel, modelBoundaryMaxTokensFromEnv } from "../policy/truncate.ts";
@@ -56,6 +47,15 @@ import { logArtifactWrite } from "../observability.ts";
 import { CORROBORATING_FAMILY_IDS } from "../policy/corroboration.ts";
 import type { EvidenceRecoveryHint } from "../policy/evidence-checkpoint.ts";
 import type { ExactEvidenceCall } from "../policy/exact-evidence.ts";
+
+let cachedSuperSpec: unknown | undefined;
+async function loadSuperSpec(): Promise<unknown> {
+  if (cachedSuperSpec === undefined) {
+    const mod = await import("../../specs/super-spec.json");
+    cachedSuperSpec = mod.default;
+  }
+  return cachedSuperSpec;
+}
 
 export type ExecuteOperationSummary = {
   total: number;
@@ -485,8 +485,10 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
   return async (code: string, context: ExecuteCallContext = {}): Promise<ExecuteOutcome> => {
     if (!verifiedCatalog) {
       const loaded = await loadCatalog();
-      assertExecutorEvidenceOperationIds(loaded);
-      verifiedCatalog = loaded;
+      if (!verifiedCatalog) {
+        assertExecutorEvidenceOperationIds(loaded);
+        verifiedCatalog = loaded;
+      }
     }
     const catalog = verifiedCatalog;
     // Providers are rebuilt per run so the skill-read flag is run-scoped

@@ -1,7 +1,7 @@
 /** Offline workerd smoke tests for src/server.ts via SELF using test-only OAUTH_KV auth values. */
 import { env, SELF } from "cloudflare:test";
 import { canaryPins } from "../../src/skills/canary.ts";
-import { getCatalog } from "../../src/catalog/load.ts";
+import { loadCatalog } from "../../src/catalog/load.ts";
 import { getExecuteRunner, registerCanonicalEnv } from "../../src/executor/runner.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { EXPECTED_TOOL_METADATA } from "../helpers/mcp-tool-metadata";
@@ -105,7 +105,7 @@ describe("defaultHandler routes", () => {
     const body = (await res.json()) as { ok: boolean; checked: number; checkedAt: string };
     expect(res.status).toBe(200);
     expect(body.ok).toBe(true);
-    expect(body.checked).toBe(canaryPins(getCatalog()).length);
+    expect(body.checked).toBe(canaryPins(await loadCatalog()).length);
     expect(body.checked).toBeGreaterThan(0);
     expect(Number.isFinite(Date.parse(body.checkedAt))).toBe(true);
     expect(res.headers.get("cache-control")).toBe("public, max-age=60");

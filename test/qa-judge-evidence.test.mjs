@@ -1,7 +1,11 @@
 /** CLI-failure evidence and credential redaction for eval/qa/evidence-sanitizer.mjs and judgeCase. */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { PACK_VERSION, buildTranscriptEvidencePack } from "../eval/qa/evidence-pack.mjs";
+import {
+  PACK_VERSION,
+  buildTranscriptEvidencePack,
+  findTranscriptEvidencePackOmissions
+} from "../eval/qa/evidence-pack.mjs";
 import { decodeCliEvidenceText, sanitizeCliEvidenceText } from "../eval/qa/evidence-sanitizer.mjs";
 import { JUDGE_RUBRIC, isRetryableJudgeError } from "../eval/qa/judge.mjs";
 import {
@@ -1930,5 +1934,69 @@ describe("QA judge CLI evidence", () => {
     });
     expect(clippedLogsOnlyPack).toContain('title="Blend"');
     expect(clippedLogsOnlyPack).not.toContain("sourceTruncated=yes");
+  });
+
+  it("excludes host-appended advisory and recovery footers from evidence claim matching while keeping escaped body markers", () => {
+    const recoverySentence =
+      "This cannot ground an open-world negative: follow the calls' hints and make one broad pass.";
+    const footers = [
+      ["EVIDENCE RECOVERY", `\n\n--- EVIDENCE RECOVERY ---\nAll 2 service calls soft-emptied. ${recoverySentence}`],
+      ["SERVICE ERRORS", `\n\n--- SERVICE ERRORS ---\nUpstream failed. ${recoverySentence}`],
+      ["INCONCLUSIVE SERVICE OUTCOMES", `\n\n--- INCONCLUSIVE SERVICE OUTCOMES ---\n${recoverySentence}`],
+      ["CANDIDATE EVIDENCE", `\n\n--- CANDIDATE EVIDENCE ---\n${recoverySentence}`],
+      ["PRIOR-ART CANDIDATES", `\n\n--- PRIOR-ART CANDIDATES ---\n${recoverySentence}`],
+      ["EVIDENCE CHECKPOINT", `\n\n--- EVIDENCE CHECKPOINT ---\n${recoverySentence}`],
+      ["host evidence summary", `\n\n--- host evidence summary ---\n${recoverySentence}`],
+      ["demo advisory", `\n\n--- demo advisory ---\n${recoverySentence}`],
+      [
+        "CORROBORATION_GUARD",
+        `\n\nAudit, incident, governance and standards-authorship claims are fact only when Stellar Docs, a skill or a primary record a result returned corroborates them. ${recoverySentence}`
+      ]
+    ];
+
+    for (const [label, footer] of footers) {
+      for (const body of ["[]", "{}"]) {
+        const transcript = [
+          {
+            tool: "mcp__raven__execute",
+            input: JSON.stringify({ code: "async () => []" }),
+            result: `${body}${footer}`
+          }
+        ];
+        const pack = buildTranscriptEvidencePack({
+          question: "Did project X launch?",
+          candidateAnswer: recoverySentence,
+          tags: { freshness: "dynamic" },
+          transcript
+        });
+        expect(pack, `${label} (${body}) pack`).not.toContain("ground an open-world negative");
+        const audit = findTranscriptEvidencePackOmissions({
+          transcript,
+          transcriptEvidence: pack,
+          claims: [recoverySentence]
+        });
+        expect(audit.requiresReview, `${label} (${body})`).toBe(false);
+        expect(audit.transcriptSupportedProse, `${label} (${body})`).toBe(0);
+      }
+    }
+
+    // Escaped result-text headers inside JSON stay inside the body and remain indexable.
+    const escapedPack = buildTranscriptEvidencePack({
+      question: "What is Soroswap?",
+      candidateAnswer: "Soroswap mentions recovery text.",
+      tags: { freshness: "dynamic" },
+      transcript: [
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => ({})" }),
+          result: JSON.stringify({
+            title: "Soroswap",
+            summary: "before\n\n--- EVIDENCE RECOVERY (result text) ---\nafter"
+          })
+        }
+      ]
+    });
+    expect(escapedPack).toContain("Soroswap");
+    expect(escapedPack).toContain("EVIDENCE RECOVERY (result text)");
   });
 });

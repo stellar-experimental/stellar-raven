@@ -16,7 +16,8 @@ import {
   SEARCH_NEXT_STEPS_MAX_CHARS,
   type RegisterToolsOptions
 } from "../src/mcp/tools";
-import { getCatalog } from "../src/catalog/load";
+import * as catalogLoad from "../src/catalog/load";
+const { loadCatalog } = catalogLoad;
 import { CORROBORATION_GUARD } from "../src/policy/corroboration";
 import { clipProse } from "../src/catalog/search";
 import { outputSchemaProperties } from "../src/catalog/output-compaction";
@@ -303,9 +304,8 @@ function assertDocsExposureClean(pageText: string): void {
 
 describe("docs page truthfulness", () => {
   it("keeps the search-to-execute trace example in sync with the current scorer", async () => {
-    const { getCatalog } = await import("../src/catalog/load");
     const { searchCatalogPage } = await import("../src/catalog/search");
-    const page = searchCatalogPage(getCatalog(), {
+    const page = searchCatalogPage(await loadCatalog(), {
       query: DOC_TRACE_EXAMPLE.query,
       limit: DOC_TRACE_EXAMPLE.limit
     });
@@ -462,8 +462,8 @@ describe("docs page truthfulness", () => {
   });
 
   it("names every codemode helper the sandbox exposes", async () => {
-    const { getCatalog } = await import("../src/catalog/load");
     const { buildCodemodeProvider } = await import("../src/executor/providers");
+    const catalog = await loadCatalog();
     const skillSource = (() => {
       throw new Error("skill source is not called when enumerating helper names");
     }) as unknown as Parameters<typeof buildCodemodeProvider>[1];
@@ -471,7 +471,7 @@ describe("docs page truthfulness", () => {
     // The flat dispatch names are the sandbox's real helper surface; the
     // prelude re-exposes skill_read/artifact_info/artifact_read as
     // the nested codemode.skill.* / codemode.artifact.* namespaces.
-    const exposed = Object.keys(buildCodemodeProvider(getCatalog(), skillSource).fns)
+    const exposed = Object.keys(buildCodemodeProvider(catalog, skillSource).fns)
       .map((flat) => `codemode.${flat.replace("_", ".")}`)
       .sort();
 
@@ -484,7 +484,7 @@ describe("docs page truthfulness", () => {
       expect(page).toContain(`<code>${helper}</code>`);
     }
 
-    expect(buildCodemodeProvider(getCatalog(), skillSource).name).toBe("codemode");
+    expect(buildCodemodeProvider(catalog, skillSource).name).toBe("codemode");
   });
 
   it("emits no non-exposed operation or retired-skill reference", () => {
@@ -722,7 +722,7 @@ describe("search behavior (host-side ranked)", () => {
     const { hits } = parseSearchPayload<{
       hits: Array<{ id: string; kind: string; description: string; signature?: string; outputKeys?: string[] }>;
     }>(result);
-    const catalog = getCatalog();
+    const catalog = await loadCatalog();
     for (const hit of hits) {
       expect(hit.description.length, hit.id).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
       if (hit.kind !== "operation") continue;
@@ -746,7 +746,7 @@ describe("search behavior (host-side ranked)", () => {
   });
 
   it("keeps an operation's protected caveat whole inside the card budget", async () => {
-    const protectedEntries = getCatalog().entries.filter((entry) => entry.cardCaveat !== undefined);
+    const protectedEntries = (await loadCatalog()).entries.filter((entry) => entry.cardCaveat !== undefined);
     expect(protectedEntries.map((entry) => entry.id)).toContain("lumenloop.documents_search");
     for (const entry of protectedEntries) {
       const name = entry.id.split(".")[1]!.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -764,10 +764,10 @@ describe("search behavior (host-side ranked)", () => {
     }
   });
 
-  it("clips to whole code points when reserving caveat room forces a cut", () => {
+  it("clips to whole code points when reserving caveat room forces a cut", async () => {
     // 140 UTF-16 units with no word boundary: whole at the card budget, cut once a caveat reserves room.
     const emoji = "😀".repeat(70);
-    const caveat = getCatalog().entries.find((entry) => entry.id === "scout.listAudits")!.cardCaveat!;
+    const caveat = (await loadCatalog()).entries.find((entry) => entry.id === "scout.listAudits")!.cardCaveat!;
     expect(clipProse(emoji, SEARCH_CARD_DESCRIPTION_CHARS)).toBe(emoji);
     const clipped = clipProse(emoji, SEARCH_CARD_DESCRIPTION_CHARS - caveat.length - 1);
     expect(clipped).toBe("😀…");
@@ -1720,7 +1720,8 @@ describe("execute behavior", () => {
             }),
             canonicalUrls: ["https://sensitive.example/private-result"],
             artifact: { state: "absent", reason: "unavailable" }
-          }
+          },
+          codemodeHelpers: { spec: 1, catalogFull: 0, catalogCompact: 1, describe: 2, search: 1 }
         })
       });
       await execClient.callTool({ name: "execute", arguments: { code: "async () => []" } });
@@ -1731,6 +1732,7 @@ describe("execute behavior", () => {
               evt?: string;
               sources?: unknown;
               errorName?: unknown;
+              codemodeHelpers?: unknown;
               sourceBasis?: { calls?: { first?: unknown[]; total?: number; omitted?: number; totals?: unknown } };
             };
           } catch {
@@ -1748,6 +1750,13 @@ describe("execute behavior", () => {
         "soft-empty": 10
       });
       expect(executeEvent?.sourceBasis).toMatchObject({ canonicalUrlCount: 1 });
+      expect(executeEvent?.codemodeHelpers).toEqual({
+        spec: 1,
+        catalogFull: 0,
+        catalogCompact: 1,
+        describe: 2,
+        search: 1
+      });
       // Per-source status rides the event as fixed buckets; an ok run has no error class.
       expect(executeEvent?.sources).toEqual({
         scout: { calls: 2, attempts: 3, ok: 1, error: 1, softEmpty: 0, finalStatus: { "2xx": 1, "5xx": 1 } }
@@ -1788,6 +1797,84 @@ describe("execute behavior", () => {
       expect(JSON.stringify(event)).not.toContain("private-payload");
     } finally {
       logSpy.mockRestore();
+    }
+  });
+
+  it("logs codemodeHelpers: null when runExecute throws unexpectedly", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const execClient = await connectedClient({
+        runExecute: async () => {
+          throw new Error("unexpected-runner-boom");
+        }
+      });
+      const result = await execClient.callTool({ name: "execute", arguments: { code: "async () => 1" } });
+      expect(result.isError).toBe(true);
+      const event = logSpy.mock.calls
+        .map((call) => {
+          try {
+            return JSON.parse(String(call[0])) as Record<string, unknown>;
+          } catch {
+            return null;
+          }
+        })
+        .find((e) => e?.evt === "execute");
+      expect(event).toMatchObject({ ok: false, errorName: "other", codemodeHelpers: null });
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  it("does not recommend raising limit when MCP search is already at the schema maximum (50)", async () => {
+    const { loadManifest } = await import("../src/catalog/search");
+    const rawManifest = JSON.parse(readFileSync("catalog/manifest.json", "utf8")) as {
+      entries: Array<Record<string, unknown>>;
+    };
+    const baseOp = rawManifest.entries.find(
+      (entry) => entry.kind === "operation" && entry.searchable !== false
+    )!;
+    const syntheticEntries = Array.from({ length: 55 }, (_, i) => ({
+      ...baseOp,
+      id: `scout.syntheticOp${i}`,
+      service: "scout",
+      name: `syntheticOp${i}`,
+      title: `Synthetic op ${i}`,
+      description: `Synthetic stellar search operation number ${i} for ceiling test`,
+      keywords: ["synthetic", "ceiling", `op${i}`],
+      retrieval: undefined
+    }));
+    const loadSpy = vi
+      .spyOn(catalogLoad, "loadCatalog")
+      .mockResolvedValue(
+        loadManifest({ ...rawManifest, entries: [...rawManifest.entries, ...syntheticEntries] })
+      );
+    try {
+      const searchClient = await connectedClient();
+      const atMax = await searchClient.callTool({
+        name: "search",
+        arguments: { query: "synthetic ceiling", limit: 50 }
+      });
+      expect(loadSpy).toHaveBeenCalled();
+      expect(atMax.isError).not.toBe(true);
+      const maxPayload = JSON.parse(
+        (atMax.content as Array<{ type: string; text?: string }>)[0]?.text ?? ""
+      ) as { truncated: boolean; nextSteps: string; total: number };
+      expect(maxPayload.total).toBe(55);
+      expect(maxPayload.truncated).toBe(true);
+      expect(maxPayload.nextSteps).not.toContain("raise `limit`");
+      expect(maxPayload.nextSteps).toContain("vary the query");
+
+      const belowMax = await searchClient.callTool({
+        name: "search",
+        arguments: { query: "synthetic ceiling", limit: 7 }
+      });
+      const belowPayload = JSON.parse(
+        (belowMax.content as Array<{ type: string; text?: string }>)[0]?.text ?? ""
+      ) as { truncated: boolean; nextSteps: string };
+      expect(belowPayload.truncated).toBe(true);
+      expect(belowPayload.nextSteps).toContain("raise `limit`");
+    } finally {
+      loadSpy.mockRestore();
     }
   });
 

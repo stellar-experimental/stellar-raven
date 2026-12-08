@@ -489,4 +489,39 @@ describe("architecture A/B metric collector", () => {
     promptMismatch.meta.promptAppend = "Different prompt.";
     expect(() => compare(arm("search-execute"), promptMismatch)).toThrow(/promptAppend/);
   });
+
+  it("parses visible execute envelopes cleanly when host SOURCE METADATA or EVIDENCE RECOVERY footers are appended", () => {
+    const row = {
+      id: "q-footers",
+      agent: { turns: 2, failure: null },
+      verdict: { score: "correct" },
+      transcript: [
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'x' })" }),
+          result:
+            JSON.stringify({ ok: true, data: { items: [{ slug: "x" }] } }) +
+            "\n--- SOURCE METADATA ---\ncalls: lumenloop.projects_search=ok/42ms (totals ok=1 error=0 soft-empty=0)"
+        },
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'none' })" }),
+          result:
+            JSON.stringify({ ok: false, error: { kind: "soft-empty", message: "no matches" } }) +
+            "\n\n--- EVIDENCE RECOVERY ---\nAll 1 service calls soft-emptied."
+        },
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'err' })" }),
+          result:
+            JSON.stringify({ ok: false, error: { kind: "error", message: "upstream 500" } }) +
+            "\n--- SOURCE METADATA ---\ncalls: lumenloop.projects_search=error/15ms (totals ok=0 error=1 soft-empty=0)"
+        }
+      ]
+    };
+
+    const analyzed = analyzeArchitectureRow(row);
+    expect(analyzed.truncatedToolResults).toBe(0);
+    expect(analyzed.visibleEnvelopes).toEqual({ ok: 1, "soft-empty": 1, error: 1 });
+  });
 });

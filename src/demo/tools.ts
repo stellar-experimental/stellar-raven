@@ -16,7 +16,7 @@ import {
   type WiderCandidate
 } from "../catalog/search.ts";
 import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
-import { loadCatalog } from "../catalog/load-async.ts";
+import { loadCatalog } from "../catalog/load.ts";
 import {
   SEARCH_DESCRIPTION,
   EXECUTE_DESCRIPTION,
@@ -266,6 +266,7 @@ export function buildDemoTools(opts: {
         return refusal;
       }
       budget.searchCalls += 1;
+      const remainingSearches = Math.max(0, DEMO_CAPS.maxSearchCallsPerTurn - budget.searchCalls);
 
       const prepared = prepareCatalogSearch(catalog, args.service);
       if (!prepared.ok) {
@@ -278,7 +279,10 @@ export function buildDemoTools(opts: {
           widerCandidates: [],
           confidence: { hitCount: 0, topScoreGap: null, topScoreTiers: null },
           recoveryMetadata: { serviceFilterExcludedSkills: [] },
-          nextSteps: `Unknown service "${prepared.issue.service}" — service filter values are exact-match. Valid services: ${prepared.issue.validServices.join(", ")}. Retry with one of those exact values, or drop the \`service\` filter.`
+          nextSteps:
+            remainingSearches > 0
+              ? `Unknown service "${prepared.issue.service}" — service filter values are exact-match. Valid services: ${prepared.issue.validServices.join(", ")}. Retry with one of those exact values, or drop the \`service\` filter.`
+              : `Unknown service "${prepared.issue.service}" — service filter values are exact-match. Valid services: ${prepared.issue.validServices.join(", ")}. No top-level search calls remain; use \`codemode.search\` inside \`execute\` with one of those exact values or without \`service\`.`
         }, null);
       }
 
@@ -292,7 +296,10 @@ export function buildDemoTools(opts: {
           widerCandidates: [],
           confidence: { hitCount: 0, topScoreGap: null, topScoreTiers: null },
           recoveryMetadata: { serviceFilterExcludedSkills: [] },
-          nextSteps: `Unknown recoverFrom operation id(s): ${recoveryStage.issue.ids.map((id) => JSON.stringify(id)).join(", ")}. Recovery ids are exact-match; discover valid operations with search first.`
+          nextSteps:
+            remainingSearches > 0
+              ? `Unknown recoverFrom operation id(s): ${recoveryStage.issue.ids.map((id) => JSON.stringify(id)).join(", ")}. Recovery ids are exact-match; discover valid operations with search first.`
+              : `Unknown recoverFrom operation id(s): ${recoveryStage.issue.ids.map((id) => JSON.stringify(id)).join(", ")}. Recovery ids are exact-match; no top-level search calls remain, so discover valid operations with \`codemode.search\` inside \`execute\` first.`
         }, null);
       }
 
@@ -311,7 +318,6 @@ export function buildDemoTools(opts: {
       const widerCandidates = page.widerCandidates.map(compact);
       const recovery = rawRecovery.map(compact);
       if (truncated) budget.searchTruncatedCalls += 1;
-      const remainingSearches = Math.max(0, DEMO_CAPS.maxSearchCallsPerTurn - budget.searchCalls);
       const budgetNote =
         remainingSearches > 0
           ? ` (${remainingSearches} search call${remainingSearches === 1 ? " remains" : "s remain"}; hits are navigation only, not factual evidence.)`

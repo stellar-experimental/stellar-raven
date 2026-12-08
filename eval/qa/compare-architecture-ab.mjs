@@ -11,12 +11,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { extractPlainOperationTool, gradeRow, summarizePlan } from "../plan/grade-plan.mjs";
 import { AGENT_RESULT_SCHEMA } from "./agent-result.mjs";
+import { splitExecuteResult } from "./execute-result.mjs";
 import { isAliasRequest } from "./model-identity.mjs";
-
-const LEADING_TRUNCATION_RE =
-  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
-const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
-const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
 
 function scoreOf(row) {
   return row.verdict?.score ?? "error";
@@ -35,10 +31,7 @@ function isExecuteTool(entry) {
 }
 
 function resultIsTruncated(result) {
-  const value = String(result ?? "");
-  const consoleMatch = CONSOLE_HEADER_RE.exec(value);
-  const beforeConsole = consoleMatch ? value.slice(0, consoleMatch.index) : value;
-  return LEADING_TRUNCATION_RE.test(beforeConsole) || TRUNCATION_LINE_RE.test(beforeConsole);
+  return splitExecuteResult(result).truncated;
 }
 
 function resultIsError(entry) {
@@ -51,10 +44,11 @@ function resultIsError(entry) {
 }
 
 function visibleEnvelopeOutcome(result) {
-  if (typeof result !== "string" || resultIsTruncated(result)) return null;
-  const body = result.split(CONSOLE_HEADER_RE)[0];
+  if (typeof result !== "string") return null;
+  const parts = splitExecuteResult(result);
+  if (parts.truncated) return null;
   try {
-    const parsed = JSON.parse(body);
+    const parsed = JSON.parse(parts.body);
     if (parsed?.ok === true && Object.hasOwn(parsed, "data")) return "ok";
     if (parsed?.ok === false && parsed?.error?.kind === "soft-empty") return "soft-empty";
     if (parsed?.ok === false && parsed?.error) return "error";

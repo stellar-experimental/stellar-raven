@@ -4,6 +4,7 @@
  * Only `transport` failures are retryable; `provider-safeguard` is terminal and never retried.
  */
 import { createHash } from "node:crypto";
+import { extractHostArtifactHandles, splitExecuteResult } from "./execute-result.mjs";
 import { resolvedModelFromStream } from "./model-identity.mjs";
 
 /**
@@ -79,14 +80,6 @@ const STDERR_EXCERPT_MAX_CHARS = 2000;
 const TOOL_INPUT_SLICE_CHARS = 600;
 const REPLACEMENT = "[REDACTED]";
 
-/** Loss-boundary markers, mirroring eval/qa/analyze-composition.mjs and src/executor/run.ts. */
-const LEADING_TRUNCATION_RE =
-  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=([0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
-const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
-const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
-/** Same shape the smoke lane matches: `artifact: id=<uuid> ` in a source basis. */
-const ARTIFACT_HANDLE_RE = /artifact: id=([0-9a-f-]{36})[\s)]/g;
-const UUID_RE = /^[0-9a-f-]{36}$/;
 const ARTIFACT_INFO_RE = /\bcodemode\.artifact(?:\.info|_info)\s*\(/g;
 const ARTIFACT_READ_RE = /\bcodemode\.artifact(?:\.read|_read)\s*\(/g;
 /**
@@ -169,13 +162,6 @@ function perTurnUsage(rawUsage, turn) {
 
 function markerHit(text, markers) {
   return markers.some((marker) => text.includes(marker));
-}
-
-function isTruncated(text) {
-  const value = String(text ?? "");
-  const consoleMatch = CONSOLE_HEADER_RE.exec(value);
-  const beforeConsole = consoleMatch ? value.slice(0, consoleMatch.index) : value;
-  return LEADING_TRUNCATION_RE.test(beforeConsole) || TRUNCATION_LINE_RE.test(beforeConsole);
 }
 
 function countMatches(text, regex) {
@@ -272,11 +258,11 @@ function classifyFailure({
  * 1. guardFailed (envelope guard fired) -> 2. hostDenied (host denial / ok:false) ->
  * 3. otherFailed -> 4. truncated -> 5. bounded.
  */
-function classifyReadExecute(entry, result) {
-  if (result.includes(WRONG_ENVELOPE_MARKER)) return { bucket: "guardFailed", reason: null };
-  const reason = ARTIFACT_FAILURE_REASONS.find(([marker]) => result.includes(marker))?.[1] ?? null;
+function classifyReadExecute(entry, result, parts = splitExecuteResult(result)) {
+  if (parts.body.includes(WRONG_ENVELOPE_MARKER)) return { bucket: "guardFailed", reason: null };
+  const reason = ARTIFACT_FAILURE_REASONS.find(([marker]) => parts.body.includes(marker))?.[1] ?? null;
   if (reason) return { bucket: "hostDenied", reason };
-  const envelope = parseVisibleArtifactEnvelope(result);
+  const envelope = parseVisibleArtifactEnvelope(parts);
   if (envelope?.ok === false) {
     const kind = typeof envelope.error?.kind === "string" ? envelope.error.kind : "unknown";
     return {
@@ -287,13 +273,12 @@ function classifyReadExecute(entry, result) {
   if (Boolean(entry.isError) || result.startsWith("Execution failed:")) {
     return { bucket: "otherFailed", reason: null };
   }
-  if (isTruncated(result)) return { bucket: "truncated", reason: null };
+  if (parts.truncated) return { bucket: "truncated", reason: null };
   return { bucket: "bounded", reason: null };
 }
 
-function parseVisibleArtifactEnvelope(result) {
-  const withoutLeading = String(result ?? "").replace(LEADING_TRUNCATION_RE, "");
-  const body = withoutLeading.split(CONSOLE_HEADER_RE)[0];
+function parseVisibleArtifactEnvelope(partsOrResult) {
+  const body = typeof partsOrResult === "string" ? splitExecuteResult(partsOrResult).body : partsOrResult.body;
   try {
     const parsed = JSON.parse(body);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
@@ -329,9 +314,8 @@ function artifactOutcomes(transcript) {
     if (!isExecuteEntry(entry.tool)) continue;
 
     const result = typeof entry.result === "string" ? entry.result : "";
-    const leadingMatch = LEADING_TRUNCATION_RE.exec(result);
-    if (leadingMatch && UUID_RE.test(leadingMatch[1])) handles.add(leadingMatch[1]);
-    for (const match of result.matchAll(ARTIFACT_HANDLE_RE)) handles.add(match[1]);
+    const parts = splitExecuteResult(result);
+    for (const handle of extractHostArtifactHandles(parts)) handles.add(handle);
 
     const input = String(entry.input ?? "");
     out.callSites.info += countMatches(input, ARTIFACT_INFO_RE);
@@ -339,13 +323,13 @@ function artifactOutcomes(transcript) {
     out.callSites.read += readSites;
     if (readSites === 0) continue;
 
-    const { bucket, reason } = classifyReadExecute(entry, result);
+    const { bucket, reason } = classifyReadExecute(entry, result, parts);
     readExecutes.total += 1;
     readExecutes[bucket] += 1;
     readOutcomes.total += 1;
     if (bucket === "hostDenied") {
       readOutcomes.denied += 1;
-    } else if (bucket === "bounded" && parseVisibleArtifactEnvelope(result)?.ok === true) {
+    } else if (bucket === "bounded" && parseVisibleArtifactEnvelope(parts)?.ok === true) {
       // Fail-closed success proof: only a bounded execute whose visible body parses as `{ ok: true }`
       // counts (never source inspection); projected non-envelope answers stay `indeterminate`.
       readOutcomes.successful += 1;

@@ -11,7 +11,6 @@ import { USAGE_RETENTION_MONTHS } from "./auth/retention";
 import { HOST } from "./hosts";
 
 const MCP_ENDPOINT = "https://raven.stellar.org/mcp";
-export { HOST };
 export const OG_IMAGE = "https://raven.stellar.org/og.png";
 
 // Orange raven/star mark — reads as both a bird in flight and a four-point
@@ -1435,9 +1434,8 @@ function docTrace(): string {
 }
 
 /**
- * A function, not a module-scope constant: the copy interpolates
- * getDocCatalogCounts(), and a constant would force that catalog read back into
- * module init for every route that merely imports this file.
+ * A function rather than a module-scope constant so the docs body is built on
+ * demand instead of retained in memory for routes that only import shared styles.
  */
 function docsBody(): string {
   const counts = getDocCatalogCounts();

@@ -20,10 +20,10 @@ function boundExactKey(key: string): string {
 }
 
 /**
- * One sentence per exact row, built from the call and the row: the operation, the row's own slug,
- * and its URL. A call with several exact rows gets several sentences, so "that row" always names
- * one row. Deduplicated and capped globally at MAX_EXACT_EVIDENCE_SENTENCES per execute run so
- * multi-call fanout cannot blow past client output caps; additional unique matches are noted
+ * One row notice per exact row, built from the call and the row: the operation, the row's own slug,
+ * and its URL. A call with several exact rows gets several row notices, so "that row" always names
+ * one row. Deduplicated and capped globally at MAX_EXACT_EVIDENCE_SENTENCES row notices per execute
+ * run so multi-call fanout cannot blow past client output caps; additional unique matches are noted
  * without mislabelling them as candidates. It states identity only. It makes no claim about
  * status, version, or date, which stay with the text the row returned.
  */
@@ -51,7 +51,7 @@ export function exactEvidenceSentences(exact: readonly ExactEvidenceCall[] | und
   });
   if (omitted > 0) {
     sentences.push(
-      ` (${omitted} additional exact match${omitted === 1 ? "" : "es"} omitted here; see host call markers in SOURCE METADATA/BASIS.)`
+      ` (${omitted} additional exact match${omitted === 1 ? "" : "es"} omitted here; inspect the returned rows directly for omitted identifiers — SOURCE METADATA/BASIS also caps exact markers at 5 per call and may omit calls to fit.)`
     );
   }
   return sentences.join("");

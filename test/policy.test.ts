@@ -384,6 +384,7 @@ describe("truncation at the model boundary", () => {
     expect(text).toContain("Any other non-exact rows stay candidates.");
     expect(text).not.toContain("The other rows stay candidates.");
     expect(text).toContain("2 additional exact matches omitted here");
+    expect(text).toContain("inspect the returned rows directly for omitted identifiers");
     expect(text).not.toContain(longKey);
     expect(text).toContain(`${"k".repeat(93)}...`);
   });

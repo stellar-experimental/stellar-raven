@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { findTranscriptEvidencePackOmissions } from "./evidence-pack.mjs";
 import { sanitizeCliEvidenceText } from "./evidence-sanitizer.mjs";
+import { splitExecuteResult } from "./execute-result.mjs";
 
 const LIMIT = "Matches support fragments only. They do not establish the full claim, source authority, or a changed grade.";
 const NUMBER_TERM = /^\$?\s?\d[\d,.]*(?:\s?(?:USD|USDC|XLM|EURC|%|[KMB]))?$/i;
@@ -26,16 +27,12 @@ function savedEvidence(transcript) {
       losses.push(`entry-${index}:error-result`);
       continue;
     }
-    const leadingTruncationRe =
-      /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
-    if (leadingTruncationRe.test(raw) || /\n--- (?:SOURCE BASIS|TRUNCATED) ---(?:\s|$)/.test(raw) ||
-        /\[truncated\]/i.test(raw) || entry.resultChars > raw.length) {
+    const parts = splitExecuteResult(raw);
+    if (parts.truncated || /\[truncated\]/i.test(parts.body) || entry.resultChars > raw.length) {
       losses.push(`entry-${index}:truncated-result`);
     }
-    // Provenance and console text are not evidence for a factual claim.
-    const body = raw
-      .replace(leadingTruncationRe, "")
-      .split(/\n--- (?:SOURCE BASIS ---(?:\n|$)|SOURCE METADATA ---(?:\n|$)|TRUNCATED ---(?:\s|$))|\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/, 1)[0];
+    // Provenance, host advisories, and console text are not evidence for a factual claim.
+    const body = parts.body;
     if (!body.trim()) {
       losses.push(`entry-${index}:empty-result`);
       continue;

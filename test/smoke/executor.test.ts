@@ -8,7 +8,8 @@ import {
   assertExecutorEvidenceOperationIds,
   createExecuteRunner
 } from "../../src/executor/run";
-import { getCatalog } from "../../src/catalog/load";
+import superSpec from "../../specs/super-spec.json";
+import { loadCatalog } from "../../src/catalog/load";
 import type { Catalog } from "../../src/catalog/types";
 import {
   SOURCE_BASIS_MANIFEST_MAX_CHARS,
@@ -78,12 +79,13 @@ afterEach(() => {
 });
 
 describe("executor evidence operation catalog guard", () => {
-  it("accepts every curated ID in the current exposed catalog", () => {
-    expect(() => assertExecutorEvidenceOperationIds(getCatalog())).not.toThrow();
+  it("accepts every curated ID in the current exposed catalog", async () => {
+    const catalog = await loadCatalog();
+    expect(() => assertExecutorEvidenceOperationIds(catalog)).not.toThrow();
   });
 
-  it("fails deterministically when a curated ID is missing", () => {
-    const catalog = getCatalog();
+  it("fails deterministically when a curated ID is missing", async () => {
+    const catalog = await loadCatalog();
     const withoutDirectory: Catalog = {
       ...catalog,
       entries: catalog.entries.filter((entry) => entry.id !== "scout.searchRepos")
@@ -94,8 +96,8 @@ describe("executor evidence operation catalog guard", () => {
     );
   });
 
-  it("fails deterministically when a curated ID resolves to the wrong kind", () => {
-    const catalog = getCatalog();
+  it("fails deterministically when a curated ID resolves to the wrong kind", async () => {
+    const catalog = await loadCatalog();
     const skill = catalog.entries.find((entry) => entry.kind === "skill");
     if (!skill) throw new Error("current catalog has no skill entry for the wrong-kind fixture");
     const wrongKind: Catalog = {
@@ -1630,7 +1632,9 @@ describe("audit hardening regressions (2026-12-08)", () => {
     }`);
     expect(okRun.ok).toBe(true);
     if (okRun.ok) {
-      expect(JSON.parse(okRun.result)).toEqual({ pathCount: 56 });
+      const expectedPaths = Object.keys(superSpec.paths).length;
+      expect(expectedPaths).toBeGreaterThan(0);
+      expect(JSON.parse(okRun.result)).toEqual({ pathCount: expectedPaths });
       expect(okRun.codemodeHelpers).toEqual({
         spec: 1,
         catalogFull: 1,
@@ -1654,6 +1658,20 @@ describe("audit hardening regressions (2026-12-08)", () => {
         describe: 2,
         search: 0
       });
+    }
+  });
+
+  it("handles concurrent first executes on a fresh runner without duplicate verification failures", async () => {
+    const fresh = createExecuteRunner(env as unknown as Env);
+    const [first, second] = await Promise.all([
+      fresh("async () => ({ call: 1 })"),
+      fresh("async () => ({ call: 2 })")
+    ]);
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    if (first.ok && second.ok) {
+      expect(JSON.parse(first.result)).toEqual({ call: 1 });
+      expect(JSON.parse(second.result)).toEqual({ call: 2 });
     }
   });
 });

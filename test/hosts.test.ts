@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ALIAS_HOSTNAMES,
+  HOST,
   PRODUCTION_ORIGINS,
   canonicalHostRedirect,
   selectOAuthOrigin
 } from "../src/hosts";
-import { HOST } from "../src/site";
 
 describe("canonicalHostRedirect", () => {
   it("never redirects the canonical host or an unknown host", () => {

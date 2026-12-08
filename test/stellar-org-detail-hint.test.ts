@@ -3,7 +3,7 @@
  * The hint builder offers the read after a successful site search, never after the read itself, and
  * the Docs pointer is unchanged by it.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 // run.ts is Worker-only; these cases need only its pure hint builder, not the sandbox.
 vi.mock("cloudflare:workers", () => ({ tracing: { trace: async (_name: string, fn: () => unknown) => fn() } }));
 vi.mock("@cloudflare/codemode", () => ({ DynamicWorkerExecutor: class DynamicWorkerExecutor {} }));
@@ -11,8 +11,8 @@ vi.mock("@cloudflare/codemode", () => ({ DynamicWorkerExecutor: class DynamicWor
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadManifest } from "../src/catalog/search.ts";
-import { getCatalog } from "../src/catalog/load.ts";
+import { loadManifest, type Catalog } from "../src/catalog/search.ts";
+import { loadCatalog } from "../src/catalog/load.ts";
 import { rowsCarryJoinKeys } from "../src/catalog/detail-relation.ts";
 import { evidenceRecoveryHint, summarizeOperationLedger } from "../src/executor/run.ts";
 import { buildSandbox, type OpLedgerCall } from "../src/executor/providers.ts";
@@ -20,7 +20,10 @@ import type { FetchLike } from "../src/adapters/types.ts";
 import { lazyPinnedSkillSource as skillSource } from "./helpers/skill-source.ts";
 import { evidenceCheckpointBlock } from "../src/policy/evidence-checkpoint.ts";
 
-const testCatalog = getCatalog();
+let testCatalog: Catalog;
+beforeAll(async () => {
+  testCatalog = await loadCatalog();
+});
 const ok = (op: string): OpLedgerCall => ({ op, outcome: "ok", hasServiceData: true, attempts: 1, finalStatus: "200", ms: 0 });
 const hintFor = (...ops: string[]) => {
   const ledger = ops.map(ok);

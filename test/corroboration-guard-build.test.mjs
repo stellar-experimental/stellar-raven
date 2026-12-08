@@ -10,7 +10,7 @@ import {
 } from "../scripts/build-family-text.mjs";
 import { CORROBORATING_FAMILIES, CORROBORATION_GUARD_TEMPLATE } from "../scripts/catalog-data/source-families.mjs";
 import { CORROBORATING_FAMILY_IDS, CORROBORATION_GUARD } from "../src/policy/corroboration.ts";
-import { getCatalog } from "../src/catalog/load.ts";
+import { loadCatalog } from "../src/catalog/load.ts";
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
@@ -39,8 +39,8 @@ describe("the guard sentence", () => {
     expect(() => corroborationGuard(CORROBORATING_FAMILIES, "{families} {families}")).toThrow(/one \{families\}/);
   });
 
-  it("fails the build for a family the catalog does not have, or one with no plain name", () => {
-    const entries = getCatalog().entries;
+  it("fails the build for a family the catalog does not have, or one with no plain name", async () => {
+    const entries = (await loadCatalog()).entries;
     expect(() => validateCorroboratingFamilies(entries, CORROBORATING_FAMILIES)).not.toThrow();
     expect(() => validateCorroboratingFamilies(entries, [{ family: "nope", name: "Nope" }])).toThrow(/not present/);
     expect(() => validateCorroboratingFamilies(entries, [{ family: "skills", name: "{families}" }])).toThrow(/plain name/);
