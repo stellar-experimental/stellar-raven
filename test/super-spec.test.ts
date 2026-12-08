@@ -332,7 +332,7 @@ describe("oversized response-schema compaction", () => {
     expect(compact.required).toEqual(["present", "missing"]);
     expect(compact.type).toBe("object");
     expect(compact["x-codemode-describe"]).toBe(
-      'codemode.describe("fixture.requiredWithoutProperty")'
+      'codemode.describe("fixture.requiredWithoutProperty", { includeOutputSchema: true })'
     );
     // describe fits the output schema to a size bound, so the stub does not promise all of it.
     expect(compact.description).not.toMatch(/full (?:output )?(?:schema|shape)/);
@@ -393,10 +393,10 @@ describe("oversized response-schema compaction", () => {
       expect(schema.required, entry.id).toEqual(entry.outputSchema?.required);
       expect(schema.type, entry.id).toEqual(entry.outputSchema?.type);
       expect(schema["x-codemode-describe"], entry.id).toBe(
-        `codemode.describe(${JSON.stringify(entry.id)})`
+        `codemode.describe(${JSON.stringify(entry.id)}, { includeOutputSchema: true })`
       );
       expect(schema.description, entry.id).toContain(
-        `codemode.describe(${JSON.stringify(entry.id)})`
+        `codemode.describe(${JSON.stringify(entry.id)}, { includeOutputSchema: true })`
       );
       expect(JSON.stringify(schema).length, entry.id).toBeLessThan(
         JSON.stringify(entry.outputSchema).length

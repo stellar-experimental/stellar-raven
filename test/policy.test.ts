@@ -356,16 +356,44 @@ describe("truncation at the model boundary", () => {
     expect(maxChars).toBe(EXECUTE_ERROR_MAX_TOKENS * 4);
   });
 
-  it("caps and deduplicates exact-evidence sentences globally across calls", () => {
-    const calls = Array.from({ length: 4 }, (_, c) => ({
-      op: "scout.searchResearch",
-      rows: Array.from({ length: 5 }, (_, r) => ({
-        key: `cap-${c}-${r}`,
-        url: `https://example.org/cap-${c}-${r}`
-      }))
-    }));
+  it("caps, deduplicates, bounds key length, and notes omitted exact-evidence sentences globally across calls", () => {
+    const longKey = "k".repeat(200);
+    const calls = [
+      {
+        op: "scout.searchResearch",
+        rows: [
+          { key: "dup-key", url: "https://example.org/dup" },
+          { key: "dup-key", url: "https://example.org/dup" },
+          { key: longKey, url: "https://example.org/long" },
+          { key: "u-3", url: "https://example.org/3" },
+          { key: "u-4", url: "https://example.org/4" }
+        ]
+      },
+      {
+        op: "lumenloop.documents_search",
+        rows: [
+          { key: "u-5", url: "https://example.org/5" },
+          { key: "u-6", url: "https://example.org/6" },
+          { key: "u-7", url: "https://example.org/7" }
+        ]
+      }
+    ];
     const text = exactEvidenceSentences(calls);
     const count = (text.match(/ Exception: /g) ?? []).length;
     expect(count).toBe(MAX_EXACT_EVIDENCE_SENTENCES);
+    expect(text).toContain("2 additional exact matches omitted here");
+    expect(text).not.toContain(longKey);
+    expect(text).toContain(`${"k".repeat(93)}...`);
+  });
+
+  it("applies UTF-16 code-unit bounds consistently on multibyte error and log strings", () => {
+    const multibyteError = "星".repeat(8_000);
+    const multibyteLogs = "光".repeat(6_000);
+    const err = truncateErrorForModel(multibyteError);
+    const logs = truncateLogsForModel(multibyteLogs);
+    expect(err.truncated).toBe(true);
+    expect(logs.truncated).toBe(true);
+    expect(err.returnedChars).toBeLessThan(6_500);
+    expect(logs.returnedChars).toBeLessThan(4_500);
   });
 });

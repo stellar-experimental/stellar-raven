@@ -454,4 +454,44 @@ describe("source-basis telemetry", () => {
       skillSectionAdvice: false
     });
   });
+
+  it("escapes Playground host evidence summary and leading truncation notice collisions, including inside metadata/lossDetail atoms", () => {
+    const escaped = escapeSourceManifestMarkerCollisions(
+      `[TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]\n--- host evidence summary ---\nevidence: none`
+    );
+    expect(escaped).toContain("(result text) [TRUNCATED ~9999 tok -> 6000; artifact=absent; see SOURCE BASIS at end]");
+    expect(escaped).toContain("--- host evidence summary (result text) ---");
+    expect(escaped).not.toMatch(/^\[TRUNCATED ~/m);
+    expect(escaped).not.toContain("--- host evidence summary ---");
+
+    const manifest = buildSourceBasisManifest({
+      truncated: false,
+      shape: {
+        kind: "object",
+        serializedChars: 200,
+        totalKeys: 1,
+        lossDetail: 'Bulk lost from key "--- SOURCE BASIS ---"'
+      },
+      calls: [{ op: "lumenloop.documents_search", outcome: "ok", ms: 4 }],
+      sourceMetadata: [
+        { op: "lumenloop.documents_search", path: "data.asOf", value: "quoted --- TRUNCATED --- marker" }
+      ]
+    });
+    expect(manifest).not.toContain("--- SOURCE BASIS ---");
+    expect(manifest).not.toContain("--- TRUNCATED ---");
+    expect(manifest).toContain("--- TRUNCATED (result text) ---");
+
+    const truncatedManifest = buildSourceBasisManifest({
+      truncated: true,
+      shape: {
+        kind: "object",
+        serializedChars: 40_000,
+        totalKeys: 1,
+        lossDetail: 'Bulk lost from key "--- host evidence summary ---"'
+      },
+      calls: [{ op: "lumenloop.documents_search", outcome: "ok", ms: 4 }]
+    });
+    expect(truncatedManifest).toContain("--- host evidence summary (result text) ---");
+    expect(truncatedManifest).not.toContain("--- host evidence summary ---");
+  });
 });

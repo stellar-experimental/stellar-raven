@@ -128,9 +128,9 @@ ${UPSTREAM_DOC_LINKS}`;
 
 export const EXECUTE_DESCRIPTION = `Run one JavaScript async arrow function in a sandbox with no network. It calls only operations found with \`search\`.
 
-The ONLY globals are \`lumenloop\`, \`scout\`, \`stellarDocs\`, \`stellarOrg\`, \`codemode\`, and standard JavaScript (\`fetch()\` fails). Operation ids such as \`scout.searchResearch\` are called inside this script, never as top-level tools. Ids are exact-match: copy them from search hits.
+The ONLY globals are \`lumenloop\`, \`scout\`, \`stellarDocs\`, \`stellarOrg\`, \`codemode\`, and standard JavaScript (\`fetch()\` fails). Call operation ids like \`scout.searchResearch\` inside this script, never as top-level tools. Ids are exact-match: copy them from search hits.
 
-Compose in ONE script: independent calls in parallel, then follow-ups built from their results, then return a small projection. The return value is the result, capped near 6k tokens: select fields and slice arrays in the script. A list row is a summary; call the detail operation before answering specifics.
+Compose in ONE script: independent calls in parallel, then follow-ups built from their results, then return a small projection. The return value is the result, capped near 6k tokens: select fields and slice arrays. A list row is a summary; call the detail operation before answering specifics.
 
 async () => {
   const [dir, docs] = await Promise.all([
@@ -142,11 +142,11 @@ async () => {
   return { project: detail?.ok ? detail.data.item : null, docs: docs.ok ? docs.data.hits.map(h => h.url) : docs.error };
 }
 
-Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.<outputKey>\` (\`items\` or \`documents\`, per \`outputKeys\`), never \`r.items\`. Artifact reads resolve to the same envelope shape. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
+Every call resolves, never throws, to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. Check \`r.ok\` first. Payload fields live under \`.data\`: \`r.data.<outputKey>\` (\`items\` or \`documents\`, per \`outputKeys\`), never \`r.items\`. Artifact reads use the same envelope. \`error.kind\` "soft-empty" means the service had nothing for that lookup: inconclusive, not evidence of absence. \`caveat\` "no-rows" is ok data with no rows, true only at that source's scope; "unverified-match" marks semantic candidates, not confirmed identity.
 
 Helpers:
-- \`codemode.describe(id)\`: full prose and bounded output schema.
-- \`codemode.search(query)\`: search, mid-script.
+- \`codemode.describe(id)\`: full prose & output types (\`{ includeOutputSchema: true }\` for JSON).
+- \`codemode.search(query)\`: search mid-script.
 - \`codemode.skill.read(id, { sections: [...] })\`: playbook sections; \`r.data.sections\` is an ARRAY of { section, content, url }.`;
 
 /**
@@ -159,7 +159,7 @@ Helpers:
  */
 export const SERVER_INSTRUCTIONS = `Unified Stellar-ecosystem gateway: \`search\` discovers service operations and skills. \`execute\` composes them in sandboxed JavaScript.
 
-Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output schema. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
+Workflow: classify claim scope; plan source families; \`search\` each family with vocabulary; write ONE \`execute\` script. Use Promise.all for independent calls, then follow up from results. Use \`codemode.describe("<exact id>")\` for full prose and bounded output types. Filter raw list rows (and nested field variants) before projecting compact columns. Read sections via \`codemode.skill.read(id, { sections })\`.
 
 Every service call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, code?, field?, hint? } }. error.kind is "error" or "soft-empty" (inconclusive, NOT evidence of absence). \`asOf\` is an upstream-stated date, or the observation time when \`asOfBasis\` is "observed". An ok \`caveat\` is "no-rows" or "unverified-match". A closed-world exact empty applies only there. For an open-world identity, history, or topic question, ok results with a \`caveat\`, or off-target or adjacent rows, ground nothing: make one broad pass. Use \`lumenloop.documents_search\` for content and speech, \`scout.searchResearch\` for history, and \`stellarDocs.search_docs\` for technical text. Require exact identity or canonical slug plus source and date before attribution; otherwise say unverified or ask for context.
 
@@ -201,6 +201,23 @@ export function compactCard<T extends SearchCard>(catalog: Catalog, card: T): T 
 const PRIOR_ART_NEXT_STEP =
   " Designing something new? Before the architecture, make one bounded prior-art pass in the same script: `scout.searchRepos`, `scout.searchProjects`.";
 
+export function hasBuildPlaybookHit(
+  catalog: Catalog,
+  hits: ReadonlyArray<Pick<SearchHit, "id">>
+): boolean {
+  return hits.some(
+    (hit) => catalog.entries.find((e) => e.id === hit.id)?.buildAuthorityRoles !== undefined
+  );
+}
+
+export type SearchNextStepsOptions = {
+  buildPlaybookHit?: boolean;
+  /** False when the caller already hit the surface's maximum page limit. */
+  canRaiseLimit?: boolean;
+  /** False when the surface has no further top-level `search` calls left. */
+  canSearchAgain?: boolean;
+};
+
 /**
  * The one hint a search response carries. It says what to do with this page
  * and nothing the tool descriptions already say; test/server.test.ts holds the
@@ -208,13 +225,24 @@ const PRIOR_ART_NEXT_STEP =
  */
 export function searchNextSteps(
   page: Pick<SearchPage, "hits" | "truncated" | "widerCandidates">,
-  options: { buildPlaybookHit?: boolean } = {}
+  options: SearchNextStepsOptions = {}
 ): string {
   const { hits, truncated, widerCandidates } = page;
+  const canRaiseLimit = options.canRaiseLimit ?? true;
+  const canSearchAgain = options.canSearchAgain ?? true;
+  const truncatedAdvice = !truncated
+    ? ""
+    : !canSearchAgain
+      ? " More entries matched than shown: use `codemode.search` inside `execute` if none of these fit."
+      : canRaiseLimit
+        ? " More entries matched than shown: raise `limit` or vary the query if none of these fit."
+        : " More entries matched than shown: vary the query if none of these fit.";
   const base =
     hits.length > 0
-      ? `Compose the relevant hits in ONE \`execute\` script, copying each id and input field exactly.${truncated ? " More entries matched than shown: raise `limit` or vary the query if none of these fit." : ""}`
-      : "No hits. Try another source family, different vocabulary (an entity name, then a capability phrase), or drop the filters. One empty search does not show that a capability is missing.";
+      ? `Compose the relevant hits in ONE \`execute\` script, copying each id and input field exactly.${truncatedAdvice}`
+      : canSearchAgain
+        ? "No hits. Try another source family, different vocabulary (an entity name, then a capability phrase), or drop the filters. One empty search does not show that a capability is missing."
+        : "No hits. Use `codemode.search` inside `execute` with another source family, different vocabulary, or dropped filters. One empty search does not show that a capability is missing.";
   if (widerCandidates.some((candidate) => candidate.basis === "short-query-directory")) {
     return `${base} This one-word query matched no operation name: if no hit names the entity, look it up with the directory operation in \`widerCandidates\`.`;
   }
@@ -338,9 +366,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
             serviceFilterExcludedSkills: page.recoveryMetadata.serviceFilterExcludedSkills.map(card)
           },
           nextSteps: searchNextSteps(page, {
-            buildPlaybookHit: page.hits.some(
-              (hit) => catalog.entries.find((e) => e.id === hit.id)?.buildAuthorityRoles !== undefined
-            )
+            buildPlaybookHit: hasBuildPlaybookHit(catalog, page.hits)
           })
         },
         page
@@ -402,10 +428,12 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions =
           }
         };
       }
-      // Diagnostic logs and error text get tighter model-boundary budgets than
-      // normal results (1k / 1.5k tokens, clamped further if modelBoundaryMaxTokens
-      // is set lower) so worst-case ok responses stay under Claude Code's 50k spill
-      // cliff and worst-case isError responses stay under its 11k error cut.
+      // Diagnostic logs and error text get tighter UTF-16 code-unit budgets than
+      // normal results (1,000 / 1,500 tokens at CHARS_PER_TOKEN = 4, clamped further
+      // if modelBoundaryMaxTokens is set lower). Under the default 6,000-token result
+      // budget this keeps worst-case ok responses well under Claude Code's 50,000-char
+      // spill cliff and worst-case isError responses under its 11,000-char error cut
+      // (character bounds; multibyte UTF-8 text occupies more bytes).
       const logsMaxTokens =
         options.modelBoundaryMaxTokens !== undefined
           ? Math.min(options.modelBoundaryMaxTokens, EXECUTE_LOGS_MAX_TOKENS)

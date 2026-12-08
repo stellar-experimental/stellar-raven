@@ -167,15 +167,18 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
 }
 
 const HOST_BLOCK_MARKER_PATTERN =
-  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+ lines\)|demo advisory) ---/g;
+  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+ lines\)|demo advisory|host evidence summary) ---/g;
+const LEADING_TRUNCATION_NOTICE_PATTERN = /^(\[TRUNCATED ~[^\n\]]+\])/gm;
 
 /**
  * A model-returned string, log line, or error message must not impersonate a
- * host-appended boundary. Every host block marker is escaped so the final
- * exact markers remain authoritative host blocks.
+ * host-appended boundary or leading truncation notice. Every reserved host
+ * marker is escaped so host-emitted blocks remain authoritative.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
-  return text.replace(HOST_BLOCK_MARKER_PATTERN, "--- $1 (result text) ---");
+  return text
+    .replace(HOST_BLOCK_MARKER_PATTERN, "--- $1 (result text) ---")
+    .replace(LEADING_TRUNCATION_NOTICE_PATTERN, "(result text) $1");
 }
 
 export function buildSourceBasisManifest(
@@ -462,7 +465,7 @@ function callTotals(calls: SourceBasisCall[]): string {
 }
 
 function truncateAtom(value: string, maxChars: number): string {
-  const cleaned = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const cleaned = escapeSourceManifestMarkerCollisions(value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim());
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, Math.max(0, maxChars - 3))}...`;
 }

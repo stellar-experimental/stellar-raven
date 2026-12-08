@@ -16,8 +16,9 @@ import { assertNotPlaygroundQuarantine } from "../playground/artifact-contract.m
  * SOURCE BASIS and TRUNCATED both mark a loss boundary. Historical composition
  * stamps from before 2026-07-10 are not comparable on truncation counts.
  */
-const TRUNCATION_MARKER = "--- TRUNCATED ---";
-const SOURCE_BASIS_MARKER = "--- SOURCE BASIS ---";
+const LEADING_TRUNCATION_RE =
+  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
+const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
 const isExecuteEntry = (t) => (t?.tool ?? "").endsWith("execute");
 
 /** Analyze one results row; returns the per-case record. */
@@ -42,7 +43,7 @@ export function analyzeRow(row) {
   for (const e of executeEntries) {
     if (typeof e.result !== "string") continue;
     resultsCaptured++;
-    if (e.result.includes(TRUNCATION_MARKER) || e.result.includes(SOURCE_BASIS_MARKER)) truncatedResults++;
+    if (LEADING_TRUNCATION_RE.test(e.result) || TRUNCATION_LINE_RE.test(e.result)) truncatedResults++;
     if (e.isError || e.result.startsWith("Execution failed:")) executionFailures++;
   }
 

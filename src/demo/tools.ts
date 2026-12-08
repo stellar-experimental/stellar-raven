@@ -16,12 +16,12 @@ import {
   type WiderCandidate
 } from "../catalog/search.ts";
 import { prepareCatalogSearch } from "../catalog/search-resolution.ts";
-import type { Catalog } from "../catalog/types.ts";
 import { getCatalog } from "../catalog/load.ts";
 import {
   SEARCH_DESCRIPTION,
   EXECUTE_DESCRIPTION,
   compactCard,
+  hasBuildPlaybookHit,
   rankedSearchInputSchema,
   searchLimitSchema,
   searchNextSteps,
@@ -136,13 +136,6 @@ const DEMO_SEARCH_DEFAULT_LIMIT = 5;
 // The OpenAI Responses provider sends `strict: false` for an omitted value too;
 // stating it here keeps a provider default from making the choice.
 const DEMO_TOOL_STRICT = false;
-
-function compactCardForDemo<T extends { id: string; description: string; signature?: string }>(
-  catalog: Catalog,
-  card: T
-): T {
-  return compactCard(catalog, card);
-}
 
 type AstNode = {
   type?: string;
@@ -303,17 +296,17 @@ export function buildDemoTools(opts: {
         }, null);
       }
 
+      const effectiveLimit = Math.min(args.limit ?? DEMO_SEARCH_DEFAULT_LIMIT, DEMO_CAPS.maxSearchLimit);
       const { page, recovery: rawRecovery } = recoveryStage.resolve({
         query: args.query,
         kind: args.kind,
-        // Demo delta: page size clamped (the schema still advertises the
-        // production max so the tool contract text stays verbatim).
-        limit: Math.min(args.limit ?? DEMO_SEARCH_DEFAULT_LIMIT, DEMO_CAPS.maxSearchLimit),
+        // Demo delta: page size clamped to DEMO_CAPS.maxSearchLimit (matching the demo inputSchema max).
+        limit: effectiveLimit,
         reason: args.reason
       });
       const { total, truncated } = page;
       const compact = <T extends { id: string; description: string; signature?: string }>(card: T): T =>
-        compactCardForDemo(catalog, card);
+        compactCard(catalog, card);
       const hits = page.hits.map(compact);
       const widerCandidates = page.widerCandidates.map(compact);
       const recovery = rawRecovery.map(compact);
@@ -321,9 +314,13 @@ export function buildDemoTools(opts: {
       const remainingSearches = Math.max(0, DEMO_CAPS.maxSearchCallsPerTurn - budget.searchCalls);
       const budgetNote =
         remainingSearches > 0
-          ? ` (${remainingSearches} search call${remainingSearches === 1 ? "" : "s"} remain; hits are navigation only, not factual evidence.)`
+          ? ` (${remainingSearches} search call${remainingSearches === 1 ? " remains" : "s remain"}; hits are navigation only, not factual evidence.)`
           : " (No top-level search calls remain; use codemode.search inside execute if needed; hits are navigation only, not factual evidence.)";
-      const nextSteps = `${searchNextSteps(page)}${budgetNote}`;
+      const nextSteps = `${searchNextSteps(page, {
+        buildPlaybookHit: hasBuildPlaybookHit(catalog, page.hits),
+        canRaiseLimit: effectiveLimit < DEMO_CAPS.maxSearchLimit,
+        canSearchAgain: remainingSearches > 0
+      })}${budgetNote}`;
       return respond({
         hits,
         total,
@@ -350,6 +347,8 @@ export function buildDemoTools(opts: {
       const refuse = (reason: string, error: string) => {
         const refusal = { ok: false as const, error };
         budget.executeRefusals += 1;
+        budget.latestExecuteFailed = true;
+        budget.latestExecuteTruncated = false;
         logEvent("demo-execute-refused", {
           reason,
           codeChars: args.code.length,
@@ -399,6 +398,8 @@ export function buildDemoTools(opts: {
       }
       if (!outcome.ok) budget.executeFailures += 1;
       if (outcome.ok && outcome.truncated) budget.executeResultTruncated += 1;
+      budget.latestExecuteFailed = !outcome.ok;
+      budget.latestExecuteTruncated = outcome.ok && outcome.truncated;
       budget.operations.total += outcome.operationSummary.total;
       budget.operations.ok += outcome.operationSummary.ok;
       budget.operations.error += outcome.operationSummary.error;
@@ -438,7 +439,7 @@ export function buildDemoTools(opts: {
         // not a prior hint-bearing one from the same model step.
         budget.latestRecoveryHint = null;
       }
-      // Match MCP's tighter diagnostic log/error budgets (1k / 1.5k tokens).
+      // Match MCP's tighter UTF-16 diagnostic log/error budgets (1,000 / 1,500 tokens).
       const logsMaxTokens = Math.min(modelBoundaryMaxTokens, EXECUTE_LOGS_MAX_TOKENS);
       const errorMaxTokens = Math.min(modelBoundaryMaxTokens, EXECUTE_ERROR_MAX_TOKENS);
       const shapedLogs = truncateLogsForModel(outcome.logs.join("\n"), logsMaxTokens);

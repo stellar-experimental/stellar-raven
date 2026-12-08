@@ -26,12 +26,16 @@ function savedEvidence(transcript) {
       losses.push(`entry-${index}:error-result`);
       continue;
     }
-    if (/\n--- (?:SOURCE BASIS|TRUNCATED) ---/.test(raw) ||
+    const leadingTruncationRe =
+      /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
+    if (leadingTruncationRe.test(raw) || /\n--- (?:SOURCE BASIS|TRUNCATED) ---(?:\s|$)/.test(raw) ||
         /\[truncated\]/i.test(raw) || entry.resultChars > raw.length) {
       losses.push(`entry-${index}:truncated-result`);
     }
     // Provenance and console text are not evidence for a factual claim.
-    const body = raw.split(/\n--- (?:SOURCE BASIS|SOURCE METADATA|TRUNCATED) ---|\n\n--- console \(/, 1)[0];
+    const body = raw
+      .replace(leadingTruncationRe, "")
+      .split(/\n--- (?:SOURCE BASIS ---(?:\n|$)|SOURCE METADATA ---(?:\n|$)|TRUNCATED ---(?:\s|$))|\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/, 1)[0];
     if (!body.trim()) {
       losses.push(`entry-${index}:empty-result`);
       continue;

@@ -343,44 +343,51 @@ function evidenceAlternativesHint(
 const EXECUTE_TIMEOUT_MS = 55_000;
 
 /**
- * Normalize user code once and wrap it so non-Error throws (strings, numbers,
- * objects, null, undefined, symbols, bigints, throwing `.message` getters) and
- * empty-message Error throws always become a non-empty Error instead of hitting
- * `@cloudflare/codemode`'s falsy `err.message` check (`cs-012`), while keeping
- * genuine `return undefined`, `console.log`, syntax errors, and hints intact.
+ * Normalize user code once and run it through an isolated outer wrapper so
+ * user code never closes over wrapper bindings, accessor-backed errors (such
+ * as mutating or throwing `.message` getters) cannot flip a failure into a
+ * successful `undefined`, and non-Error / empty-message throws (`cs-012`)
+ * always surface as a fresh immutable `Error` while keeping genuine
+ * `return undefined`, `console.log`, syntax errors, and hints intact.
  */
 function wrapExecuteCodeForThrowSafety(code: string): string {
   const normalized = normalizeCode(code);
   return [
     "async () => {",
-    "  const __Error = Error, __JSON = JSON, __String = String;",
-    "  try {",
-    "    return await (",
+    "  const __run = async (__fn) => {",
+    "    const __Error = Error, __JSON = JSON, __String = String;",
+    "    try {",
+    "      return await __fn();",
+    "    } catch (__err) {",
+    "      let __isErr = false;",
+    "      try { __isErr = __err instanceof __Error; } catch {}",
+    "      if (__isErr) {",
+    "        let __msg = '';",
+    "        try { const __m = __err.message; if (typeof __m === 'string') __msg = __m; } catch {}",
+    "        let __name = 'Error';",
+    "        try { const __n = __err.name; if (typeof __n === 'string' && __n.length > 0) __name = __n; } catch {}",
+    "        const __out = new __Error(__msg.length > 0 ? __msg : __name);",
+    "        __out.name = __name;",
+    "        throw __out;",
+    "      }",
+    "      let __text = '';",
+    "      if (typeof __err === 'string') {",
+    "        __text = __err.length > 0 ? __err : '(empty string thrown)';",
+    "      } else if (__err === null) {",
+    "        __text = 'null';",
+    "      } else if (__err === undefined) {",
+    "        __text = 'undefined';",
+    "      } else if (typeof __err === 'object') {",
+    "        try { const __m = __err.message; if (typeof __m === 'string' && __m.length > 0) __text = __m; } catch {}",
+    "        if (!__text) { try { __text = __JSON.stringify(__err) || ''; } catch {} }",
+    "      }",
+    "      if (!__text) { try { __text = __String(__err); } catch { __text = '(unprintable thrown value)'; } }",
+    "      throw new __Error(__text || '(empty value thrown)');",
+    "    }",
+    "  };",
+    "  return await __run((",
     normalized,
-    "    )();",
-    "  } catch (__err) {",
-    "    if (__err instanceof __Error) {",
-    "      let __msg = '';",
-    "      try { __msg = typeof __err.message === 'string' ? __err.message : ''; } catch {}",
-    "      if (__msg.length > 0) throw __err;",
-    "      let __name = 'Error';",
-    "      try { if (typeof __err.name === 'string' && __err.name.length > 0) __name = __err.name; } catch {}",
-    "      throw new __Error(__name);",
-    "    }",
-    "    let __text = '';",
-    "    if (typeof __err === 'string') {",
-    "      __text = __err.length > 0 ? __err : '(empty string thrown)';",
-    "    } else if (__err === null) {",
-    "      __text = 'null';",
-    "    } else if (__err === undefined) {",
-    "      __text = 'undefined';",
-    "    } else if (typeof __err === 'object') {",
-    "      try { if (typeof __err.message === 'string' && __err.message.length > 0) __text = __err.message; } catch {}",
-    "      if (!__text) { try { __text = __JSON.stringify(__err) || ''; } catch {} }",
-    "    }",
-    "    if (!__text) { try { __text = __String(__err); } catch { __text = '(unprintable thrown value)'; } }",
-    "    throw new __Error(__text || '(empty value thrown)');",
-    "  }",
+    "  ));",
     "}"
   ].join("\n");
 }
@@ -581,7 +588,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       let artifact: SourceBasisArtifact = { state: "absent", reason: "unavailable" };
       if (result.truncated) {
         const serialized = serializedResult(redactedResult);
-        const bodyBytes = new TextEncoder().encode(serialized.body).byteLength;
+        const utf8Bytes = () => new TextEncoder().encode(serialized.body).byteLength;
         const writeStart = Date.now();
         if (context.artifactOwner) {
           try {
@@ -626,7 +633,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           } catch (e) {
             await logArtifactWrite({
               owner: context.artifactOwner,
-              bytes: bodyBytes,
+              bytes: utf8Bytes(),
               ms: Date.now() - writeStart,
               ok: false,
               errorName: e instanceof Error ? e.name : "error"
@@ -635,7 +642,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           }
         } else {
           await logArtifactWrite({
-            bytes: bodyBytes,
+            bytes: utf8Bytes(),
             ms: Date.now() - writeStart,
             ok: false,
             skipped: "unavailable"

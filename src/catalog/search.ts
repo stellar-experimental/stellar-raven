@@ -584,7 +584,7 @@ export function renderSignature(
   const inputSchema = entry.inputSchema as JsonSchema;
   parts.push(
     renderTypeBlock(
-      renderableSchema(opts?.inputOnly ? withShortFieldDocs(inputSchema) : inputSchema),
+      renderableSchema(opts?.inputOnly ? withShortFieldDocs(inputSchema) : inputSchema, { schemaKind: "input" }),
       `${typeBase}Input`
     )
   );

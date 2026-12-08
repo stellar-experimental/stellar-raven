@@ -66,6 +66,8 @@ export type DemoToolBudget = {
   /** Later hint-bearing executes suppressed after the turn latch is delivered. */
   recoveryAdviceSuppressed: number;
   latestOperations: DemoOperationSummary;
+  latestExecuteFailed: boolean;
+  latestExecuteTruncated: boolean;
   latestExecuteEvidence:
     | "service-data"
     | "service-inconclusive"
@@ -95,6 +97,8 @@ export function createDemoToolBudget(): DemoToolBudget {
     recoveryAdviceDelivered: false,
     recoveryAdviceSuppressed: 0,
     latestOperations: zeroOperationSummary(),
+    latestExecuteFailed: false,
+    latestExecuteTruncated: false,
     latestExecuteEvidence: null,
     latestRecoveryHint: null
   };

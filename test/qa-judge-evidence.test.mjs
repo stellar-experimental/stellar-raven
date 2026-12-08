@@ -1,7 +1,7 @@
 /** CLI-failure evidence and credential redaction for eval/qa/evidence-sanitizer.mjs and judgeCase. */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { PACK_VERSION } from "../eval/qa/evidence-pack.mjs";
+import { PACK_VERSION, buildTranscriptEvidencePack } from "../eval/qa/evidence-pack.mjs";
 import { decodeCliEvidenceText, sanitizeCliEvidenceText } from "../eval/qa/evidence-sanitizer.mjs";
 import { JUDGE_RUBRIC, isRetryableJudgeError } from "../eval/qa/judge.mjs";
 import {
@@ -1869,5 +1869,45 @@ describe("QA judge CLI evidence", () => {
       const verdict = await judgeWithFakeClaude(modelVerdict, { costUsd });
       expect(verdict).not.toHaveProperty("costUsd");
     }
+  });
+
+  it("strips leading truncation notices before parsing JSON and ignores escaped console headers", () => {
+    const uuid = "11111111-2222-4333-8444-555555555555";
+    const truncatedPack = buildTranscriptEvidencePack({
+      question: "What is Soroswap?",
+      candidateAnswer: "Soroswap is an AMM on Stellar.",
+      tags: { freshness: "dynamic" },
+      transcript: [
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'soroswap' })" }),
+          result:
+            `[TRUNCATED ~9000 tok -> 6000; artifact=${uuid}; see SOURCE BASIS at end]\n` +
+            JSON.stringify({
+              items: [{ title: "Soroswap", url: "https://soroswap.finance", summary: "Stellar AMM protocol" }]
+            })
+        }
+      ]
+    });
+    expect(truncatedPack).toContain('title="Soroswap"');
+    expect(truncatedPack).toContain("sourceTruncated=yes");
+
+    const escapedConsolePack = buildTranscriptEvidencePack({
+      question: "What is Blend?",
+      candidateAnswer: "Blend is a liquidity protocol.",
+      tags: { freshness: "dynamic" },
+      transcript: [
+        {
+          tool: "mcp__raven__execute",
+          input: JSON.stringify({ code: "async () => lumenloop.projects_search({ query: 'blend' })" }),
+          result: JSON.stringify({
+            prefix: "before\n\n--- console (2 lines) (result text) ---\nafter",
+            items: [{ title: "Blend", url: "https://blend.capital", summary: "Stellar liquidity protocol" }]
+          })
+        }
+      ]
+    });
+    expect(escapedConsolePack).toContain("Blend");
+    expect(escapedConsolePack).toContain("https://blend.capital");
   });
 });

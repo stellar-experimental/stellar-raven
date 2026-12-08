@@ -28,6 +28,7 @@ import {
   put as putArtifact,
   type ArtifactPutInput
 } from "../src/artifacts/store.ts";
+import { jsonSchemaToType } from "../src/catalog/vendor/json-schema-types.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -2007,9 +2008,24 @@ describe("codemode fns", () => {
     const compactSchema = superSpec.paths["/scout/searchProjects"]!.get!.responses?.["200"]
       ?.content?.["application/json"]?.schema;
     expect(compactSchema?.["x-codemode-describe"]).toBe(
-      'codemode.describe("scout.searchProjects")'
+      'codemode.describe("scout.searchProjects", { includeOutputSchema: true })'
     );
     expect(compactSchema?.properties).toEqual({ codeReferences: {}, meta: {}, projects: {} });
+    // Following the published x-codemode-describe pointer returns outputSchema.
+    const pointerMatch = /^codemode\.describe\(("[^"]+"),\s*(\{[^}]+\})\)$/.exec(
+      String(compactSchema?.["x-codemode-describe"] ?? "")
+    );
+    expect(pointerMatch).not.toBeNull();
+    const pointerId = JSON.parse(pointerMatch![1]!) as string;
+    const pointerOpts = pointerMatch![2]!.includes("includeOutputSchema: true")
+      ? { includeOutputSchema: true }
+      : undefined;
+    const viaPointer = (await codemode.describe!(pointerId, pointerOpts)) as {
+      ok: boolean;
+      outputSchema?: unknown;
+    };
+    expect(viaPointer.ok).toBe(true);
+    expect(viaPointer.outputSchema).toBeDefined();
     const r = (await codemode.describe!("scout.searchProjects")) as {
       ok: boolean;
       signature: string;
@@ -2280,5 +2296,45 @@ describe("skill_read telemetry", () => {
     expect(e).not.toHaveProperty("error");
     expect(JSON.stringify(e)).not.toContain("could not fetch");
     expect(typeof e.ms).toBe("number");
+  });
+
+  it("logs raw finite fractional requestedLimit separately from floored effectiveLimit", async () => {
+    const events: Record<string, unknown>[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line));
+        if (parsed?.evt === "search") events.push(parsed);
+      } catch {
+        // ignore
+      }
+    });
+    try {
+      const fns = fnsOf(buildSandbox(catalog, skillSource, env), "codemode") as Record<string, Function>;
+      const res = (await fns.search!({ query: "soroban", limit: 1.7 })) as { ok: boolean; hits: unknown[] };
+      expect(res.ok).toBe(true);
+      expect(res.hits).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(events).toHaveLength(1);
+    expect(events[0]!.requestedLimit).toBe(1.7);
+    expect(events[0]!.effectiveLimit).toBe(1);
+  });
+
+  it("preserves nonempty items.description when parent description is an empty string", () => {
+    const rendered = jsonSchemaToType(
+      {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            description: "",
+            items: { type: "string", description: "Row item note" }
+          }
+        }
+      },
+      "EmptyParentDesc"
+    );
+    expect(rendered).toContain("Row item note");
   });
 });

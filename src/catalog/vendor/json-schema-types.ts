@@ -12,7 +12,9 @@
  *
  * Changes from upstream: TypeScript annotations added; array item types that are unions or
  * literals wrap in `Array<T>` (`formatArrayType`) instead of bare `T[]` so union arrays
- * never render as `"a" | "b"[]` (2026-12-06 assurance remediation).
+ * never render as `"a" | "b"[]` (2026-12-06 assurance remediation); object-property JSDoc
+ * also lifts `items.description`, `allOf[0].description`, and `@deprecated` (2026-12-08
+ * runtime-hardening so `signature` stays a lossless superset of omitted JSON `outputSchema`).
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -240,20 +242,24 @@ export function jsonSchemaToTypeString(schema: JsonSchema, indent: string, ctx: 
         }
         const isRequired = required.has(propName);
         const propType = jsonSchemaToTypeString(propSchema, indent + "    ", nextCtx);
-        const desc = propSchema.description;
+        const desc = typeof propSchema.description === "string" && propSchema.description.length > 0
+          ? propSchema.description
+          : undefined;
         const itemDesc =
           propSchema.type === "array" &&
           propSchema.items &&
           typeof propSchema.items === "object" &&
           !Array.isArray(propSchema.items) &&
-          typeof propSchema.items.description === "string"
+          typeof propSchema.items.description === "string" &&
+          propSchema.items.description.length > 0
             ? propSchema.items.description
             : undefined;
         const allOfDesc =
           Array.isArray(propSchema.allOf) &&
           propSchema.allOf[0] &&
           typeof propSchema.allOf[0] === "object" &&
-          typeof propSchema.allOf[0].description === "string"
+          typeof propSchema.allOf[0].description === "string" &&
+          propSchema.allOf[0].description.length > 0
             ? propSchema.allOf[0].description
             : undefined;
         const extraDesc = itemDesc ?? allOfDesc;

@@ -279,7 +279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_get\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_get\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "document": {}
                   },
@@ -287,7 +287,7 @@
                     "document"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_get\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_get\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -926,7 +926,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_search\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.documents_search\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "counts": {},
                     "documents": {},
@@ -944,7 +944,7 @@
                     "prevCursor"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_search\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.documents_search\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1076,7 +1076,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.funding_search\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.funding_search\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "counts": {},
                     "empty": {},
@@ -1087,7 +1087,7 @@
                     "total": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.funding_search\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.funding_search\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1138,7 +1138,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_get\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_get\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "item": {}
                   },
@@ -1146,7 +1146,7 @@
                     "item"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_get\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_get\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1284,7 +1284,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_search\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.knowledge_search\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "counts": {},
                     "empty": {},
@@ -1295,7 +1295,7 @@
                     "total": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_search\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.knowledge_search\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1364,7 +1364,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_get\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_get\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "audits": {},
                     "candidates": {},
@@ -1386,7 +1386,7 @@
                     "candidates"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_get\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_get\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1822,7 +1822,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_search\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.projects_search\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "counts": {},
                     "empty": {},
@@ -1834,7 +1834,7 @@
                     "total": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_search\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.projects_search\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1911,7 +1911,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.terms_list\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"lumenloop.terms_list\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "empty": {},
                     "items": {},
@@ -1922,7 +1922,7 @@
                     "vocabulary": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"lumenloop.terms_list\")"
+                  "x-codemode-describe": "codemode.describe(\"lumenloop.terms_list\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -1972,7 +1972,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.analyzeEcosystem\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.analyzeEcosystem\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "categories": {},
                     "developers": {},
@@ -1984,7 +1984,7 @@
                     "tvl": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.analyzeEcosystem\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.analyzeEcosystem\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2049,14 +2049,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.compareHackathons\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.compareHackathons\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "deltas": {},
                     "hackathons": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.compareHackathons\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.compareHackathons\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2105,7 +2105,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.explainRepo\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.explainRepo\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "alternateRepos": {},
                     "answer": {},
@@ -2128,7 +2128,7 @@
                     "sources": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.explainRepo\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.explainRepo\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2172,7 +2172,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getAwardRoundCoverage\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getAwardRoundCoverage\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "rounds": {},
@@ -2185,7 +2185,7 @@
                     "rounds"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getAwardRoundCoverage\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getAwardRoundCoverage\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2277,13 +2277,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getBuilders\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getBuilders\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "builders": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getBuilders\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getBuilders\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2526,7 +2526,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getChanges\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getChanges\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "changes": {},
                     "meta": {}
@@ -2536,7 +2536,7 @@
                     "meta"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getChanges\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getChanges\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2625,13 +2625,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getClusters\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getClusters\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "clusters": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getClusters\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getClusters\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2689,7 +2689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getHackathon\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getHackathon\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "hackathon": {},
                     "meta": {},
@@ -2699,7 +2699,7 @@
                     "winnersRanked": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getHackathon\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getHackathon\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2821,13 +2821,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getHackathons\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getHackathons\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "hackathons": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getHackathons\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getHackathons\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -2955,14 +2955,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getLeaderboard\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getLeaderboard\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "ecosystem": {},
                     "meta": {},
                     "projects": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getLeaderboard\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getLeaderboard\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3020,13 +3020,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPartner\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPartner\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "partner": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getPartner\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getPartner\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3155,13 +3155,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPartners\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPartners\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "partners": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getPartners\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getPartners\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3214,13 +3214,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPeople\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getPeople\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "people": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getPeople\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getPeople\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3263,13 +3263,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getRepoTrust\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getRepoTrust\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "report": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getRepoTrust\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getRepoTrust\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3376,14 +3376,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getRfps\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getRfps\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "funding": {},
                     "meta": {},
                     "rfps": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getRfps\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getRfps\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3637,13 +3637,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getStablecoins\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getStablecoins\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "stablecoins": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getStablecoins\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getStablecoins\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3806,7 +3806,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getTokenIntegrations\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.getTokenIntegrations\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "edges": {},
                     "meta": {},
@@ -3818,7 +3818,7 @@
                     "edges"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.getTokenIntegrations\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.getTokenIntegrations\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -3880,13 +3880,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.hackathonBrief\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.hackathonBrief\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "report": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.hackathonBrief\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.hackathonBrief\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4010,13 +4010,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listAudits\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listAudits\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "audits": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.listAudits\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.listAudits\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4260,13 +4260,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listContracts\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listContracts\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "contracts": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.listContracts\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.listContracts\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4369,13 +4369,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listSkills\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.listSkills\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "skills": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.listSkills\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.listSkills\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4415,7 +4415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.resolveProject\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.resolveProject\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "current": {},
                     "evidence": {},
@@ -4433,7 +4433,7 @@
                     "note"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.resolveProject\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.resolveProject\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4485,13 +4485,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.scfPitch\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.scfPitch\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "report": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.scfPitch\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.scfPitch\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4687,13 +4687,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchHackathonBuilds\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchHackathonBuilds\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "builds": {},
                     "meta": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.searchHackathonBuilds\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.searchHackathonBuilds\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -4897,7 +4897,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchProjects\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchProjects\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "codeReferences": {},
                     "meta": {},
@@ -4908,7 +4908,7 @@
                     "projects"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.searchProjects\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.searchProjects\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -5073,7 +5073,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchRepos\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchRepos\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "repos": {}
@@ -5083,7 +5083,7 @@
                     "repos"
                   ],
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.searchRepos\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.searchRepos\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -5312,13 +5312,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchResearch\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.searchResearch\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "results": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.searchResearch\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.searchResearch\", { includeOutputSchema: true })"
                 }
               }
             },
@@ -5445,13 +5445,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.vetIdea\") for the bounded output schema.",
+                  "description": "Compact output schema with exact top-level fields. Call codemode.describe(\"scout.vetIdea\", { includeOutputSchema: true }) for the bounded output schema.",
                   "properties": {
                     "meta": {},
                     "report": {}
                   },
                   "type": "object",
-                  "x-codemode-describe": "codemode.describe(\"scout.vetIdea\")"
+                  "x-codemode-describe": "codemode.describe(\"scout.vetIdea\", { includeOutputSchema: true })"
                 }
               }
             },

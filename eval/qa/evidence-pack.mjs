@@ -38,12 +38,14 @@ const FALLBACK_STOP_WORDS = new Set([
   "then", "there", "these", "they", "this", "those", "through", "under", "very", "were", "what",
   "when", "where", "which", "while", "will", "with", "would", "your"
 ]);
-const SOURCE_BASIS_MARKER = "\n--- SOURCE BASIS ---";
+const LEADING_TRUNCATION_RE =
+  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
+const SOURCE_BASIS_RE = /\n--- SOURCE BASIS ---(?:\n|$)/;
 // Host provenance sidecar on untruncated results (src/policy/source-basis.ts).
 // It does not signal a loss boundary or set `truncated`, unlike SOURCE BASIS.
-const SOURCE_METADATA_MARKER = "\n--- SOURCE METADATA ---";
-const LEGACY_TRUNCATION_MARKER = "\n--- TRUNCATED ---";
-const CONSOLE_MARKER = "\n\n--- console (";
+const SOURCE_METADATA_RE = /\n--- SOURCE METADATA ---(?:\n|$)/;
+const LEGACY_TRUNCATION_RE = /\n--- TRUNCATED ---(?:\s|$)/;
+const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
 
 function stripAnsi(value) {
   return String(value ?? "").replace(/\u001b\[[0-9;]*m/g, "");
@@ -291,12 +293,18 @@ function shouldIncludeTranscriptEvidence(tags = {}) {
 
 function splitExecuteResult(result) {
   const text = stripAnsi(result);
-  const sourceBasisAt = text.indexOf(SOURCE_BASIS_MARKER);
-  const sourceMetadataAt = text.indexOf(SOURCE_METADATA_MARKER);
-  const legacyTruncationAt = text.indexOf(LEGACY_TRUNCATION_MARKER);
-  const consoleAt = text.indexOf(CONSOLE_MARKER);
+  const leadingMatch = LEADING_TRUNCATION_RE.exec(text);
+  const bodyStart = leadingMatch ? leadingMatch[0].length : 0;
+  const matchIndex = (re) => {
+    const match = re.exec(text);
+    return match ? match.index : -1;
+  };
+  const sourceBasisAt = matchIndex(SOURCE_BASIS_RE);
+  const sourceMetadataAt = matchIndex(SOURCE_METADATA_RE);
+  const legacyTruncationAt = matchIndex(LEGACY_TRUNCATION_RE);
+  const consoleAt = matchIndex(CONSOLE_HEADER_RE);
   const bodyEnd = [sourceBasisAt, sourceMetadataAt, legacyTruncationAt, consoleAt]
-    .filter((index) => index >= 0)
+    .filter((index) => index >= bodyStart)
     .reduce((earliest, index) => Math.min(earliest, index), text.length);
   const sectionEnd = (start) => {
     if (start < 0) return -1;
@@ -305,14 +313,14 @@ function splitExecuteResult(result) {
     return candidates.length ? Math.min(...candidates) : text.length;
   };
   return {
-    body: text.slice(0, bodyEnd),
+    body: text.slice(bodyStart, bodyEnd),
     sourceBasis:
       sourceBasisAt >= 0 ? text.slice(sourceBasisAt + 1, sectionEnd(sourceBasisAt)) : "",
     sourceMetadata:
       sourceMetadataAt >= 0 ? text.slice(sourceMetadataAt + 1, sectionEnd(sourceMetadataAt)) : "",
     legacyTruncation:
       legacyTruncationAt >= 0 ? text.slice(legacyTruncationAt + 1, sectionEnd(legacyTruncationAt)) : "",
-    truncated: sourceBasisAt >= 0 || legacyTruncationAt >= 0
+    truncated: leadingMatch !== null || sourceBasisAt >= 0 || legacyTruncationAt >= 0
   };
 }
 

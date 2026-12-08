@@ -79,10 +79,14 @@ const STDERR_EXCERPT_MAX_CHARS = 2000;
 const TOOL_INPUT_SLICE_CHARS = 600;
 const REPLACEMENT = "[REDACTED]";
 
-/** Loss-boundary markers, mirroring eval/qa/analyze-composition.mjs. */
-const TRUNCATION_MARKERS = ["--- TRUNCATED ---", "--- SOURCE BASIS ---"];
+/** Loss-boundary markers, mirroring eval/qa/analyze-composition.mjs and src/executor/run.ts. */
+const LEADING_TRUNCATION_RE =
+  /^\[TRUNCATED ~\d+ tok -> \d+; artifact=([0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\](?:\n|$)/;
+const TRUNCATION_LINE_RE = /(?:^|\n)(?:--- TRUNCATED ---(?:\s|$)|--- SOURCE BASIS ---(?:\n|$))/;
+const CONSOLE_HEADER_RE = /\n\n--- console \(\d+(?: lines)?\) ---(?:\n|$)/;
 /** Same shape the smoke lane matches: `artifact: id=<uuid> ` in a source basis. */
 const ARTIFACT_HANDLE_RE = /artifact: id=([0-9a-f-]{36})[\s)]/g;
+const UUID_RE = /^[0-9a-f-]{36}$/;
 const ARTIFACT_INFO_RE = /\bcodemode\.artifact(?:\.info|_info)\s*\(/g;
 const ARTIFACT_READ_RE = /\bcodemode\.artifact(?:\.read|_read)\s*\(/g;
 /**
@@ -168,7 +172,8 @@ function markerHit(text, markers) {
 }
 
 function isTruncated(text) {
-  return markerHit(text, TRUNCATION_MARKERS);
+  const value = String(text ?? "");
+  return LEADING_TRUNCATION_RE.test(value) || TRUNCATION_LINE_RE.test(value);
 }
 
 function countMatches(text, regex) {
@@ -285,7 +290,8 @@ function classifyReadExecute(entry, result) {
 }
 
 function parseVisibleArtifactEnvelope(result) {
-  const body = String(result ?? "").split("\n\n--- console (")[0];
+  const withoutLeading = String(result ?? "").replace(LEADING_TRUNCATION_RE, "");
+  const body = withoutLeading.split(CONSOLE_HEADER_RE)[0];
   try {
     const parsed = JSON.parse(body);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
@@ -321,6 +327,8 @@ function artifactOutcomes(transcript) {
     if (!isExecuteEntry(entry.tool)) continue;
 
     const result = typeof entry.result === "string" ? entry.result : "";
+    const leadingMatch = LEADING_TRUNCATION_RE.exec(result);
+    if (leadingMatch && UUID_RE.test(leadingMatch[1])) handles.add(leadingMatch[1]);
     for (const match of result.matchAll(ARTIFACT_HANDLE_RE)) handles.add(match[1]);
 
     const input = String(entry.input ?? "");

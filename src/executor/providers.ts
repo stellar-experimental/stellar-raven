@@ -1061,14 +1061,12 @@ export function buildCodemodeProvider(
               };
             }
             const t0 = Date.now();
-            const requestedLimit =
-              typeof opts.limit === "number" && Number.isFinite(opts.limit)
-                ? Math.floor(opts.limit)
-                : undefined;
+            const rawFiniteLimit =
+              typeof opts.limit === "number" && Number.isFinite(opts.limit) ? opts.limit : undefined;
             const { page, recovery } = recoveryStage.resolve({
               query: opts.query,
               kind: kindFilter as SearchKind | undefined,
-              limit: requestedLimit,
+              limit: rawFiniteLimit,
               reason: reason as RetrievalReason | undefined
             });
             const withCaveat = <T extends { id: string }>(card: T): T & { cardCaveat?: string } => {
@@ -1083,7 +1081,7 @@ export function buildCodemodeProvider(
               source: "codemode",
               ...searchEventFields({
                 query: opts.query,
-                requestedLimit: requestedLimit ?? null,
+                requestedLimit: rawFiniteLimit ?? null,
                 page,
                 summary: { hits, total, truncated, recovery: recoveryWithCaveats, widerCandidates }
               }),

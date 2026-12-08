@@ -241,11 +241,12 @@ function errorFooter(originalChars: number, maxTokens: number): string {
 }
 
 /**
- * Token budget for the `execute` tool's console-logs block, applied to the
- * joined lines AFTER shapeLogs' structural caps (line count / line length).
- * Capped at EXECUTE_LOGS_MAX_TOKENS (1,000 tokens = 4,000 chars) so diagnostic
- * logs cannot push ok responses past Claude Code's 50k spill cliff or error
- * responses past its 11k error cut.
+ * UTF-16 code-unit budget for the `execute` tool's console-logs block, applied to
+ * the joined lines AFTER shapeLogs' structural caps (line count / line length).
+ * Capped at EXECUTE_LOGS_MAX_TOKENS (1,000 tokens = 4,000 chars, plus the short
+ * footer when clipped) so under the default 6,000-token result config diagnostic
+ * logs keep ok responses under Claude Code's 50,000-char spill cliff and error
+ * responses under its 11,000-char error cut (multibyte UTF-8 occupies more bytes).
  */
 export function truncateLogsForModel(text: string, maxTokens = EXECUTE_LOGS_MAX_TOKENS): Truncated {
   maxTokens = modelBoundaryMaxTokensFromValue(maxTokens);
@@ -277,9 +278,12 @@ export function truncateLogsForModel(text: string, maxTokens = EXECUTE_LOGS_MAX_
 }
 
 /**
- * Token budget for the `execute` tool's failure error string (`throw new Error(payload)`).
- * Uses error-specific advice wording and defaults to EXECUTE_ERROR_MAX_TOKENS (1,500 tokens =
- * 6,000 chars) so error + logs + untrusted guidance fit inside Claude Code's 11 KB error cut.
+ * UTF-16 code-unit budget for the `execute` tool's failure error string
+ * (`throw new Error(payload)`). Uses error-specific advice wording and defaults
+ * to EXECUTE_ERROR_MAX_TOKENS (1,500 tokens = 6,000 chars, plus the short footer
+ * when clipped) so error + 4,000-char logs + untrusted guidance fit inside
+ * Claude Code's 11,000-char error cut under default config (character-budgeted;
+ * multibyte UTF-8 occupies more bytes).
  */
 export function truncateErrorForModel(text: string, maxTokens = EXECUTE_ERROR_MAX_TOKENS): Truncated {
   maxTokens = modelBoundaryMaxTokensFromValue(maxTokens);
