@@ -10,21 +10,32 @@ export type ExactEvidenceCall = {
   rows: Array<{ key: string; url?: string }>;
 };
 
+export const MAX_EXACT_EVIDENCE_SENTENCES = 5;
+
 /**
  * One sentence per exact row, built from the call and the row: the operation, the row's own slug,
  * and its URL. A call with several exact rows gets several sentences, so "that row" always names
- * one row. It states identity only. It makes no claim about status, version, or date, which stay
- * with the text the row returned.
+ * one row. Deduplicated and capped globally at MAX_EXACT_EVIDENCE_SENTENCES per execute run so
+ * multi-call fanout cannot blow past client output caps. It states identity only. It makes no
+ * claim about status, version, or date, which stay with the text the row returned.
  */
 export function exactEvidenceSentences(exact: readonly ExactEvidenceCall[] | undefined): string {
-  return (exact ?? [])
-    .flatMap((call) =>
-      call.rows.map(({ key, url }) => {
-        const row = url ? `\`${key}\`, \`${url}\`` : `\`${key}\``;
-        return ` Exception: \`${call.op}\` returned the document the query names by identifier (${row}). That row is the document itself, not a candidate. State only what its returned text shows. A status or version line that is not in the returned text is unverified. The other rows stay candidates.`;
-      })
-    )
-    .join("");
+  const seen = new Set<string>();
+  const sentences: string[] = [];
+  for (const call of exact ?? []) {
+    for (const { key, url } of call.rows) {
+      if (sentences.length >= MAX_EXACT_EVIDENCE_SENTENCES) break;
+      const dedupKey = `${call.op}\u0000${key}\u0000${url ?? ""}`;
+      if (seen.has(dedupKey)) continue;
+      seen.add(dedupKey);
+      const row = url ? `\`${key}\`, \`${url}\`` : `\`${key}\``;
+      sentences.push(
+        ` Exception: \`${call.op}\` returned the document the query names by identifier (${row}). That row is the document itself, not a candidate. State only what its returned text shows. A status or version line that is not in the returned text is unverified. The other rows stay candidates.`
+      );
+    }
+    if (sentences.length >= MAX_EXACT_EVIDENCE_SENTENCES) break;
+  }
+  return sentences.join("");
 }
 
 /**

@@ -60,7 +60,9 @@ describe("modern (2026-07-28) client end-to-end", () => {
         name: "search",
         arguments: { query: "soroban contract storage", limit: 3 }
       });
-      const structured = result.structuredContent as {
+      expect(result).not.toHaveProperty("structuredContent");
+      const textBlock = (result.content as Array<{ type: string; text?: string }>)[0];
+      const structured = JSON.parse(textBlock?.text ?? "{}") as {
         hits: { id: string }[];
         confidence: { hitCount: number; topScoreGap: number | null };
         recoveryMetadata: { serviceFilterExcludedSkills: unknown[] };

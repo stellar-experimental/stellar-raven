@@ -22,8 +22,8 @@ export const DEMO_CAPS = {
   maxHistoryMessages: 20,
   /** clampHistory: max total content chars across replayed history. */
   maxHistoryChars: 24000,
-  /** search tool: input.limit is clamped to this ceiling. */
-  maxSearchLimit: 6,
+  /** search tool: input.limit is clamped to this ceiling (7 avoids the 6-card quota cliff). */
+  maxSearchLimit: 7,
   /** search tool: closure-counted calls allowed per chat turn. */
   maxSearchCallsPerTurn: 3,
   /** execute tool: closure-counted calls allowed per chat turn. */

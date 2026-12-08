@@ -1162,7 +1162,7 @@ export function searchCatalogPage(catalog: Catalog, opts: SearchOptions): Search
   const requested = opts.limit;
   const limit = Math.max(
     1,
-    Math.min(Number.isFinite(requested) ? (requested as number) : DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT)
+    Math.min(Number.isFinite(requested) ? Math.floor(requested as number) : DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT)
   );
 
   const query = prepareSearchQuery(catalog, opts.query);

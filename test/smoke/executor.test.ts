@@ -1520,3 +1520,62 @@ describe("execute argument normalization and failure-reason footers", () => {
     ]);
   });
 });
+
+describe("audit hardening regressions (2026-12-08)", () => {
+  it("reports non-Error and empty-message throws as ok: false with preserved logs while keeping genuine return undefined ok: true", async () => {
+    const undef = await run(`async () => { return undefined; }`);
+    expect(undef.ok).toBe(true);
+    if (undef.ok) expect(undef.result).toBe("undefined");
+
+    const cases = [
+      { label: "string", code: `async () => { console.log("seen"); throw "boom"; }`, match: /boom/ },
+      { label: "empty-string", code: `async () => { console.log("seen"); throw ""; }`, match: /empty string/ },
+      { label: "zero", code: `async () => { console.log("seen"); throw 0; }`, match: /0/ },
+      { label: "plain-object", code: `async () => { console.log("seen"); throw { a: 1 }; }`, match: /"a":1/ },
+      { label: "empty-Error", code: `async () => { console.log("seen"); throw new Error(""); }`, match: /Error/ },
+      { label: "null", code: `async () => { console.log("seen"); throw null; }`, match: /null/ },
+      { label: "undefined", code: `async () => { console.log("seen"); throw undefined; }`, match: /undefined/ }
+    ];
+    for (const c of cases) {
+      const out = await run(c.code);
+      expect(out.ok, c.label).toBe(false);
+      if (!out.ok) {
+        expect(out.error, c.label).toMatch(c.match);
+        expect(out.logs, c.label).toEqual(["seen"]);
+      }
+    }
+  });
+
+  it("does not classify failed or ownerless artifact.read calls as artifact-data evidence", async () => {
+    const ownerless = await run(`async () => codemode.artifact.read("${crypto.randomUUID()}")`);
+    expect(ownerless.ok).toBe(true);
+    if (ownerless.ok) {
+      expect(ownerless.evidenceSummary.kind).toBe("none");
+      expect(ownerless.evidenceSummary.artifactReads).toBe(1);
+    }
+
+    const missing = await run(
+      `async () => codemode.artifact.read("${crypto.randomUUID()}")`,
+      { artifactOwner: "owner-audit-test" }
+    );
+    expect(missing.ok).toBe(true);
+    if (missing.ok) {
+      expect(missing.evidenceSummary.kind).toBe("none");
+      expect(missing.evidenceSummary.artifactReads).toBe(1);
+    }
+  });
+
+  it("prepends a leading truncation + artifact-id notice on truncated results so tail clips stay informed", async () => {
+    const out = await runWithSmallBoundary(
+      `async () => ({ pad: "x".repeat(8000) })`,
+      { artifactOwner: "owner-leading-notice" }
+    );
+    expect(out.ok).toBe(true);
+    if (out.ok) {
+      expect(out.truncated).toBe(true);
+      const firstLine = out.result.split("\n")[0] ?? "";
+      expect(firstLine).toMatch(/^\[TRUNCATED ~\d+ tok -> \d+; artifact=[0-9a-f-]+; see SOURCE BASIS at end\]$/);
+      expect(out.result).toContain("\n--- SOURCE BASIS ---\n");
+    }
+  });
+});

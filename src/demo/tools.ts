@@ -21,9 +21,10 @@ import { getCatalog } from "../catalog/load.ts";
 import {
   SEARCH_DESCRIPTION,
   EXECUTE_DESCRIPTION,
-  compactCardDescription,
+  compactCard,
   rankedSearchInputSchema,
   searchLimitSchema,
+  searchNextSteps,
   executeInputSchema
 } from "../mcp/tools.ts";
 import type {
@@ -36,8 +37,10 @@ import { getExecuteRunner } from "../executor/runner.ts";
 import { logEvent } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
 import {
+  EXECUTE_ERROR_MAX_TOKENS,
+  EXECUTE_LOGS_MAX_TOKENS,
   modelBoundaryMaxTokensFromEnv,
-  truncateForModel,
+  truncateErrorForModel,
   truncateLogsForModel
 } from "../policy/truncate.ts";
 import { projectSourceBasisTelemetry } from "../policy/source-basis.ts";
@@ -120,15 +123,10 @@ function hostEvidenceSummary(
   ].join("\n");
 }
 
-// Demo deltas over the production page shape: a smaller default page and
-// clipped per-hit prose. Full pages (~16-19KB of hits) blow up the follow-up
-// call's prefill on a reasoning model — live tool turns routinely stalled past
-// the whole-turn timeout before these caps. Signature clipping preserves the
-// final callable line (renderSignature emits it last) and clips the middle
-// within the same total budget. The head cut can fall inside the input type
-// block, so the clip marker names the entry's required top-level input fields.
+// Demo delta over the production page shape: a smaller default page (5, max 7).
+// Cards reuse MCP's input-only `compactCard` so pagination/filtering inputs
+// (`limit`, `hitsPerPage`, `query`) stay intact instead of being middle-clipped.
 const DEMO_SEARCH_DEFAULT_LIMIT = 5;
-const DEMO_HIT_SIGNATURE_CHARS = 400;
 
 // Both tools opt out of provider strict mode on purpose. The Playground sends
 // the production MCP input schemas, and MCP clients call them best-effort, so
@@ -139,38 +137,11 @@ const DEMO_HIT_SIGNATURE_CHARS = 400;
 // stating it here keeps a provider default from making the choice.
 const DEMO_TOOL_STRICT = false;
 
-function clip(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max)}… [clipped for the demo]`;
-}
-
-function requiredInputFields(catalog: Catalog, id: string): readonly string[] {
-  const entry = catalog.entries.find((candidate) => candidate.id === id);
-  const required = (entry?.inputSchema as { required?: unknown } | null | undefined)?.required;
-  return Array.isArray(required) ? required.filter((key): key is string => typeof key === "string") : [];
-}
-
-function clipSignature(text: string, max: number, required: readonly string[]): string {
-  if (text.length <= max) return text;
-  const lastNewline = text.lastIndexOf("\n");
-  if (lastNewline === -1) return clip(text, max);
-  const callableLine = text.slice(lastNewline + 1);
-  const marker = `\n… [middle clipped for the demo]${required.length > 0 ? ` required input: ${required.join(", ")}` : ""}\n`;
-  const headChars = max - callableLine.length - marker.length;
-  if (headChars <= 0) return `${marker.trimStart()}${callableLine}`;
-  return `${text.slice(0, headChars)}${marker}${callableLine}`;
-}
-
 function compactCardForDemo<T extends { id: string; description: string; signature?: string }>(
   catalog: Catalog,
   card: T
 ): T {
-  return {
-    ...card,
-    description: compactCardDescription(catalog, card.id, card.description),
-    ...(card.signature !== undefined
-      ? { signature: clipSignature(card.signature, DEMO_HIT_SIGNATURE_CHARS, requiredInputFields(catalog, card.id)) }
-      : {})
-  };
+  return compactCard(catalog, card);
 }
 
 type AstNode = {
@@ -246,7 +217,10 @@ export function buildDemoTools(opts: {
 
   const search = tool({
     description: `${SEARCH_DESCRIPTION}\n\nPlayground evidence rule: search hits are navigation metadata and callable signatures, not sufficient factual evidence for the answer. Use execute to obtain factual service or skill results.`,
-    inputSchema: z.object({ ...rankedSearchInputSchema, limit: searchLimitSchema(DEMO_SEARCH_DEFAULT_LIMIT) }),
+    inputSchema: z.object({
+      ...rankedSearchInputSchema,
+      limit: searchLimitSchema(DEMO_SEARCH_DEFAULT_LIMIT, DEMO_CAPS.maxSearchLimit)
+    }),
     strict: DEMO_TOOL_STRICT,
     execute: async (args) => {
       const id = crypto.randomUUID();
@@ -345,24 +319,11 @@ export function buildDemoTools(opts: {
       const recovery = rawRecovery.map(compact);
       if (truncated) budget.searchTruncatedCalls += 1;
       const remainingSearches = Math.max(0, DEMO_CAPS.maxSearchCallsPerTurn - budget.searchCalls);
-      const searchAgain =
+      const budgetNote =
         remainingSearches > 0
-          ? ` If these hits are truncated, mismatched, need corroboration, or do not expose the right endpoint shape, use another targeted search (${remainingSearches} remain) with the other candidate family, varied vocabulary, or exact \`kind\`/\`service\` filters.`
-          : " No search calls remain; do not conclude capability absence from mismatched hits alone, and use the best available exact ids.";
-      const baseNextSteps =
-        hits.length > 0
-          ? `Navigation only: these hits identify composable operations and skills, but they are not factual evidence for the user's answer. Write ONE \`execute\` script that calls several relevant operations (Promise.all across services for independent calls), then follow up with deeper calls parameterized by returned rows. Every call resolves to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { kind, message, hint? } } — payload fields live under \`.data\` (read the selected hit's \`outputKeys\` and access \`r.data.<outputKey>\`, e.g. \`r.data.items\`, \`r.data.documents\`, \`r.data.hits\`, or \`r.data.projects\`, never \`r.<outputKey>\`); check \`r.ok\` first. Errors are failed evidence and \`soft-empty\` is inconclusive. An ok \`caveat\` ("no-rows" or "unverified-match") grounds no open-world negative and no identity; an exact closed-world empty still holds at that source's scope. Otherwise recover with remaining budget or qualify/abstain. Skill hits are operational playbooks — read needed sections via \`codemode.skill.read(id, { sections })\`. Scores share one scale; gated hits lead except a backfill hit may be promoted when it decisively dominates (>=1.6x), so hit order is authoritative. The same production discovery helpers are enabled in-script: \`codemode.search\`, \`codemode.describe\`, \`codemode.catalog\`, and \`codemode.spec\`. Avoid lossy projection false negatives: inspect row keys or filter raw rows before selecting fields.${truncated ? " More entries matched than shown (truncated)." : ""}${searchAgain}`
-          : remainingSearches > 0
-            ? `No navigation hits. Use another candidate family or varied vocabulary (${remainingSearches} searches remain), or use codemode.search inside execute; do not conclude the capability or fact is absent from one empty catalog search.`
-            : "No navigation hits and no top-level search calls remain. You may use codemode.search inside execute; do not conclude the capability or fact is absent from an empty catalog search, and qualify if factual evidence cannot be recovered.";
-      const nextSteps =
-        widerCandidates.some((candidate) => candidate.basis === "short-query-directory")
-          ? `${baseNextSteps} This query has one content token without an operation-name token match. Use the advisory directory candidate for a bounded name lookup when the ranked hits do not identify the requested entity.${widerCandidates.some((candidate) => candidate.lane !== "directory") ? " If that lookup does not answer the question, use one relevant broad advisory for a bounded pass." : ""}`
-          : widerCandidates.length > 0
-          ? hits.length > 0
-            ? `${baseNextSteps} This page has no gated operation match, so the ranked hits are lexical-only candidates; prefer the leading hit that fits the question, and if none does, run one bounded broad pass over the advisory widerCandidates.`
-            : `${baseNextSteps} No gated operation matched either; run one bounded broad pass over the advisory widerCandidates before retrying, and still do not conclude absence.`
-          : baseNextSteps;
+          ? ` (${remainingSearches} search call${remainingSearches === 1 ? "" : "s"} remain; hits are navigation only, not factual evidence.)`
+          : " (No top-level search calls remain; use codemode.search inside execute if needed; hits are navigation only, not factual evidence.)";
+      const nextSteps = `${searchNextSteps(page)}${budgetNote}`;
       return respond({
         hits,
         total,
@@ -477,40 +438,11 @@ export function buildDemoTools(opts: {
         // not a prior hint-bearing one from the same model step.
         budget.latestRecoveryHint = null;
       }
-      // Same model-boundary budgets as the MCP handler: logs and error text
-      // are model-authored channels and get the result's ~6k-token cap each
-      // (rationale in src/policy/truncate.ts and src/mcp/tools.ts).
-      const shapedLogs = truncateLogsForModel(outcome.logs.join("\n"), modelBoundaryMaxTokens);
-      const shapedError = outcome.ok ? null : truncateForModel(outcome.error, modelBoundaryMaxTokens);
-
-      logEvent("demo-execute", {
-        ok: outcome.ok,
-        ms: Date.now() - t0,
-        codeChars: args.code.length,
-        resultOriginalChars: outcome.ok ? (outcome.resultOriginalChars ?? outcome.result.length) : null,
-        resultReturnedChars: outcome.ok ? (outcome.resultReturnedChars ?? outcome.result.length) : null,
-        resultOriginalApproxTokens: outcome.ok ? outcome.resultApproxOriginalTokens : null,
-        resultLimitTokens: outcome.ok ? outcome.resultMaxTokens : null,
-        resultLimitChars: outcome.ok ? outcome.resultMaxChars : null,
-        resultTruncated: outcome.ok ? outcome.truncated : null,
-        logLines: outcome.logs.length,
-        logsTruncated: shapedLogs.truncated,
-        errorTruncated: shapedError ? shapedError.truncated : null,
-        artifactReadCount: outcome.evidenceSummary.artifactReads,
-        artifactReadBytes: outcome.artifactReadBytes ?? 0,
-        operationSummary: outcome.operationSummary,
-        sources: outcome.sourceSummary,
-        errorName: outcome.ok ? null : outcome.errorName,
-        evidenceSummary: outcome.evidenceSummary,
-        evidenceOutcome: evidenceOutcome(outcome),
-        recoveryHint,
-        recoveryAdviceVisible: visibleRecoveryHint !== null,
-        recoveryAdviceDelivered: budget.recoveryAdviceDelivered,
-        recoveryAdviceSuppressed: budget.recoveryAdviceSuppressed,
-        sourceBasis: outcome.ok
-          ? projectSourceBasisTelemetry(outcome.sourceBasis, SOURCE_BASIS_CALL_LIMIT)
-          : null
-      });
+      // Match MCP's tighter diagnostic log/error budgets (1k / 1.5k tokens).
+      const logsMaxTokens = Math.min(modelBoundaryMaxTokens, EXECUTE_LOGS_MAX_TOKENS);
+      const errorMaxTokens = Math.min(modelBoundaryMaxTokens, EXECUTE_ERROR_MAX_TOKENS);
+      const shapedLogs = truncateLogsForModel(outcome.logs.join("\n"), logsMaxTokens);
+      const shapedError = outcome.ok ? null : truncateErrorForModel(outcome.error, errorMaxTokens);
 
       const logsBlock =
         outcome.logs.length > 0
@@ -518,7 +450,7 @@ export function buildDemoTools(opts: {
           : "";
       const truncationAdvisory =
         outcome.ok && outcome.truncated
-          ? "\n\n--- demo advisory ---\nThis execute result was truncated before the final-answer step. Answer only from the visible returned fields, say the result was truncated if that affects completeness, and suggest a narrower follow-up for full detail."
+          ? "\n\n--- demo advisory ---\nThis execute result was truncated. Answer only from the visible returned fields (stating that the result was truncated if completeness is affected), or project fewer fields / slice arrays if execute budget remains."
           : "";
       const evidenceBlock = hostEvidenceSummary(
         outcome.operationSummary,
@@ -546,7 +478,36 @@ export function buildDemoTools(opts: {
       const untrustedFailureBlock = !outcome.ok && outcome.untrustedData ? `\n\n${UNTRUSTED_DATA_GUIDANCE}` : "";
       const text = outcome.ok
         ? `${outcome.result}\n\n${evidenceBlock}${candidateBlock}${evidenceCheckpoint}${truncationAdvisory}${logsBlock}`
-        : `Execution failed: ${shapedError ? shapedError.text : outcome.error}\n\n${evidenceBlock}${logsBlock}${untrustedFailureBlock}`;
+        : `Execution failed: ${shapedError ? shapedError.text : outcome.error}${untrustedFailureBlock}\n\n${evidenceBlock}${logsBlock}`;
+
+      logEvent("demo-execute", {
+        ok: outcome.ok,
+        ms: Date.now() - t0,
+        codeChars: args.code.length,
+        resultOriginalChars: outcome.ok ? (outcome.resultOriginalChars ?? outcome.result.length) : null,
+        resultReturnedChars: outcome.ok ? text.length : null,
+        resultOriginalApproxTokens: outcome.ok ? outcome.resultApproxOriginalTokens : null,
+        resultLimitTokens: outcome.ok ? outcome.resultMaxTokens : null,
+        resultLimitChars: outcome.ok ? outcome.resultMaxChars : null,
+        resultTruncated: outcome.ok ? outcome.truncated : null,
+        logLines: outcome.logs.length,
+        logsTruncated: shapedLogs.truncated,
+        errorTruncated: shapedError ? shapedError.truncated : null,
+        artifactReadCount: outcome.evidenceSummary.artifactReads,
+        artifactReadBytes: outcome.artifactReadBytes ?? 0,
+        operationSummary: outcome.operationSummary,
+        sources: outcome.sourceSummary,
+        errorName: outcome.ok ? null : outcome.errorName,
+        evidenceSummary: outcome.evidenceSummary,
+        evidenceOutcome: evidenceOutcome(outcome),
+        recoveryHint,
+        recoveryAdviceVisible: visibleRecoveryHint !== null,
+        recoveryAdviceDelivered: budget.recoveryAdviceDelivered,
+        recoveryAdviceSuppressed: budget.recoveryAdviceSuppressed,
+        sourceBasis: outcome.ok
+          ? projectSourceBasisTelemetry(outcome.sourceBasis, SOURCE_BASIS_CALL_LIMIT)
+          : null
+      });
       emit({ type: "tool-result", id, tool: "execute", ok: outcome.ok, output: text });
       return text;
     }

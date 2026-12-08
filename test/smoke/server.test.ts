@@ -195,7 +195,10 @@ describe("/mcp auth dispatch", () => {
       headers
     );
     expect(called.status).toBe(200);
-    expect((await lastEventJson(called)).result?.structuredContent?.hits?.length).toBeGreaterThan(0);
+    const searchResult = (await lastEventJson(called)).result;
+    expect(searchResult).not.toHaveProperty("structuredContent");
+    const searchPayload = JSON.parse(String(searchResult?.content?.[0]?.text ?? "{}")) as { hits?: unknown[] };
+    expect(searchPayload.hits?.length).toBeGreaterThan(0);
 
     const executed = await postRpc(
       `${PUBLIC}/mcp`,

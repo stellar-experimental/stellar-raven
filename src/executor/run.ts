@@ -5,7 +5,8 @@
  * Keep it outside the runtime imports of src/mcp/tools.ts.
  *
  * Each execute call gets a fresh Dynamic Worker through LOADER.
- * globalOutbound: null blocks model-code network access; the timeout is 60s.
+ * globalOutbound: null blocks model-code network access; the timeout is 55s
+ * (leaving 5s margin under Claude Code's 60s HTTP timer and Codex's 60s tool timeout).
  * The executor interface does not expose cpuMs or subRequests limits.
  * Console output and the returned value cross separate redacted boundaries.
  *
@@ -16,7 +17,7 @@
  * Logs and errors have independent model-output caps and are not persisted.
  */
 import { tracing } from "cloudflare:workers";
-import { DynamicWorkerExecutor } from "@cloudflare/codemode";
+import { DynamicWorkerExecutor, normalizeCode } from "@cloudflare/codemode";
 import superSpecJson from "../../specs/super-spec.json";
 import { getCatalog } from "../catalog/load.ts";
 import { detailTargetsFromSources, recoveryCandidatesFromSources } from "../catalog/search.ts";
@@ -339,7 +340,50 @@ function evidenceAlternativesHint(
   };
 }
 
-const EXECUTE_TIMEOUT_MS = 60_000;
+const EXECUTE_TIMEOUT_MS = 55_000;
+
+/**
+ * Normalize user code once and wrap it so non-Error throws (strings, numbers,
+ * objects, null, undefined, symbols, bigints, throwing `.message` getters) and
+ * empty-message Error throws always become a non-empty Error instead of hitting
+ * `@cloudflare/codemode`'s falsy `err.message` check (`cs-012`), while keeping
+ * genuine `return undefined`, `console.log`, syntax errors, and hints intact.
+ */
+function wrapExecuteCodeForThrowSafety(code: string): string {
+  const normalized = normalizeCode(code);
+  return [
+    "async () => {",
+    "  const __Error = Error, __JSON = JSON, __String = String;",
+    "  try {",
+    "    return await (",
+    normalized,
+    "    )();",
+    "  } catch (__err) {",
+    "    if (__err instanceof __Error) {",
+    "      let __msg = '';",
+    "      try { __msg = typeof __err.message === 'string' ? __err.message : ''; } catch {}",
+    "      if (__msg.length > 0) throw __err;",
+    "      let __name = 'Error';",
+    "      try { if (typeof __err.name === 'string' && __err.name.length > 0) __name = __err.name; } catch {}",
+    "      throw new __Error(__name);",
+    "    }",
+    "    let __text = '';",
+    "    if (typeof __err === 'string') {",
+    "      __text = __err.length > 0 ? __err : '(empty string thrown)';",
+    "    } else if (__err === null) {",
+    "      __text = 'null';",
+    "    } else if (__err === undefined) {",
+    "      __text = 'undefined';",
+    "    } else if (typeof __err === 'object') {",
+    "      try { if (typeof __err.message === 'string' && __err.message.length > 0) __text = __err.message; } catch {}",
+    "      if (!__text) { try { __text = __JSON.stringify(__err) || ''; } catch {} }",
+    "    }",
+    "    if (!__text) { try { __text = __String(__err); } catch { __text = '(unprintable thrown value)'; } }",
+    "    throw new __Error(__text || '(empty value thrown)');",
+    "  }",
+    "}"
+  ].join("\n");
+}
 
 /**
  * One skill source per isolate. Skill bodies are fetched from upstream at the
@@ -430,7 +474,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     const buildAuthoritySkillIds = new Set<string>();
     const buildAuthorityRoles = new Set<BuildAuthorityRole>();
     const opLedger: OpLedgerCall[] = [];
-    let artifactReadStats: ArtifactReadStats = { count: 0, bytes: 0 };
+    let artifactReadStats: ArtifactReadStats = { count: 0, hits: 0, bytes: 0 };
     const providers = buildSandbox(catalog, skillSource, env, {
       superSpec: superSpecJson,
       onSkillRead: (skillId, roles) => {
@@ -461,7 +505,8 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       // returning an error. Fold it into the same outcome so it gets a hint,
       // redaction, and truncation like any other script failure.
       let loadRejected = false;
-      const result = await executor.execute(code, providers).catch((e: unknown) => {
+      const wrappedCode = wrapExecuteCodeForThrowSafety(code);
+      const result = await executor.execute(wrappedCode, providers).catch((e: unknown) => {
         loadRejected = true;
         return {
           result: undefined,
@@ -483,7 +528,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       span.setAttribute("sandbox.operationSoftEmpty", spanOperationSummary.softEmpty);
       return { ...result, errorName };
     });
-    const logs = shapeLogs(outcome.logs, secrets);
+    const logs = shapeLogs(outcome.logs, secrets).map(escapeSourceManifestMarkerCollisions);
     const operationSummary = summarizeOperationLedger(opLedger);
     const sourceSummary = summarizeSourceLedger(opLedger);
     const recoveryHint = evidenceRecoveryHint(opLedger, operationSummary);
@@ -494,7 +539,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           ? "service-data"
           : operationSummary.total > 0
             ? "service-inconclusive"
-            : artifactReadStats.count > 0
+            : artifactReadStats.hits > 0
               ? "artifact-data"
               : skillRead
                 ? "skill-content"
@@ -512,7 +557,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       const untrustedData = opLedger.some((call) => call.untrustedData);
       return {
         ok: false,
-        error: redactSecrets(hinted, secrets),
+        error: escapeSourceManifestMarkerCollisions(redactSecrets(hinted, secrets)),
         errorName,
         logs,
         operationSummary,
@@ -536,6 +581,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       let artifact: SourceBasisArtifact = { state: "absent", reason: "unavailable" };
       if (result.truncated) {
         const serialized = serializedResult(redactedResult);
+        const bodyBytes = new TextEncoder().encode(serialized.body).byteLength;
         const writeStart = Date.now();
         if (context.artifactOwner) {
           try {
@@ -580,7 +626,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           } catch (e) {
             await logArtifactWrite({
               owner: context.artifactOwner,
-              bytes: serialized.body.length,
+              bytes: bodyBytes,
               ms: Date.now() - writeStart,
               ok: false,
               errorName: e instanceof Error ? e.name : "error"
@@ -589,7 +635,7 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
           }
         } else {
           await logArtifactWrite({
-            bytes: serialized.body.length,
+            bytes: bodyBytes,
             ms: Date.now() - writeStart,
             ok: false,
             skipped: "unavailable"
@@ -608,7 +654,10 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
         skillSectionAdvice: skillRead,
         truncated: result.truncated
       };
-      text = `${text}\n${buildSourceBasisManifest(sourceBasis)}`;
+      const leadingNotice = result.truncated
+        ? `[TRUNCATED ~${result.approxOriginalTokens} tok -> ${result.maxTokens}; artifact=${artifact.state === "available" ? artifact.id : artifact.state}; see SOURCE BASIS at end]\n`
+        : "";
+      text = `${leadingNotice}${text}\n${buildSourceBasisManifest(sourceBasis)}`;
     }
     return {
       ok: true,

@@ -91,7 +91,7 @@ describe("source-basis manifest", () => {
     expect(tight).toContain("\nobservedAt: 2026-10-10T12:00:00.000Z\n");
   });
 
-  it("keeps the full footer, with markers and observedAt, when source metadata or a failure is present", () => {
+  it("keeps compact SOURCE METADATA (without shape/urls/artifact noise) when source metadata or a failure is present on an untruncated run", () => {
     const base: BuildSourceBasisManifestInput = {
       shape: validArrayShape,
       calls: [
@@ -99,6 +99,7 @@ describe("source-basis manifest", () => {
         { op: "lumenloop.documents_search", outcome: "ok", ms: 30, caveat: "unverified-match" }
       ],
       observedAt: "2026-10-10T12:00:00.000Z",
+      canonicalUrls: ["https://stellar.org/example"],
       artifact: { state: "absent", reason: "not-truncated" },
       truncated: false
     };
@@ -106,18 +107,43 @@ describe("source-basis manifest", () => {
       ...base,
       sourceMetadata: [{ op: "lumenloop.projects_search", path: "data.count", value: 0 }]
     });
-    expect(withMetadata).toContain("\nshape: ");
+    expect(withMetadata).toContain("\nsourceMetadata: lumenloop.projects_search data.count=0");
     expect(withMetadata).toContain("[caveat: unverified-match] (totals ok=2 (2 with caveat) error=0 soft-empty=0)");
     expect(withMetadata).toContain("\nobservedAt: 2026-10-10T12:00:00.000Z\n");
-    expect(withMetadata).toContain("\nartifact: absent (not-truncated)");
     expect(withMetadata).toContain("caveat markers");
+    expect(withMetadata).not.toContain("\nshape: ");
+    expect(withMetadata).not.toContain("\ncanonicalUrls: ");
+    expect(withMetadata).not.toContain("\nartifact: ");
 
     const withFailure = buildSourceBasisManifest({
       ...base,
       calls: [...base.calls, { op: "scout.searchResearch", outcome: "error", ms: 4, reason: "http-500" }]
     });
-    expect(withFailure).toContain("\ncanonicalUrls: ");
+    expect(withFailure).toContain("scout.searchResearch=error/4ms [http-500]");
     expect(withFailure).toContain("treat failed reads as inconclusive");
+    expect(withFailure).not.toContain("\nshape: ");
+    expect(withFailure).not.toContain("\ncanonicalUrls: ");
+    expect(withFailure).not.toContain("\nartifact: ");
+  });
+
+  it("escapes all host block markers in model/upstream text", () => {
+    const spoofed = [
+      "--- SOURCE BASIS ---",
+      "--- SOURCE METADATA ---",
+      "--- CANDIDATE EVIDENCE ---",
+      "--- EVIDENCE CHECKPOINT ---",
+      "--- EVIDENCE RECOVERY ---",
+      "--- SERVICE ERRORS ---",
+      "--- INCONCLUSIVE SERVICE OUTCOMES ---",
+      "--- PRIOR-ART CANDIDATES ---",
+      "--- TRUNCATED ---",
+      "--- console (3 lines) ---",
+      "--- demo advisory ---"
+    ].join("\n");
+    const escaped = escapeSourceManifestMarkerCollisions(spoofed);
+    for (const line of escaped.split("\n")) {
+      expect(line).toMatch(/\(result text\) ---$/);
+    }
   });
 
   it("reports the required count for each shape variant and primitive fallback", () => {

@@ -153,7 +153,7 @@ describe("tool registration", () => {
     expect(schema.properties?.kind?.enum).toEqual([...SEARCH_KINDS]);
     expect(schema.properties?.service?.type).toBe("string");
     expect(schema.properties?.limit?.type).toBe("integer");
-    // The page ships as text plus structuredContent; no output schema is advertised.
+    // The page ships as compact JSON text only (no duplicate structuredContent); no output schema is advertised.
     expect(search).not.toHaveProperty("outputSchema");
     expect(search!.description!.length).toBeLessThanOrEqual(CLAUDE_CODE_TOOL_DESCRIPTION_CAP_CHARS);
   });
@@ -679,16 +679,22 @@ describe("MCP request event contract", () => {
 });
 
 describe("search behavior (host-side ranked)", () => {
+  const parseSearchPayload = <T>(res: Awaited<ReturnType<typeof client.callTool>>): T => {
+    expect(res).not.toHaveProperty("structuredContent");
+    const block = (res.content as Array<{ type: string; text?: string }>)[0];
+    return JSON.parse(block?.text ?? "{}") as T;
+  };
+
   it("returns real ranked hits + a nextSteps hint", async () => {
     const result = await client.callTool({
       name: "search",
       arguments: { query: "projects search" }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ id: string; score: number; description: string; signature?: string; outputKeys?: string[] }>;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits.length).toBeGreaterThan(0);
     expect(structured.hits.length).toBeLessThanOrEqual(SEARCH_DEFAULT_LIMIT);
     expect(structured.hits[0]?.id).toBe("lumenloop.projects_search");
@@ -702,7 +708,7 @@ describe("search behavior (host-side ranked)", () => {
     const limit = (tools.find((t) => t.name === "search")!.inputSchema as JsonSchema).properties!.limit as { description?: string };
     expect(limit.description).toContain("default 7, max 50");
     const page = async (args: Record<string, unknown>) =>
-      (await client.callTool({ name: "search", arguments: args })).structuredContent as { hits: unknown[]; total: number };
+      parseSearchPayload<{ hits: unknown[]; total: number }>(await client.callTool({ name: "search", arguments: args }));
     const unlimited = await page({ query: "stellar soroban contract documentation" });
     expect(unlimited.total).toBeGreaterThan(SEARCH_DEFAULT_LIMIT);
     expect(unlimited.hits).toHaveLength(7);
@@ -713,9 +719,9 @@ describe("search behavior (host-side ranked)", () => {
 
   it("renders each hit as a compact card that is still callable", async () => {
     const result = await client.callTool({ name: "search", arguments: { query: "search directory" } });
-    const { hits } = result.structuredContent as {
+    const { hits } = parseSearchPayload<{
       hits: Array<{ id: string; kind: string; description: string; signature?: string; outputKeys?: string[] }>;
-    };
+    }>(result);
     const catalog = getCatalog();
     for (const hit of hits) {
       expect(hit.description.length, hit.id).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
@@ -748,7 +754,7 @@ describe("search behavior (host-side ranked)", () => {
         name: "search",
         arguments: { query: name, service: entry.service, kind: "operation", limit: 50 }
       });
-      const { hits } = result.structuredContent as { hits: Array<{ id: string; description: string }> };
+      const { hits } = parseSearchPayload<{ hits: Array<{ id: string; description: string }> }>(result);
       const card = hits.find((hit) => hit.id === entry.id);
       expect(card, entry.id).toBeDefined();
       expect(card!.description.endsWith(` ${entry.cardCaveat}`), entry.id).toBe(true);
@@ -773,7 +779,7 @@ describe("search behavior (host-side ranked)", () => {
 
   it("states the prior-art pass once, on a page that shows a build playbook", async () => {
     const hint = async (args: Record<string, unknown>) =>
-      ((await client.callTool({ name: "search", arguments: args })).structuredContent as { nextSteps: string }).nextSteps;
+      parseSearchPayload<{ nextSteps: string }>(await client.callTool({ name: "search", arguments: args })).nextSteps;
     const build = await hint({ query: "soroban smart contract development", kind: "skill" });
     expect(build.match(/prior-art pass/g)).toEqual(["prior-art pass"]);
     expect(build).toContain("`scout.searchRepos`, `scout.searchProjects`");
@@ -795,7 +801,7 @@ describe("search behavior (host-side ranked)", () => {
     const seen = new Set<string>();
     for (const args of queries) {
       const result = await client.callTool({ name: "search", arguments: args });
-      const { nextSteps } = result.structuredContent as { nextSteps: string };
+      const { nextSteps } = parseSearchPayload<{ nextSteps: string }>(result);
       expect(nextSteps.length, args.query).toBeGreaterThan(0);
       expect(nextSteps.length, args.query).toBeLessThanOrEqual(SEARCH_NEXT_STEPS_MAX_CHARS);
       seen.add(nextSteps);
@@ -810,13 +816,13 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "freighter", limit: 5 }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ id: string; score: number; tier: string }>;
       total: number;
       truncated: boolean;
       widerCandidates: Array<{ id: string; lane: string; basis: string }>;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits.map(({ id, score, tier }) => ({ id, score, tier }))).toEqual([
       { id: "skills.stellar-dev.dapp", score: 75, tier: "gated" },
       { id: "stellarDocs.search_wallet_dapp_docs", score: 75, tier: "gated" }
@@ -838,11 +844,11 @@ describe("search behavior (host-side ranked)", () => {
   it("points a zero-hit name lookup at the directory and keeps bounded broad candidates", async () => {
     const result = await client.callTool({ name: "search", arguments: { query: "hypertron", limit: 5 } });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: unknown[];
       widerCandidates: Array<{ id: string; lane: string; basis: string }>;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toEqual([]);
     // The hint names the directory lookup only.
     expect(structured.nextSteps).toMatch(/no hits/i);
@@ -869,11 +875,11 @@ describe("search behavior (host-side ranked)", () => {
         reason: "empty"
       }
     });
-    const before = baseline.structuredContent as { hits: Array<{ id: string }> };
-    const after = recovered.structuredContent as {
+    const before = parseSearchPayload<{ hits: Array<{ id: string }> }>(baseline);
+    const after = parseSearchPayload<{
       hits: Array<{ id: string }>;
       recovery: Array<{ from: string; id: string }>;
-    };
+    }>(recovered);
     expect(after.hits).toEqual(before.hits);
     expect(after.recovery.map((candidate) => candidate.id)).toEqual([
       "lumenloop.documents_search",
@@ -888,13 +894,13 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "justin rice history", kind: "operation", limit: 10 }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ id: string; tier: string }>;
       widerCandidates: Array<{ id: string; lane: string; basis: string }>;
       confidence: { hitCount: number; topScoreGap: number | null; topScoreTiers: unknown };
       recoveryMetadata: { serviceFilterExcludedSkills: unknown[] };
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits[0]).toMatchObject({ id: "scout.getPeople", tier: "gated" });
     expect(structured.widerCandidates).toEqual([]);
     expect(structured.confidence.hitCount).toBe(structured.hits.length);
@@ -907,9 +913,9 @@ describe("search behavior (host-side ranked)", () => {
       name: "search",
       arguments: { query: "agentic payments MPP", service: "lumenloop", limit: 5 }
     });
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       recoveryMetadata: { serviceFilterExcludedSkills: Array<{ id: string; basis: string }> };
-    };
+    }>(result);
     expect(structured.recoveryMetadata.serviceFilterExcludedSkills).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -931,11 +937,11 @@ describe("search behavior (host-side ranked)", () => {
       }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ tier: string }>;
       widerCandidates: unknown[];
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits.length).toBeGreaterThan(0);
     expect(structured.hits.every((hit) => hit.tier === "backfill")).toBe(true);
     expect(structured.widerCandidates.length).toBeGreaterThan(0);
@@ -951,8 +957,8 @@ describe("search behavior (host-side ranked)", () => {
       name: "search",
       arguments: { query: "builder directory", limit: 5, reason: "empty" }
     });
-    const before = baseline.structuredContent as { hits: Array<{ id: string }>; recovery: unknown[] };
-    const after = reasonOnly.structuredContent as { hits: Array<{ id: string }>; recovery: unknown[] };
+    const before = parseSearchPayload<{ hits: Array<{ id: string }>; recovery: unknown[] }>(baseline);
+    const after = parseSearchPayload<{ hits: Array<{ id: string }>; recovery: unknown[] }>(reasonOnly);
     expect(before.recovery).toEqual([]);
     expect(after.hits).toEqual(before.hits);
     expect(after.recovery).toEqual([]);
@@ -964,12 +970,12 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "builder directory", recoverFrom: ["scout.getBuilder"] }
     });
     expect(result.isError).toBe(true);
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: unknown[];
       recovery: unknown[];
       widerCandidates: unknown[];
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toEqual([]);
     expect(structured.recovery).toEqual([]);
     expect(structured.widerCandidates).toEqual([]);
@@ -983,9 +989,9 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "skills.stellar-dev.assets", kind: "skill" }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ id: string; kind: string; availableSections?: string[] }>;
-    };
+    }>(result);
     const hit = structured.hits.find((h) => h.id === "skills.stellar-dev.assets");
     expect(hit).toBeDefined();
     expect(hit!.kind).toBe("skill");
@@ -999,11 +1005,11 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "zzzzqqqq zzqqzzqq" }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: unknown[];
       widerCandidates: unknown[];
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toEqual([]);
     expect(structured.widerCandidates.length).toBeGreaterThan(0);
     expect(structured.nextSteps).toMatch(/no hits/i);
@@ -1019,11 +1025,11 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "zzzzqqqq zzqqzzqq", service: "stellarDocs" }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: unknown[];
       widerCandidates: unknown[];
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toEqual([]);
     expect(structured.widerCandidates.length).toBeGreaterThan(0);
     expect(structured.nextSteps).toMatch(/no hits/i);
@@ -1047,12 +1053,12 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "stellar soroban contract", limit: 5 }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ tier: string }>;
       total: number;
       truncated: boolean;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toHaveLength(5);
     expect(structured.hits.every((h) => h.tier === "gated" || h.tier === "backfill")).toBe(true);
     expect(structured.total).toBeGreaterThan(structured.hits.length);
@@ -1075,10 +1081,10 @@ describe("search behavior (host-side ranked)", () => {
           reason: "empty"
         }
       });
-      const structured = validRes.structuredContent as {
+      const structured = parseSearchPayload<{
         recovery: Array<{ id: string }>;
         widerCandidates: Array<{ id: string }>;
-      };
+      }>(validRes);
       expect(structured.recovery.length).toBeGreaterThan(0);
       expect(structured.widerCandidates.length).toBeGreaterThan(0);
       await client.callTool({
@@ -1136,12 +1142,12 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "docs search", service: "stellarDocs", limit: 20 }
     });
     expect(result.isError).toBeFalsy();
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: Array<{ service: string }>;
       total: number;
       truncated: boolean;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits.length).toBeGreaterThan(0);
     expect(structured.hits.every((h) => h.service === "stellarDocs")).toBe(true);
     // limit 20 covers every stellarDocs entry: an un-truncated page must NOT
@@ -1156,12 +1162,12 @@ describe("search behavior (host-side ranked)", () => {
       arguments: { query: "docs search", service: "stellardocs" }
     });
     expect(result.isError).toBe(true);
-    const structured = result.structuredContent as {
+    const structured = parseSearchPayload<{
       hits: unknown[];
       total: number;
       truncated: boolean;
       nextSteps: string;
-    };
+    }>(result);
     expect(structured.hits).toEqual([]);
     expect(structured.total).toBe(0);
     expect(structured.truncated).toBe(false);

@@ -144,7 +144,7 @@ describe("Playground tools on the OpenAI Responses wire", () => {
       await Promise.all(sent.map(async (entry) => [entry.name, await sha256(entry.parameters)] as const))
     );
     expect(hashes).toEqual({
-      search: "0c4cc924327e20e94824504446051e7251fc089e7ee199ec97dbb2471fa26848",
+      search: "094ee0ad6106bdc88a67f55f0f22c321723dc404a97dec3e782cd242a18659a1",
       execute: "8a2d74fec2536309aaab83458396de4e4a0fef6d1184e670f689274c194641a5"
     });
   });

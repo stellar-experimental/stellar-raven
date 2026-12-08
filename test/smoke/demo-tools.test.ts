@@ -25,10 +25,10 @@ it("gives the Playground the published execute description", () => {
   expect(built.tools.execute).toMatchObject({ description: EXECUTE_DESCRIPTION });
 });
 
-it("tells the Playground model its own search default, not the public one", () => {
+it("tells the Playground model its own search default and max ceiling, not the public one", () => {
   const built = buildDemoTools({ env: env as unknown as Env, emit: () => {} });
   const search = built.tools.search as unknown as { inputSchema: { shape: { limit: { description?: string } } } };
-  expect(search.inputSchema.shape.limit.description).toBe("Maximum number of hits to return (default 5, max 50).");
+  expect(search.inputSchema.shape.limit.description).toBe("Maximum number of hits to return (default 5, max 7).");
 });
 
 afterEach(() => {
@@ -104,7 +104,7 @@ describe("demo tools at the worker boundary", () => {
         })
       ])
     );
-    expect(result.nextSteps).toContain("Use the advisory directory candidate");
+    expect(result.nextSteps).toContain("directory operation in `widerCandidates`");
   });
 
   it("retains bounded broad guidance after a zero-hit name lookup", async () => {
@@ -114,8 +114,7 @@ describe("demo tools at the worker boundary", () => {
       nextSteps: string;
     };
     expect(result.hits).toEqual([]);
-    expect(result.nextSteps).toContain("Use the advisory directory candidate");
-    expect(result.nextSteps).toContain("use one relevant broad advisory for a bounded pass");
+    expect(result.nextSteps).toContain("directory operation in `widerCandidates`");
   });
 
   it("projects exact-ID recovery with the full compacted shape and MCP-compatible telemetry", async () => {
@@ -201,7 +200,7 @@ describe("demo tools at the worker boundary", () => {
         expect.arrayContaining(["id", "kind", "match", "occurredAt", "sourceUrl", "title", "url"])
       );
       expect(semantic.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
-      expect(semantic.signature?.length).toBeLessThanOrEqual(400);
+      expect(semantic.signature).not.toMatch(/^type \w+Output\b/m);
       expect(semantic.signature?.split("\n").at(-1)).toContain(
         "lumenloop.documents_search"
       );
@@ -326,7 +325,7 @@ describe("demo tools at the worker boundary", () => {
     expect(result.hits).toEqual([]);
     expect(result.widerCandidates.length).toBeGreaterThan(0);
     expect(result.nextSteps).toContain(
-      "No gated operation matched either; run one bounded broad pass over the advisory widerCandidates before retrying, and still do not conclude absence."
+      "Before retrying, make one bounded pass over the broad operations in `widerCandidates`."
     );
     expect(result.nextSteps).not.toContain("prefer the leading hit");
   });
@@ -422,21 +421,13 @@ describe("demo tools at the worker boundary", () => {
     expect(budgetReport()).toMatchObject({ searchCalls: 1, unknownServiceSearches: 1 });
 
     const recovery = (await search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
-    expect(recovery.nextSteps).toContain("1 remain");
-    expect(recovery.nextSteps).toContain("Navigation only");
-    expect(recovery.nextSteps).toContain("{ ok: true, data, asOf, asOfBasis, caveat? }");
+    expect(recovery.nextSteps).toContain("1 search call remain");
     expect(recovery.nextSteps).toContain("not factual evidence");
-    expect(recovery.nextSteps).toContain("`codemode.search`");
-    expect(recovery.nextSteps).toContain('`soft-empty` is inconclusive. An ok `caveat` ("no-rows" or "unverified-match") grounds no open-world negative and no identity');
-    expect(recovery.nextSteps).toContain("an exact closed-world empty still holds at that source's scope");
-    expect(recovery.nextSteps).toContain("Scores share one scale");
-    expect(recovery.nextSteps).toContain(">=1.6x");
-    expect(recovery.nextSteps).toContain("hit order is authoritative");
-    expect(recovery.nextSteps).not.toMatch(/only within the same .*tier/i);
+    expect(recovery.nextSteps.length).toBeLessThan(550);
     expect(budgetReport()).toMatchObject({ searchCalls: 2, unknownServiceSearches: 1 });
 
     const finalAllowed = (await search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
-    expect(finalAllowed.nextSteps).toContain("No search calls remain");
+    expect(finalAllowed.nextSteps).toContain("No top-level search calls remain");
     expect(budgetReport()).toMatchObject({ searchCalls: 3, searchRefusals: 0 });
 
     const refused = (await search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
@@ -455,11 +446,11 @@ describe("demo tools at the worker boundary", () => {
     expect(first.budgetReport().searchCalls).toBe(1);
 
     const allowed = (await second.search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
-    expect(allowed.nextSteps).toContain("1 remain");
+    expect(allowed.nextSteps).toContain("1 search call remain");
     expect(second.budgetReport()).toMatchObject({ searchCalls: 2 });
 
     const finalAllowed = (await second.search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
-    expect(finalAllowed.nextSteps).toContain("No search calls remain");
+    expect(finalAllowed.nextSteps).toContain("No top-level search calls remain");
     expect(second.budgetReport()).toMatchObject({ searchCalls: 3 });
 
     const refused = (await second.search.execute({ query: "search directory" })) as { hits: unknown[]; nextSteps: string };
@@ -519,7 +510,7 @@ describe("demo tools at the worker boundary", () => {
     );
   });
 
-  it("names required input fields that a clipped signature hides", async () => {
+  it("keeps required input fields visible via input-only compactCard signatures", async () => {
     const { search } = makeTools();
     const result = (await search.execute({
       query: "anchor SEP-24 deposit docs",
@@ -530,15 +521,14 @@ describe("demo tools at the worker boundary", () => {
     const anchor = result.hits.find((hit) => hit.id === "stellarDocs.search_anchor_sep_docs");
     expect(anchor?.signature).toBeTruthy();
     const signature = anchor!.signature!;
-    // The 400-char head cut ends before `query: string;`, so only the marker
-    // tells the model that `query` is required.
-    expect(signature).not.toContain("query: string;");
-    expect(signature).toContain("… [middle clipped for the demo] required input: query\n");
-    expect(signature.length).toBeLessThanOrEqual(400);
+    // Input-only compactCard preserves required and pagination fields intact (no 400-char mid-clip).
+    expect(signature).toContain("query: string;");
+    expect(signature).not.toContain("[middle clipped for the demo]");
+    expect(signature).not.toMatch(/^type \w+Output\b/m);
     expect(signature.split("\n").at(-1)).toMatch(/^stellarDocs\.search_anchor_sep_docs\(input: /);
   });
 
-  it("keeps canonical operation payload keys visible when demo signatures are clipped", async () => {
+  it("keeps canonical operation payload keys and pagination inputs visible on Playground search cards", async () => {
     const { search } = makeTools();
     const result = (await search.execute({
       query: "lumenloop.documents_search",
@@ -553,12 +543,13 @@ describe("demo tools at the worker boundary", () => {
       }>;
     };
     const semantic = result.hits.find((hit) => hit.id === "lumenloop.documents_search");
-    expect(semantic?.signature).toContain("[middle clipped for the demo]");
+    expect(semantic?.signature).toContain("limit?:");
+    expect(semantic?.signature).not.toContain("[middle clipped for the demo]");
     expect(semantic?.outputKeys).toEqual(DOCUMENTS_SEARCH_OUTPUT_KEYS);
     expect(semantic?.outputItemKeys?.documents).toContain("occurredAt");
   });
 
-  it("preserves manifest cardCaveat within 220 chars on clipped Playground search cards", async () => {
+  it("preserves manifest cardCaveat within 220 chars on Playground search cards", async () => {
     const { search } = makeTools();
     const entry = getCatalog().entries.find((e) => e.id === "lumenloop.documents_search")!;
     expect(entry.cardCaveat).toBeTruthy();
@@ -575,8 +566,7 @@ describe("demo tools at the worker boundary", () => {
     expect(hit).toBeDefined();
     expect(hit!.description.length).toBeLessThanOrEqual(SEARCH_CARD_DESCRIPTION_CHARS);
     expect(hit!.description.endsWith(` ${entry.cardCaveat}`)).toBe(true);
-    expect(result.nextSteps).toContain("outputKeys");
-    expect(result.nextSteps).toContain("r.data.<outputKey>");
+    expect(result.nextSteps).toContain("ONE `execute` script");
   });
 
   it("compacts serviceFilterExcludedSkills descriptions to 220 chars when a service filter excludes skills", async () => {
@@ -602,9 +592,10 @@ describe("demo tools at the worker boundary", () => {
     const { execute, budgetReport } = makeTools();
     const result = (await execute.execute({
       code: `async () => {
-        const [search, described, catalog, spec] = await Promise.all([
+        const [search, described, describedWithOut, catalog, spec] = await Promise.all([
           codemode.search("search directory"),
           codemode.describe("scout.searchProjects"),
+          codemode.describe("scout.searchProjects", { includeOutputSchema: true }),
           codemode.catalog(),
           codemode.spec()
         ]);
@@ -612,7 +603,8 @@ describe("demo tools at the worker boundary", () => {
           searchOk: search.ok,
           described: described.id,
           describedOk: described.ok,
-          hasOutputSchema: !!described.outputSchema,
+          hasOutputSchemaByDefault: !!described.outputSchema,
+          hasOutputSchemaOnRequest: !!describedWithOut.outputSchema,
           describedUsage: described.usage,
           catalogEntries: catalog.entries.length,
           specTitle: spec.info.title
@@ -623,7 +615,8 @@ describe("demo tools at the worker boundary", () => {
     expect(result).toContain('"searchOk":true');
     expect(result).toContain('"described":"scout.searchProjects"');
     expect(result).toContain('"describedOk":true');
-    expect(result).toContain('"hasOutputSchema":true');
+    expect(result).toContain('"hasOutputSchemaByDefault":false');
+    expect(result).toContain('"hasOutputSchemaOnRequest":true');
     expect(result).toContain("call it exactly as the signature");
     expect(result).toContain('"catalogEntries":');
     expect(result).toContain('"specTitle":');

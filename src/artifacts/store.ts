@@ -136,7 +136,7 @@ function metadataFromCustom(id: string, meta: Record<string, string> | undefined
     !mime ||
     !capTokens ||
     !originalChars ||
-    !opLedger ||
+    opLedger === undefined ||
     !catalogGeneratedAt
   ) {
     return null;

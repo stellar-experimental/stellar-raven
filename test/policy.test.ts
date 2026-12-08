@@ -9,12 +9,16 @@ import { validateArgs } from "../src/policy/validate.ts";
 import { redactSecrets, secretsFromEnv } from "../src/policy/redact.ts";
 import {
   DEFAULT_MAX_TOKENS,
+  EXECUTE_ERROR_MAX_TOKENS,
+  EXECUTE_LOGS_MAX_TOKENS,
   MODEL_BOUNDARY_MAX_TOKENS_ENV,
   modelBoundaryMaxTokensFromEnv,
   modelBoundaryMaxTokensFromValue,
+  truncateErrorForModel,
   truncateForModel,
   truncateLogsForModel
 } from "../src/policy/truncate.ts";
+import { exactEvidenceSentences, MAX_EXACT_EVIDENCE_SENTENCES } from "../src/policy/exact-evidence.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog: Catalog = loadManifest(
@@ -326,17 +330,42 @@ describe("truncation at the model boundary", () => {
     expect(returnedChars).toBe(logs.length);
   });
 
-  it("clips oversized console logs with a logs-specific footer", () => {
-    // Payload smuggled via console.log: 100 max-length lines ≈ 200k chars,
-    // far past the ~6k-token budget.
+  it("clips oversized console logs with a logs-specific footer at the 1k-token default", () => {
+    // Payload smuggled via console.log: 100 max-length lines ≈ 200k chars.
     const logs = Array.from({ length: 100 }, () => "x".repeat(2_000)).join("\n");
     const { text, truncated, originalChars, returnedChars, maxChars } = truncateLogsForModel(logs);
     expect(truncated).toBe(true);
-    expect(text.length).toBeLessThan(26_000);
+    expect(text.length).toBeLessThan(4_500);
     expect(text).toContain("--- TRUNCATED ---");
     expect(text).toContain("log counts and previews");
     expect(originalChars).toBe(logs.length);
     expect(returnedChars).toBe(text.length);
-    expect(maxChars).toBe(24_000);
+    expect(maxChars).toBe(EXECUTE_LOGS_MAX_TOKENS * 4);
+  });
+
+  it("clips oversized error text with an error-specific footer at the 1.5k-token default", () => {
+    const err = "e".repeat(20_000);
+    const { text, truncated, originalChars, returnedChars, maxChars } = truncateErrorForModel(err);
+    expect(truncated).toBe(true);
+    expect(text.length).toBeLessThan(6_500);
+    expect(text).toContain("--- TRUNCATED ---");
+    expect(text).toContain("error message was");
+    expect(text).not.toContain("select only the fields you need");
+    expect(originalChars).toBe(err.length);
+    expect(returnedChars).toBe(text.length);
+    expect(maxChars).toBe(EXECUTE_ERROR_MAX_TOKENS * 4);
+  });
+
+  it("caps and deduplicates exact-evidence sentences globally across calls", () => {
+    const calls = Array.from({ length: 4 }, (_, c) => ({
+      op: "scout.searchResearch",
+      rows: Array.from({ length: 5 }, (_, r) => ({
+        key: `cap-${c}-${r}`,
+        url: `https://example.org/cap-${c}-${r}`
+      }))
+    }));
+    const text = exactEvidenceSentences(calls);
+    const count = (text.match(/ Exception: /g) ?? []).length;
+    expect(count).toBe(MAX_EXACT_EVIDENCE_SENTENCES);
   });
 });

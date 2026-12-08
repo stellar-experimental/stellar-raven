@@ -388,6 +388,7 @@ export function asOfSignal(
 
 export type ArtifactReadStats = {
   count: number;
+  hits: number;
   bytes: number;
 };
 
@@ -763,7 +764,7 @@ function compactCatalogEntryView(entry: CatalogEntry) {
   };
 }
 
-function describeCatalogEntry(catalog: Catalog, id?: unknown) {
+function describeCatalogEntry(catalog: Catalog, id?: unknown, opts?: unknown) {
   if (typeof id !== "string" || id.length === 0) {
     return {
       ok: false,
@@ -781,12 +782,17 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
       }
     };
   }
+  const includeOutputSchema =
+    opts !== null &&
+    typeof opts === "object" &&
+    (opts as { includeOutputSchema?: unknown }).includeOutputSchema === true;
   const base = {
     ok: true as const,
     id: entry.id,
     service: entry.service,
     kind: entry.kind,
     description: entry.fullDescription ?? entry.description,
+    ...(entry.cardCaveat ? { cardCaveat: entry.cardCaveat } : {}),
     ...(entry.retrievalProfile ? { retrievalProfile: entry.retrievalProfile } : {})
   };
   if (entry.kind === "skill") {
@@ -817,7 +823,7 @@ function describeCatalogEntry(catalog: Catalog, id?: unknown) {
     ...base,
     ...(signature ? { signature } : {}),
     inputSchema: entry.inputSchema,
-    outputSchema: describeOutputSchema(entry, fittedOutput),
+    ...(includeOutputSchema ? { outputSchema: describeOutputSchema(entry, fittedOutput) } : {}),
     usage: "call it exactly as the signature's callable line shows — the payload arrives under r.data ({ ok: true, data, asOf, asOfBasis, caveat? } | { ok: false, error }), never at the top level"
   };
 }
@@ -866,6 +872,7 @@ export function buildCodemodeProvider(
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
   let artifactReads = 0;
+  let artifactReadHits = 0;
   let artifactInfos = 0;
   let artifactReadBytes = 0;
   const artifactUnavailable = () => ({
@@ -1054,22 +1061,39 @@ export function buildCodemodeProvider(
               };
             }
             const t0 = Date.now();
+            const requestedLimit =
+              typeof opts.limit === "number" && Number.isFinite(opts.limit)
+                ? Math.floor(opts.limit)
+                : undefined;
             const { page, recovery } = recoveryStage.resolve({
               query: opts.query,
               kind: kindFilter as SearchKind | undefined,
-              limit: typeof opts.limit === "number" ? opts.limit : undefined,
+              limit: requestedLimit,
               reason: reason as RetrievalReason | undefined
             });
-            const { hits, total, truncated, widerCandidates, confidence, recoveryMetadata } = page;
+            const withCaveat = <T extends { id: string }>(card: T): T & { cardCaveat?: string } => {
+              const caveat = catalog.entries.find((e) => e.id === card.id)?.cardCaveat;
+              return caveat ? { ...card, cardCaveat: caveat } : card;
+            };
+            const hits = page.hits.map(withCaveat);
+            const widerCandidates = page.widerCandidates.map(withCaveat);
+            const recoveryWithCaveats = recovery.map(withCaveat);
+            const { total, truncated, confidence, recoveryMetadata } = page;
             logEvent("search", {
               source: "codemode",
               ...searchEventFields({
                 query: opts.query,
-                requestedLimit: typeof opts.limit === "number" ? opts.limit : null,
+                requestedLimit: requestedLimit ?? null,
                 page,
-                summary: { hits, total, truncated, recovery, widerCandidates }
+                summary: { hits, total, truncated, recovery: recoveryWithCaveats, widerCandidates }
               }),
-              responseChars: JSON.stringify({ hits, recovery, widerCandidates, confidence, recoveryMetadata }).length,
+              responseChars: JSON.stringify({
+                hits,
+                recovery: recoveryWithCaveats,
+                widerCandidates,
+                confidence,
+                recoveryMetadata
+              }).length,
               ms: Date.now() - t0
             });
             return {
@@ -1077,15 +1101,15 @@ export function buildCodemodeProvider(
               hits,
               total,
               truncated,
-              recovery,
+              recovery: recoveryWithCaveats,
               widerCandidates,
               confidence,
               recoveryMetadata
             };
           },
 
-    // Canonical detail-on-demand step: renders full prose and fitted schemas (search hits stub oversized outputs).
-    describe: async (id?: unknown) => describeCatalogEntry(catalog, id),
+    // Canonical detail-on-demand step: renders full prose and fitted types (search hits stub oversized outputs).
+    describe: async (id?: unknown, opts?: unknown) => describeCatalogEntry(catalog, id, opts),
     skill_read: async (name?: unknown, opts?: unknown) => {
       // Wrap the shared source for THIS call so retrieval provenance and count
       // are observable without threading a stats sink through readSkill.
@@ -1196,7 +1220,7 @@ export function buildCodemodeProvider(
       const t0 = Date.now();
       if (!artifact?.bucket || !artifact.owner) {
         artifactReads = nextRead;
-        artifact?.onReadStats?.({ count: artifactReads, bytes: artifactReadBytes });
+        artifact?.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
         await logArtifactRead({
           kind: "read",
           owner: artifact?.owner,
@@ -1210,7 +1234,7 @@ export function buildCodemodeProvider(
       }
       if (nextRead > ARTIFACT_READ_CAP) {
         artifactReads = nextRead;
-        artifact.onReadStats?.({ count: artifactReads, bytes: artifactReadBytes });
+        artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
         await logArtifactRead({
           kind: "read",
           owner: artifact.owner,
@@ -1243,9 +1267,10 @@ export function buildCodemodeProvider(
             reason: r.error.kind === "not-found" ? "not-found" : "error",
             readCount: readOrdinal
           });
-          artifact.onReadStats?.({ count: artifactReads, bytes: artifactReadBytes });
+          artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
           return r.error.kind === "not-found" ? artifactNotFound() : { ok: false, error: { service: "artifact", kind: "error", message: r.error.message } };
         }
+        artifactReadHits += 1;
         artifactReadBytes += r.artifact.bytes;
         await logArtifactRead({
           kind: "read",
@@ -1255,7 +1280,7 @@ export function buildCodemodeProvider(
           hit: true,
           readCount: readOrdinal
         });
-        artifact.onReadStats?.({ count: artifactReads, bytes: artifactReadBytes });
+        artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
         return { ok: true, data: r.value };
       } catch {
         await logArtifactRead({
@@ -1267,8 +1292,8 @@ export function buildCodemodeProvider(
           reason: "error",
           readCount: readOrdinal
         });
-        artifact.onReadStats?.({ count: artifactReads, bytes: artifactReadBytes });
-        return artifactNotFound();
+        artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
+        return artifactUnavailable();
       }
     }
   };
