@@ -18,7 +18,7 @@ There is no self-service or admin deletion endpoint. For a verified requester:
 1. Verify requester identity and resolve their WorkOS subject ID.
 2. Derive the hashed identifiers used by `src/auth/workos.ts`, `src/artifacts/store.ts`, `src/observability-request.ts`, and `src/demo/budget.ts`.
 3. Clear and verify absence across all three Raven stores:
-   - **`OAUTH_KV`:** list and delete the user's grants, tokens, and Playground rate-limit keys. (`cimd:v2:*` entries are shared public client metadata cached by `@cloudflare/workers-oauth-provider` for 24 hours, not user-scoped data.)
+   - **`OAUTH_KV`:** list and delete the user's grants (`grant:<subject>:*`), tokens (`token:<subject>:*`), and Playground rate-limit keys. Re-authorizing a CIMD client leaves earlier grants active, so operator revocation must delete both `grant:<subject>:*` and `token:<subject>:*`. (`cimd:v2:*` entries are shared public client metadata cached by `@cloudflare/workers-oauth-provider` for 24 hours, not user-scoped data.)
    - **`ARTIFACTS` (R2):** list and delete every object under `art/<ownerHash>/`.
    - **Usage D1 (`stellar-raven-usage`):** delete matching pseudonymous rows; repeat this D1 deletion after any database restore covering the period.
 4. Delete the WorkOS AuthKit identity only if the requester explicitly asks to remove their sign-in account. Note that signed Playground cookies expire naturally and individual Workers Log lines cannot be purged separately.

@@ -4,7 +4,7 @@
  * src/server.ts routing is covered in test/smoke/server.test.ts.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AuthorizationError, OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
+import { AuthorizationError, CimdFetchError, OAuthProvider, getOAuthApi } from "@cloudflare/workers-oauth-provider";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
@@ -1112,6 +1112,115 @@ describe("WorkOSAuthHandler", () => {
     );
     expect(response.status).toBe(502);
     expect(helpers.completeAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("GET /authorize handles CimdFetchError from lookupClient as a local 400 without setting CSRF", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const helpers = stubHelpers({
+        lookupClient: vi.fn(async () => {
+          throw new CimdFetchError("https://client.example/meta.json", new Error("HTTP 410"));
+        })
+      });
+      const response = await WorkOSAuthHandler.fetch(
+        new Request("https://mcp.test/authorize?client_id=https://client.example/meta.json"),
+        testEnv({ OAUTH_PROVIDER: helpers })
+      );
+      expect(response.status).toBe(400);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("set-cookie")).toBeNull();
+      const events = logSpy.mock.calls.map(([line]) => JSON.parse(String(line)));
+      expect(events).toContainEqual({
+        evt: "auth_reject",
+        status: 400,
+        reason: "unredirectable:CimdFetchError"
+      });
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  it("GET /callback handles CimdFetchError and AuthorizationError from completeAuthorization cleanly", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const cimdUrl = "https://client.example/meta.json";
+      const cimdHelpers = stubHelpers({
+        completeAuthorization: vi.fn(async () => {
+          throw new CimdFetchError(cimdUrl, new Error("HTTP 302 redirect refused"));
+        })
+      });
+      const cimdEnv = testEnv({ OAUTH_PROVIDER: cimdHelpers });
+      const cimdKv = cimdEnv.OAUTH_KV as unknown as { store: Map<string, string> };
+      cimdKv.store.set("login:stCimd", JSON.stringify({ type: "mcp", oauthReq: AUTH_REQ, binding: "bind-cimd" }));
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json({ user: { id: "user_wos_1" } })));
+
+      const cimdRes = await WorkOSAuthHandler.fetch(
+        new Request("https://mcp.test/callback?code=code-123&state=stCimd", {
+          headers: { cookie: "__Host-MCP_STATE=bind-cimd" }
+        }),
+        cimdEnv
+      );
+      expect(cimdRes.status).toBe(502);
+      expect(cimdRes.headers.get("location")).toBeNull();
+      expect(cimdRes.headers.get("set-cookie")).toContain("__Host-MCP_STATE=;");
+      expect(cimdRes.headers.get("set-cookie")).toContain("Max-Age=0");
+      expect(cimdKv.store.has("login:stCimd")).toBe(false);
+      const loggedLines = logSpy.mock.calls.map(([line]) => String(line));
+      expect(loggedLines.map((line) => JSON.parse(line))).toContainEqual({
+        evt: "auth_reject",
+        status: 502,
+        reason: "cimd_fetch_failed"
+      });
+      for (const line of loggedLines) {
+        expect(line).not.toContain(cimdUrl);
+        expect(line).not.toContain("redirect refused");
+      }
+
+      const authErrHelpers = stubHelpers({
+        completeAuthorization: vi.fn(async () => {
+          throw new AuthorizationError("invalid_request", { description: "Invalid redirect URI" });
+        })
+      });
+      const authErrEnv = testEnv({ OAUTH_PROVIDER: authErrHelpers });
+      const authErrKv = authErrEnv.OAUTH_KV as unknown as { store: Map<string, string> };
+      authErrKv.store.set("login:stAuthErr", JSON.stringify({ type: "mcp", oauthReq: AUTH_REQ, binding: "bind-ae" }));
+
+      const authErrRes = await WorkOSAuthHandler.fetch(
+        new Request("https://mcp.test/callback?code=code-123&state=stAuthErr", {
+          headers: { cookie: "__Host-MCP_STATE=bind-ae" }
+        }),
+        authErrEnv
+      );
+      expect(authErrRes.status).toBe(400);
+      expect(authErrRes.headers.get("location")).toBeNull();
+      expect(authErrRes.headers.get("set-cookie")).toContain("__Host-MCP_STATE=;");
+      expect(authErrRes.headers.get("set-cookie")).toContain("Max-Age=0");
+      expect(authErrKv.store.has("login:stAuthErr")).toBe(false);
+
+      // Provider throws a plain Error when a client removes the approved redirect_uri mid-flow.
+      const removedUriHelpers = stubHelpers({
+        completeAuthorization: vi.fn(async () => {
+          throw new Error("Invalid redirect URI. The redirect URI provided does not match any registered URI for this client.");
+        })
+      });
+      const removedUriEnv = testEnv({ OAUTH_PROVIDER: removedUriHelpers });
+      const removedUriKv = removedUriEnv.OAUTH_KV as unknown as { store: Map<string, string> };
+      removedUriKv.store.set("login:stRemovedUri", JSON.stringify({ type: "mcp", oauthReq: AUTH_REQ, binding: "bind-ru" }));
+
+      const removedUriRes = await WorkOSAuthHandler.fetch(
+        new Request("https://mcp.test/callback?code=code-123&state=stRemovedUri", {
+          headers: { cookie: "__Host-MCP_STATE=bind-ru" }
+        }),
+        removedUriEnv
+      );
+      expect(removedUriRes.status).toBe(400);
+      expect(removedUriRes.headers.get("location")).toBeNull();
+      expect(removedUriRes.headers.get("set-cookie")).toContain("__Host-MCP_STATE=;");
+      expect(removedUriRes.headers.get("set-cookie")).toContain("Max-Age=0");
+      expect(removedUriKv.store.has("login:stRemovedUri")).toBe(false);
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
   it("workosAuthenticateBody builds the exact WorkOS contract", () => {

@@ -5,8 +5,8 @@
  * Confused-deputy defenses: explicit POST consent, double-submit CSRF cookie, and browser-bound
  * WorkOS state. Pure module (no `cloudflare:workers` import).
  */
-import { AuthorizationError } from "@cloudflare/workers-oauth-provider";
-import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+import { AuthorizationError, CimdFetchError } from "@cloudflare/workers-oauth-provider";
+import type { AuthRequest, ClientInfo, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import {
   CONSENT_HEADERS,
   DOCS_HEADERS,
@@ -112,7 +112,13 @@ export const WorkOSAuthHandler = {
       const resolved = await resolveAuthRequest(provider, request);
       if (!resolved.ok) return resolved.response;
       const oauthReq = resolved.request;
-      const client = await provider.lookupClient(oauthReq.clientId);
+      let client: ClientInfo | null;
+      try {
+        client = await provider.lookupClient(oauthReq.clientId);
+      } catch (error) {
+        if (error instanceof CimdFetchError) return authorizationErrorResponse(error);
+        throw error;
+      }
       // Double-submit CSRF: random token goes into both a cookie and a
       // hidden form field; POST requires them to match.
       const csrfToken = crypto.randomUUID();
@@ -290,14 +296,33 @@ async function completeCallback(
   const scopes = parked.oauthReq.scope ?? [];
   // Leave `revokeExistingGrants` to the provider default (workers-oauth-provider >= 1.4.0):
   // false for CIMD clients so separate accounts/devices sharing one published client_id
-  // coexist, and true for DCR clients whose client_id is per-installation.
-  const { redirectTo } = await provider.completeAuthorization({
-    request: parked.oauthReq,
-    userId: subject,
-    scope: scopes,
-    metadata: { via: "workos-authkit" },
-    props: { subject, scopes, clientId: parked.oauthReq.clientId }
-  });
+  // coexist, and true for DCR clients whose client_id is per registration.
+  let redirectTo: string;
+  try {
+    ({ redirectTo } = await provider.completeAuthorization({
+      request: parked.oauthReq,
+      userId: subject,
+      scope: scopes,
+      metadata: { via: "workos-authkit" },
+      props: { subject, scopes, clientId: parked.oauthReq.clientId }
+    }));
+  } catch (error) {
+    if (error instanceof CimdFetchError) {
+      return text(
+        "Client metadata unavailable; please restart authorization",
+        502,
+        clearBinding,
+        "cimd_fetch_failed"
+      );
+    }
+    if (error instanceof AuthorizationError) {
+      return authorizationErrorResponse(error, clearBinding);
+    }
+    if (error instanceof Error && error.message.startsWith("Invalid redirect URI.")) {
+      return text("Invalid authorization request", 400, clearBinding, "invalid_redirect_uri");
+    }
+    throw error;
+  }
 
   return new Response(null, {
     status: 302,

@@ -112,7 +112,9 @@ describe.each(ALIASES)("legacy host %s", (origin) => {
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({
         issuer: origin, authorization_endpoint: `${origin}/authorize`,
-        token_endpoint: `${origin}/token`, registration_endpoint: `${origin}/register`
+        token_endpoint: `${origin}/token`, registration_endpoint: `${origin}/register`,
+        client_id_metadata_document_supported: true,
+        token_endpoint_auth_methods_supported: expect.arrayContaining(["none", "private_key_jwt"])
       });
     }
     const resource = await SELF.fetch(`${origin}/.well-known/oauth-protected-resource/mcp`, { redirect: "manual" });
@@ -334,7 +336,11 @@ describe("origins that are not served", () => {
     const hostile = { host: "unknown.example", "x-forwarded-host": "unknown.example", forwarded: "host=unknown.example;proto=http" };
     const served = await SELF.fetch(`${CANONICAL}/.well-known/oauth-authorization-server`, { headers: hostile });
     expect(served.status).toBe(200);
-    expect(await served.json()).toMatchObject({ issuer: CANONICAL });
+    expect(await served.json()).toMatchObject({
+      issuer: CANONICAL,
+      client_id_metadata_document_supported: true,
+      token_endpoint_auth_methods_supported: expect.arrayContaining(["none", "private_key_jwt"])
+    });
   });
 
   it("still parks browser-login state on a served origin, so the 404 checks above would notice", async () => {
@@ -342,5 +348,96 @@ describe("origins that are not served", () => {
     const response = await SELF.fetch(`${CANONICAL}/playground/login`, { redirect: "manual" });
     expect(response.status).toBe(302);
     expect(await loginStates()).toBe(before + 1);
+  });
+});
+
+describe("CIMD in workerd", () => {
+  it("completes authorize -> callback -> token and refreshes through OAUTH_KV fallback under 503", async () => {
+    const bindings = testEnv();
+    const cimdClientId = "https://client.example/oauth/client-metadata.json";
+    let cimdUnavailable = false;
+    let cimdFetchCount = 0;
+    const upstream = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === "https://api.workos.com/user_management/authenticate") {
+        return Response.json({ user: { id: "user_cimd_smoke" } });
+      }
+      if (url === cimdClientId) {
+        cimdFetchCount += 1;
+        if (cimdUnavailable) return new Response("upstream unavailable", { status: 503 });
+        return Response.json(
+          {
+            client_id: cimdClientId,
+            client_name: "Smoke CIMD Client",
+            redirect_uris: [REDIRECT_URI],
+            token_endpoint_auth_method: "none",
+            grant_types: ["authorization_code", "refresh_token"],
+            response_types: ["code"]
+          },
+          // Keep Cache API cold so the 503 refresh exercises the real OAUTH_KV fallback path.
+          { headers: { "cache-control": "no-store" } }
+        );
+      }
+      throw new Error(`Unexpected upstream fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", upstream);
+
+    const authorize = await authorizationRequest(CANONICAL, cimdClientId, true);
+    const consent = await dispatch(authorize, bindings);
+    expect(consent.status).toBe(200);
+    const page = await consent.text();
+    const csrf = page.match(/name="csrf_token" value="([^"]+)"/)?.[1];
+    expect(csrf).toBeTruthy();
+    const consentCookie = consent.headers.get("set-cookie")!.split(";", 1)[0]!;
+
+    const approval = await dispatch(new Request(authorize.url, {
+      method: "POST", redirect: "manual", headers: { cookie: consentCookie },
+      body: new URLSearchParams({ csrf_token: csrf!, tos_agree: "yes" })
+    }), bindings);
+    expect(approval.status).toBe(302);
+    const workos = new URL(approval.headers.get("location")!);
+    const binding = approval.headers.get("set-cookie")?.match(/__Host-MCP_STATE=([^;]+)/)?.[1];
+    expect(binding).toBeTruthy();
+
+    const callback = await dispatch(new Request(`${CANONICAL}/callback?${new URLSearchParams({
+      code: "test-workos-cimd-code", state: workos.searchParams.get("state")!
+    })}`, { redirect: "manual", headers: { cookie: `__Host-MCP_STATE=${binding}` } }), bindings);
+    const code = callbackCode(callback, CANONICAL);
+
+    const exchanged = await dispatch(tokenRequest(CANONICAL, {
+      grant_type: "authorization_code", client_id: cimdClientId, code,
+      code_verifier: VERIFIER, redirect_uri: REDIRECT_URI, resource: `${CANONICAL}/mcp`
+    }), bindings);
+    expect(exchanged.status).toBe(200);
+    const tokens = await exchanged.json() as Tokens;
+    expect(tokens.access_token).toBeTruthy();
+    expect(tokens.refresh_token).toBeTruthy();
+
+    const fallbackKeys = (await bindings.OAUTH_KV.list({ prefix: "cimd:v2:" })).keys;
+    expect(fallbackKeys).toHaveLength(1);
+
+    cimdUnavailable = true;
+    const fetchesBeforeOutage = cimdFetchCount;
+    const refreshed = await dispatch(tokenRequest(CANONICAL, {
+      grant_type: "refresh_token", client_id: cimdClientId,
+      refresh_token: tokens.refresh_token, resource: `${CANONICAL}/mcp`
+    }), bindings);
+    expect(refreshed.status).toBe(200);
+    expect(cimdFetchCount).toBe(fetchesBeforeOutage + 1);
+    const rotated = await refreshed.json() as Tokens;
+    expect(rotated.access_token).toBeTruthy();
+    expect(rotated.refresh_token).toBeTruthy();
+    expect(rotated.refresh_token).not.toBe(tokens.refresh_token);
+
+    // Deleting the stored KV copy (and clearing the 60s negative Cache API entry) proves fallback dependency.
+    await bindings.OAUTH_KV.delete(fallbackKeys[0]!.name);
+    const cimdCache = await caches.open("workers-oauth-provider:cimd:v2");
+    await cimdCache.delete(cimdClientId);
+    const withoutFallback = await dispatch(tokenRequest(CANONICAL, {
+      grant_type: "refresh_token", client_id: cimdClientId,
+      refresh_token: rotated.refresh_token, resource: `${CANONICAL}/mcp`
+    }), bindings);
+    expect(withoutFallback.status).toBe(401);
+    expect(await withoutFallback.json()).toMatchObject({ error: "invalid_client" });
   });
 });
