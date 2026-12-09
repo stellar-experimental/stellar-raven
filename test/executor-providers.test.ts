@@ -14,9 +14,11 @@ import {
   asOfSignal,
   buildSandbox,
   buildCodemodeProvider,
+  createDetailLogBudget,
   exactRowsOf,
   hasServiceData,
   resultCaveat,
+  SANDBOX_DETAIL_LOG_CAP,
   type OpLedgerCall
 } from "../src/executor/providers.ts";
 import type { FetchLike } from "../src/adapters/types.ts";
@@ -2500,5 +2502,76 @@ describe("artifact_read ageMs and codemodeHelpers telemetry", () => {
       }
     });
     expect(JSON.stringify(result)).not.toContain("internal-boom-secret");
+  });
+
+  it("caps per-call detail console logs across op, search, skill_read, and artifact_read without losing ledger totals", async () => {
+    const budget = createDetailLogBudget();
+    const opCalls: OpLedgerCall[] = [];
+    const helperCalls: string[] = [];
+    const readStats: Array<{ count: number; hits: number; bytes: number }> = [];
+    const detailEvents: Array<Record<string, unknown>> = [];
+    const postCapOpResults: Array<Record<string, unknown>> = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        const parsed = JSON.parse(String(line)) as Record<string, unknown>;
+        if (["op", "search", "skill_read", "artifact_read"].includes(String(parsed.evt))) {
+          detailEvents.push(parsed);
+        }
+      } catch {
+        // Ignore non-JSON log lines.
+      }
+    });
+    const fetchOk: FetchLike = async () =>
+      Response.json({ success: true, data: { total: 1, items: [{ slug: "soroswap" }] } });
+    const stubSkillSource: SkillSource = async () => ({
+      text: "# Stub skill\nBody content.",
+      from: "memo"
+    });
+    try {
+      const providers = buildSandbox(catalog, stubSkillSource, env, {
+        fetchImpl: fetchOk,
+        onOpCall: (call) => opCalls.push(call),
+        onHelperCall: (helper) => helperCalls.push(helper),
+        artifact: { onReadStats: (stats) => readStats.push(stats) },
+        detailLogBudget: budget
+      });
+      const lumenloop = fnsOf(providers, "lumenloop") as Record<string, Function>;
+      const codemode = fnsOf(providers, "codemode") as Record<string, Function>;
+      const skillEntry = catalog.entries.find((e) => e.kind === "skill")!;
+
+      // Mix all four per-call detail log categories past SANDBOX_DETAIL_LOG_CAP.
+      for (let i = 0; i < 30; i += 1) {
+        await lumenloop.projects_search!({ query: "soroswap" });
+      }
+      for (let i = 0; i < 10; i += 1) {
+        await codemode.search!({ query: "stellar" });
+      }
+      for (let i = 0; i < 5; i += 1) {
+        await codemode.skill_read!(skillEntry.id);
+      }
+      for (let i = 0; i < 10; i += 1) {
+        await codemode.artifact_read!("missing-id");
+      }
+      // Exercise op calls *after* the cap is exhausted to prove return envelopes
+      // and host ledgers remain intact when detail logging is suppressed.
+      for (let i = 0; i < 5; i += 1) {
+        postCapOpResults.push((await lumenloop.projects_search!({ query: "soroswap" })) as Record<string, unknown>);
+      }
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(detailEvents).toHaveLength(SANDBOX_DETAIL_LOG_CAP);
+    expect(budget.emitted).toBe(SANDBOX_DETAIL_LOG_CAP);
+    expect(budget.omitted).toBe(60 - SANDBOX_DETAIL_LOG_CAP);
+    expect(postCapOpResults).toHaveLength(5);
+    for (const res of postCapOpResults) {
+      expect(res).toMatchObject({ ok: true });
+    }
+    // Host ledgers and hooks still record every single call accurately.
+    expect(opCalls).toHaveLength(35);
+    expect(opCalls.every((call) => call.outcome === "ok")).toBe(true);
+    expect(helperCalls.filter((h) => h === "search")).toHaveLength(10);
+    expect(readStats.at(-1)?.count).toBe(10);
   });
 });

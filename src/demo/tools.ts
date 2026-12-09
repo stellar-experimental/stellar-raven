@@ -34,6 +34,7 @@ import type {
   ExecuteRunner
 } from "../executor/run.ts";
 import { getExecuteRunner } from "../executor/runner.ts";
+import { createDetailLogBudget, type DetailLogBudget } from "../executor/providers.ts";
 import { logEvent } from "../observability.ts";
 import { searchEventFields } from "../observability-search.ts";
 import {
@@ -196,6 +197,7 @@ export function buildDemoTools(opts: {
   env: Env;
   emit: (f: DemoFrame) => void;
   budget?: DemoToolBudget;
+  detailLogBudget?: DetailLogBudget;
   runExecute?: ExecuteRunner;
 }): {
   tools: Record<string, unknown>;
@@ -207,6 +209,7 @@ export function buildDemoTools(opts: {
   // attempts. If callers omit it, a standalone turn budget is created for
   // direct smoke tests.
   const budget = opts.budget ?? createDemoToolBudget();
+  const detailLogBudget = opts.detailLogBudget ?? createDetailLogBudget();
 
   const search = tool({
     description: `${SEARCH_DESCRIPTION}\n\nPlayground evidence rule: search hits are navigation metadata and callable signatures, not sufficient factual evidence for the answer. Use execute to obtain factual service or skill results.`,
@@ -385,8 +388,9 @@ export function buildDemoTools(opts: {
       const t0 = Date.now();
       let outcome: ExecuteOutcome;
       try {
-        const runner = opts.runExecute ?? (await getExecuteRunner(env));
-        outcome = await runner(args.code);
+        outcome = opts.runExecute
+          ? await opts.runExecute(args.code)
+          : await (await getExecuteRunner(env))(args.code, undefined, detailLogBudget);
       } catch (e) {
         // The runner is designed never to throw; belt-and-braces anyway.
         outcome = {

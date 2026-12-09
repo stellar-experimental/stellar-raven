@@ -12,6 +12,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerTools, SERVER_INSTRUCTIONS } from "./mcp/tools";
 import { getExecuteRunner, registerCanonicalEnv } from "./executor/runner";
+import { createDetailLogBudget } from "./executor/providers";
 import { modelBoundaryMaxTokensFromEnv } from "./policy/truncate";
 import {
   allowDevUnauthenticated,
@@ -82,6 +83,10 @@ export const mcpHandler = {
     // workflow + result-envelope contract lives there too.
     const server = new McpServer(SERVER_INFO, { instructions: SERVER_INSTRUCTIONS });
     const requestId = crypto.randomUUID();
+    // Share one detail-log budget across the whole HTTP invocation so a
+    // batched /mcp request cannot multiply per-execute detail logs past the
+    // Tail Worker trace limit.
+    const detailLogBudget = createDetailLogBudget();
     const authProps = (ctx as ExecutionContext & { props?: unknown }).props;
     const requestTelemetry = await buildMcpRequestObservability({
       accessMode: accessContext.mode,
@@ -92,7 +97,7 @@ export const mcpHandler = {
     });
     const oauthSubject = authSubjectFromProps(authProps);
     registerTools(server, {
-      runExecute: async (code, callContext) => (await getExecuteRunner(env))(code, callContext),
+      runExecute: async (code, callContext) => (await getExecuteRunner(env))(code, callContext, detailLogBudget),
       executeContext: () => ({
         artifactOwner: resolveArtifactOwner(oauthSubject, accessContext),
         requestId,

@@ -23,9 +23,11 @@ import { detailTargetsFromSources, recoveryCandidatesFromSources } from "../cata
 import type { BuildAuthorityRole, Catalog } from "../catalog/types.ts";
 import {
   buildSandbox,
+  createDetailLogBudget,
   emptyCodemodeHelperCounts,
   type ArtifactReadStats,
   type CodemodeHelperCounts,
+  type DetailLogBudget,
   type OpLedgerCall
 } from "./providers.ts";
 import { createSkillSource } from "../skills/source.ts";
@@ -43,7 +45,7 @@ import {
 import { shapeLogs } from "./shape-logs.ts";
 import { classifyExecuteError, withScriptHint, type ExecuteErrorName } from "./script-hints.ts";
 import { put as putArtifact, type ArtifactMime } from "../artifacts/store.ts";
-import { logArtifactWrite } from "../observability.ts";
+import { logArtifactWrite, logEvent } from "../observability.ts";
 import { CORROBORATING_FAMILY_IDS } from "../policy/corroboration.ts";
 import type { EvidenceRecoveryHint } from "../policy/evidence-checkpoint.ts";
 import type { ExactEvidenceCall } from "../policy/exact-evidence.ts";
@@ -155,7 +157,11 @@ export type ExecuteCallContext = {
   rayId?: string;
 };
 
-export type ExecuteRunner = (code: string, context?: ExecuteCallContext) => Promise<ExecuteOutcome>;
+export type ExecuteRunner = (
+  code: string,
+  context?: ExecuteCallContext,
+  detailLogBudget?: DetailLogBudget
+) => Promise<ExecuteOutcome>;
 export type ExecuteRunnerOptions = {
   /**
    * Host-side model boundary cap for final execute results. Defaults from
@@ -482,7 +488,11 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
   const modelBoundaryMaxTokens =
     options.modelBoundaryMaxTokens ?? modelBoundaryMaxTokensFromEnv(env as unknown as Record<string, unknown>);
 
-  return async (code: string, context: ExecuteCallContext = {}): Promise<ExecuteOutcome> => {
+  return async (
+    code: string,
+    context: ExecuteCallContext = {},
+    sharedDetailLogBudget?: DetailLogBudget
+  ): Promise<ExecuteOutcome> => {
     if (!verifiedCatalog) {
       const loaded = await loadCatalog();
       if (!verifiedCatalog) {
@@ -501,9 +511,12 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
     const buildAuthorityRoles = new Set<BuildAuthorityRole>();
     const opLedger: OpLedgerCall[] = [];
     const codemodeHelpers = emptyCodemodeHelperCounts();
+    const detailLogBudget = sharedDetailLogBudget ?? createDetailLogBudget();
+    const omittedBefore = detailLogBudget.omitted;
     let artifactReadStats: ArtifactReadStats = { count: 0, hits: 0, bytes: 0 };
     const providers = buildSandbox(catalog, skillSource, env, {
       superSpec: loadSuperSpec,
+      detailLogBudget,
       onSkillRead: (skillId, roles) => {
         skillRead = true;
         if (roles.length > 0) {
@@ -559,6 +572,14 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       return { ...result, errorName };
     });
     const logs = shapeLogs(outcome.logs, secrets).map(escapeSourceManifestMarkerCollisions);
+    const newlyOmitted = detailLogBudget.omitted - omittedBefore;
+    if (newlyOmitted > 0) {
+      logEvent("execute_detail_logs_capped", {
+        cap: detailLogBudget.cap,
+        emitted: detailLogBudget.emitted,
+        omitted: newlyOmitted
+      });
+    }
     const operationSummary = summarizeOperationLedger(opLedger);
     const sourceSummary = summarizeSourceLedger(opLedger);
     const recoveryHint = evidenceRecoveryHint(opLedger, operationSummary, catalog);

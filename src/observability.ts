@@ -28,6 +28,7 @@ export const ALLOWED_EVENT_FIELDS: Readonly<Record<string, ReadonlySet<string>>>
   execute: new Set(executeFields),
   execute_unavailable: new Set(["codeChars"]),
   execute_logs_shaped: new Set(["clipped", "dropped", "totalLines"]),
+  execute_detail_logs_capped: new Set(["cap", "emitted", "omitted"]),
   op: new Set(["id", "outcome", "attempts", "finalStatus", "reason", "caveat", "wordsOnly", "ms"]),
   artifact_write: new Set(["ownerHash", "bytes", "ms", "ok", "skipped", "errorName"]),
   artifact_read: new Set(["kind", "ownerHash", "bytes", "ms", "hit", "reason", "readCount", "ageMs"]),

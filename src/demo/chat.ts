@@ -20,6 +20,7 @@ import { google as googleGemini } from "workers-ai-provider/google";
 import { allowDevUnauthenticated } from "../auth/gate.ts";
 import { LOOPBACK_HOSTNAMES } from "../hosts.ts";
 import { logEvent } from "../observability.ts";
+import { createDetailLogBudget } from "../executor/providers.ts";
 import { verifyDemoCookie } from "./auth.ts";
 import { DEMO_CAPS, clampHistory, createDemoToolBudget, demoThrottle } from "./budget.ts";
 import { encodeFrame, type DemoFrame } from "./frames.ts";
@@ -236,6 +237,7 @@ async function runTurn(
     env.AI, env.DEMO_AI_GATEWAY_ID ?? DEMO_GATEWAY_ID_FALLBACK, evalBudgetUsd
   );
   const toolBudget = createDemoToolBudget();
+  const detailLogBudget = createDetailLogBudget();
   const usageReports: DemoUsage[] = [];
   let finalText = "";
   let steps = 0;
@@ -308,7 +310,7 @@ async function runTurn(
       // Fallback model attempts share the same demo tool budget. Tool trace
       // frames intentionally count as useful output, so a model that reached
       // tool activity does not unlock another search/execute allowance.
-      const { tools } = buildDemoTools({ env, emit: attemptEmit, budget: toolBudget });
+      const { tools } = buildDemoTools({ env, emit: attemptEmit, budget: toolBudget, detailLogBudget });
       const fallbackToNextModel = (reason: string): void => {
         if (fallbackLogged) return;
         fallbackLogged = true;
@@ -339,6 +341,9 @@ async function runTurn(
               ...demoStepTelemetry(step, toolBudget)
             });
           },
+          // Suppress AI SDK's default console.error(error): raw provider errors can carry
+          // large payloads or response text outside our allowlist; demo-chat logs bounded fields.
+          onError: () => {},
           maxOutputTokens: DEMO_CAPS.maxOutputTokens,
           temperature: demoTemperatureFor(config.model),
           ...demoAnthropicProviderOptions(config.model, reasoningEffort),

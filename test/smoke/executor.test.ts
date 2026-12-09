@@ -8,6 +8,7 @@ import {
   assertExecutorEvidenceOperationIds,
   createExecuteRunner
 } from "../../src/executor/run";
+import { createDetailLogBudget } from "../../src/executor/providers";
 import superSpec from "../../specs/super-spec.json";
 import { loadCatalog } from "../../src/catalog/load";
 import type { Catalog } from "../../src/catalog/types";
@@ -1673,5 +1674,89 @@ describe("audit hardening regressions (2026-12-08)", () => {
       expect(JSON.parse(first.result)).toEqual({ call: 1 });
       expect(JSON.parse(second.result)).toEqual({ call: 2 });
     }
+  });
+
+  it("caps per-execute detail logs and emits execute_detail_logs_capped only when omitted > 0", async () => {
+    const captureEvents = async (code: string) => {
+      const events: Array<Record<string, unknown>> = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+        try {
+          events.push(JSON.parse(String(line)) as Record<string, unknown>);
+        } catch {
+          // Ignore non-JSON log lines.
+        }
+      });
+      try {
+        const outcome = await run(code);
+        return { outcome, events };
+      } finally {
+        spy.mockRestore();
+      }
+    };
+
+    const small = await captureEvents(`async () => {
+      await codemode.search({ query: "stellar" });
+      return { ok: true };
+    }`);
+    expect(small.outcome.ok).toBe(true);
+    expect(small.events.filter((e) => e.evt === "search")).toHaveLength(1);
+    expect(small.events.filter((e) => e.evt === "execute_detail_logs_capped")).toHaveLength(0);
+
+    const heavy = await captureEvents(`async () => {
+      for (let i = 0; i < 50; i += 1) {
+        await codemode.search({ query: "stellar" });
+      }
+      return { done: 50 };
+    }`);
+    expect(heavy.outcome.ok).toBe(true);
+    expect(heavy.outcome.codemodeHelpers?.search).toBe(50);
+    expect(heavy.events.filter((e) => e.evt === "search")).toHaveLength(40);
+    expect(heavy.events.filter((e) => e.evt === "execute_detail_logs_capped")).toEqual([
+      { evt: "execute_detail_logs_capped", cap: 40, emitted: 40, omitted: 10 }
+    ]);
+
+    // A shared per-request detailLogBudget caps detail logs across multiple execute calls
+    // (batched /mcp requests and multi-execute /playground/chat turns).
+    const sharedBudget = createDetailLogBudget();
+    const sharedEvents: Array<Record<string, unknown>> = [];
+    const sharedSpy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        sharedEvents.push(JSON.parse(String(line)) as Record<string, unknown>);
+      } catch {
+        // Ignore non-JSON log lines.
+      }
+    });
+    try {
+      const first = await run(
+        `async () => {
+          for (let i = 0; i < 25; i += 1) {
+            await codemode.search({ query: "stellar" });
+          }
+          return { batch: 1 };
+        }`,
+        undefined,
+        sharedBudget
+      );
+      const second = await run(
+        `async () => {
+          for (let i = 0; i < 25; i += 1) {
+            await codemode.search({ query: "stellar" });
+          }
+          return { batch: 2 };
+        }`,
+        undefined,
+        sharedBudget
+      );
+      expect(first.ok).toBe(true);
+      expect(second.ok).toBe(true);
+      expect(first.codemodeHelpers?.search).toBe(25);
+      expect(second.codemodeHelpers?.search).toBe(25);
+    } finally {
+      sharedSpy.mockRestore();
+    }
+    expect(sharedEvents.filter((e) => e.evt === "search")).toHaveLength(40);
+    expect(sharedEvents.filter((e) => e.evt === "execute_detail_logs_capped")).toEqual([
+      { evt: "execute_detail_logs_capped", cap: 40, emitted: 40, omitted: 10 }
+    ]);
   });
 });

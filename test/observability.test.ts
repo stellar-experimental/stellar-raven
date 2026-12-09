@@ -35,7 +35,8 @@ describe("logEvent", () => {
     ["op", { id: "a", attempts: 2, finalStatus: "200", wordsOnly: true }],
     ["mcp_request", { accessMode: "api-key", apiKeyName: "unit", requestId: "a", status: 200 }],
     ["demo-chat", { attemptedModels: ["a"], providerErrorTerminal: false, finalTextChars: 3 }],
-    ["execute_logs_shaped", { clipped: 1, dropped: 0, totalLines: 2 }]
+    ["execute_logs_shaped", { clipped: 1, dropped: 0, totalLines: 2 }],
+    ["execute_detail_logs_capped", { cap: 40, emitted: 40, omitted: 1525 }]
   ] as const)("keeps %s metadata and drops extra fields before logging", (evt, metadata) => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     logEvent(evt, {

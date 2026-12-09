@@ -59,6 +59,39 @@ export type SandboxProvider = {
 export const ARTIFACT_INFO_CAP = 8;
 export const ARTIFACT_READ_CAP = 4;
 
+/**
+ * Per-execute cap on per-call diagnostic `console.log` lines (`op`, `codemode.search`,
+ * `skill_read`, `artifact_read`). Cloudflare truncates an invocation's Tail Worker
+ * trace at 256 KB (`trace.truncated = true`) and drops subsequent logs — including
+ * the trailing `execute`/`demo-execute` event counted by `stellar-raven-usage`.
+ * 40 detail lines keeps even 3 worst-case executes in one `/playground/chat` turn
+ * well below 256 KB while preserving complete `operationSummary`/`sources` totals.
+ */
+export const SANDBOX_DETAIL_LOG_CAP = 40;
+
+export type DetailLogBudget = {
+  readonly cap: number;
+  emitted: number;
+  omitted: number;
+  tryConsume(): boolean;
+};
+
+export function createDetailLogBudget(cap = SANDBOX_DETAIL_LOG_CAP): DetailLogBudget {
+  return {
+    cap,
+    emitted: 0,
+    omitted: 0,
+    tryConsume() {
+      if (this.emitted >= this.cap) {
+        this.omitted += 1;
+        return false;
+      }
+      this.emitted += 1;
+      return true;
+    }
+  };
+}
+
 export type OpLedgerCall = {
   op: string;
   outcome: "ok" | "error" | "soft-empty";
@@ -533,10 +566,15 @@ type OpsFacade = Record<
 export function buildOpsFns(
   catalog: Catalog,
   env: AdapterEnv,
-  deps?: { fetchImpl?: FetchLike; onOpCall?: (call: OpLedgerCall) => void }
+  deps?: {
+    fetchImpl?: FetchLike;
+    onOpCall?: (call: OpLedgerCall) => void;
+    detailLogBudget?: DetailLogBudget;
+  }
 ): OpsFacade {
   const secrets = secretsFromEnv(env as Record<string, unknown>);
   const fetchImpl = deps?.fetchImpl;
+  const detailLogBudget = deps?.detailLogBudget ?? createDetailLogBudget();
 
   const allowedLumenloopEntries = new Map<string, CatalogEntry>();
   const allowedLumenloopTools = new Set<string>();
@@ -561,14 +599,16 @@ export function buildOpsFns(
       if (refused) {
         const ms = Date.now() - t0;
         const reason = failedCallReason(entry, refused, true);
-        logEvent("op", {
-          id: entry.id,
-          outcome: refused.error.kind,
-          ...(reason ? { reason } : {}),
-          attempts: 0,
-          finalStatus: "none",
-          ms
-        });
+        if (detailLogBudget.tryConsume()) {
+          logEvent("op", {
+            id: entry.id,
+            outcome: refused.error.kind,
+            ...(reason ? { reason } : {}),
+            attempts: 0,
+            finalStatus: "none",
+            ms
+          });
+        }
         deps?.onOpCall?.({
           op: entry.id,
           outcome: refused.error.kind,
@@ -635,7 +675,9 @@ export function buildOpsFns(
           observation?.metaUntrusted === true ||
           (observation?.untrustedData === true &&
             (Boolean(errorEnvelope.error.didYouMean?.length) || Boolean(errorEnvelope.error.next?.length)));
-        logEvent("op", { id: entry.id, outcome: errorEnvelope.error.kind, attempts, finalStatus, ms });
+        if (detailLogBudget.tryConsume()) {
+          logEvent("op", { id: entry.id, outcome: errorEnvelope.error.kind, attempts, finalStatus, ms });
+        }
         deps?.onOpCall?.({
           op: entry.id,
           outcome: errorEnvelope.error.kind,
@@ -656,15 +698,17 @@ export function buildOpsFns(
       const exactRows = caveat === "unverified-match"
         ? exactRowsOf(entry, (args ?? {}) as Record<string, unknown>, data)
         : [];
-      logEvent("op", {
-        id: entry.id,
-        outcome: "ok",
-        attempts,
-        finalStatus,
-        ms,
-        ...(caveat ? { caveat } : {}),
-        ...(observation?.wordsOnlyFallback ? { wordsOnly: true } : {})
-      });
+      if (detailLogBudget.tryConsume()) {
+        logEvent("op", {
+          id: entry.id,
+          outcome: "ok",
+          attempts,
+          finalStatus,
+          ms,
+          ...(caveat ? { caveat } : {}),
+          ...(observation?.wordsOnlyFallback ? { wordsOnly: true } : {})
+        });
+      }
       deps?.onOpCall?.({
         op: entry.id,
         outcome: "ok",
@@ -697,7 +741,11 @@ export function buildOpsFns(
 export function buildProviders(
   catalog: Catalog,
   env: AdapterEnv,
-  deps?: { fetchImpl?: FetchLike; onOpCall?: (call: OpLedgerCall) => void }
+  deps?: {
+    fetchImpl?: FetchLike;
+    onOpCall?: (call: OpLedgerCall) => void;
+    detailLogBudget?: DetailLogBudget;
+  }
 ): SandboxProvider[] {
   const opsFns = buildOpsFns(catalog, env, deps);
 
@@ -900,9 +948,14 @@ export function buildCodemodeProvider(
      * Fires on every host dispatch before argument validation (including filtered/rejected calls).
      */
     onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
+    /** Shared per-execute detail log budget to keep Tail Worker traces under 256 KB. */
+    detailLogBudget?: DetailLogBudget;
   },
   artifact?: ArtifactSandboxDeps
 ): SandboxProvider {
+  const detailLogBudget = hooks?.detailLogBudget ?? createDetailLogBudget();
+  const maybeLogArtifactRead = (fields: Parameters<typeof logArtifactRead>[0]): Promise<void> =>
+    detailLogBudget.tryConsume() ? logArtifactRead(fields) : Promise.resolve();
   let artifactReads = 0;
   let artifactReadHits = 0;
   let artifactInfos = 0;
@@ -1133,23 +1186,25 @@ export function buildCodemodeProvider(
             const widerCandidates = page.widerCandidates.map(withCaveat);
             const recoveryWithCaveats = recovery.map(withCaveat);
             const { total, truncated, confidence, recoveryMetadata } = page;
-            logEvent("search", {
-              source: "codemode",
-              ...searchEventFields({
-                query: opts.query,
-                requestedLimit: rawFiniteLimit ?? null,
-                page,
-                summary: { hits, total, truncated, recovery: recoveryWithCaveats, widerCandidates }
-              }),
-              responseChars: JSON.stringify({
-                hits,
-                recovery: recoveryWithCaveats,
-                widerCandidates,
-                confidence,
-                recoveryMetadata
-              }).length,
-              ms: Date.now() - t0
-            });
+            if (detailLogBudget.tryConsume()) {
+              logEvent("search", {
+                source: "codemode",
+                ...searchEventFields({
+                  query: opts.query,
+                  requestedLimit: rawFiniteLimit ?? null,
+                  page,
+                  summary: { hits, total, truncated, recovery: recoveryWithCaveats, widerCandidates }
+                }),
+                responseChars: JSON.stringify({
+                  hits,
+                  recovery: recoveryWithCaveats,
+                  widerCandidates,
+                  confidence,
+                  recoveryMetadata
+                }).length,
+                ms: Date.now() - t0
+              });
+            }
             return {
               ok: true,
               hits,
@@ -1186,22 +1241,24 @@ export function buildCodemodeProvider(
         : undefined;
       if (r.ok && parentEntry) hooks?.onSkillRead?.(parentEntry.id, parentEntry.buildAuthorityRoles ?? []);
       const requestedKeys = requestedSectionKeys(name, opts);
-      logSkillRead({
-        id: requestedEntry?.id ?? null,
-        shape: readShape(requestedKeys),
-        requested: requestedKeys.length,
-        retrievals: seen.length,
-        // Most expensive wins: one upstream fetch is what the call actually cost.
-        from: seen.includes("upstream")
-          ? "upstream"
-          : seen.includes("cache")
-            ? "cache"
-            : seen.includes("memo")
-              ? "memo"
-              : "none",
-        ms: Date.now() - t0,
-        outcome: r.ok ? "ok" : r.error.kind
-      });
+      if (detailLogBudget.tryConsume()) {
+        logSkillRead({
+          id: requestedEntry?.id ?? null,
+          shape: readShape(requestedKeys),
+          requested: requestedKeys.length,
+          retrievals: seen.length,
+          // Most expensive wins: one upstream fetch is what the call actually cost.
+          from: seen.includes("upstream")
+            ? "upstream"
+            : seen.includes("cache")
+              ? "cache"
+              : seen.includes("memo")
+                ? "memo"
+                : "none",
+          ms: Date.now() - t0,
+          outcome: r.ok ? "ok" : r.error.kind
+        });
+      }
       return r;
     },
 
@@ -1211,7 +1268,7 @@ export function buildCodemodeProvider(
       const t0 = Date.now();
       if (!artifact?.bucket || !artifact.owner) {
         artifactInfos = nextInfo;
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "info",
           owner: artifact?.owner,
           bytes: 0,
@@ -1224,7 +1281,7 @@ export function buildCodemodeProvider(
       }
       if (nextInfo > ARTIFACT_INFO_CAP) {
         artifactInfos = nextInfo;
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "info",
           owner: artifact.owner,
           bytes: 0,
@@ -1246,7 +1303,7 @@ export function buildCodemodeProvider(
       artifactInfos = nextInfo;
       try {
         const r = await artifactInfo(artifact.bucket, artifact.owner, id);
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "info",
           owner: artifact.owner,
           bytes: 0,
@@ -1259,7 +1316,7 @@ export function buildCodemodeProvider(
         if (!r.ok) return artifactNotFound();
         return { ok: true, data: r.artifact };
       } catch {
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "info",
           owner: artifact.owner,
           bytes: 0,
@@ -1279,7 +1336,7 @@ export function buildCodemodeProvider(
       if (!artifact?.bucket || !artifact.owner) {
         artifactReads = nextRead;
         artifact?.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "read",
           owner: artifact?.owner,
           bytes: 0,
@@ -1293,7 +1350,7 @@ export function buildCodemodeProvider(
       if (nextRead > ARTIFACT_READ_CAP) {
         artifactReads = nextRead;
         artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "read",
           owner: artifact.owner,
           bytes: 0,
@@ -1316,7 +1373,7 @@ export function buildCodemodeProvider(
       try {
         const r = await artifactRead(artifact.bucket, artifact.owner, id);
         if (!r.ok) {
-          await logArtifactRead({
+          await maybeLogArtifactRead({
             kind: "read",
             owner: artifact.owner,
             bytes: 0,
@@ -1330,7 +1387,7 @@ export function buildCodemodeProvider(
         }
         artifactReadHits += 1;
         artifactReadBytes += r.artifact.bytes;
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "read",
           owner: artifact.owner,
           bytes: r.artifact.bytes,
@@ -1342,7 +1399,7 @@ export function buildCodemodeProvider(
         artifact.onReadStats?.({ count: artifactReads, hits: artifactReadHits, bytes: artifactReadBytes });
         return { ok: true, data: r.value };
       } catch {
-        await logArtifactRead({
+        await maybeLogArtifactRead({
           kind: "read",
           owner: artifact.owner,
           bytes: 0,
@@ -1399,15 +1456,17 @@ export function buildSandbox(
     onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
     onOpCall?: (call: OpLedgerCall) => void;
     artifact?: ArtifactSandboxDeps;
+    detailLogBudget?: DetailLogBudget;
   }
 ): SandboxProvider[] {
+  const detailLogBudget = deps?.detailLogBudget ?? createDetailLogBudget();
   return [
-    ...buildProviders(catalog, env, deps),
+    ...buildProviders(catalog, env, { ...deps, detailLogBudget }),
     buildCodemodeProvider(
       catalog,
       skillSource,
       deps?.superSpec,
-      { onSkillRead: deps?.onSkillRead, onHelperCall: deps?.onHelperCall },
+      { onSkillRead: deps?.onSkillRead, onHelperCall: deps?.onHelperCall, detailLogBudget },
       deps?.artifact
     )
   ];
