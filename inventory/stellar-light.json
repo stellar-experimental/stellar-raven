@@ -1,16 +1,16 @@
 {
-  "changelogEntryCount": 432,
+  "changelogEntryCount": 433,
   "changelogLatest": {
     "date": "2026-12-08",
-    "detail": "No public operation changed. The day-180 hackathon kind counts an entry of the project itself at an event that ended inside the window, whenever the event started. The day-180 code kind counts only repositories and packages that hold Stellar code (the monthly table still counts every public repository), and day180Signals names what it left out. A launch our own read shows as not launched, at medium or high confidence, is no longer counted from SCF's payment alone, and a first TVL day (DefiLlama's listing day) bounds a launch instead of dating it. A looked-and-none reading is [] rather than null on day180Signals and buildAwards. Spec lines that described a field differently from the data it holds were corrected, and a definition names the fields that quote text written by others.",
-    "summary": "Partner-only cohort data: rebuilt with corrected launch days, dated outside callers and plain-word notes; every error answer links back to the start page; award rows carry a stable id; scfAwardedKnownUsd and scfAwardsWithoutAmount keep an award with no amount from blanking a project's total.",
+    "detail": "No public operation changed. Ledgers SDF's public ledger files lack were read from SDF's raw ledger files, published beside them. Outside senders were looked up where a window's verdict waited on them; a transaction made only of path payments or order-book offers is never outside use, so those were not read. A repository holds Stellar code on its code, manifests or readme, no longer on a logo or other media file named for Stellar. New field launchExplorerUrl: the contract or asset that dated an on-chain launch, on stellar.expert's explorer, beside launchEvidenceUrl (often a ledger file). A mainnet contract tied to no project now says why (a hackathon entry, a course project, a developer's own project, a product not in the directory, example code), and one found to be a project's own, by its deployed functions and the source its code names, is attached to it.",
+    "summary": "Partner-only cohort data: more day-180 on-chain windows have a verdict, a repository no longer counts as holding Stellar code on a logo, and an on-chain launch links to a page a person can read.",
     "surfaces": [
       "api"
     ],
     "type": "fixed",
-    "version": "spec@1.9.176"
+    "version": "spec@1.9.177"
   },
-  "fetchedAt": "2026-12-08T19:46:02.707Z",
+  "fetchedAt": "2026-12-09T12:25:00.238Z",
   "openapi": {
     "components": {
       "parameters": {
@@ -5780,7 +5780,7 @@
       },
       "summary": "Agent-native data layer for the Stellar ecosystem: projects, builders, hackathons, SCF, audits, research.",
       "title": "Stellar Scout API",
-      "version": "1.9.176"
+      "version": "1.9.177"
     },
     "openapi": "3.1.0",
     "paths": {
@@ -23269,7 +23269,7 @@
       }
     ]
   },
-  "openapiVersion": "1.9.176",
+  "openapiVersion": "1.9.177",
   "operationCount": 44,
   "service": "stellar-light",
   "source": {
@@ -23281,7 +23281,7 @@
     "status": "https://stellarlight.xyz/api/status"
   },
   "status": {
-    "apiVersion": "1.9.176",
+    "apiVersion": "1.9.177",
     "docs": "https://stellarlight.xyz/scout",
     "endpoints": [
       "/api/status",

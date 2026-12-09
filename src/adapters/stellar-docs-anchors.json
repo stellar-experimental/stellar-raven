@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-04T19:24:49.871Z",
+  "capturedAt": "2026-12-09T12:24:58.378Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -3419,6 +3419,35 @@
       ]
     },
     "/docs/build/smart-contracts/example-contracts/mint-lock": {},
+    "/docs/build/smart-contracts/example-contracts/ml-dsa-account": {
+      "Build the Contract": [
+        "build-the-contract"
+      ],
+      "Further Reading": [
+        "further-reading"
+      ],
+      "Generate a Keypair": [
+        "generate-a-keypair"
+      ],
+      "How it Works": [
+        "how-it-works"
+      ],
+      "Implement __check_auth": [
+        "implement-__check_auth"
+      ],
+      "Initialize the owner": [
+        "initialize-the-owner"
+      ],
+      "Run the Example": [
+        "run-the-example"
+      ],
+      "Sizes and context": [
+        "sizes-and-context"
+      ],
+      "Tests": [
+        "tests"
+      ]
+    },
     "/docs/build/smart-contracts/example-contracts/simple-account": {
       "Build the Contract": [
         "build-the-contract"

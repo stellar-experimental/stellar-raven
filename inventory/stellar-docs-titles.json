@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-04T19:26:26.081Z",
+  "fetchedAt": "2026-12-09T12:25:02.630Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -718,6 +718,10 @@
     {
       "path": "/docs/build/smart-contracts/example-contracts/mint-lock",
       "title": "Mint Lock"
+    },
+    {
+      "path": "/docs/build/smart-contracts/example-contracts/ml-dsa-account",
+      "title": "ML-DSA Account"
     },
     {
       "path": "/docs/build/smart-contracts/example-contracts/simple-account",
@@ -3940,5 +3944,5 @@
       "title": "2026-11-19"
     }
   ],
-  "total": 983
+  "total": 984
 }

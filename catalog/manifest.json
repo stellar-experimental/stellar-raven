@@ -4405,6 +4405,18 @@
                       "description": "Its page on the funding program's site.",
                       "type": "string"
                     },
+                    "summary": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A short summary of its application, once one has been written; null before."
+                    },
                     "title": {
                       "type": "string",
                       "x-lumenloop-content": "untrusted_source_data"
@@ -4454,6 +4466,7 @@
                     "architectureUrl",
                     "category",
                     "description",
+                    "summary",
                     "projects",
                     "match"
                   ],
@@ -4662,6 +4675,18 @@
                         "description": "Its page on the funding program's site.",
                         "type": "string"
                       },
+                      "summary": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A short summary of its application, once one has been written; null before."
+                      },
                       "title": {
                         "type": "string",
                         "x-lumenloop-content": "untrusted_source_data"
@@ -4711,6 +4736,7 @@
                       "architectureUrl",
                       "category",
                       "description",
+                      "summary",
                       "projects",
                       "match"
                     ],
@@ -10867,7 +10893,7 @@
     {
       "cardCaveat": "A match.via meaning or like row is a lead, not identity. Vocab: terms_list({vocabulary}); detail: projects_get({project: row.slug}).",
       "description": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network).\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.",
-      "fullDescription": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects most like one you name, at no cost: the nearest in meaning, weighing ahead the tags they share with it (a rarer tag counts for more), and taking in those of its category that hold one of its rarer tags; a hit's `match.score` stays its closeness in meaning. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values, a region matching its countries: the regions and countries a project operates in and the country it is based in; a value no region or country holds is refused, naming the nearest), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` take `relevance` alone: `match: 'meaning'` leads with a project the query names exactly (its `match.via` is `words`), then the nearest in meaning, and `like` weighs the topics each shares with the one you name and the articles and media that name both. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Under `region`, each hit's `regionMatch` says how it matched: `served` (it operates in an asked region or a country in one), `basedIn` (the country it is based in is in one) or both. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. A `category` or `terms` value its vocabulary does not hold is refused, naming the nearest terms. What a project is (a wallet, an oracle, an exchange) is a tag or a category more than a word: `include: ['counts']` names the tags a words search's matches carry in `counts.terms`, and `terms` lists every project holding one. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nReturns: Hidden and test projects are never returned. Under a region filter, each hit’s regionMatch says whether it serves the region, is based in it, or both.\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.\n\nFollow-up calls: lumenloop.projects_get({ project: row.slug }) reads one project whole, and lumenloop.terms_list({ vocabulary }) lists the values a filter accepts. Raven omits signed-in moderation `candidates` and per-row `mine` fields from `projects_search` responses.",
+      "fullDescription": "The one search over the public directory: listed projects, or the public entries of the `kinds` you name (the one way it finds a network). With a `query`, a project matches when one of its names (its title, other names and live parts' names) holds the query, or by the words of its description, names and category's name (a word's stem matches, accents fold, and the last plain word is a prefix). With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page narrowed by `kinds` alone, with no `sort` or counts. A hit's `date` is the date of its latest public coverage as stored, refreshed every five minutes. `like: <project>` returns the projects most like one you name, at no cost: the nearest in meaning, weighing ahead the tags they share with it (a rarer tag counts for more) and the articles and media that name both, and taking in those of its category that hold one of its rarer tags; a hit's `match.score` stays its closeness in meaning. `category`, `basedIn` and `fundingProgram` each take an array, and a cursor returned before they did is refused (its scope changed): start again from the first page. A words or browse search narrows by `category` (any of these category values), `terms` (all must match), `basedIn` (any of these country codes), `region` (any of these `regions` values, a region matching its countries: the regions and countries a project operates in and the country it is based in; a value no region or country holds is refused, naming the nearest), `funded` (holds an award from any funding program), `fundingProgram` (any of these `funding_programs` values), `fundingRound` (a round of the one program `fundingProgram` names), `audited`, `hasPublicRepo` (links a public code repository Lumen Loop collects; it says nothing of a licence), `hasToken` (has a token of its own on show) and `from` (an inclusive bound on `date`); `like` and `match: 'meaning'` take `kinds` alone, which means the same in every mode. `sort: 'relevance'` ranks a words query's hits, a name match before a words match: the query as a whole name (or the slug) first, then a name holding it, by where it starts, then by how well the words match. `'name'` orders by the project's name and `'newest'` by `date`, undated last; a words query defaults to `relevance`, so the project it names comes first; a search with no query defaults to `newest` and takes no `relevance`; and `like` and `match: 'meaning'` take `relevance` alone: `match: 'meaning'` leads with a project the query names exactly (its `match.via` is `words`), then the nearest in meaning, and `like` ranks as above. `include: ['counts']` adds each filter's values with how many projects each holds under every other filter, `terms` the tags the matches carry (`fundingRound` only with one `fundingProgram`); a counted search is not filled by meaning, so its counts count every hit. Under `region`, each hit's `regionMatch` says how it matched: `served` (it operates in an asked region or a country in one), `basedIn` (the country it is based in is in one) or both. Every hit carries `knowledgeCount` (the public knowledge notes that reference it); `detail: 'detailed'` adds its `logo`, `funding`, `audited`, `hasPublicRepo`, `hasToken`, `latestCoverage` and `listedAt`. Pages come by `cursor`, each bound to the search that returned it. A meaning search that could not run answers by words, and its `nextCursor` pages that words answer when sent without `match: 'meaning'`. A signed-in caller also sees `candidates`: proposed projects still in review that match the words, and a person calling as themselves gets each hit's `mine`, their own marks, as on a documents_search row. A search nothing matches says why and names close spellings of a project in `empty.didYouMean`. A `category` or `terms` value its vocabulary does not hold is refused, naming the nearest terms. What a project is (a wallet, an oracle, an exchange) is a tag or a category more than a word: `include: ['counts']` names the tags a words search's matches carry in `counts.terms`, and `terms` lists every project holding one. Beside the projects, `parts` lists up to five parts of the projects searched whose own names match the words, best first, each with its project and its page (`url`, null when it has none, then follow its project's): on a words search's first page alone, under no filter but `kinds`, and never with `match: 'meaning'`. A part is not a project: `total` and `counts` count projects alone, and `empty` comes only when neither a project nor a part matches.\n\nWhen to use: The one project search, and the entry point to the directory: a name or keyword finds its project and slug (search a name by words, the default), match: meaning finds projects by what they do (\"passkey wallets\"), and like: <project> finds the projects nearest one you know (its competitive landscape).\n\nReturns: Hidden and test projects are never returned. Under a region filter, each hit’s regionMatch says whether it serves the region, is based in it, or both.\n\nCatalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.\n\nFollow-up calls: lumenloop.projects_get({ project: row.slug }) reads one project whole, and lumenloop.terms_list({ vocabulary }) lists the values a filter accepts. Raven omits signed-in moderation `candidates` and per-row `mine` fields from `projects_search` responses.",
       "id": "lumenloop.projects_search",
       "inputSchema": {
         "additionalProperties": false,
@@ -42242,6 +42268,8 @@
         "logging",
         "mint",
         "lock",
+        "ml",
+        "dsa",
         "simple",
         "single",
         "offer",
@@ -42836,16 +42864,16 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T20:01:01Z",
+  "generatedAt": "2026-12-09T12:25:02.630Z",
   "sources": {
     "lumenloop": {
-      "fetchedAt": "2026-12-08T19:46:03.254Z",
+      "fetchedAt": "2026-12-09T12:24:59.089Z",
       "source": "https://api.lumenloop.com/v1/tools",
       "tier": "guest"
     },
     "scout": {
-      "fetchedAt": "2026-12-08T19:46:02.707Z",
-      "openapiVersion": "1.9.176",
+      "fetchedAt": "2026-12-09T12:25:00.238Z",
+      "openapiVersion": "1.9.177",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
