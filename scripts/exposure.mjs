@@ -24,7 +24,6 @@ export const LUMENLOOP_ALLOWANCE_READ_OPS = new Set([
 
 export const DEFERRED_LUMENLOOP_OPS = new Set([
   "activity_metrics_get",
-  "comments_list",
   "projects_readings_list",
   "signals_get"
 ]);
