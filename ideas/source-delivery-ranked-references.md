@@ -41,7 +41,7 @@ sandbox network (`globalOutbound: null`):
   **attachment surface** (phase 2, guarded by `test/sources-attachment-surface.test.ts`).
 - **Secrets & storage:** Maintenance script builds the index; runtime adds one credential-free R2
   binding (`SOURCE_LOCATORS`). Stores pointers, identifiers, and hashes only — never file bodies
-  ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §6).
+  ([`ARCHITECTURE.md`](../ARCHITECTURE.md#skill-availability-posture)).
 - **Non-exposed refs & neutrality:** Raven-authored text passes build-time
   `assertNoNonExposedRefsInText`; source identifiers relay unchanged (no runtime scrub). Return all
   matching authority roles without asserting agreement or disagreement.
@@ -229,7 +229,7 @@ regression-only.
 - [`research/qa-improvement-plan-2026-08-25.md`](../research/qa-improvement-plan-2026-08-25.md),
   [`research/qa-deep-dive-2026-08-25/fable-max.md`](../research/qa-deep-dive-2026-08-25/fable-max.md),
   [ADR-0003](../research/decisions/0003-build-time-exposure-filtering.md),
-  [`ARCHITECTURE.md`](../ARCHITECTURE.md) §3–§6
+  [`ARCHITECTURE.md`](../ARCHITECTURE.md)
 - Code anchors: `src/policy/source-basis.ts` (`SOURCE_BASIS_MANIFEST_MAX_CHARS = 1600`),
   `src/catalog/search.ts` (`MAX_SEARCH_LIMIT = 50`), `src/catalog/types.ts` (`CATALOG_SERVICES`),
   `src/adapters/index.ts`, `eval/gates.json`

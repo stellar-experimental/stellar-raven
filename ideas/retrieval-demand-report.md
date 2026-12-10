@@ -14,7 +14,7 @@ receives the model's tool arguments, though callers can still pass verbatim prom
 `query` or `code`):
 
 1. **Lookup arguments inside `execute`:** string queries passed to content lookups (e.g.,
-   `lumenloop.search_content_semantic`, `stellarDocs.search_docs`, `scout.searchResearch`) paired
+   `lumenloop.documents_search`, `stellarDocs.search_docs`, `scout.searchResearch`) paired
    with operation ID.
 2. **Catalog `search` query:** shorter distillation, often naming a tool family.
 
@@ -28,7 +28,7 @@ Workers Observability calculations rank call volume (not questions; one `execute
 
 - `op.id` (currently mixes MCP and Playground; note that when sharing until a `surface` field exists)
 - `search` `top.0` split by `source` (`tool` | `codemode`), plus `demo-search` `top.0` secondary
-- `skill_read.id` and `skill_run.id`
+- `skill_read.id`
 
 Verified query shape (2026-10-02): service `stellar-raven-codemode`, `$metadata.type = cf-worker`,
 `view: calculations`, 14 adjacent 12-hour windows, `abr_level` 1. Follow
@@ -47,7 +47,7 @@ Gates before any collection:
 - Redact caller-pasted secrets before storage (host-secret redaction alone is insufficient).
 - Document purpose, access, and retention, and update user disclosure first.
 - Follow `usage/README.md`'s ban on publishing raw query lists or reversible short-query hashes.
-- Do not feed raw user traffic into discovery cases ([`eval/discovery/README.md`](../eval/discovery/README.md)).
+- Do not feed raw user traffic into discovery cases (`eval/discovery/`, [`eval/EVALS.md`](../eval/EVALS.md)).
 
 Distinct from [`observability-r2-retention.md`](./observability-r2-retention.md) (forensic raw logs),
 the monthly usage report (tool/account counts only), and
@@ -56,7 +56,7 @@ the monthly usage report (tool/account counts only), and
 ## Optional daily public-ID aggregate
 
 If an operator needs the MCP ranking on a schedule, or after Workers Logs expire, store daily counts
-of public IDs (`op.id`, `search` `top.0` + `source`, `skill_read.id`, `skill_run.id`, `surface`,
+of public IDs (`op.id`, `search` `top.0` + `source`, `skill_read.id`, `surface`,
 plus Playground `demo-search` `top.0`). Keep the no-payload rule ([`ARCHITECTURE.md`](../ARCHITECTURE.md)):
 no query text, code, answers, account hashes, or request IDs. Place beside the usage collector only
 after documenting purpose, access, and retention; do not widen the 13-month response table by
