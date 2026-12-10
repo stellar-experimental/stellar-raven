@@ -19,6 +19,10 @@ describe("canonicalHostRedirect", () => {
       const res = canonicalHostRedirect(new URL(`https://${alias.toUpperCase()}/docs?a=1&b=2`));
       expect(res?.status).toBe(308);
       expect(res?.headers.get("location")).toBe(`https://${HOST}/docs?a=1&b=2`);
+
+      const llms = canonicalHostRedirect(new URL(`https://${alias}/llms.txt`));
+      expect(llms?.status).toBe(308);
+      expect(llms?.headers.get("location")).toBe(`https://${HOST}/llms.txt`);
     }
   });
 
@@ -36,7 +40,8 @@ describe("canonicalHostRedirect", () => {
       "/.well-known/oauth-protected-resource",
       "/.well-known/oauth-protected-resource/mcp",
       "/.well-known/openid-configuration",
-      "/.well-known/openid-configuration/mcp"
+      "/.well-known/openid-configuration/mcp",
+      "/.well-known/mcp.json"
     ]) {
       for (const alias of ALIAS_HOSTNAMES) {
         const response = canonicalHostRedirect(new URL(`https://${alias}${path}`));

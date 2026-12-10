@@ -30,6 +30,8 @@ import {
   docsPage,
   getDocCatalogCounts,
   landingPage,
+  llmsTxt,
+  mcpDiscoveryJson,
   sitemapXml,
   termsPage
 } from "../src/site";
@@ -278,6 +280,69 @@ describe("public page metadata", () => {
 
     expect(sitemap).toContain("<loc>https://raven.stellar.org/docs</loc>");
     expect(sitemap).toContain("<loc>https://raven.stellar.org/terms</loc>");
+  });
+
+  it("renders /llms.txt with live catalog counts and no non-exposed refs", () => {
+    const text = llmsTxt();
+    const counts = getDocCatalogCounts();
+
+    expect(text).toContain("# Stellar Raven");
+    expect(text).toContain(
+      `${counts.operations} operations, ${counts.skills} skills, ${counts.sections} sections`
+    );
+    expect(text).toContain("https://raven.stellar.org/mcp");
+    expect(text).toContain("https://raven.stellar.org/docs");
+    expect(text).toContain("`search`");
+    expect(text).toContain("`execute`");
+    assertDocsExposureClean(text);
+  });
+
+  it("renders /.well-known/mcp.json pointing to the canonical MCP endpoint", () => {
+    const data = JSON.parse(mcpDiscoveryJson()) as Record<string, unknown>;
+
+    expect(data.name).toBe("Stellar Raven");
+    expect(data.url).toBe("https://raven.stellar.org/mcp");
+    expect(data.documentation).toBe("https://raven.stellar.org/docs");
+    expect(data.tools).toEqual(["search", "execute"]);
+  });
+
+  it("serves GET/HEAD and rejects POST on /llms.txt and /.well-known/mcp.json", async () => {
+    const { WorkOSAuthHandler } = await import("../src/auth/workos");
+    const env = { OAUTH_PROVIDER: {} } as never;
+
+    for (const [path, expectedType] of [
+      ["/llms.txt", "text/plain; charset=utf-8"],
+      ["/.well-known/mcp.json", "application/json; charset=utf-8"]
+    ] as const) {
+      const getRes = await WorkOSAuthHandler.fetch(new Request(`https://raven.stellar.org${path}`), env);
+      expect(getRes.status, `GET ${path}`).toBe(200);
+      expect(getRes.headers.get("content-type")).toBe(expectedType);
+      expect(getRes.headers.get("x-content-type-options")).toBe("nosniff");
+      if (path === "/.well-known/mcp.json") {
+        expect(getRes.headers.get("access-control-allow-origin")).toBe("*");
+      }
+
+      const headRes = await WorkOSAuthHandler.fetch(
+        new Request(`https://raven.stellar.org${path}`, { method: "HEAD" }),
+        env
+      );
+      expect(headRes.status, `HEAD ${path}`).toBe(200);
+      expect(headRes.headers.get("content-type")).toBe(expectedType);
+
+      const postRes = await WorkOSAuthHandler.fetch(
+        new Request(`https://raven.stellar.org${path}`, { method: "POST" }),
+        env
+      );
+      expect(postRes.status, `POST ${path}`).toBe(404);
+    }
+  });
+
+  it("ships a valid ICO file at public/favicon.ico", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const bytes = readFileSync(join(root, "public", "favicon.ico"));
+    expect(bytes.length).toBeGreaterThan(22);
+    expect(bytes.subarray(0, 4)).toEqual(Buffer.from([0x00, 0x00, 0x01, 0x00]));
+    expect(bytes.readUInt16LE(4)).toBeGreaterThanOrEqual(1);
   });
 });
 
