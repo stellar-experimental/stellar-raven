@@ -348,7 +348,9 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `sls-087` and `sls-115`; passed 2026-11-16 at value 30, `scannedRef` `01ba44a9`,
 [item 0.2](rounds/2026-11-16-next-phase/items/0.2/EXEC.md); passed 2026-12-08 at value 30,
 `scannedRef` `4e13b1b`, `generatedAt` `2026-12-08T01:27:55-57Z`, `answerSource`
-`stellarlight-code-scan`, on both exact-constant and general phrasings).
+`stellarlight-code-scan`, on both exact-constant and general phrasings; passed 2026-12-10 at value
+30, `scannedRef` `4e13b1b`, `generatedAt` `2026-12-10T15:35:41.168Z`, `answerSource`
+`stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol

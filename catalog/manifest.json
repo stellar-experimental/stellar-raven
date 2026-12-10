@@ -42864,16 +42864,16 @@
       }
     }
   ],
-  "generatedAt": "2026-12-09T12:25:02.630Z",
+  "generatedAt": "2026-12-10T15:34:30.149Z",
   "sources": {
     "lumenloop": {
-      "fetchedAt": "2026-12-09T12:24:59.089Z",
+      "fetchedAt": "2026-12-10T15:34:30.149Z",
       "source": "https://api.lumenloop.com/v1/tools",
       "tier": "guest"
     },
     "scout": {
-      "fetchedAt": "2026-12-09T12:25:00.238Z",
-      "openapiVersion": "1.9.177",
+      "fetchedAt": "2026-12-10T15:34:29.485Z",
+      "openapiVersion": "1.9.179",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {

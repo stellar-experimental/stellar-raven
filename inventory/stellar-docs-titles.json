@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-09T12:25:02.630Z",
+  "fetchedAt": "2026-12-10T15:34:30.024Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -606,6 +606,22 @@
     {
       "path": "/docs/build/guides/transactions/upload-wasm-bytecode",
       "title": "Upload WebAssembly (Wasm) bytecode using code"
+    },
+    {
+      "path": "/docs/build/quantum-readiness",
+      "title": "Quantum Readiness"
+    },
+    {
+      "path": "/docs/build/quantum-readiness/choosing-a-setup",
+      "title": "Choosing an ML-DSA Setup"
+    },
+    {
+      "path": "/docs/build/quantum-readiness/ecosystem",
+      "title": "Post-Quantum Projects on Stellar"
+    },
+    {
+      "path": "/docs/build/quantum-readiness/upgrade-existing-accounts",
+      "title": "Adding ML-DSA to an Existing Account"
     },
     {
       "path": "/docs/build/security-docs",
@@ -3944,5 +3960,5 @@
       "title": "2026-11-19"
     }
   ],
-  "total": 984
+  "total": 988
 }

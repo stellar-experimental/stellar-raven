@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-09T12:24:58.378Z",
+  "capturedAt": "2026-12-10T15:34:27.809Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -2834,6 +2834,95 @@
       ],
       "Upload Wasm to the Stellar blockchain": [
         "upload-wasm-to-the-stellar-blockchain"
+      ]
+    },
+    "/docs/build/quantum-readiness": {
+      "Further reading": [
+        "further-reading"
+      ],
+      "If you use G... addresses today": [
+        "if-you-use-g-addresses-today"
+      ],
+      "Start building": [
+        "start-building"
+      ],
+      "What an ML-DSA signer protects": [
+        "what-an-ml-dsa-signer-protects"
+      ],
+      "Where things stand": [
+        "where-things-stand"
+      ],
+      "Who can use this today": [
+        "who-can-use-this-today"
+      ]
+    },
+    "/docs/build/quantum-readiness/choosing-a-setup": {
+      "Agree on a context string": [
+        "agree-on-a-context-string"
+      ],
+      "Decide when ML-DSA is required": [
+        "decide-when-ml-dsa-is-required"
+      ],
+      "Next steps": [
+        "next-steps"
+      ],
+      "Pick a parameter set": [
+        "pick-a-parameter-set"
+      ],
+      "Plan key custody and recovery": [
+        "plan-key-custody-and-recovery"
+      ]
+    },
+    "/docs/build/quantum-readiness/ecosystem": {
+      "At a glance": [
+        "at-a-glance"
+      ],
+      "Crossmint smart account": [
+        "crossmint-smart-account"
+      ],
+      "Examples and demos": [
+        "examples-and-demos"
+      ],
+      "Manatee Wallet": [
+        "manatee-wallet"
+      ],
+      "ML-DSA Account example": [
+        "ml-dsa-account-example"
+      ],
+      "ML-DSA smart account demo": [
+        "ml-dsa-smart-account-demo"
+      ],
+      "OpenZeppelin smart accounts": [
+        "openzeppelin-smart-accounts"
+      ],
+      "Post-quantum Stellar tour": [
+        "post-quantum-stellar-tour"
+      ],
+      "Smart account frameworks": [
+        "smart-account-frameworks"
+      ],
+      "Wallets": [
+        "wallets"
+      ]
+    },
+    "/docs/build/quantum-readiness/upgrade-existing-accounts": {
+      "Add the signer": [
+        "add-the-signer"
+      ],
+      "Before you start": [
+        "before-you-start"
+      ],
+      "Custom accounts": [
+        "custom-accounts"
+      ],
+      "Example: Crossmint smart accounts": [
+        "example-crossmint-smart-accounts"
+      ],
+      "OpenZeppelin smart accounts": [
+        "openzeppelin-smart-accounts"
+      ],
+      "Pick a verifier": [
+        "pick-a-verifier"
       ]
     },
     "/docs/build/security-docs": {},
