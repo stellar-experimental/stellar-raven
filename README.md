@@ -42,6 +42,8 @@ Existing connections to `raven.stellar.buzz/mcp` and `agents.stellar.buzz/mcp` s
 | Browser Playground | https://raven.stellar.org/playground |
 | Terms and privacy | https://raven.stellar.org/terms |
 | Health | https://raven.stellar.org/health |
+| LLM overview | https://raven.stellar.org/llms.txt |
+| MCP discovery | https://raven.stellar.org/.well-known/mcp.json |
 
 For help, ask in `#raven` on the [Stellar Developers Discord](https://discord.gg/stellardev). Report
 vulnerabilities via [SECURITY.md](./SECURITY.md).

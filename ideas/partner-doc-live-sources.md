@@ -75,7 +75,7 @@ If a trigger fires:
 4. Build one manifest-authored, closure-captured host adapter (never generic `fetch_url`,
    caller-selected endpoints, or an MCP proxy).
 5. Treat fetched prose as untrusted data (never in catalog descriptions, server instructions, or
-   error hints) and honor serve-do-not-store ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §6).
+   error hints) and honor serve-do-not-store ([`ARCHITECTURE.md`](../ARCHITECTURE.md#skill-availability-posture)).
 6. Phase 3 (paired headline QA, ≥16 cases, ≥3 net `wrong/partial -> correct` wins, zero new wrong
    answers, zero unsupported partner claims, verified provenance on every partner-specific claim,
    and OZ incremental value beyond existing skills/docs) is the ship gate, not phase 1.
@@ -84,7 +84,7 @@ If a trigger fires:
 
 - [`research/partner-doc-source-onboarding.md`](../research/partner-doc-source-onboarding.md),
   [`scripts/eval-partner-docs.mjs`](../scripts/eval-partner-docs.mjs),
-  [`eval/partner-docs/README.md`](../eval/partner-docs/README.md),
+  [`eval/partner-docs/cases.json`](../eval/partner-docs/cases.json),
   [`source-addition.md`](../.agents/skills/run-evals/references/source-addition.md)
 - Resolved example: `sd-010` (`stellar/stellar-docs#2573`, [`improvements/resolved.json`](../improvements/resolved.json));
   active findings: [`sk-022`](../improvements/skills/sk-022-oz-upgrade-skill-retired-derive-api.md),

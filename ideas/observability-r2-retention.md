@@ -36,7 +36,7 @@ older dates, add a runbook/script that:
 1. Fixes the window and identifiers (Ray ID, eval/client markers, host, path, status, auth mode).
 2. Streams only matching date-partition objects from R2.
 3. Filters on `ScriptName`, request ID, and `Logs[].message` events (`mcp_request`, `search`,
-   `execute`, `op`, `skill_run`).
+   `execute`, `op`, `skill_read`).
 4. Outputs the skill's standard report shape.
 
 Do not add model-forwarded correlation IDs to ease R2 queries
