@@ -1685,3 +1685,77 @@ export const SITEMAP_HEADERS: Record<string, string> = {
   "content-type": "application/xml; charset=utf-8",
   "cache-control": "public, max-age=86400"
 };
+
+/**
+ * Plain-text overview for coding agents and LLMs (GET /llms.txt).
+ * Calls `getDocCatalogCounts()` on demand so cold boots stay lazy.
+ */
+export function llmsTxt(): string {
+  const counts = getDocCatalogCounts();
+  return [
+    "# Stellar Raven",
+    "",
+    "> Remote Model Context Protocol (MCP) server giving AI agents Stellar documentation, live ecosystem data, community intelligence, and tested developer playbooks through one OAuth connection.",
+    "",
+    `- MCP endpoint: https://${HOST}/mcp (streamable HTTP + OAuth, no per-service API keys)`,
+    `- Catalog: ${counts.operations} operations, ${counts.skills} skills, ${counts.sections} sections`,
+    "- Tools: `search` (ranks operations and skills) and `execute` (runs a single sandboxed JavaScript script with no outbound network access)",
+    "",
+    "## Source families",
+    "- Lumenloop (`lumenloop.*`): community and editorial ecosystem intelligence (projects, news, talks, events, jobs, DAO proposals, SCF funding, knowledge notes)",
+    "- Scout (`scout.*`): live Stellar ecosystem graph (projects, repos, builders, partners, hackathons, audits, stablecoins)",
+    "- Stellar Docs (`stellarDocs.*`): official Stellar protocol, Soroban, RPC, and SEP/CAP documentation",
+    "- stellar.org (`stellarOrg.*`): Stellar Development Foundation strategy, roadmap, programs, and directories",
+    "- Skills (`skills.*`): pinned official SDF developer playbooks read section by section",
+    "",
+    "## Links",
+    `- [Home](https://${HOST}/): Setup commands for Claude, Cursor, Codex, VS Code, and other MCP clients`,
+    `- [Documentation](https://${HOST}/docs): How Raven works, tool envelopes, and troubleshooting`,
+    `- [Playground](https://${HOST}/playground): Interactive browser trial`,
+    `- [Terms of Service](https://${HOST}/terms)`,
+    `- [Health](https://${HOST}/health): Public service heartbeat`,
+    `- [Skill Health](https://${HOST}/health/skills): Public playbook availability check`,
+    "- [GitHub](https://github.com/stellar-experimental/stellar-raven)",
+    "- [Discord](https://discord.gg/stellardev): #raven support channel",
+    ""
+  ].join("\n");
+}
+
+export const LLMS_HEADERS: Record<string, string> = {
+  "content-type": "text/plain; charset=utf-8",
+  "cache-control": "public, max-age=86400",
+  "x-content-type-options": "nosniff"
+};
+
+/**
+ * Public MCP server discovery document (GET /.well-known/mcp.json).
+ * Intentionally advertises the canonical raven.stellar.org host even when
+ * fetched on legacy alias hosts so new client discovery targets the canonical URL.
+ */
+export function mcpDiscoveryJson(): string {
+  return JSON.stringify(
+    {
+      name: "Stellar Raven",
+      description:
+        "Remote MCP server giving AI agents Stellar documentation, live ecosystem data, community intelligence, and tested developer playbooks through one connection.",
+      url: `https://${HOST}/mcp`,
+      transport: "streamable-http",
+      authentication: {
+        type: "oauth2",
+        metadata: `https://${HOST}/.well-known/oauth-protected-resource/mcp`
+      },
+      documentation: `https://${HOST}/docs`,
+      homepage: `https://${HOST}/`,
+      tools: ["search", "execute"]
+    },
+    null,
+    2
+  );
+}
+
+export const MCP_DISCOVERY_HEADERS: Record<string, string> = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "public, max-age=86400",
+  "x-content-type-options": "nosniff",
+  "access-control-allow-origin": "*"
+};

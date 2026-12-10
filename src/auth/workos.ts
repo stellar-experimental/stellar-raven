@@ -90,6 +90,16 @@ export const WorkOSAuthHandler = {
       return new Response(sitemapXml(), { headers: SITEMAP_HEADERS });
     }
 
+    if (isRead && url.pathname === "/llms.txt") {
+      const { llmsTxt, LLMS_HEADERS } = await loadSite();
+      return new Response(llmsTxt(), { headers: LLMS_HEADERS });
+    }
+
+    if (isRead && url.pathname === "/.well-known/mcp.json") {
+      const { mcpDiscoveryJson, MCP_DISCOVERY_HEADERS } = await loadSite();
+      return new Response(mcpDiscoveryJson(), { headers: MCP_DISCOVERY_HEADERS });
+    }
+
     if (isRead && url.pathname === "/health") {
       return Response.json({ status: "ok", service: "stellar-raven-codemode" });
     }
