@@ -5,8 +5,7 @@ import { ALLOWED_SERVICES, listFindingFiles, parseFinding, ROOT } from "./improv
 import { parseEnvFile } from "./lib/shared.mjs";
 
 const AUTH_PROBE_HOSTS = {
-  // Keep .dev until the api.lumenloop.com DNS cutover (Trigger 3).
-  LUMENLOOP_API_KEY: ["api.lumenloop.com", "api.lumenloop.dev"],
+  LUMENLOOP_API_KEY: ["api.lumenloop.com"],
 };
 
 // Same .env overlay as scripts/refresh-inventory.mjs and scripts/check-skills-drift.mjs.

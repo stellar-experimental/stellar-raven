@@ -21,8 +21,7 @@ import {
 } from "./improvements-lib.mjs";
 
 const AUTH_PROBE_HOSTS = {
-  // Keep .dev until the api.lumenloop.com DNS cutover (Trigger 3).
-  LUMENLOOP_API_KEY: ["api.lumenloop.com", "api.lumenloop.dev"],
+  LUMENLOOP_API_KEY: ["api.lumenloop.com"],
 };
 
 const live = process.argv.includes("--live");

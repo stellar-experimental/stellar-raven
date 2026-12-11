@@ -133,10 +133,10 @@ ${body}`;
 describe("authenticated improvements probe origins", { timeout: 30_000 }, () => {
   test.each([
     ["https://api.lumenloop.com", true],
-    ["https://api.lumenloop.dev", true],
-    ["http://api.lumenloop.dev", false],
-    ["https://api.lumenloop.dev:444", false],
-    ["https://api.lumenloop.dev.example.com", false],
+    ["https://api.lumenloop.dev", false],
+    ["http://api.lumenloop.com", false],
+    ["https://api.lumenloop.com:444", false],
+    ["https://api.lumenloop.com.example.com", false],
   ])("checks %s in both lint and the probe runner", (origin, approved) => {
     withLintTree(
       fixtureFinding(`status: verified
@@ -158,7 +158,7 @@ probe:
         if (approved) {
           expect(probe.stdout).toContain("missing host credential LUMENLOOP_API_KEY");
         } else {
-          expect(lint.stderr).toContain("may only target https://api.lumenloop.com or https://api.lumenloop.dev");
+          expect(lint.stderr).toContain("may only target https://api.lumenloop.com");
           expect(probe.stderr).toContain("auth probe target is not approved");
         }
       },
