@@ -130,8 +130,8 @@ jobs:
           exit "$ec"
       - name: refresh live service inventories
         env:
-          # Active NG origin while api.lumenloop.com still serves V1; switch to https://api.lumenloop.com after cutover.
-          LUMENLOOP_API_BASE: https://api.lumenloop.dev
+          # Production NG origin (cut over from api.lumenloop.dev after Lumenloop's 2026-12-11 UTC .com flip).
+          LUMENLOOP_API_BASE: https://api.lumenloop.com
           LUMENLOOP_API_KEY: ${{ secrets.LUMENLOOP_API_KEY }}
           MINTLIFY_ASSISTANT_API_KEY: ${{ secrets.MINTLIFY_ASSISTANT_API_KEY }}
         run: node scripts/refresh-inventory.mjs

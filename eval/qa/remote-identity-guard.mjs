@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
-export const DEFAULT_LUMENLOOP_PROBE_BASE = "https://api.lumenloop.dev";
+export const DEFAULT_LUMENLOOP_PROBE_BASE = "https://api.lumenloop.com";
 
 export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
   "https://api.lumenloop.com",

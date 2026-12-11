@@ -324,20 +324,15 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `improvements/resolved.json`):* 20 Lumenloop findings retired across `#634` and earlier
     Trigger 2 passes; `projects_get` still returns empty `knowledge`/`parts` where standalone
     `knowledge_search` notes exist (see `inventory/lumenloop.json` for current tool counts).
-  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover; upstream chief confirmed keeping Raven's
-    imported V1 key and pinging `lumenloop/lumenloop-ng#5627` on the flip checklist in
-    `#5627#issuecomment-7506326738`, 2026-12-08):* Switch `LUMENLOOP_API_BASE` defaults back
-    from `https://api.lumenloop.dev` to `https://api.lumenloop.com` across `wrangler.jsonc` (var +
-    comment), `src/adapters/lumenloop.ts`, `scripts/refresh-inventory.mjs`,
-    `.github/workflows/refresh.yml` (env + comment), `eval/qa/remote-identity-guard.mjs`
-    (`DEFAULT_LUMENLOOP_PROBE_BASE`), docs (`eval/qa/README.md`, ADR-0013), and the
-    default-origin test assertions (`test/adapters.test.ts`, `test/smoke/executor.test.ts`,
-    `test/refresh-inventory.test.mjs`, `test/code-scanning-regressions.test.mjs`,
-    `test/qa-remote-identity-probe.test.mjs`); remove the temporary `.dev` entry from
-    `AUTH_PROBE_HOSTS` in `scripts/improvements-run-probes.mjs` and `scripts/improvements-lint.mjs`;
-    switch `src/mcp/tools.ts` `UPSTREAM_DOC_LINKS` (and `test/mcp-instructions.test.ts`) back from
-    `https://api.lumenloop.dev/v1/docs` to `https://api.lumenloop.com/v1/docs` once `.com` serves NG
-    docs; and retire `.dev` from allowlists/canonicalization once decommissioned.
+  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover — upstream flipped 2026-12-11 ~00:40Z in
+    `lumenloop/lumenloop-ng#5627#issuecomment-7605738399`):* Default `LUMENLOOP_API_BASE` /
+    `DEFAULT_LUMENLOOP_PROBE_BASE` / `UPSTREAM_DOC_LINKS` / `AUTH_PROBE_HOSTS` switched back to
+    `https://api.lumenloop.com`. Next steps: (1) after deploying the cutover to production and
+    verifying live `.com` traffic, owner confirms the switch on `lumenloop/lumenloop-ng#5627` so
+    upstream can retire `api.lumenloop.dev` and `mcp.lumenloop.dev`; (2) once upstream retires
+    `.dev`, remove `.dev` from allowlists/canonicalization (`src/adapters/lumenloop.ts`,
+    `scripts/refresh-inventory.mjs`, `eval/qa/remote-identity-guard.mjs`,
+    `eval/qa/check-paired-capacity.mjs`, and corresponding tests).
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.

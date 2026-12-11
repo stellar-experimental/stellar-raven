@@ -58,7 +58,7 @@ describe("server instructions — Claude Code character budget", () => {
 
   it("binds the surface to one official upstream doc URL per service, on `search`", () => {
     const urls = [
-      "https://api.lumenloop.dev/v1/docs",
+      "https://api.lumenloop.com/v1/docs",
       "https://stellarlight.xyz/api/openapi.json",
       "https://developers.stellar.org/docs"
     ];

@@ -50,7 +50,7 @@ describe("Lumenloop NG inventory", () => {
       const { origin, pathname } = new URL(url);
       const keyed = Object.hasOwn(options.headers, "Authorization");
       expect(options.headers).toEqual(keyed ? { Authorization: "Bearer fixture-key" } : {});
-      expect(origin).toBe(preview);
+      expect(origin).toBe(production);
       switch (pathname) {
         case "/v1":
           expect(keyed).toBe(true);
@@ -149,11 +149,11 @@ describe("Lumenloop NG inventory", () => {
     expect(fetch).not.toHaveBeenCalled();
     await expect(captureLumenloopInventory()).rejects.toThrow(/HTTP 308/);
     expect(fetch).toHaveBeenCalled();
-    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([preview]));
+    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([production]));
     expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
     fetch.mockClear();
-    await expect(captureLumenloopInventory({ origin: production })).rejects.toThrow(/HTTP 308/);
-    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([production]));
+    await expect(captureLumenloopInventory({ origin: preview })).rejects.toThrow(/HTTP 308/);
+    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([preview]));
     expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
   });
 
