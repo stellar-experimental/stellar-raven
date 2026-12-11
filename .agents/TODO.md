@@ -308,8 +308,6 @@ Recheck only when the named trigger fires (full per-finding tables in the
   (green checks close nothing); answer substantive review on PR2059 without keepalive rebases.
 - **cs-006:** Paxos `stellar.toml` wording still reproduces with no public owning repo. Hold until
   an intake repo is found or the owner authorizes published support contact.
-- **sk-031:** orphan legacy skill still live. Trigger: owner applies the workflow cleanup patch;
-  verify both skill URLs and preserve preview deployments.
 - **Coins.ph (not filed):** Scout partner profile describes current PHP ramps while marked `aging` /
   `isCurrent: false`. File only if it drops that flag while keeping the claim.
 - **Lumenloop NG post-launch & post-cutover sweep (PR #604):** PR #604 switched production Raven
@@ -318,19 +316,22 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`; ledger
-    [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
+  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`, with 2026-12-08 `#650` and
+    2026-12-11 `.com` follow-ups; ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
     active findings in [`improvements/INDEX.md`](../improvements/INDEX.md) and retirements in
-    `improvements/resolved.json`):* 20 Lumenloop findings retired across `#634` and earlier
-    Trigger 2 passes; `projects_get` still returns empty `knowledge`/`parts` where standalone
-    `knowledge_search` notes exist (see `inventory/lumenloop.json` for current tool counts).
+    `improvements/resolved.json`):* 27 NG-era Lumenloop findings retired across Trigger 2, `#634`,
+    `#650`, and the 2026-12-11 `.com` batch (`ll-008`, `ll-025`, `ll-030`, `ll-033`, `ll-038`; 28
+    Lumenloop receipts all-time including pre-NG `ll-021`), leaving `ll-039` as the sole active
+    `reported-upstream` Lumenloop finding; `projects_get` still returns empty `knowledge`/`parts`
+    where standalone `knowledge_search` notes exist (see `inventory/lumenloop.json` for current
+    tool counts).
   - *Trigger 3 (post-`api.lumenloop.com` DNS cutover — upstream flipped 2026-12-11 ~00:40Z in
     `lumenloop/lumenloop-ng#5627#issuecomment-7605738399`):* Default `LUMENLOOP_API_BASE` /
     `DEFAULT_LUMENLOOP_PROBE_BASE` / `UPSTREAM_DOC_LINKS` / `AUTH_PROBE_HOSTS` switched back to
-    `https://api.lumenloop.com`. Next steps: (1) after deploying the cutover to production and
-    verifying live `.com` traffic, owner confirms the switch on `lumenloop/lumenloop-ng#5627` so
-    upstream can retire `api.lumenloop.dev` and `mcp.lumenloop.dev`; (2) once upstream retires
-    `.dev`, remove `.dev` from allowlists/canonicalization (`src/adapters/lumenloop.ts`,
+    `https://api.lumenloop.com` in PR `#667`, deployed live (`3c5ddd02-52e5-41fd-bb00-2d117a1daf08`),
+    verified via production `raven.stellar.org` MCP execute, and confirmed to upstream in
+    `lumenloop/lumenloop-ng#5627#issuecomment-7607761920`. Remaining cleanup once upstream retires
+    `api.lumenloop.dev`: remove `.dev` from allowlists/canonicalization (`src/adapters/lumenloop.ts`,
     `scripts/refresh-inventory.mjs`, `eval/qa/remote-identity-guard.mjs`,
     `eval/qa/check-paired-capacity.mjs`, and corresponding tests).
 
@@ -1244,5 +1245,5 @@ delete it here.
 Owner-blocked actions that already have an item (no decision needed here):
 
 - OpenAI portal check and reply: "Obtain a written exception for the accepted two-tool endpoint".
-- `sk-031` workflow cleanup patch and `cs-006` contact authorization: "Improvements follow-up".
+- `cs-006` contact authorization: "Improvements follow-up".
 - Auxiliary-Workers question (2026-10-25): "Consider consolidating the auxiliary Workers".

@@ -2,7 +2,7 @@
 id: ll-012
 service: lumenloop
 status: declined-upstream
-disposition: "Accept upstream design boundary: broad RWA category discovery uses the curated real-world-assets topic filter (terms_list vocabulary), not a free-text ranking change or typed deployment-state schema. Note that the tag mixes live issuers with planned integrations (e.g., DTCC) and callers inspect detail records; WisdomTree subproducts stay tracked separately in ll-030."
+disposition: "Accept upstream design boundary: broad RWA category discovery uses the curated real-world-assets topic filter (terms_list vocabulary), not a free-text ranking change or typed deployment-state schema. Note that the tag mixes live issuers with planned integrations (e.g., DTCC) and callers inspect detail records; WisdomTree directory token coverage was resolved and retired in ll-030 (improvements/resolved.json, 2026-12-11), while CRDT article-recall history stays documented here."
 discovered: 2026-07-10
 evidence:
   - "2026-12-05 NG recheck: the real-world-assets project tag recovers Benji, WisdomTree, Figure, Spiko and Etherfuse. The original broad query still misses them in its first 20 default or forced-meaning hits, and NG gives no typed product deployment state."
@@ -48,8 +48,10 @@ Etherfuse and Benji.
 
 DTCC's exact profile describes expected H1 2027 availability in prose.
 The tag results provide no typed deployment state, source date or product-level
-basis for comparing this plan with assets already issued. WisdomTree product
-coverage is tracked in `ll-030`.
+basis for comparing this plan with assets already issued. WisdomTree directory
+token coverage was resolved and retired in `ll-030` (`improvements/resolved.json`,
+2026-12-11); the separate CRDT launch-release article did not surface in keyless
+`documents_search` on 2026-12-11 (`lumenloop/lumenloop-ng#5627#issuecomment-7607761920`).
 
 ## Recommendation
 

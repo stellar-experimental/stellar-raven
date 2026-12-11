@@ -187,6 +187,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/063dede277dc349703c31f5460ea0c2d7e4e5b61/improvements/lumenloop/ll-007-event-summary-date-prose-mismatch.md"
     },
     {
+      "id": "ll-008",
+      "title": "MoneyGram's NG profile puts its corporate reach of more than 200 countries and territories beside its Stellar cash-to-crypto and…",
+      "service": "lumenloop",
+      "discovered": "2026-07-03",
+      "resolved": "2026-12-11",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627",
+        "https://github.com/lumenloop/stellar-ecosystem-db/issues/3"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-11T02:24Z live keyless check on api.lumenloop.com: projects_get({project:\"moneygram\"}) (HTTP 200, SHA-256 prefix ce2a98f295c99961) now scopes the 200-country corporate footprint apart from MoneyGram Access on Stellar ('at participating MoneyGram locations' for cash/USDC conversion). LOBSTR keeps basedIn EE, returns [] for region=indonesia and [lobstr, ultra-stellar] for region=estonia.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:24Z (lead Gemini Neon): independently verified MoneyGram description scoping and LOBSTR region filtering on api.lumenloop.com, source SHA 3d9b95f13cb6192a581d8c238a99a445bb53b52b, and repo references; verdict RETIRE (noting secondary as-of date / operator coverage link remains an optional enhancement, not a misstatement). Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920",
+      "sourceCommit": "3d9b95f13cb6192a581d8c238a99a445bb53b52b",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/3d9b95f13cb6192a581d8c238a99a445bb53b52b/improvements/lumenloop/ll-008-directory-record-coverage-field-quality.md"
+    },
+    {
       "id": "ll-009",
       "title": "Lumenloop's editorial content misattributes two headline statistics to \"Messari's State of Stellar Q1 2026 report\":",
       "service": "lumenloop",
@@ -330,6 +349,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/29557089d9a315aeeff2ae9f5b01bf201e55aed1/improvements/lumenloop/ll-021-scf-43-recap-discoverability.md"
     },
     {
+      "id": "ll-025",
+      "title": "Article 8228 (01a1da47-6e73-7c0c-9535-fc250b3f4191, \"Introducing the Quantum Preparedness Plan\") still states in its longSummary that…",
+      "service": "lumenloop",
+      "discovered": "2026-07-11",
+      "resolved": "2026-12-11",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/37",
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-11T02:25Z live keyless check on api.lumenloop.com: documents_get({collection:\"articles\",id:8228}) (HTTP 200, SHA-256 prefix 18354a7b702a8c03) and https://lumenloop.com/news/introducing-quantum-preparedness-plan now state 'Enterprise wallets are expected to be able to move to quantum-safe contract accounts during 2026' with 0 'immediately' matches, matching SDF's primary post. Typed-maturity schema ask was declined upstream on 2026-12-08.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:25Z (lead Gemini Neon): independently verified articles/8228 API body, lumenloop.com page, and SDF primary post, source SHA 3d9b95f13cb6192a581d8c238a99a445bb53b52b, and zero active code/eval consumers; verdict RETIRE. Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920",
+      "sourceCommit": "3d9b95f13cb6192a581d8c238a99a445bb53b52b",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/3d9b95f13cb6192a581d8c238a99a445bb53b52b/improvements/lumenloop/ll-025-quantum-roadmap-maturity-typing.md"
+    },
+    {
       "id": "ll-027",
       "title": "Lumenloop's RedStone article summary (article 8068) gives an unqualified nine-asset count that cannot be reconciled on its own with…",
       "service": "lumenloop",
@@ -384,6 +422,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/lumenloop/ll-029-output-schema-top-level-shape-drift.md"
     },
     {
+      "id": "ll-030",
+      "title": "The wisdomtree project record describes the issuer's tokenized digital funds and Gold Token without naming any individual fund.…",
+      "service": "lumenloop",
+      "discovered": "2026-08-28",
+      "resolved": "2026-12-11",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-backend/issues/44",
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-11T02:25Z live keyless check on api.lumenloop.com: projects_get({project:\"wisdomtree\",include:[\"tokens\"]}) (HTTP 200, SHA-256 prefix 3f981553d648aac4) now returns tokens.total=18 matching all 18 code/issuer pairs in https://stellar.wisdomtree.com/.well-known/stellar.toml, including CRDT (GBWMQUGPPLSC62YPGD5CEHATOQRQMNLNAV2TMEXJ4ZYOTY4TJD6J2P45); confirmed CRDYX appears only as anchor_asset, not a Stellar token code.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:25Z–02:27Z (lead Gemini Neon): independently diffed all 18 returned token code/issuer pairs against WisdomTree's stellar.toml, confirmed CRDYX is anchor_asset-only, verified source SHA 3d9b95f13cb6192a581d8c238a99a445bb53b52b and repo references, and returned RETIRE (flagging separately on #5627 that the claimed CRDT launch release did not surface in 10 keyless documents_search queries). Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920",
+      "sourceCommit": "3d9b95f13cb6192a581d8c238a99a445bb53b52b",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/3d9b95f13cb6192a581d8c238a99a445bb53b52b/improvements/lumenloop/ll-030-project-record-subproducts-unnamed.md"
+    },
+    {
       "id": "ll-031",
       "title": "search_documents returns a string ID that get_document and get_related_projects reject. get_document also returns that ID as a string…",
       "service": "lumenloop",
@@ -418,6 +475,25 @@
       "reviewEvidence": "Independent Claude Opus 5.5 review on 2026-12-05. The first pass repeated 14 live NG reads at 13:34:58–59Z and passed 26 targeted tests. The handoff pass independently matched all 20 source SHAs and upstream ref sets to Git, verified all 38 dispositions, and repeated all 18 resolver dry-runs successfully. Reconciliation retained ll-007, ll-011, ll-013 and ll-039, classified ll-004 obsolete on NG and limited ll-032 retirement to the deployed NG directory. Durable review records: .agents/rounds/2026-12-05-issues-and-improvements/review-lane4-opus.md and review-lane4-final-opus.md. Consolidated upstream NG resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7439208399",
       "sourceCommit": "aaf8963a319c9a7b2aeadc84fbac3eb426d920fd",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/lumenloop/ll-032-freighter-varial-rename-stale-record.md"
+    },
+    {
+      "id": "ll-033",
+      "title": "The slender directory description incorrectly says users can borrow assets without collateral. Slender's audit describes ordinary loans as…",
+      "service": "lumenloop",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-11",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627",
+        "https://github.com/lumenloop/stellar-ecosystem-db/issues/14"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-11T02:25Z live keyless check on api.lumenloop.com: projects_get({project:\"slender\"}) (HTTP 200, SHA-256 prefix 482b47ce047154a4) now describes Slender as a former Soroban lending protocol where users could 'lend and borrow assets against collateral ... It is no longer operating', sets operating: \"shut_down\", and contains 0 'without collateral' matches.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:25Z (lead Gemini Neon): independently verified Slender description and operating status on api.lumenloop.com against Certora audit overview and stellar-ecosystem-db YAML, verified source SHA 3d9b95f13cb6192a581d8c238a99a445bb53b52b and repo references; verdict RETIRE. Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920",
+      "sourceCommit": "3d9b95f13cb6192a581d8c238a99a445bb53b52b",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/3d9b95f13cb6192a581d8c238a99a445bb53b52b/improvements/lumenloop/ll-033-slender-record-collateral-misstatement.md"
     },
     {
       "id": "ll-034",
@@ -490,6 +566,25 @@
       "reviewEvidence": "Independent Claude Opus 5.5 review on 2026-12-05. The first pass repeated 14 live NG reads at 13:34:58–59Z and passed 26 targeted tests. The handoff pass independently matched all 20 source SHAs and upstream ref sets to Git, verified all 38 dispositions, and repeated all 18 resolver dry-runs successfully. Reconciliation retained ll-007, ll-011, ll-013 and ll-039, classified ll-004 obsolete on NG and limited ll-032 retirement to the deployed NG directory. Durable review records: .agents/rounds/2026-12-05-issues-and-improvements/review-lane4-opus.md and review-lane4-final-opus.md. Consolidated upstream NG resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7439208399",
       "sourceCommit": "aaf8963a319c9a7b2aeadc84fbac3eb426d920fd",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/aaf8963a319c9a7b2aeadc84fbac3eb426d920fd/improvements/lumenloop/ll-037-related-projects-nonexistent-content-id-success.md"
+    },
+    {
+      "id": "ll-038",
+      "title": "The xbull directory description lists Android and iOS support without qualifying the unavailable mobile store listings. The checked Apple…",
+      "service": "lumenloop",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-11",
+      "repo": "lumenloop/lumenloop-ng",
+      "upstreamRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627",
+        "https://github.com/lumenloop/stellar-ecosystem-db/issues/15"
+      ],
+      "resolvingRefs": [
+        "https://github.com/lumenloop/lumenloop-ng/issues/5627"
+      ],
+      "liveRecheck": "2026-12-11T02:25Z live keyless check on api.lumenloop.com: projects_get({project:\"xbull\"}) (HTTP 200, SHA-256 prefix f809d1efd96ab2ca) now describes xBull as 'available as a web app and browser extension ... Its Android and iOS apps are no longer listed in the app stores.' Apple App Store URL/lookup (404 / resultCount 0) and both Google Play URLs (404) confirm the delisted status.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:25Z (lead Gemini Neon): independently verified xBull description on api.lumenloop.com and live Apple/Google Play store controls, source SHA 3d9b95f13cb6192a581d8c238a99a445bb53b52b, and repo references; verdict RETIRE. Consolidated upstream resolution comment posted and read back: https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920",
+      "sourceCommit": "3d9b95f13cb6192a581d8c238a99a445bb53b52b",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/3d9b95f13cb6192a581d8c238a99a445bb53b52b/improvements/lumenloop/ll-038-xbull-record-stale-mobile-platforms.md"
     },
     {
       "id": "sd-001",
@@ -2702,6 +2797,25 @@
       "reviewEvidence": "Distinct review by Codex frontier gpt-6.2-astra (high effort) on 2026-11-23T20:55Z–20:56Z (hc t48b): independently verified all 4 files, GET /api/status (419), and /api/builders?q=zzzzqqq advisory (419); verdict RETIRE. Record: .agents/rounds/2026-11-23-upstream-handoffs/review-handoffs-astra.md. Resolution comments posted and read back: https://github.com/Stellar-Light/stellar-scout/issues/15#issuecomment-7113959126",
       "sourceCommit": "2e0119d1cf7161d512cce926874d0963a6fa8b85",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/2e0119d1cf7161d512cce926874d0963a6fa8b85/improvements/skills/sk-028-scout-skill-stale-builder-count.md"
+    },
+    {
+      "id": "sk-031",
+      "title": "skills.stellar.org/skills/soroban/SKILL.md still returns the deleted soroban skill with obsolete build guidance. The source repository…",
+      "service": "skills",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-11",
+      "repo": "stellar/stellar-dev-skill",
+      "upstreamRefs": [
+        "https://github.com/stellar/stellar-dev-skill/issues/172"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar-experimental/stellar-raven/issues/666",
+        "https://github.com/stellar/stellar-dev-skill/pull/206"
+      ],
+      "liveRecheck": "2026-12-11T02:23Z live check: GET https://skills.stellar.org/skills/soroban/SKILL.md returns HTTP 404 (cache-buster query also returns 404); GET https://skills.stellar.org/skills/smart-contracts/SKILL.md returns HTTP 200 (13,855 bytes, 4 wasm32v1-none lines, 0 wasm32-unknown-unknown lines). PR #206 (merge commit ac88d9f1778dff2ba135b36b5de65a75316a1067) deployed gh-pages f814e9ab2f84 with keep_files: false, preserved the pr/ preview tree (386 blobs), and added the orphan-directory check.",
+      "reviewEvidence": "Independent Claude Opus 5.5 (claude-opus-5-5, high effort) live review on 2026-12-11T02:23Z–02:24Z (lead Gemini Neon): independently verified soroban 404 + cache-buster 404, smart-contracts 200 (4 wasm32v1-none / 0 old-target), PR #206 workflow keep_files: false + pr/ carry + orphan guard, gh-pages tree history, source SHA 392c02765f358d49cf6d27975dace19dce4e73ff, and TODO/intake references; verdict RETIRE. Upstream resolution comment posted and read back: https://github.com/stellar/stellar-dev-skill/issues/172#issuecomment-7607761589",
+      "sourceCommit": "392c02765f358d49cf6d27975dace19dce4e73ff",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/392c02765f358d49cf6d27975dace19dce4e73ff/improvements/skills/sk-031-skills-site-orphaned-soroban-skill.md"
     },
     {
       "id": "sk-032",
