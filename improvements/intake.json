@@ -84,18 +84,6 @@
       "repo": "cloudflare/agents",
       "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; DynamicWorkerExecutor lives in packages/codemode/src/executor.ts."
     },
-    "ll-008": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed projects/moneygram.yaml coverage wording still needs Stellar-rail scope."
-    },
-    "ll-033": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record correction to the slender project record (collateral model)."
-    },
-    "ll-038": {
-      "repo": "lumenloop/stellar-ecosystem-db",
-      "reason": "Committed directory-record correction to projects/xbull.yaml."
-    },
     "sd-004": {
       "repo": "stellar/stellar-docs",
       "reason": "Docs wording/content correction."
@@ -180,10 +168,6 @@
     "sk-030": {
       "repo": "lumenloop/lumenloop-skills",
       "reason": "lumenloop/lumenloop-skills owns the playbooks that name Freighter."
-    },
-    "sk-031": {
-      "repo": "stellar/stellar-dev-skill",
-      "reason": "stellar/stellar-dev-skill owns the skill set that skills.stellar.org serves."
     },
     "sls-039": {
       "repo": "Stellar-Light/stellarlight",

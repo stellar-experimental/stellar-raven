@@ -10,6 +10,8 @@ evidence:
   - "The Decrypt headline calls the pilot a central-bank pilot. The NBU statement says the pilot is not the e-hryvnia. A reader who has only the held rows cannot see the NBU statement. This is a third party's wording, not a defect in a Lumenloop record."
   - upstream issue filed 2026-11-17: https://github.com/lumenloop/lumenloop-backend/issues/52
 recurrences:
+  - date: 2026-12-11
+    evidence: "2026-12-11T02:26Z–02:27Z live NG check on api.lumenloop.com (17 queries) and api.lumenloop.dev (1 parity control; independently verified by Claude Opus 5.5): despite upstream chief stating the NBU bank.gov.ua statement was ingested in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7577626778, 18 keyless documents_search probes (exact title, bank.gov.ua, Oleksii Shaban, programmable electronic money, e-hryvnia, TASCOMBANK, 2021-12-15..16, sources:['bank.gov.ua'], Ukrainian wording, and sort:'published') returned 0 bank.gov.ua documents. On keyless public endpoints, only the 2026-12-01 curated knowledge note 01a23052-e65d-75c5-bc26-3857688d7c61 surfaced; asked upstream for a document ID/slug or confirmation in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920."
   - date: 2026-12-08
     evidence: "2026-12-08 upstream chief routed NBU statement intake to research delegate (https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7506326738); live NG documents_search for 'NBU Welcomes Ministry of Digital Transformation' still returns total: 0 (curated note 01a23052-e65d-75c5-bc26-3857688d7c61 already surfaces the statement via knowledge_search)."
   - date: 2026-12-07
