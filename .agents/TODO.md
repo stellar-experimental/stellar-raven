@@ -1222,10 +1222,11 @@ delete it here.
 
 1. **Which source, if any, to test for facts no reached source holds.** Round item 1.3 classed every
    residual source gap ([CLASSIFICATION.md](rounds/2026-11-16-next-phase/items/1.3/CLASSIFICATION.md),
-   [LEAVES.md](rounds/2026-11-16-next-phase/items/1.3/LEAVES.md)). NBU primary-document ingestion
-   (`ll-039`) was declined upstream on 2026-12-13 (`lumenloop/lumenloop-ng#5627#issuecomment-7677169187`),
-   with curated knowledge note `01a23052-e65d-75c5-bc26-3857688d7c61` / revision
-   `01a27041-4cbf-727a-a4ef-2a9fffa77d4f` surfacing the statement via `knowledge_search`;
+   [LEAVES.md](rounds/2026-11-16-next-phase/items/1.3/LEAVES.md)). Lumenloop ingested the NBU
+   release (`01a25ea9-e3f0-791a-bca5-4dea128719cc`) and declined to publish a separate article
+   (`ll-039`, `lumenloop/lumenloop-ng#5627#issuecomment-7677169187`), with curated knowledge note
+   `01a23052-e65d-75c5-bc26-3857688d7c61` / revision `01a27041-4cbf-727a-a4ef-2a9fffa77d4f`
+   surfacing the statement via `knowledge_search`;
    Pi Network does not earn a source and is not forwarded (owner, 2026-11-17). The
    remaining candidate is an other-chain source for XRP Ledger (`ecosystem.chain-comparisons`,
    xrpl.org). Pass bar: more correct answers and no more wrong ones. No query/answer logging means

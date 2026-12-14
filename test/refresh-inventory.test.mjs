@@ -130,14 +130,19 @@ describe("Lumenloop NG inventory", () => {
     ).not.toThrow();
   });
 
-  it("rejects a retired lumenloop.dev hostname in captured inventory", async () => {
-    vi.stubGlobal("fetch", async (url) => {
-      const { pathname } = new URL(url);
-      if (pathname === "/v1/openapi.json") return Response.json({ info: { description: "Host: LumenLoop.Dev" } });
-      const key = pathname.split("/").pop();
-      return Response.json({ success: true, data: { [key === "changelog" ? "entries" : key]: [] } });
-    });
-    await expect(captureLumenloopInventory({ origin: production })).rejects.toThrow("retired lumenloop.dev URL appeared in Lumenloop inventory");
+  it("rejects a retired lumenloop.dev hostname or full URL in captured inventory", async () => {
+    for (const openapiPayload of [
+      { info: { description: "Host: LumenLoop.Dev" } },
+      { servers: [{ url: `${retiredPreview}/v1` }] },
+    ]) {
+      vi.stubGlobal("fetch", async (url) => {
+        const { pathname } = new URL(url);
+        if (pathname === "/v1/openapi.json") return Response.json(openapiPayload);
+        const key = pathname.split("/").pop();
+        return Response.json({ success: true, data: { [key === "changelog" ? "entries" : key]: [] } });
+      });
+      await expect(captureLumenloopInventory({ origin: production })).rejects.toThrow("retired lumenloop.dev URL appeared in Lumenloop inventory");
+    }
   });
 
   it("rejects an unapproved origin before making any request and refuses redirects", async () => {
