@@ -62,7 +62,7 @@ Total findings: 49
 | ll-023 | This is a request for optional structured network, maturity, and audit-state metadata on product-news records, not a reproduced false…      | declined-upstream | 2026-07-11 | 3           |
 | ll-024 | This is an event-revision/supersession metadata request. The candidate history contrasts Abu Dhabi/Yas Marina October 21–22 with the later… | declined-upstream | 2026-07-11 | 2           |
 | ll-026 | The CME topic cluster lacks separate structured announcement, effective, launch, and first-trade timestamps. On 2026-11-06, article 5416…   | declined-upstream | 2026-07-11 | 4           |
-| ll-039 | This is a coverage request. Lumenloop holds several news items on the 2021 Ukraine pilot of TASCOMBANK, Bitt, and the Stellar Development…  | reported-upstream | 2026-11-17 | 3           |
+| ll-039 | This is a coverage request. Lumenloop holds several news items on the 2021 Ukraine pilot of TASCOMBANK, Bitt, and the Stellar Development…  | declined-upstream | 2026-11-17 | 4           |
 
 ## workers-ai-provider
 

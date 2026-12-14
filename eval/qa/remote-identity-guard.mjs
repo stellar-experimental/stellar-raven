@@ -6,8 +6,7 @@ import path from "node:path";
 export const DEFAULT_LUMENLOOP_PROBE_BASE = "https://api.lumenloop.com";
 
 export const ALLOWED_LUMENLOOP_PROBE_BASES = Object.freeze([
-  "https://api.lumenloop.com",
-  "https://api.lumenloop.dev"
+  "https://api.lumenloop.com"
 ]);
 
 export function resolveLumenloopProbeBase(base) {

@@ -323,24 +323,23 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`, with 2026-12-08 `#650` and
-    2026-12-11 `.com` follow-ups; ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
+  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`, with 2026-12-08 `#650`,
+    2026-12-11 `#668`, and 2026-12-13 closeout; ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
     active findings in [`improvements/INDEX.md`](../improvements/INDEX.md) and retirements in
     `improvements/resolved.json`):* 27 NG-era Lumenloop findings retired across Trigger 2, `#634`,
-    `#650`, and the 2026-12-11 `.com` batch (`ll-008`, `ll-025`, `ll-030`, `ll-033`, `ll-038`; 28
-    Lumenloop receipts all-time including pre-NG `ll-021`), leaving `ll-039` as the sole active
-    `reported-upstream` Lumenloop finding; `projects_get` still returns empty `knowledge`/`parts`
+    `#650`, and `#668` (28 Lumenloop receipts all-time including pre-NG `ll-021`), and `ll-039`
+    moved to `declined-upstream` on 2026-12-13 after upstream confirmed curated knowledge note
+    `01a23052-e65d-75c5-bc26-3857688d7c61` / revision `01a27041-4cbf-727a-a4ef-2a9fffa77d4f` as the
+    intended resolution (`lumenloop/lumenloop-ng#5627#issuecomment-7677169187`), leaving zero
+    `reported-upstream` Lumenloop findings. `projects_get` still returns empty `knowledge`/`parts`
     where standalone `knowledge_search` notes exist (see `inventory/lumenloop.json` for current
     tool counts).
-  - *Trigger 3 (post-`api.lumenloop.com` DNS cutover — upstream flipped 2026-12-11 ~00:40Z in
-    `lumenloop/lumenloop-ng#5627#issuecomment-7605738399`):* Default `LUMENLOOP_API_BASE` /
-    `DEFAULT_LUMENLOOP_PROBE_BASE` / `UPSTREAM_DOC_LINKS` / `AUTH_PROBE_HOSTS` switched back to
-    `https://api.lumenloop.com` in PR `#667`, deployed live (`3c5ddd02-52e5-41fd-bb00-2d117a1daf08`),
-    verified via production `raven.stellar.org` MCP execute, and confirmed to upstream in
-    `lumenloop/lumenloop-ng#5627#issuecomment-7607761920`. Remaining cleanup once upstream retires
-    `api.lumenloop.dev`: remove `.dev` from allowlists/canonicalization (`src/adapters/lumenloop.ts`,
-    `scripts/refresh-inventory.mjs`, `eval/qa/remote-identity-guard.mjs`,
-    `eval/qa/check-paired-capacity.mjs`, and corresponding tests).
+  - *Trigger 3 (complete — 2026-12-13):* Upstream flipped `api.lumenloop.com` on 2026-12-11 ~00:40Z
+    (`#5627#issuecomment-7605738399`), Raven cut over defaults in PR `#667` (`3c5ddd02-52e5-41fd-bb00-2d117a1daf08`),
+    and upstream retired `api.lumenloop.dev` / `mcp.lumenloop.dev` and closed `#5627` on 2026-12-13
+    (`#5627#issuecomment-7677169187`, `#5627#issuecomment-7677185825`). Raven removed retired
+    `api.lumenloop.dev` from allowlists and refresh canonicalization and updated
+    `improvements/intake.json` to per-finding filing on `lumenloop/lumenloop-ng`.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
@@ -353,7 +352,8 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `scannedRef` `4e13b1b`, `generatedAt` `2026-12-08T01:27:55-57Z`, `answerSource`
 `stellarlight-code-scan`, on both exact-constant and general phrasings; passed 2026-12-10 at value
 30, `scannedRef` `4e13b1b`, `generatedAt` `2026-12-10T15:35:41.168Z`, `answerSource`
-`stellarlight-code-scan`).
+`stellarlight-code-scan`; passed 2026-12-14 at value 30, `scannedRef` `4e13b1b`, `generatedAt`
+`2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -1223,8 +1223,9 @@ delete it here.
 1. **Which source, if any, to test for facts no reached source holds.** Round item 1.3 classed every
    residual source gap ([CLASSIFICATION.md](rounds/2026-11-16-next-phase/items/1.3/CLASSIFICATION.md),
    [LEAVES.md](rounds/2026-11-16-next-phase/items/1.3/LEAVES.md)). NBU primary-document ingestion
-   waits on Lumenloop's research delegate (`ll-039`; curated note `01a23052-e65d-75c5-bc26-3857688d7c61`
-   already surfaces the statement via `knowledge_search`);
+   (`ll-039`) was declined upstream on 2026-12-13 (`lumenloop/lumenloop-ng#5627#issuecomment-7677169187`),
+   with curated knowledge note `01a23052-e65d-75c5-bc26-3857688d7c61` / revision
+   `01a27041-4cbf-727a-a4ef-2a9fffa77d4f` surfacing the statement via `knowledge_search`;
    Pi Network does not earn a source and is not forwarded (owner, 2026-11-17). The
    remaining candidate is an other-chain source for XRP Ledger (`ecosystem.chain-comparisons`,
    xrpl.org). Pass bar: more correct answers and no more wrong ones. No query/answer logging means

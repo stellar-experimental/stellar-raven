@@ -28,7 +28,7 @@ describe("refresh-inventory service selection", () => {
 });
 
 describe("Lumenloop NG inventory", () => {
-  const preview = "https://api.lumenloop.dev";
+  const retiredPreview = "https://api.lumenloop.dev";
   const production = "https://api.lumenloop.com";
 
   it("keeps public bytes identical in keyed and keyless captures and retains only caller stubs", async () => {
@@ -38,10 +38,10 @@ describe("Lumenloop NG inventory", () => {
       name,
       annotations: { readOnlyHint: true },
       spend: "none",
-      detail: "http://docs.lumenloop.dev/reference",
-      anonymous_mcp: { url: "https://mcp.lumenloop.dev" },
-      invoke: { path: `${preview}/v1/tools/${name}` },
-      anonymous_invoke: { example: `${preview}/v1/tools/${name}?args=%7B%7D` },
+      detail: "https://docs.lumenloop.com/reference",
+      anonymous_mcp: { url: "https://mcp.lumenloop.com" },
+      invoke: { path: `${production}/v1/tools/${name}` },
+      anonymous_invoke: { example: `${production}/v1/tools/${name}?args=%7B%7D` },
     };
     const privateSkill = { name: "partner-skill", set: "partner", tier: "partner" };
     const wrap = (data) => Response.json({ success: true, data });
@@ -83,8 +83,8 @@ describe("Lumenloop NG inventory", () => {
           expect(keyed).toBe(false);
           return Response.json({
             openapi: "3.1.0",
-            info: { version: "1.0", description: `See ${preview}/v1.` },
-            servers: [{ url: `${preview}/v1` }],
+            info: { version: "1.0", description: `See ${production}/v1.` },
+            servers: [{ url: `${production}/v1` }],
             paths: { [`/tools/${name}`]: { post: { "x-spend": "none" } } },
           });
         default:
@@ -130,30 +130,26 @@ describe("Lumenloop NG inventory", () => {
     ).not.toThrow();
   });
 
-  it("rejects a staging hostname that survives URL normalization", async () => {
+  it("rejects a retired lumenloop.dev hostname in captured inventory", async () => {
     vi.stubGlobal("fetch", async (url) => {
       const { pathname } = new URL(url);
       if (pathname === "/v1/openapi.json") return Response.json({ info: { description: "Host: LumenLoop.Dev" } });
       const key = pathname.split("/").pop();
       return Response.json({ success: true, data: { [key === "changelog" ? "entries" : key]: [] } });
     });
-    await expect(captureLumenloopInventory({ origin: preview })).rejects.toThrow("staging lumenloop.dev URL survived canonicalization");
+    await expect(captureLumenloopInventory({ origin: production })).rejects.toThrow("retired lumenloop.dev URL appeared in Lumenloop inventory");
   });
 
   it("rejects an unapproved origin before making any request and refuses redirects", async () => {
     const fetch = vi.fn(async () => new Response(null, { status: 308, headers: { Location: "https://example.test" } }));
     vi.stubGlobal("fetch", fetch);
-    for (const origin of ["https://example.test", `${preview}/`, "", "http://api.lumenloop.dev"]) {
+    for (const origin of ["https://example.test", retiredPreview, `${retiredPreview}/`, `${production}/`, "", "http://api.lumenloop.com"]) {
       await expect(captureLumenloopInventory({ origin, apiKey: "fixture-key" })).rejects.toThrow(/LUMENLOOP_API_BASE/);
     }
     expect(fetch).not.toHaveBeenCalled();
     await expect(captureLumenloopInventory()).rejects.toThrow(/HTTP 308/);
     expect(fetch).toHaveBeenCalled();
     expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([production]));
-    expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
-    fetch.mockClear();
-    await expect(captureLumenloopInventory({ origin: preview })).rejects.toThrow(/HTTP 308/);
-    expect(new Set(fetch.mock.calls.map(([url]) => new URL(url).origin))).toEqual(new Set([preview]));
     expect(fetch.mock.calls.every(([, options]) => options?.redirect === "manual")).toBe(true);
   });
 

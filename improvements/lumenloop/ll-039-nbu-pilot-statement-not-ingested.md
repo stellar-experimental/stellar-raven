@@ -1,7 +1,8 @@
 ---
 id: ll-039
 service: lumenloop
-status: reported-upstream
+status: declined-upstream
+disposition: "Accept upstream editorial boundary: Lumen Loop ingested the NBU bank.gov.ua release (01a25ea9-e3f0-791a-bca5-4dea128719cc) and declined to publish it as a duplicate pilot article, designating curated knowledge note 01a23052-e65d-75c5-bc26-3857688d7c61 (revision 01a27041-4cbf-727a-a4ef-2a9fffa77d4f, citing bank.gov.ua and stating the pilot was not an e-hryvnia issuance) as the intended resolution."
 discovered: 2026-11-17
 upstreamTitle: "Coverage request: ingest the National Bank of Ukraine statement on the 2021 TASCOMBANK and Bitt pilot"
 evidence:
@@ -9,7 +10,10 @@ evidence:
   - "2026-11-17 lumenloop.search_content_semantic for the pilot (English and Ukrainian wording, limit 5 to 8 per call, no type filter and a bank.gov.ua source filter) returned no row from bank.gov.ua. The pilot rows it holds are: id 4400, the SDF press release \"Ukraine electronic hryvnia pilot launched by TASCOMBANK and bitt on Stellar\" (2021-12-14, \"under National Bank of Ukraine supervision\"); id 5407, Decrypt \"Ukraine's Central Bank Oversees Digital Currency Pilot Using Stellar\" (2021-12-14); id 4751, CoinDesk \"Ukraine Commercial Bank to Test Digital Currency Built on Stellar\" (2021-12-14); id 4406, the TASCOMBANK pilot report press release (2023-01-12); and id 4732, CoinDesk \"Ukraine Government Picks Stellar Development Foundation to Help Build National Digital Currency\" (2021-01-04). None of them holds the NBU sentence."
   - "The Decrypt headline calls the pilot a central-bank pilot. The NBU statement says the pilot is not the e-hryvnia. A reader who has only the held rows cannot see the NBU statement. This is a third party's wording, not a defect in a Lumenloop record."
   - upstream issue filed 2026-11-17: https://github.com/lumenloop/lumenloop-backend/issues/52
+  - "2026-12-13 upstream declined publishing the duplicate NBU article and confirmed curated knowledge note 01a27041-4cbf-727a-a4ef-2a9fffa77d4f (current revision of 01a23052-e65d-75c5-bc26-3857688d7c61) as the intended resolution in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7677169187."
 recurrences:
+  - date: 2026-12-13
+    evidence: "2026-12-14T02:03Z live keyless check on api.lumenloop.com: GET /v1/tools/knowledge_get?args={\"note\":\"01a27041-4cbf-727a-a4ef-2a9fffa77d4f\"} returned HTTP 200 with note id 01a23052-e65d-75c5-bc26-3857688d7c61 ('NBU said the 2021 TASCOMBANK and Bitt pilot on Stellar was not an e-hryvnia issuance', sourceUrl pointing to bank.gov.ua). Upstream declined publishing raw article 01a25ea9-e3f0-791a-bca5-4dea128719cc in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7677169187."
   - date: 2026-12-11
     evidence: "2026-12-11T02:26Z–02:27Z live NG check on api.lumenloop.com (17 queries) and api.lumenloop.dev (1 parity control; independently verified by Claude Opus 5.5): despite upstream chief stating the NBU bank.gov.ua statement was ingested in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7577626778, 18 keyless documents_search probes (exact title, bank.gov.ua, Oleksii Shaban, programmable electronic money, e-hryvnia, TASCOMBANK, 2021-12-15..16, sources:['bank.gov.ua'], Ukrainian wording, and sort:'published') returned 0 bank.gov.ua documents. On keyless public endpoints, only the 2026-12-01 curated knowledge note 01a23052-e65d-75c5-bc26-3857688d7c61 surfaced; asked upstream for a document ID/slug or confirmation in https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7607761920."
   - date: 2026-12-08

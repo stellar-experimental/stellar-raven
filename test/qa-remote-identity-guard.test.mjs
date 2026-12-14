@@ -158,7 +158,7 @@ describe("QA remote identity vector contract", () => {
 });
 
 describe("QA remote identity probe", () => {
-  it.each([undefined, "https://api.lumenloop.com", "https://api.lumenloop.dev"])(
+  it.each([undefined, "https://api.lumenloop.com"])(
     "passes the selected origin %s to every capture and records explicit choices",
     (lumenloopBase) => {
       const root = mkdtempSync(path.join(os.tmpdir(), "qa-remote-probe-"));
@@ -192,10 +192,11 @@ describe("QA remote identity probe", () => {
   );
 
   it("rejects an unapproved origin before starting the probe", () => {
-    const lumenloopBase = "https://user:secret@api.lumenloop.dev";
-    const options = { lumenloopBase, expectedVectorSha256: remoteIdentityVectorSha256(vector()) };
-    expect(() => createRemoteIdentityGuard(options)).toThrow(/^unapproved Lumenloop probe base$/);
-    expect(() => captureRemoteIdentity(fakeProbeIdentity(), { lumenloopBase })).toThrow(/^unapproved Lumenloop probe base$/);
+    for (const lumenloopBase of ["https://api.lumenloop.dev", "https://user:secret@api.lumenloop.com"]) {
+      const options = { lumenloopBase, expectedVectorSha256: remoteIdentityVectorSha256(vector()) };
+      expect(() => createRemoteIdentityGuard(options)).toThrow(/^unapproved Lumenloop probe base$/);
+      expect(() => captureRemoteIdentity(fakeProbeIdentity(), { lumenloopBase })).toThrow(/^unapproved Lumenloop probe base$/);
+    }
   });
 
   it("pins the executable and never exposes raw probe output on failure", () => {

@@ -20,9 +20,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const INVENTORY_DIR = join(ROOT, "inventory");
 
 const LUMENLOOP_PRODUCTION_ORIGIN = "https://api.lumenloop.com";
-const LUMENLOOP_PREVIEW_ORIGIN = "https://api.lumenloop.dev";
 const LUMENLOOP_ACTIVE_ORIGIN = LUMENLOOP_PRODUCTION_ORIGIN;
-const LUMENLOOP_ORIGINS = new Set([LUMENLOOP_PRODUCTION_ORIGIN, LUMENLOOP_PREVIEW_ORIGIN]);
+const LUMENLOOP_ORIGINS = new Set([LUMENLOOP_PRODUCTION_ORIGIN]);
 const LUMENLOOP_BASE = `${LUMENLOOP_PRODUCTION_ORIGIN}/v1`;
 
 // ---------------------------------------------------------------------------
@@ -193,14 +192,11 @@ const PUBLIC_TOOL_FIELDS = [
   "spend", "cost", "async_flow", "input_schema", "output_schema", "example_args", "detail",
 ];
 
-function canonicalizeLumenloopUrls(value) {
-  const result = JSON.parse(JSON.stringify(value).replace(
-    /https?:\/\/([a-z0-9-]+\.)?lumenloop\.dev(?![\w.-])/gi, "https://$1lumenloop.com",
-  ));
-  if (/lumenloop\.dev\b/i.test(JSON.stringify(result))) {
-    throw new Error("staging lumenloop.dev URL survived canonicalization");
+function assertNoStagingLumenloopUrls(value) {
+  if (/lumenloop\.dev\b/i.test(JSON.stringify(value))) {
+    throw new Error("retired lumenloop.dev URL appeared in Lumenloop inventory");
   }
-  return result;
+  return value;
 }
 
 function lumenloopNames(entries, kind, namePattern) {
@@ -217,7 +213,7 @@ function lumenloopNames(entries, kind, namePattern) {
 
 export async function captureLumenloopInventory({ origin = LUMENLOOP_ACTIVE_ORIGIN, apiKey } = {}) {
   if (!LUMENLOOP_ORIGINS.has(origin)) {
-    throw new Error("LUMENLOOP_API_BASE must be https://api.lumenloop.com or https://api.lumenloop.dev");
+    throw new Error("LUMENLOOP_API_BASE must be https://api.lumenloop.com");
   }
   const base = `${origin}/v1`;
   const [publicTools, publicSkills, changelog, openapi] = await Promise.all([
@@ -283,7 +279,7 @@ export async function captureLumenloopInventory({ origin = LUMENLOOP_ACTIVE_ORIG
 
   const entries = changelog.entries;
   const [latest] = [...entries].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
-  return canonicalizeLumenloopUrls({
+  return assertNoStagingLumenloopUrls({
     service: "lumenloop",
     fetchedAt: new Date().toISOString(),
     source: {
