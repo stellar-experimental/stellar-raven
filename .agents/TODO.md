@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired. Next, by 2026-12-11, comes the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (outcome X) extended it to 2026-12-28. Next, by 2026-12-11, comes the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -177,6 +177,11 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   Review" with the Nov 23–Dec 3 Community Vote window. The post-2.2c maintenance lane (due
   2026-12-11; isolated maintenance-exception session, held by owner until scheduled) re-probes and
   pins the observed phase; the orchestrator or owner owns that follow-up (no timer was scheduled).
+  Maintenance exception #673 (2026-12-14T02:09Z, outcome X again) extended `reverifyBy` to
+  2026-12-28 with no judge-facing change: the awards index and SCF #46 detail page still read
+  "Panel Review" (Community Vote window closed 2026-12-03, notification TBD, no awarded
+  submissions, no SCF #47 listing); Scout mirrors it; stellar.org search and Lumenloop
+  `documents_search` publish no SCF #46 result or new phase. Re-probe by 2026-12-28.
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
@@ -203,7 +208,9 @@ closes none when it could not read every member (orchestrator's answer 2 (1) in
 with no `reSwept` written). Run 2.2a adds 0 (it closed none; its reopened entries were already
 counted). Run 2.2c adds 6 (it closed none). Maintenance Exception `M2` (#624) adds 0 (both entries
 already reopened). Maintenance Exception `M3` (#626, lifting `sd-110`/`sd-005` partial caps) adds 3
-(`cluster-095`, `cluster-103`, `cluster-125`). Each dated run adds its count here.
+(`cluster-095`, `cluster-103`, `cluster-125`). Maintenance exception #673 adds 0 (it re-reopened
+the same 6 SCF entries run 2.2c left open; all stay at `reopen` with no `reSwept`). Each dated run
+adds its count here.
 
 Next, after round item 2.2c (starts with the 2.2c close-out, no later than 2026-12-11): one
 maintenance lane under the exception reads every member of each left-open entry and closes or
