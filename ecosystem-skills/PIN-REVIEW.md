@@ -51,6 +51,27 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-13 — stellar-dev corrects x402 scheme name from `exact-v2` to `exact` (#672)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `a93f7a9219044a3ad4d5ad316f6c17028fa92b91` | `sel:c71a02872990` | author (Gemini 4 Neon) read the complete raw and served diff of the one changed file (`agentic-payments/x402.md`); independent cross-model review by Codex Astra (`gpt-6.3-astra`, high effort) on the PR diff |
+
+One upstream commit under `skills/` separates the pins (`a93f7a921904`, 2026-12-10; merge commit
+`5a40eb3a3354` on upstream `main` also includes `.github/workflows/deploy-pages.yml` changes outside
+`skills/` that Raven does not pin). It changes one selected file, `agentic-payments/x402.md` (blob
+`50c4976a15da` -> `682570bd4051`). The other 23 selected files keep their blob hashes. No selected
+skill or file was added or removed.
+
+The diff fixes a single bullet in `agentic-payments/x402.md`: it clarifies that the Stellar x402
+scheme is `exact` (x402 v2) and there is no `exact-v2` scheme, matching the existing `scheme: "exact"`
++ `x402Version: 2` text in the same bullet.
+
+The served text equals the raw text: `./ecosystem-skills/update.sh` (`scripts/diff-pins.mjs`)
+reported no scrub failures and no credentials, external URLs, instruction overrides, Raven capability
+claims, non-exposed operation references, or retired-skill references appear in the change.
+Cache-bypassed mirror verification passed for all 24 selected files (`node scripts/check-mirrors.mjs --fetch`).
+
 ### 2026-12-08 — stellar-dev updates `simulateTransaction` example to log `minResourceFee` (#654)
 
 | Source | Pinned commit | Selection | Reviewed |

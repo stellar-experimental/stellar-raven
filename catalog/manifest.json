@@ -1608,7 +1608,7 @@
                 "type": "string"
               }
             ],
-            "description": "Inclusive lower bound on the document's date (publishedAt under published, else occurredAt): a date-time with its offset, or a plain day (YYYY-MM-DD) from the start of that day in UTC."
+            "description": "Inclusive lower bound on the document's date (publishedAt under published, when it entered the feed under stream, else occurredAt): a date-time with its offset, or a plain day (YYYY-MM-DD) from the start of that day in UTC."
           },
           "fullTextAvailable": {
             "type": "boolean"
@@ -1836,11 +1836,12 @@
             "type": "array"
           },
           "sort": {
-            "description": "newest (the default for a browse) and oldest order by the document's date (date, the day it is about: its occurredAt where it has one), published by when Lumen Loop published it (publishedAt), newest first; undated last. relevance (the default for a words query) orders it by how well each document matches it (its words in the title count most, then the summary, then the text; a title starting with the query ranks first; an older article or recording ranks a little lower), the newer first among equals. It is also the order a match: 'meaning' or like search answers in, and the only one those take. With pinned, the list is the most recently pinned first, and only newest is taken.",
+            "description": "newest (the default for a browse) and oldest order by the document's date (date, the day it is about: its occurredAt where it has one), published by when Lumen Loop published it (publishedAt), newest first; undated last. stream orders a mixed feed newest first by when each document entered it: the earliest of its date, its publishedAt and when Lumen Loop first recorded it, so an upcoming event stands at when it was announced, a document gathered late at its own date, and none in the future. relevance (the default for a words query) orders it by how well each document matches it (its words in the title count most, then the summary, then the text; a title starting with the query ranks first; an older article or recording ranks a little lower), the newer first among equals. It is also the order a match: 'meaning' or like search answers in, and the only one those take. With pinned, the list is the most recently pinned first, and only newest is taken.",
             "enum": [
               "newest",
               "oldest",
               "published",
+              "stream",
               "relevance"
             ],
             "type": "string"
@@ -1916,6 +1917,8 @@
         "expired",
         "cancelled",
         "voting",
+        "oldest",
+        "stream",
         "sources"
       ],
       "kind": "operation",
@@ -3935,8 +3938,8 @@
       }
     },
     {
-      "description": "Public funding submissions: what a project applied for, with its round, status, award, approved amount and links.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one submission with its application text; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
-      "fullDescription": "Public funding submissions: what a project applied for, with its round, status, award, approved amount and links. Every submission today is from the Stellar Community Fund. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone. `record` reads one submission by its record id, with its application text, which no other call returns. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one submission with its application text; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.\n\nEach submission row also carries `totalPaidUsd`; project-level `totalAwardedUsd` may include paid USD values for legacy XLM-era awards without a published SCF budget.",
+      "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants, the SDF treasury and SDF Assets and Liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true).\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
+      "fullDescription": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants, the SDF treasury and SDF Assets and Liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view, and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.\n\nEach submission row also carries `totalPaidUsd`; project-level `totalAwardedUsd` may include paid USD values for legacy XLM-era awards without a published SCF budget.",
       "id": "lumenloop.funding_search",
       "inputSchema": {
         "additionalProperties": false,
@@ -3954,6 +3957,11 @@
             "minLength": 1,
             "type": "string"
           },
+          "curated": {
+            "const": true,
+            "description": "Every program beyond SCF at once: the curated records alone. Not with program.",
+            "type": "boolean"
+          },
           "cursor": {
             "maxLength": 512,
             "minLength": 1,
@@ -3962,7 +3970,8 @@
           "include": {
             "items": {
               "enum": [
-                "counts"
+                "counts",
+                "totals"
               ],
               "type": "string"
             },
@@ -3989,6 +3998,16 @@
             ],
             "type": "string"
           },
+          "program": {
+            "enum": [
+              "scf",
+              "enterprise_fund",
+              "sdf_grant",
+              "sdf_treasury",
+              "sdf_assets_liquidity"
+            ],
+            "type": "string"
+          },
           "project": {
             "maxLength": 200,
             "minLength": 1,
@@ -4000,8 +4019,17 @@
             "type": "string"
           },
           "record": {
-            "pattern": "^rec[A-Za-z0-9]{14}$",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^rec[A-Za-z0-9]{14}$",
+                "type": "string"
+              },
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              }
+            ]
           },
           "round": {
             "maximum": 2147483647,
@@ -4035,6 +4063,7 @@
         "type": "object"
       },
       "keywords": [
+        "totals",
         "linked",
         "review",
         "rejected",
@@ -4138,6 +4167,34 @@
                     },
                     "type": "array"
                   },
+                  "program": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "value": {
+                          "enum": [
+                            "scf",
+                            "enterprise_fund",
+                            "sdf_grant",
+                            "sdf_treasury",
+                            "sdf_assets_liquidity"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "count"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "round": {
                     "items": {
                       "additionalProperties": false,
@@ -4194,6 +4251,7 @@
                   }
                 },
                 "required": [
+                  "program",
                   "round",
                   "category",
                   "status",
@@ -4207,6 +4265,25 @@
                 "items": {
                   "additionalProperties": false,
                   "properties": {
+                    "acquirer": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Who acquired the company, on an exit by acquisition."
+                    },
+                    "announcedOn": {
+                      "description": "When it was announced, as a year, a month or a day; null when no source dates it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "application": {
                       "anyOf": [
                         {
@@ -4248,6 +4325,18 @@
                     "awarded": {
                       "type": "boolean"
                     },
+                    "body": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A curated record's page content, markdown, when you read it by `record`; null otherwise, and for an SCF submission."
+                    },
                     "category": {
                       "anyOf": [
                         {
@@ -4281,6 +4370,30 @@
                         }
                       ]
                     },
+                    "instrument": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the money bought: a grant, equity, a convertible, debt, a fund LP stake or an asset allocation; null when not disclosed."
+                    },
                     "match": {
                       "additionalProperties": false,
                       "properties": {
@@ -4303,6 +4416,18 @@
                       ],
                       "type": "object"
                     },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "One line of context its sources give."
+                    },
                     "program": {
                       "additionalProperties": false,
                       "description": "The funding program it belongs to; with recordId it names the record.",
@@ -4321,7 +4446,7 @@
                       "type": "object"
                     },
                     "projects": {
-                      "description": "The public projects credited with it: a credit made by hand before one matched by name.",
+                      "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
                       "items": {
                         "additionalProperties": false,
                         "properties": {
@@ -4331,6 +4456,10 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "id": {
+                            "description": "The project's id, which a tool acting on the project takes.",
+                            "type": "string"
                           },
                           "kind": {
                             "enum": [
@@ -4360,11 +4489,24 @@
                           "name",
                           "kind",
                           "colour",
-                          "logo"
+                          "logo",
+                          "id"
                         ],
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "recipient": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Who received it, as its sources name them; null for an SCF submission, whose projects name it."
                     },
                     "recordId": {
                       "type": "string"
@@ -4386,24 +4528,132 @@
                         }
                       ]
                     },
-                    "status": {
-                      "enum": [
-                        "awarded",
-                        "not awarded",
-                        "pending",
-                        "in review",
-                        "approved",
-                        "rejected",
-                        "ineligible",
-                        "withdrawn",
-                        "closed",
-                        "unknown"
+                    "sources": {
+                      "description": "What it cites: pages, and Lumen Loop documents at a moment in a recording.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "atSeconds": {
+                            "anyOf": [
+                              {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Where in that recording it is said, in seconds from its start."
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "x-lumenloop-content": "untrusted_source_data"
+                                  },
+                                  "url": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "url"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The Lumen Loop document it cites, with its page on Lumen Loop."
+                          },
+                          "url": {
+                            "description": "The page it cites, when it cites a page.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "document",
+                          "atSeconds"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sourcesWithheld": {
+                      "description": "How many of its citations are not shown because the Lumen Loop document they cite is no longer public; when sources is empty, every citation it has is withheld.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "standing": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
                       ],
-                      "type": "string"
+                      "description": "Where the investment stands: active, exited or wound down; null for a program that records none."
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "awarded",
+                            "not awarded",
+                            "pending",
+                            "in review",
+                            "approved",
+                            "rejected",
+                            "ineligible",
+                            "withdrawn",
+                            "closed",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Where an SCF submission's review stands; null for a program without submissions."
                     },
                     "submissionUrl": {
-                      "description": "Its page on the funding program's site.",
-                      "type": "string"
+                      "description": "Its page on the funding program's site; null for a program that has none.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "summary": {
                       "anyOf": [
@@ -4415,7 +4665,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "A short summary of its application, once one has been written; null before."
+                      "description": "A short summary, for lists: of an SCF submission's application, or of a curated record; null until one is written."
                     },
                     "title": {
                       "type": "string",
@@ -4435,6 +4685,34 @@
                         "null"
                       ]
                     },
+                    "track": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The track within its program, such as the Enterprise Fund's Matching Fund; null when none."
+                    },
+                    "undisclosed": {
+                      "description": "True when its amount was not disclosed: show \"Undisclosed\", and it counts in no total.",
+                      "type": "boolean"
+                    },
                     "websiteUrl": {
                       "anyOf": [
                         {
@@ -4449,6 +4727,16 @@
                   },
                   "required": [
                     "program",
+                    "instrument",
+                    "track",
+                    "standing",
+                    "acquirer",
+                    "announcedOn",
+                    "undisclosed",
+                    "note",
+                    "recipient",
+                    "sources",
+                    "sourcesWithheld",
                     "recordId",
                     "title",
                     "round",
@@ -4467,6 +4755,7 @@
                     "category",
                     "description",
                     "summary",
+                    "body",
                     "projects",
                     "match"
                   ],
@@ -4477,6 +4766,25 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "acquirer": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Who acquired the company, on an exit by acquisition."
+                      },
+                      "announcedOn": {
+                        "description": "When it was announced, as a year, a month or a day; null when no source dates it.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "application": {
                         "anyOf": [
                           {
@@ -4518,6 +4826,18 @@
                       "awarded": {
                         "type": "boolean"
                       },
+                      "body": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A curated record's page content, markdown, when you read it by `record`; null otherwise, and for an SCF submission."
+                      },
                       "category": {
                         "anyOf": [
                           {
@@ -4551,6 +4871,30 @@
                           }
                         ]
                       },
+                      "instrument": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "What the money bought: a grant, equity, a convertible, debt, a fund LP stake or an asset allocation; null when not disclosed."
+                      },
                       "match": {
                         "additionalProperties": false,
                         "properties": {
@@ -4573,6 +4917,18 @@
                         ],
                         "type": "object"
                       },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "One line of context its sources give."
+                      },
                       "program": {
                         "additionalProperties": false,
                         "description": "The funding program it belongs to; with recordId it names the record.",
@@ -4591,7 +4947,7 @@
                         "type": "object"
                       },
                       "projects": {
-                        "description": "The public projects credited with it: a credit made by hand before one matched by name.",
+                        "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -4601,6 +4957,10 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "id": {
+                              "description": "The project's id, which a tool acting on the project takes.",
+                              "type": "string"
                             },
                             "kind": {
                               "enum": [
@@ -4630,11 +4990,24 @@
                             "name",
                             "kind",
                             "colour",
-                            "logo"
+                            "logo",
+                            "id"
                           ],
                           "type": "object"
                         },
                         "type": "array"
+                      },
+                      "recipient": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Who received it, as its sources name them; null for an SCF submission, whose projects name it."
                       },
                       "recordId": {
                         "type": "string"
@@ -4656,24 +5029,132 @@
                           }
                         ]
                       },
-                      "status": {
-                        "enum": [
-                          "awarded",
-                          "not awarded",
-                          "pending",
-                          "in review",
-                          "approved",
-                          "rejected",
-                          "ineligible",
-                          "withdrawn",
-                          "closed",
-                          "unknown"
+                      "sources": {
+                        "description": "What it cites: pages, and Lumen Loop documents at a moment in a recording.",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "atSeconds": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": -9007199254740991,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Where in that recording it is said, in seconds from its start."
+                            },
+                            "document": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "x-lumenloop-content": "untrusted_source_data"
+                                    },
+                                    "url": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title",
+                                    "url"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The Lumen Loop document it cites, with its page on Lumen Loop."
+                            },
+                            "url": {
+                              "description": "The page it cites, when it cites a page.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "document",
+                            "atSeconds"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "sourcesWithheld": {
+                        "description": "How many of its citations are not shown because the Lumen Loop document they cite is no longer public; when sources is empty, every citation it has is withheld.",
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "standing": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
                         ],
-                        "type": "string"
+                        "description": "Where the investment stands: active, exited or wound down; null for a program that records none."
+                      },
+                      "status": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "awarded",
+                              "not awarded",
+                              "pending",
+                              "in review",
+                              "approved",
+                              "rejected",
+                              "ineligible",
+                              "withdrawn",
+                              "closed",
+                              "unknown"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Where an SCF submission's review stands; null for a program without submissions."
                       },
                       "submissionUrl": {
-                        "description": "Its page on the funding program's site.",
-                        "type": "string"
+                        "description": "Its page on the funding program's site; null for a program that has none.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "summary": {
                         "anyOf": [
@@ -4685,7 +5166,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "A short summary of its application, once one has been written; null before."
+                        "description": "A short summary, for lists: of an SCF submission's application, or of a curated record; null until one is written."
                       },
                       "title": {
                         "type": "string",
@@ -4705,6 +5186,34 @@
                           "null"
                         ]
                       },
+                      "track": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The track within its program, such as the Enterprise Fund's Matching Fund; null when none."
+                      },
+                      "undisclosed": {
+                        "description": "True when its amount was not disclosed: show \"Undisclosed\", and it counts in no total.",
+                        "type": "boolean"
+                      },
                       "websiteUrl": {
                         "anyOf": [
                           {
@@ -4719,6 +5228,16 @@
                     },
                     "required": [
                       "program",
+                      "instrument",
+                      "track",
+                      "standing",
+                      "acquirer",
+                      "announcedOn",
+                      "undisclosed",
+                      "note",
+                      "recipient",
+                      "sources",
+                      "sourcesWithheld",
                       "recordId",
                       "title",
                       "round",
@@ -4737,6 +5256,7 @@
                       "category",
                       "description",
                       "summary",
+                      "body",
                       "projects",
                       "match"
                     ],
@@ -4799,6 +5319,54 @@
                 "maximum": 9007199254740991,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "totals": {
+                "description": "Each program's records under every filter in force, with their disclosed total: the funder's view.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "disclosedUsd": {
+                      "description": "The disclosed amounts of its awarded records, in US dollars at announcement.",
+                      "type": "number"
+                    },
+                    "program": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "records": {
+                      "description": "Its awarded records: every standing record, and an SCF submission once awarded.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "undisclosed": {
+                      "description": "How many did not disclose an amount.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "program",
+                    "records",
+                    "disclosedUsd",
+                    "undisclosed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -4900,6 +5468,34 @@
                     },
                     "type": "array"
                   },
+                  "program": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "value": {
+                          "enum": [
+                            "scf",
+                            "enterprise_fund",
+                            "sdf_grant",
+                            "sdf_treasury",
+                            "sdf_assets_liquidity"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "count"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "round": {
                     "items": {
                       "additionalProperties": false,
@@ -4956,6 +5552,7 @@
                   }
                 },
                 "required": [
+                  "program",
                   "round",
                   "category",
                   "status",
@@ -5121,6 +5718,54 @@
                 "maximum": 9007199254740991,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "totals": {
+                "description": "Each program's records under every filter in force, with their disclosed total: the funder's view.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "disclosedUsd": {
+                      "description": "The disclosed amounts of its awarded records, in US dollars at announcement.",
+                      "type": "number"
+                    },
+                    "program": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "records": {
+                      "description": "Its awarded records: every standing record, and an SCF submission once awarded.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "undisclosed": {
+                      "description": "How many did not disclose an amount.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "program",
+                    "records",
+                    "disclosedUsd",
+                    "undisclosed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
               }
             },
             "required": [
@@ -5636,11 +6281,8 @@
           },
           "sort": {
             "enum": [
-              "relevance",
               "newest",
-              "oldest",
-              "published",
-              "name"
+              "relevance"
             ],
             "type": "string"
           },
@@ -8544,6 +9186,25 @@
                 "items": {
                   "additionalProperties": false,
                   "properties": {
+                    "acquirer": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Who acquired the company, on an exit by acquisition."
+                    },
+                    "announcedOn": {
+                      "description": "When it was announced, as a year, a month or a day; null when no source dates it.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "applicationAvailable": {
                       "description": "Whether its application text was captured.",
                       "type": "boolean"
@@ -8558,6 +9219,42 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "instrument": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the money bought: a grant, equity, a convertible, debt, a fund LP stake or an asset allocation; null when not disclosed."
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "One line of context its sources give."
                     },
                     "program": {
                       "additionalProperties": false,
@@ -8574,6 +9271,18 @@
                         "name"
                       ],
                       "type": "object"
+                    },
+                    "recipient": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Who received it, as its sources name them; null for an SCF submission, whose projects name it."
                     },
                     "recordId": {
                       "type": "string"
@@ -8602,23 +9311,148 @@
                         }
                       ]
                     },
+                    "sources": {
+                      "description": "What it cites: pages, and Lumen Loop documents at a moment in a recording.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "atSeconds": {
+                            "anyOf": [
+                              {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Where in that recording it is said, in seconds from its start."
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "x-lumenloop-content": "untrusted_source_data"
+                                  },
+                                  "url": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "url"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The Lumen Loop document it cites, with its page on Lumen Loop."
+                          },
+                          "url": {
+                            "description": "The page it cites, when it cites a page.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "document",
+                          "atSeconds"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sourcesWithheld": {
+                      "description": "How many of its citations are not shown because the Lumen Loop document they cite is no longer public; when sources is empty, every citation it has is withheld.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "standing": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Where the investment stands: active, exited or wound down; null for a program that records none."
+                    },
                     "title": {
                       "type": "string",
                       "x-lumenloop-content": "untrusted_source_data"
                     },
                     "totalAwardedUsd": {
-                      "description": "What it awarded, in US dollars; null on a record credited to the project by a name match alone.",
+                      "description": "What it awarded or invested, in US dollars; null on a record credited to the project by a name match alone, or with undisclosed true when the amount was not disclosed.",
                       "type": [
                         "number",
                         "null"
                       ]
                     },
                     "totalPaidUsd": {
-                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone.",
+                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone, and for a program that reports no payouts.",
                       "type": [
                         "number",
                         "null"
                       ]
+                    },
+                    "track": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "name"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The track within its program, such as the Enterprise Fund's Matching Fund; null when none."
+                    },
+                    "undisclosed": {
+                      "description": "True when its amount was not disclosed: show \"Undisclosed\", and it counts in no total.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -8630,7 +9464,17 @@
                     "awardType",
                     "totalAwardedUsd",
                     "totalPaidUsd",
-                    "applicationAvailable"
+                    "applicationAvailable",
+                    "instrument",
+                    "track",
+                    "standing",
+                    "acquirer",
+                    "announcedOn",
+                    "undisclosed",
+                    "note",
+                    "recipient",
+                    "sources",
+                    "sourcesWithheld"
                   ],
                   "type": "object"
                 },
@@ -8862,10 +9706,21 @@
                           "type": "array"
                         },
                         "totalAwardedUsd": {
+                          "description": "What its records awarded or invested, in US dollars; undisclosed amounts count in no total.",
                           "type": "number"
                         },
                         "totalPaidUsd": {
-                          "type": "number"
+                          "description": "What has been paid out, in US dollars at payment; null for a program that reports no payouts.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "undisclosedCount": {
+                          "description": "How many of its records did not disclose their amount; show them beside the total.",
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer"
                         }
                       },
                       "required": [
@@ -8873,7 +9728,8 @@
                         "totalAwardedUsd",
                         "totalPaidUsd",
                         "rounds",
-                        "awardCount"
+                        "awardCount",
+                        "undisclosedCount"
                       ],
                       "type": "object"
                     },
@@ -9439,17 +10295,6 @@
                           "type": "string",
                           "x-lumenloop-content": "untrusted_source_data"
                         },
-                        "oneLiner": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "x-lumenloop-content": "untrusted_source_data"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
                         "operating": {
                           "enum": [
                             "operating",
@@ -9466,6 +10311,18 @@
                             "published"
                           ],
                           "type": "string"
+                        },
+                        "tagline": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "x-lumenloop-content": "untrusted_source_data"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
                         },
                         "tags": {
                           "description": "The tags it holds of its own, from Lumen Loop's curated project tags, each with the label staff wrote.",
@@ -9502,7 +10359,7 @@
                         "kind",
                         "status",
                         "operating",
-                        "oneLiner",
+                        "tagline",
                         "links",
                         "tags",
                         "logo",
@@ -9534,6 +10391,18 @@
                   },
                   "slug": {
                     "type": "string"
+                  },
+                  "tagline": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "x-lumenloop-content": "untrusted_source_data"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
                   },
                   "terms": {
                     "description": "The slugs of the terms it carries.",
@@ -9589,6 +10458,7 @@
                   "kind",
                   "operating",
                   "description",
+                  "tagline",
                   "category",
                   "type",
                   "terms",
@@ -9840,17 +10710,6 @@
                     "type": "string",
                     "x-lumenloop-content": "untrusted_source_data"
                   },
-                  "oneLiner": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "x-lumenloop-content": "untrusted_source_data"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
                   "operating": {
                     "enum": [
                       "operating",
@@ -9874,6 +10733,18 @@
                       "published"
                     ],
                     "type": "string"
+                  },
+                  "tagline": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "x-lumenloop-content": "untrusted_source_data"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
                   },
                   "tags": {
                     "description": "The tags it holds of its own, from Lumen Loop's curated project tags, each with the label staff wrote.",
@@ -9909,7 +10780,7 @@
                   "name",
                   "kind",
                   "label",
-                  "oneLiner",
+                  "tagline",
                   "otherNames",
                   "status",
                   "operating",
@@ -10407,10 +11278,21 @@
                             "type": "array"
                           },
                           "totalAwardedUsd": {
+                            "description": "What its records awarded or invested, in US dollars; undisclosed amounts count in no total.",
                             "type": "number"
                           },
                           "totalPaidUsd": {
-                            "type": "number"
+                            "description": "What has been paid out, in US dollars at payment; null for a program that reports no payouts.",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "undisclosedCount": {
+                            "description": "How many of its records did not disclose their amount; show them beside the total.",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -10418,7 +11300,8 @@
                           "totalAwardedUsd",
                           "totalPaidUsd",
                           "rounds",
-                          "awardCount"
+                          "awardCount",
+                          "undisclosedCount"
                         ],
                         "type": "object"
                       },
@@ -10584,6 +11467,18 @@
                       ],
                       "description": "The project's description."
                     },
+                    "tagline": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
+                    },
                     "terms": {
                       "description": "The slugs of the terms it carries.",
                       "items": {
@@ -10644,6 +11539,7 @@
                     "slug",
                     "title",
                     "summary",
+                    "tagline",
                     "category",
                     "terms",
                     "website",
@@ -11202,11 +12098,15 @@
           "fundingProgram": {
             "items": {
               "enum": [
-                "scf"
+                "scf",
+                "enterprise_fund",
+                "sdf_grant",
+                "sdf_treasury",
+                "sdf_assets_liquidity"
               ],
               "type": "string"
             },
-            "maxItems": 1,
+            "maxItems": 5,
             "minItems": 1,
             "type": "array"
           },
@@ -11298,8 +12198,6 @@
       "keywords": [
         "audited",
         "based",
-        "program",
-        "scf",
         "repo",
         "organisation",
         "parts"
@@ -11696,10 +12594,21 @@
                             "type": "array"
                           },
                           "totalAwardedUsd": {
+                            "description": "What its records awarded or invested, in US dollars; undisclosed amounts count in no total.",
                             "type": "number"
                           },
                           "totalPaidUsd": {
-                            "type": "number"
+                            "description": "What has been paid out, in US dollars at payment; null for a program that reports no payouts.",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "undisclosedCount": {
+                            "description": "How many of its records did not disclose their amount; show them beside the total.",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -11707,7 +12616,8 @@
                           "totalAwardedUsd",
                           "totalPaidUsd",
                           "rounds",
-                          "awardCount"
+                          "awardCount",
+                          "undisclosedCount"
                         ],
                         "type": "object"
                       },
@@ -11873,6 +12783,18 @@
                       ],
                       "description": "The project's description."
                     },
+                    "tagline": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
+                    },
                     "terms": {
                       "description": "The slugs of the terms it carries.",
                       "items": {
@@ -11933,6 +12855,7 @@
                     "slug",
                     "title",
                     "summary",
+                    "tagline",
                     "category",
                     "terms",
                     "website",
@@ -12068,10 +12991,21 @@
                               "type": "array"
                             },
                             "totalAwardedUsd": {
+                              "description": "What its records awarded or invested, in US dollars; undisclosed amounts count in no total.",
                               "type": "number"
                             },
                             "totalPaidUsd": {
-                              "type": "number"
+                              "description": "What has been paid out, in US dollars at payment; null for a program that reports no payouts.",
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "undisclosedCount": {
+                              "description": "How many of its records did not disclose their amount; show them beside the total.",
+                              "maximum": 9007199254740991,
+                              "minimum": -9007199254740991,
+                              "type": "integer"
                             }
                           },
                           "required": [
@@ -12079,7 +13013,8 @@
                             "totalAwardedUsd",
                             "totalPaidUsd",
                             "rounds",
-                            "awardCount"
+                            "awardCount",
+                            "undisclosedCount"
                           ],
                           "type": "object"
                         },
@@ -12245,6 +13180,18 @@
                         ],
                         "description": "The project's description."
                       },
+                      "tagline": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
+                      },
                       "terms": {
                         "description": "The slugs of the terms it carries.",
                         "items": {
@@ -12305,6 +13252,7 @@
                       "slug",
                       "title",
                       "summary",
+                      "tagline",
                       "category",
                       "terms",
                       "website",
@@ -12424,17 +13372,6 @@
                       "type": "string",
                       "x-lumenloop-content": "untrusted_source_data"
                     },
-                    "oneLiner": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "x-lumenloop-content": "untrusted_source_data"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "operating": {
                       "enum": [
                         "operating",
@@ -12478,6 +13415,18 @@
                       ],
                       "type": "string"
                     },
+                    "tagline": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
+                    },
                     "tags": {
                       "description": "The tags it holds of its own, from Lumen Loop's curated project tags, each with the label staff wrote.",
                       "items": {
@@ -12513,7 +13462,7 @@
                     "kind",
                     "status",
                     "operating",
-                    "oneLiner",
+                    "tagline",
                     "links",
                     "tags",
                     "logo",
@@ -13358,17 +14307,6 @@
                       "type": "string",
                       "x-lumenloop-content": "untrusted_source_data"
                     },
-                    "oneLiner": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "x-lumenloop-content": "untrusted_source_data"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
                     "operating": {
                       "enum": [
                         "operating",
@@ -13412,6 +14350,18 @@
                       ],
                       "type": "string"
                     },
+                    "tagline": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "x-lumenloop-content": "untrusted_source_data"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What the project or part is, in plain words and at most 60 characters, as \"Wallet for sending money home\". No marketing or superlatives, and no \"on Stellar\": the page title adds it."
+                    },
                     "tags": {
                       "description": "The tags it holds of its own, from Lumen Loop's curated project tags, each with the label staff wrote.",
                       "items": {
@@ -13447,7 +14397,7 @@
                     "kind",
                     "status",
                     "operating",
-                    "oneLiner",
+                    "tagline",
                     "links",
                     "tags",
                     "logo",
@@ -17833,22 +18783,23 @@
                   "type": "string"
                 },
                 "githubUsername": {
-                  "description": "Natural key; also the stellarlight.xyz/builders/{githubUsername} page slug.",
+                  "description": "Natural key; also the stellarlight.xyz/builders/{githubUsername} page slug. A profile whose login GitHub no longer has (its users API answers 404 for it) is not served, as a profile or as a row built from the repos the login owned.",
                   "type": "string"
                 },
                 "hackathonBuilds": {
-                  "description": "Stored hackathon builds (the /api/hackathons/builds rows, one per event entered) whose GitHub repo lists this login as a contributor: a human account with commits on the repo's default branch when it was read (GitHub's contributors API; for a fork, the commits its parent does not hold; bots and AI agent accounts left out). QUERY-INDEPENDENT, on every row, newest event first; the order is not a rank. A contributor is not necessarily a team member who entered: commits made after the event count, and a teammate who never committed is missed. It cannot see a build with no repo link, a repo that was never readable (deleted or private), or this person's work under another GitHub account; a build whose repo is held for malware credits no one. [] = none of the read lists names this login; null = the read failed (meta.warnings names it), never 'none'.",
+                  "description": "Stored hackathon builds (the /api/hackathons/builds rows, one per event entered) this login entered, each with its proof in basis: the submission links a repo under the login's own GitHub account, or the login is a human contributor to the build's repo (GitHub's contributors API; for a fork, the commits its parent does not hold; bots and AI agent accounts left out) with a commit on its default branch dated on or before the day the event ended. QUERY-INDEPENDENT, on every row, newest event first; the order is not a rank. A contributor whose commits all came after the event is not listed: they joined the repo later and did not enter. It cannot see a teammate who never committed, a build with no repo link, a repo that was never readable (deleted or private), or this person's work under another GitHub account; a build whose repo is held for malware credits no one. [] = no stored build is this login's entry; null = could not check, never 'none': the read failed (meta.warnings names it), or no entry is proved and the login is a contributor to a build repo whose commit dates have not been read yet. A list with entries can still miss one on a repo not read yet.",
                   "items": {
                     "properties": {
                       "basis": {
-                        "description": "Why the build is on this row: the login is in the repo's contributor list.",
+                        "description": "What proves the entry. repo-owner: the repo the submission links sits under this login's own GitHub account. commit-by-event-end: the login has a commit on that repo's default branch dated on or before the day the event ended (GitHub's committer date, UTC day).",
                         "enum": [
-                          "contributor"
+                          "repo-owner",
+                          "commit-by-event-end"
                         ],
                         "type": "string"
                       },
                       "contributorCount": {
-                        "description": "Human contributors the repo listed when read: context for how central this person was (1 of 2 is not 1 of 200).",
+                        "description": "Human contributors the repo listed when read, those who joined after the event included: context for how central this person was (1 of 2 is not 1 of 200).",
                         "type": "integer"
                       },
                       "contributorsReadAt": {
@@ -21433,7 +22384,8 @@
                 "Exchange",
                 "Oracle",
                 "Yield",
-                "Derivatives"
+                "Derivatives",
+                "Identity"
               ],
               "type": "string"
             },
@@ -21470,6 +22422,7 @@
         "oracle",
         "yield",
         "derivatives",
+        "identity",
         "json"
       ],
       "kind": "operation",
@@ -31148,7 +32101,8 @@
               "Exchange",
               "Oracle",
               "Yield",
-              "Derivatives"
+              "Derivatives",
+              "Identity"
             ],
             "type": "string"
           },
@@ -31242,6 +32196,7 @@
         "oracle",
         "yield",
         "derivatives",
+        "identity",
         "package",
         "offset"
       ],
@@ -32040,7 +32995,8 @@
               "Exchange",
               "Oracle",
               "Yield",
-              "Derivatives"
+              "Derivatives",
+              "Identity"
             ],
             "type": "string"
           },
@@ -38820,7 +39776,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38835,7 +39791,7 @@
         "sha": "7fb2c00dc078e41a46462c509c4110205697f96e",
         "sha256": "10278dd0153e2e70ca883e6a67b16c96192c6d3ef4e1e818b0d6c38083bbee11",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/mpp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/mpp.md"
       }
     },
     {
@@ -38847,10 +39803,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "50c4976a15da527a7a73ace65d6fa2bf8056f842",
-        "sha256": "74e5203ca58dcd24712ab82b8c1badef893e2dec9cddc2dea6e2c0903658499b",
+        "sha": "682570bd4051100c39918ef8c9c73ba6d3aa93bb",
+        "sha256": "e6239c3dbcfb6d3173a83d6f656ff1508f2e2e03953ccca604e340590d289cd9",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/x402.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/x402.md"
       }
     },
     {
@@ -38865,7 +39821,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38880,7 +39836,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38895,7 +39851,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38910,7 +39866,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38925,7 +39881,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -38939,7 +39895,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -38954,7 +39910,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -38969,7 +39925,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -38984,7 +39940,7 @@
         "sha": "3c2d4d5eea1e21df8b66b68bd04d0b6a8292a09f",
         "sha256": "db38238c113adfdecf7260f31b47ff91cb0bcf3ae160fd2f14118174d9776650",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/regulated-assets.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/regulated-assets.md"
       }
     },
     {
@@ -38999,7 +39955,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39014,7 +39970,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39029,7 +39985,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39044,7 +40000,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39059,7 +40015,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39074,7 +40030,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39089,7 +40045,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39104,7 +40060,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39119,7 +40075,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39134,7 +40090,7 @@
         "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
         "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
       }
     },
     {
@@ -39148,7 +40104,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39163,7 +40119,7 @@
         "sha": "d166c48d41081eee0a0da6925cf7fc199e76bde6",
         "sha256": "71fc3d0cc217fa7218798f9d3bace35698ae3dda8f21e50ea9379ded3425d9b5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/axelar.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/axelar.md"
       }
     },
     {
@@ -39178,7 +40134,7 @@
         "sha": "65a57802d2d2315c527a5f06e678eb31a5a100ac",
         "sha256": "a2978ef6893b67ece8ab6efec52e3506ce0801eab6c95f53a54cfc163c916c6d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/cctp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/cctp.md"
       }
     },
     {
@@ -39193,7 +40149,7 @@
         "sha": "a7905630f4ae3ebfb6e49bb3ace822a1d7bfdd19",
         "sha256": "47fb851f9df9c10cd816d4ced5127fbd3c4b4d8225977e4164b93acdcc3a5526",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/layerzero.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/layerzero.md"
       }
     },
     {
@@ -39208,7 +40164,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39223,7 +40179,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39238,7 +40194,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39253,7 +40209,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -39271,7 +40227,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39286,7 +40242,7 @@
         "sha": "90bf855d8e4b312054e0267a700a8b57456d8981",
         "sha256": "7f9d4752d1a30f31b1a24763d4c29e08077da8c0d68448a05ef212f5ed28cdca",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/data-fetching.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/data-fetching.md"
       }
     },
     {
@@ -39301,7 +40257,7 @@
         "sha": "98c3423a8477dd38a7d088a89291ccabb39e1b32",
         "sha256": "36728540402ee94baa5e0418928db75fcb49c66bf5e80791f23d548a772f2fc6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/react.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/react.md"
       }
     },
     {
@@ -39316,7 +40272,7 @@
         "sha": "d3e815f8d0be06d76948568d336e8c4f55413b8c",
         "sha256": "12dbeea25786a7d16b48c40560dcfa148e01786bf89b8f9927f60780c7cd0047",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/smart-accounts.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/smart-accounts.md"
       }
     },
     {
@@ -39331,7 +40287,7 @@
         "sha": "51495be50e77220f95896189d5bd55af0db72285",
         "sha256": "29fd13d17bc084a59f14337855cac4c324c58aa133123a5bb9365ae25aaa7322",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/walletconnect.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/walletconnect.md"
       }
     },
     {
@@ -39346,7 +40302,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39361,7 +40317,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39376,7 +40332,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39391,7 +40347,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39406,7 +40362,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39421,7 +40377,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39436,7 +40392,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39451,7 +40407,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39466,7 +40422,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39481,7 +40437,7 @@
         "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
         "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
       }
     },
     {
@@ -39498,7 +40454,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39513,7 +40469,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39528,7 +40484,7 @@
         "sha": "b991365d3acccd4e3a1f309249f2786cb6f8c3ae",
         "sha256": "448dcc6dd9752c28a879b06cdbfcae12f8224c11c5f7f2459a43516cf91b6deb",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/horizon.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/horizon.md"
       }
     },
     {
@@ -39543,7 +40499,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39558,7 +40514,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39573,7 +40529,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39588,7 +40544,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39603,7 +40559,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39618,7 +40574,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39633,7 +40589,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39648,7 +40604,7 @@
         "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
         "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
       }
     },
     {
@@ -39665,7 +40621,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39680,7 +40636,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39695,7 +40651,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39710,7 +40666,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39725,7 +40681,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39740,7 +40696,7 @@
         "sha": "6c2a1e7245eb35a527c974736a0d6af2f58a4002",
         "sha256": "0bc4067401f64c516710d59a34255d7c0765551d79314ae66b51d3c0deca67fc",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/development.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/development.md"
       }
     },
     {
@@ -39755,7 +40711,7 @@
         "sha": "43f5d4083555e6263e1eb34aaef93d54cf638a85",
         "sha256": "30f445aa003332d7220d09fa013bf35e6234ff5af36af570077c711373b72c7d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/security.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/security.md"
       }
     },
     {
@@ -39770,7 +40726,7 @@
         "sha": "b658a86a19676b82335514d3aeaa35409acd8b91",
         "sha256": "ca5d6db8de5e84b2bb75beed95486ba316713dbf366665c5d2274ded5e50f1e7",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/testing.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/testing.md"
       }
     },
     {
@@ -39785,7 +40741,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39800,7 +40756,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39815,7 +40771,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39830,7 +40786,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39845,7 +40801,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39860,7 +40816,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39875,7 +40831,7 @@
         "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
         "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -39892,7 +40848,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -39907,7 +40863,7 @@
         "sha": "0defe7ebdce20dbecd59b38408c2c40331a2376e",
         "sha256": "43fc57840cc805dee2dc44c415a1d3d71e548ec96216a0eb489afa5615083a44",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/ecosystem.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/ecosystem.md"
       }
     },
     {
@@ -39922,7 +40878,7 @@
         "sha": "5a9b7d262c24306fa9166744d73292edb064e229",
         "sha256": "9e73a24b9cb320882731da7448f96020dbcf1007876fee0c369814102c476133",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/resources.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/resources.md"
       }
     },
     {
@@ -39937,7 +40893,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -39952,7 +40908,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -39967,7 +40923,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -39982,7 +40938,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -39997,7 +40953,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -40012,7 +40968,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -40027,7 +40983,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -40042,7 +40998,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -40057,7 +41013,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
       }
     },
     {
@@ -40071,7 +41027,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40086,7 +41042,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40101,7 +41057,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40116,7 +41072,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40131,7 +41087,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40146,7 +41102,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40161,7 +41117,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40176,7 +41132,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40191,7 +41147,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40206,7 +41162,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40221,7 +41177,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -40236,7 +41192,7 @@
         "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
         "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -42864,22 +43820,22 @@
       }
     }
   ],
-  "generatedAt": "2026-12-10T15:34:30.149Z",
+  "generatedAt": "2026-12-14T02:11:14Z",
   "sources": {
     "lumenloop": {
-      "fetchedAt": "2026-12-10T15:34:30.149Z",
+      "fetchedAt": "2026-12-14T02:11:00.456Z",
       "source": "https://api.lumenloop.com/v1/tools",
       "tier": "guest"
     },
     "scout": {
-      "fetchedAt": "2026-12-10T15:34:29.485Z",
-      "openapiVersion": "1.9.179",
+      "fetchedAt": "2026-12-14T02:11:00.897Z",
+      "openapiVersion": "1.9.182",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
-      "commit": "40801dbb526ba3f53faa5fc73daef5efc9ce9f9e",
-      "fetchedAt": "2026-12-08T20:01:01Z",
-      "source": "https://github.com/stellar/stellar-dev-skill/tree/40801dbb526ba3f53faa5fc73daef5efc9ce9f9e/skills"
+      "commit": "a93f7a9219044a3ad4d5ad316f6c17028fa92b91",
+      "fetchedAt": "2026-12-14T02:11:14Z",
+      "source": "https://github.com/stellar/stellar-dev-skill/tree/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills"
     },
     "stellarDocs": {
       "fetchedAt": "2026-11-02T00:00:00Z",
