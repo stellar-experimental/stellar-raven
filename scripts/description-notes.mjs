@@ -19,7 +19,7 @@ export const LUMENLOOP_DESCRIPTION_NOTES = {
   projects_search:
     "Catalog note: the entry point to the Lumen Loop project directory: look a project up by name or slug, find similar or related projects (like), and filter by category, tag, country, region, funding or audit. Use it with documents_search { project } for editorial coverage of a named project; the scout project search returns structured fields only. A match.via meaning or like row is a candidate, not identity proof.",
   funding_search:
-    "Catalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects; every record today is SCF. record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
+    "Catalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects. For SCF, record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
   knowledge_search:
     "Catalog note: notes are short dated claims, each with a sourceUrl and a provenance (owner, curated, community, machine); machine notes are agent-written. Cite the note's sourceUrl and date and check its provenance; a note about a standard or a protocol change points to the record, it is not the record. The corpus is small: an empty answer says nothing about the topic."
 };

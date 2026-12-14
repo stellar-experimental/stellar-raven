@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-10T15:34:30.024Z",
+  "fetchedAt": "2026-12-14T02:11:02.959Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -533,7 +533,7 @@
     },
     {
       "path": "/docs/build/guides/tokens/stellar-asset-contract",
-      "title": "Integrate Stellar Assets Contracts"
+      "title": "Integrate Stellar Asset Contracts"
     },
     {
       "path": "/docs/build/guides/transactions",

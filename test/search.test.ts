@@ -440,7 +440,7 @@ describe("searchCatalogPage — structural wider candidates", () => {
     // candidate per lane, drawing from page broad hits first then catalog anchors.
     expect(page.widerCandidates.map(({ id, basis }) => ({ id, basis }))).toEqual([
       { id: "stellarDocs.search_anchor_sep_docs", basis: "page-broad-hit" },
-      { id: "lumenloop.knowledge_search", basis: "page-broad-hit" },
+      { id: "scout.searchResearch", basis: "catalog-anchor" },
       { id: "lumenloop.documents_search", basis: "catalog-anchor" }
     ]);
   });

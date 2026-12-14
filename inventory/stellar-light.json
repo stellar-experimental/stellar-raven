@@ -1,16 +1,16 @@
 {
-  "changelogEntryCount": 435,
+  "changelogEntryCount": 440,
   "changelogLatest": {
-    "date": "2026-12-09",
-    "detail": "No public operation changed. A checkpoint is the two-kinds rule read in a window of 30 days either side, with SCF never counted as a kind: an award or a payment is the funder's act, not the project's activity. Used by others is a kind, seen two ways (usedByOthersSource): for a developer tool, a public repository outside the tool's own organisation that listed the tool's package at a commit a person made inside the window; for any project, an account outside the team using it on chain. The second comes from the same transactions as on-chain, so the table also counts activeWithoutOutsideCallers. At day 30, 90 and 365 contract events are counted by exact day from SDF's public ledger files. Each entry says which kinds were seen, which could be read at all, and whether a person has to settle it; its reading follows from those two lists alone, and the build refuses a row where it does not. GET /api/cohort/checkpoints lists every checkpoint as a row and takes needsReview=true for the review list. The table gives a floor and a ceiling for the active share and names the projects it leaves out for want of a dated launch. One existing field moved: day-180 code activity now counts as read only where every repository holding the project's Stellar code could be read, which lowered the confidence of a few records from high to medium. Live now (liveNow on each cohort project, liveNowTable on /api/cohort/retention) reads the same rule over one 61-day window ending on the last day every source holds, for every project in the cohort, launch date or not: the older projects and those whose launch day is not known are read too.",
-    "summary": "Partner-only cohort data: each dated launch now carries a reading at day 30, 90, 180 and 365 after launch, and every project in the cohort a live-now reading over its last 61 days. A new list serves the checkpoints one row each, with CSV, and the retention answer counts them by launch year and by checkpoint year, and live now by launch year.",
+    "date": "2026-12-13",
+    "detail": "The six logins are a checked list in code, each with the day GitHub answered 404. Stellar Passport still holds the profiles and the daily sync rewrites their rows, so nothing is deleted and no row is edited: the one rule every reader applies for a public profile now also leaves these out. Three of the six still own repos in the index; a search for one of those logins returned the profile, and would otherwise return a row built from the repos, so that path is closed for a listed login too. A login comes off the list when GitHub answers for it again. A renamed account answers 404 on its old login just the same, and the new login has to come from Passport.",
+    "summary": "A builder profile whose GitHub login no longer exists is not served. Six of the 584 profiles `/api/builders` listed on 11 Dec 2026 had a `githubUsername` GitHub's users API answers 404 for, so every link on them was dead. They leave the list, the count (584 to 578), search, the profile pages and the home page.",
     "surfaces": [
       "api"
     ],
-    "type": "added",
-    "version": "spec@1.9.179"
+    "type": "fixed",
+    "version": "spec@1.9.182"
   },
-  "fetchedAt": "2026-12-10T15:34:29.485Z",
+  "fetchedAt": "2026-12-14T02:11:00.897Z",
   "openapi": {
     "components": {
       "parameters": {
@@ -257,22 +257,23 @@
               "type": "string"
             },
             "githubUsername": {
-              "description": "Natural key; also the stellarlight.xyz/builders/{githubUsername} page slug.",
+              "description": "Natural key; also the stellarlight.xyz/builders/{githubUsername} page slug. A profile whose login GitHub no longer has (its users API answers 404 for it) is not served, as a profile or as a row built from the repos the login owned.",
               "type": "string"
             },
             "hackathonBuilds": {
-              "description": "Stored hackathon builds (the /api/hackathons/builds rows, one per event entered) whose GitHub repo lists this login as a contributor: a human account with commits on the repo's default branch when it was read (GitHub's contributors API; for a fork, the commits its parent does not hold; bots and AI agent accounts left out). QUERY-INDEPENDENT, on every row, newest event first; the order is not a rank. A contributor is not necessarily a team member who entered: commits made after the event count, and a teammate who never committed is missed. It cannot see a build with no repo link, a repo that was never readable (deleted or private), or this person's work under another GitHub account; a build whose repo is held for malware credits no one. [] = none of the read lists names this login; null = the read failed (meta.warnings names it), never 'none'.",
+              "description": "Stored hackathon builds (the /api/hackathons/builds rows, one per event entered) this login entered, each with its proof in basis: the submission links a repo under the login's own GitHub account, or the login is a human contributor to the build's repo (GitHub's contributors API; for a fork, the commits its parent does not hold; bots and AI agent accounts left out) with a commit on its default branch dated on or before the day the event ended. QUERY-INDEPENDENT, on every row, newest event first; the order is not a rank. A contributor whose commits all came after the event is not listed: they joined the repo later and did not enter. It cannot see a teammate who never committed, a build with no repo link, a repo that was never readable (deleted or private), or this person's work under another GitHub account; a build whose repo is held for malware credits no one. [] = no stored build is this login's entry; null = could not check, never 'none': the read failed (meta.warnings names it), or no entry is proved and the login is a contributor to a build repo whose commit dates have not been read yet. A list with entries can still miss one on a repo not read yet.",
               "items": {
                 "properties": {
                   "basis": {
-                    "description": "Why the build is on this row: the login is in the repo's contributor list.",
+                    "description": "What proves the entry. repo-owner: the repo the submission links sits under this login's own GitHub account. commit-by-event-end: the login has a commit on that repo's default branch dated on or before the day the event ended (GitHub's committer date, UTC day).",
                     "enum": [
-                      "contributor"
+                      "repo-owner",
+                      "commit-by-event-end"
                     ],
                     "type": "string"
                   },
                   "contributorCount": {
-                    "description": "Human contributors the repo listed when read: context for how central this person was (1 of 2 is not 1 of 200).",
+                    "description": "Human contributors the repo listed when read, those who joined after the event included: context for how central this person was (1 of 2 is not 1 of 200).",
                     "type": "integer"
                   },
                   "contributorsReadAt": {
@@ -5780,7 +5781,7 @@
       },
       "summary": "Agent-native data layer for the Stellar ecosystem: projects, builders, hackathons, SCF, audits, research.",
       "title": "Stellar Scout API",
-      "version": "1.9.179"
+      "version": "1.9.182"
     },
     "openapi": "3.1.0",
     "paths": {
@@ -9958,7 +9959,8 @@
                   "Exchange",
                   "Oracle",
                   "Yield",
-                  "Derivatives"
+                  "Derivatives",
+                  "Identity"
                 ],
                 "type": "string"
               }
@@ -10513,7 +10515,8 @@
                   "Exchange",
                   "Oracle",
                   "Yield",
-                  "Derivatives"
+                  "Derivatives",
+                  "Identity"
                 ],
                 "type": "string"
               }
@@ -11184,7 +11187,8 @@
                                     "Exchange",
                                     "Oracle",
                                     "Yield",
-                                    "Derivatives"
+                                    "Derivatives",
+                                    "Identity"
                                   ],
                                   "type": "string"
                                 }
@@ -12324,7 +12328,8 @@
                                   "Exchange",
                                   "Oracle",
                                   "Yield",
-                                  "Derivatives"
+                                  "Derivatives",
+                                  "Identity"
                                 ],
                                 "type": "string"
                               },
@@ -13191,7 +13196,8 @@
                                         "Exchange",
                                         "Oracle",
                                         "Yield",
-                                        "Derivatives"
+                                        "Derivatives",
+                                        "Identity"
                                       ],
                                       "type": "string"
                                     }
@@ -13813,7 +13819,8 @@
                     "Exchange",
                     "Oracle",
                     "Yield",
-                    "Derivatives"
+                    "Derivatives",
+                    "Identity"
                   ],
                   "type": "string"
                 },
@@ -16178,7 +16185,8 @@
                   "Exchange",
                   "Oracle",
                   "Yield",
-                  "Derivatives"
+                  "Derivatives",
+                  "Identity"
                 ],
                 "type": "string"
               }
@@ -23269,7 +23277,7 @@
       }
     ]
   },
-  "openapiVersion": "1.9.179",
+  "openapiVersion": "1.9.182",
   "operationCount": 44,
   "service": "stellar-light",
   "source": {
@@ -23281,7 +23289,7 @@
     "status": "https://stellarlight.xyz/api/status"
   },
   "status": {
-    "apiVersion": "1.9.179",
+    "apiVersion": "1.9.182",
     "docs": "https://stellarlight.xyz/scout",
     "endpoints": [
       "/api/status",
