@@ -146,7 +146,7 @@ describe("production remote identity canonicalization", () => {
 
   it.each([undefined, "--sha256", "--stable-sha256"])("parses the probe base with mode %s", (mode) => {
     const flags = mode ? [mode] : [];
-    const lumenloopBase = "https://api.lumenloop.dev";
+    const lumenloopBase = "https://api.lumenloop.com";
     const baseArgs = ["--lumenloop-base", lumenloopBase];
     expect(parseProbeArgs(flags)).toEqual({ mode, lumenloopBase: undefined });
     expect(parseProbeArgs([...baseArgs, ...flags])).toEqual({ mode, lumenloopBase });
@@ -157,8 +157,9 @@ describe("production remote identity canonicalization", () => {
     [["--lumenloop-base"], /requires a value/],
     [["--lumenloop-base", "--sha256"], /requires a value/],
     [["--lumenloop-base", "https://elsewhere.example"], /^unapproved Lumenloop probe base$/],
-    [["--lumenloop-base=https://api.lumenloop.dev"], /usage/],
-    [["--lumenloop-base", "https://api.lumenloop.dev", "--lumenloop-base", "https://api.lumenloop.com"], /usage/],
+    [["--lumenloop-base", "https://api.lumenloop.dev"], /^unapproved Lumenloop probe base$/],
+    [["--lumenloop-base=https://api.lumenloop.com"], /usage/],
+    [["--lumenloop-base", "https://api.lumenloop.com", "--lumenloop-base", "https://api.lumenloop.com"], /usage/],
     [["--sha256", "--sha256"], /usage/],
     [["--stable-sha256", "--stable-sha256"], /usage/],
     [["--sha256", "--stable-sha256"], /usage/],
@@ -169,14 +170,15 @@ describe("production remote identity canonicalization", () => {
 
   it("validates optional Lumenloop probe base against approved origins without echoing rejected input", () => {
     expect(resolveLumenloopProbeBase(undefined)).toBe("https://api.lumenloop.com");
-    expect(resolveLumenloopProbeBase("https://api.lumenloop.dev/")).toBe("https://api.lumenloop.dev");
     expect(resolveLumenloopProbeBase("https://api.lumenloop.com/")).toBe("https://api.lumenloop.com");
     for (const bad of [
       "",
       "   ",
       "https://evil.example.com",
-      "http://api.lumenloop.dev",
-      "https://user:secret-token@api.lumenloop.dev"
+      "https://api.lumenloop.dev",
+      "https://api.lumenloop.dev/",
+      "http://api.lumenloop.com",
+      "https://user:secret-token@api.lumenloop.com"
     ]) {
       let caught = "";
       try {
@@ -193,7 +195,7 @@ describe("production remote identity canonicalization", () => {
     const observed = [];
     const fetchImpl = async (url, init) => {
       observed.push({ url, redirect: init?.redirect });
-      if (url.startsWith("https://api.lumenloop.dev/")) {
+      if (url.startsWith("https://api.lumenloop.com/")) {
         return new Response("", { status: 308, headers: { location: "https://evil.example/v1/tools" } });
       }
       if (url.endsWith("/api/openapi.json")) return Response.json({ info: { version: "1.9.30" }, paths: {} });
@@ -201,9 +203,9 @@ describe("production remote identity canonicalization", () => {
       return new Response(LLMS_FULL_TXT, { status: 200 });
     };
     await expect(
-      probeRemoteIdentities({ lumenloopBase: "https://api.lumenloop.dev", fetchImpl, retryDelaysMs: [] })
+      probeRemoteIdentities({ lumenloopBase: "https://api.lumenloop.com", fetchImpl, retryDelaysMs: [] })
     ).rejects.toThrow("unexpected redirect (HTTP 308)");
-    const lumenloopCalls = observed.filter((c) => c.url.startsWith("https://api.lumenloop.dev/"));
+    const lumenloopCalls = observed.filter((c) => c.url.startsWith("https://api.lumenloop.com/"));
     expect(lumenloopCalls.length).toBeGreaterThan(0);
     expect(lumenloopCalls.every((c) => c.redirect === "manual")).toBe(true);
   });

@@ -46,9 +46,9 @@ describe("paired capacity check", () => {
   it("classifies only the three public service hosts", () => {
     expect(classifyService("https://stellarlight.xyz/api/openapi.json")).toBe("scout");
     expect(classifyService("https://api.lumenloop.com/v1/tools")).toBe("lumenloop");
-    expect(classifyService("https://api.lumenloop.dev/v1/tools")).toBe("lumenloop");
     expect(classifyService("https://developers.stellar.org/llms.txt")).toBe("stellarDocs");
     for (const retiredOrKeyed of [
+      "https://api.lumenloop.dev/v1/tools",
       "https://VNSJF5AWIZ-dsn.algolia.net/1/indexes/x",
       "https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation",
       "https://example.com/data"

@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "updated": "2026-12-05",
+  "updated": "2026-12-13",
   "notes": [
     "Verified with gh on 2026-07-13. Lumenloop V1 API and content-pipeline issues belonged in lumenloop/lumenloop-backend. Committed directory-record corrections belong in lumenloop/stellar-ecosystem-db.",
     "Verified 2026-11-02 (sd-059 filed as stellar/stellar-docs#2995). developers.stellar.org runs on Mintlify, and the docs team owns both its content and its search; content and search findings file in stellar/stellar-docs.",
-    "Verified 2026-12-05. Lumenloop NG maintainer confirmed #5627 as the shared Raven thread. Historical lumenloop-backend issue links remain in the finding evidence."
+    "Verified 2026-12-13. Lumenloop NG migration thread lumenloop/lumenloop-ng#5627 closed after the .com cutover and .dev retirement; upstream requested one separate issue per finding on lumenloop/lumenloop-ng (https://github.com/lumenloop/lumenloop-ng/issues/5627#issuecomment-7677185825). Historical lumenloop-backend issue links remain in finding evidence."
   ],
   "services": {
     "skills": {
@@ -41,9 +41,8 @@
     "lumenloop": {
       "type": "github-issues",
       "repo": "lumenloop/lumenloop-ng",
-      "activeThread": "https://github.com/lumenloop/lumenloop-ng/issues/5627",
       "directoryRepo": "lumenloop/stellar-ecosystem-db",
-      "rule": "Follow up on Raven API and content-pipeline findings in lumenloop/lumenloop-ng#5627. Use lumenloop/stellar-ecosystem-db only for committed directory-record corrections."
+      "rule": "File one separate issue per Raven API or content-pipeline finding in lumenloop/lumenloop-ng (lumenloop/lumenloop-ng#5627 closed on 2026-12-13). Use lumenloop/stellar-ecosystem-db only for committed directory-record corrections."
     },
     "workers-ai-provider": {
       "type": "github-issues",

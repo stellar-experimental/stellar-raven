@@ -192,8 +192,6 @@ describe("lumenloop adapter", () => {
 
   it("allows host-side LUMENLOOP_API_BASE override only for approved Lumenloop origins", async () => {
     for (const candidate of [
-      "https://api.lumenloop.dev",
-      "https://api.lumenloop.dev/",
       "https://api.lumenloop.com",
       " https://api.lumenloop.com/ "
     ]) {
@@ -226,12 +224,14 @@ describe("lumenloop adapter", () => {
   it("fails closed without sending credentials when LUMENLOOP_API_BASE is unapproved", async () => {
     for (const badBase of [
       "   ",
-      "http://api.lumenloop.dev",
+      "https://api.lumenloop.dev",
+      "https://api.lumenloop.dev/",
+      "http://api.lumenloop.com",
       "https://evil.example.com",
-      "https://api.lumenloop.dev/v1",
-      "https://api.lumenloop.dev:8443",
-      "https://user:pass@api.lumenloop.dev",
-      "https://api.lumenloop.dev?foo=bar",
+      "https://api.lumenloop.com/v1",
+      "https://api.lumenloop.com:8443",
+      "https://user:pass@api.lumenloop.com",
+      "https://api.lumenloop.com?foo=bar",
       "not-a-url"
     ]) {
       const { fetchImpl, calls } = stubFetch(fixture("lumenloop-success.json"), 200);

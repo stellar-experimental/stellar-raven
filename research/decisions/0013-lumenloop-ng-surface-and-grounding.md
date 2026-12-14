@@ -1,6 +1,6 @@
 # ADR-0013: LumenLoop NG exposure allowlist, general catalog hardening, and row-level grounding
 
-- **Status:** Accepted (cut over to `api.lumenloop.com` on 2026-12-11 UTC after upstream DNS cutover; `api.lumenloop.dev` remains in allowlists until upstream decommission)
+- **Status:** Accepted (cut over to `api.lumenloop.com` on 2026-12-11 UTC after upstream DNS cutover; retired `api.lumenloop.dev` removed from allowlists on 2026-12-13 after upstream decommission)
 - **Date:** 2026-12-03
 - **Applies to:** `scripts/exposure.mjs`, `scripts/refresh-inventory.mjs`, `scripts/build-catalog.mjs`, `src/adapters/lumenloop.ts`, `src/executor/providers.ts`, `src/policy/source-basis.ts`, `src/policy/evidence-checkpoint.ts`
 
@@ -43,3 +43,4 @@ The four reads in `LUMENLOOP_ALLOWANCE_READ_OPS` (`spend: "allowance"`) draw fro
 - 1:1 NG names keep host-filtered `empty.next` and dossier `.next` suggestions legible as untrusted leads, while Raven instructs models not to run `empty.next` as given.
 - Routing gates require one explicit re-baseline via a closed V1→NG card alias table in `eval/lib/grade.mjs`, with zero new forbidden captures on non-Lumenloop rows.
 - Rung 1 free live parity checks against `api.lumenloop.dev` and Rung 2 paired V1-vs-NG answer-quality and cost-per-answer evaluation on non-held-out instruments are complete (`.agents/rounds/2026-12-03-lumenloop-ng-migration.md`). PR #604 switched live production traffic to `https://api.lumenloop.dev` ahead of the `api.lumenloop.com` DNS cutover (alongside owner acceptance of the routing re-baseline); upstream flipped `api.lumenloop.com` to NG on 2026-12-11 (~00:40Z, `lumenloop/lumenloop-ng#5627#issuecomment-7605738399`), and Raven flipped default origins and `UPSTREAM_DOC_LINKS` back to `https://api.lumenloop.com` while retaining `api.lumenloop.dev` in allowlists until upstream retires `.dev`.
+- **Addendum (2026-12-13):** Upstream retired `api.lumenloop.dev` and `mcp.lumenloop.dev` and closed `lumenloop/lumenloop-ng#5627` (`#5627#issuecomment-7677169187`, `#5627#issuecomment-7677185825`); Raven removed `api.lumenloop.dev` from runtime, inventory-refresh, and QA allowlists.

@@ -854,10 +854,11 @@ describe("fail-closed CLI syntax helper", () => {
 
 describe("run-qa Lumenloop probe origin", () => {
   const flag = "--lumenloop-probe-base";
-  const origin = "https://api.lumenloop.dev";
+  const origin = "https://api.lumenloop.com";
 
   it.concurrent.each([
-    [[flag, "https://user:secret@api.lumenloop.dev"], /unapproved Lumenloop probe base/],
+    [[flag, "https://api.lumenloop.dev"], /unapproved Lumenloop probe base/],
+    [[flag, "https://user:secret@api.lumenloop.com"], /unapproved Lumenloop probe base/],
     [[flag, origin, flag, origin], /accepts --lumenloop-probe-base exactly once/],
     [["--judge-stored", "fixture.json", flag, origin], /--lumenloop-probe-base is only valid for collection/]
   ])("rejects invalid collection arguments %j before any paid call", async (args, message) => {
@@ -906,7 +907,7 @@ describe("run-qa residual optional flag guards", () => {
       "--judge-model", "fixture-judge",
       "--judge-panel", "2",
       "--judge-stored", "fixture-results.json",
-      "--lumenloop-probe-base", "https://api.lumenloop.dev",
+      "--lumenloop-probe-base", "https://api.lumenloop.com",
       "--max-budget-usd", "1",
       "--max-panel-cases", "10",
       "--model", "fixture-agent",
