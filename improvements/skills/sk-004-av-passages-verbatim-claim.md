@@ -10,6 +10,8 @@ evidence:
   - live re-verified 2026-07-06 (eval round todo 846): find_av_passages still returns only AI-generated summary/long_summary + start_offset — no transcript/verbatim text field
   - upstream issue filed 2026-07-07: https://github.com/lumenloop/lumenloop-skills/issues/1
 recurrences:
+  - date: 2026-12-16
+    evidence: "lumenloop/lumenloop-skills at 7a10c557 still promises quotes from find_av_passages. Public GET https://api.lumenloop.com/v1/tools and anonymous tools/list at https://mcp.lumenloop.com/mcp omit it (no nextCursor). GET /v1/tools/find_av_passages returns HTTP 404."
   - date: 2026-11-09
     evidence: "2026-11-09T20:31:29Z POST https://api.lumenloop.com/v1/tools/find_av_passages with query=passkeys smart wallets on Soroban, limit=3 returned HTTP 200/success with three rows; keys remain av_id,title,url,channel,summary,long_summary,slug,created_at,start_offset,similarity, with no transcript text. Fresh lumenloop/lumenloop-skills main a87ca957 retains dossier Direct quotes and digest verbatim claims. Adjacent integration-finder:99, content-auditor:77, and ecosystem-scout:136-137 also request direct quotes from this operation. Issue 1 is open with no comments."
   - date: 2026-11-06
@@ -22,26 +24,22 @@ recurrences:
 
 ## Finding
 
-Two `lumenloop-skills` playbooks teach that `find_av_passages` yields **verbatim,
-quotable transcript passages**: `stellar-project-dossier` labels it "Direct quotes /
-transcript passages to quote", and `stellar-ecosystem-digest` states "only
-find_av_passages gives verbatim passages" as a quality rule. On the external lane
-the tool returns only AI-generated `summary` / `long_summary` plus an opaque
-`start_offset` — no transcript text field exists in the response. An agent following
-the playbook will present an AI summary as a direct quote, which is exactly the
-misattribution the digest skill's own "never present summaries as direct quotes"
-rule tries to prevent.
+Lumenloop playbooks promise verbatim quotes from `find_av_passages`. The current public API and
+anonymous MCP catalog omit that tool. An agent following the instructions cannot retrieve the
+promised quotes. The earlier tool returned summaries, which a reader could mistake for a transcript.
 
 ## Evidence
 
-Live probe above (2026-07-03): response item keys are `av_id, channel, created_at,
-long_summary, similarity, slug, start_offset, summary, title, url`. Consistent with
-the upstream tool description ("Transcript text itself is never returned — cite the
-link + the passage summary").
+On 2026-12-16, the [dossier](https://github.com/lumenloop/lumenloop-skills/blob/7a10c557e36e7fe269b198d6b765d5a3986ea40f/skills/stellar-project-dossier/SKILL.md)
+and [digest](https://github.com/lumenloop/lumenloop-skills/blob/7a10c557e36e7fe269b198d6b765d5a3986ea40f/skills/stellar-ecosystem-digest/SKILL.md)
+still recommended this source for direct quotes. The same guidance also appears in the integration
+finder, ecosystem scout, content auditor and MCP connection instructions.
+
+Check the public [tool list](https://api.lumenloop.com/v1/tools) and the anonymous MCP
+`tools/list` result at `https://mcp.lumenloop.com/mcp`. Neither includes `find_av_passages`.
+The November response keys above describe the previous API.
 
 ## Recommendation
 
-In `lumenloop/lumenloop-skills`: reword dossier pipeline step 5 to "passage-level
-summaries to cite (with link + date), not verbatim quotes", and fix the digest
-quality rule to say find_av_passages localizes WHERE a topic is discussed but its
-text is still an AI summary — verbatim quotes require following the returned url.
+Remove the instructions to use this tool for quotes. Direct readers to verify quotations against
+the original recording or a transcript. Label summaries as paraphrases and link to the source.

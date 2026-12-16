@@ -389,6 +389,11 @@ Keep the main link and omit the immutable snapshot.
 
   // Needs a real committed finding for the commit-pinned blob URL; pick one dynamically.
   test.concurrent("links the exact source record and gives upstream a resolution handoff", async () => {
+    // The filer omits the immutable URL when a working copy differs from its committed blob.
+    const changed = new Set(execFileSync(
+      "git", ["diff", "--name-only", "HEAD", "--", "improvements"],
+      { cwd: ROOT, encoding: "utf8" },
+    ).split("\n"));
     const finding = execFileSync(
       "git",
       ["ls-files", "improvements/*/*.md"],
@@ -397,8 +402,8 @@ Keep the main link and omit the immutable snapshot.
       .split("\n")
       .filter(Boolean)
       .sort()
-      .at(0);
-    if (!finding) throw new Error("no committed finding available to exercise blob-URL rendering");
+      .find((file) => !changed.has(file));
+    if (!finding) throw new Error("no unchanged committed finding available to exercise blob-URL rendering");
     const result = await runFiler(["--file", finding, "--dry-run"]);
 
     expect(result.status, result.stderr).toBe(0);

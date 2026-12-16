@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "updated": "2026-12-13",
+  "updated": "2026-12-16",
   "notes": [
     "Verified with gh on 2026-07-13. Lumenloop V1 API and content-pipeline issues belonged in lumenloop/lumenloop-backend. Committed directory-record corrections belong in lumenloop/stellar-ecosystem-db.",
     "Verified 2026-11-02 (sd-059 filed as stellar/stellar-docs#2995). developers.stellar.org runs on Mintlify, and the docs team owns both its content and its search; content and search findings file in stellar/stellar-docs.",
@@ -79,7 +79,7 @@
       "repo": "cloudflare/agents",
       "reason": "The agents package metadata (npm view agents@0.32.0 repository bugs) names cloudflare/agents as its issue owner; createAI lives in packages/agents/src/models."
     },
-    "cs-012": {
+    "cs-013": {
       "repo": "cloudflare/agents",
       "reason": "The @cloudflare/codemode package metadata names cloudflare/agents as its issue owner; DynamicWorkerExecutor lives in packages/codemode/src/executor.ts."
     },
@@ -97,7 +97,7 @@
     },
     "sd-035": {
       "repo": "stellar/stellar-docs",
-      "reason": "The Wallets Kit docs retain a v1 API and an @^1-pinned npm @creit.tech install; the v2 migration uses JSR @creit-tech/stellar-wallets-kit and static initialization."
+      "reason": "The Example Application tutorial belongs to stellar/stellar-docs. It still teaches Wallets Kit v1 after BasicPay moved to v2."
     },
     "sd-048": {
       "repo": "stellar/stellar-protocol",
@@ -113,7 +113,7 @@
     },
     "sd-081": {
       "repo": "stellar/stellar-docs",
-      "reason": "restore-contract-js.mdx and state-archival.mdx are source content owned by stellar/stellar-docs."
+      "reason": "The restore-data guide and the submit-transaction-wait helper both belong to stellar/stellar-docs."
     },
     "sd-096": {
       "repo": "stellar/stellar-docs",

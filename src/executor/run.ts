@@ -369,7 +369,7 @@ const EXECUTE_TIMEOUT_MS = 55_000;
  * Normalize user code once and run it through an isolated outer wrapper so
  * user code never closes over wrapper bindings, accessor-backed errors (such
  * as mutating or throwing `.message` getters) cannot flip a failure into a
- * successful `undefined`, and non-Error / empty-message throws (`cs-012`)
+ * successful `undefined`, and non-Error / empty-message throws (`cs-013`)
  * always surface as a fresh immutable `Error` while keeping genuine
  * `return undefined`, `console.log`, syntax errors, and hints intact.
  */

@@ -9,6 +9,9 @@ evidence:
   - "A search of Stellar-Light/stellarlight on 2026-11-17 for partners match, matchmaking, and AI not configured finds no open issue. Issue 1908 covers only the OpenAPI documentation of the 502."
   - upstream issue filed 2026-11-17: https://github.com/Stellar-Light/stellarlight/issues/1976
   - upstream issue body corrected 2026-11-17: the sentence on what a client gets now matches the dated table (every observed call failed; every 2026-11-17 call returned 503 with unavailable:true)
+recurrences:
+  - date: 2026-12-16
+    evidence: "One POST to https://stellarlight.xyz/api/partners/match with the documented USDC off-ramp request returned HTTP 503 and unavailable:true. No matches array. Keep excluded."
 ---
 
 ## Finding

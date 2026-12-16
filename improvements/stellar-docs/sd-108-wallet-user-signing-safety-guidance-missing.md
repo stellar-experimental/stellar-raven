@@ -5,6 +5,7 @@ status: reported-upstream
 discovered: 2026-11-14
 upstreamTitle: Docs have no guidance on what to review before signing or how to treat unsolicited assets
 evidence:
+  - "2026-12-16 https://github.com/stellar/stellar-docs/pull/3220 is open for review. It adds a review-before-signing page and links from signing guides. No such page is in the deployed index yet."
   - "2026-11-14T05:04:48Z Raven execute, signing: stellarDocs.search_docs('what to check before signing a transaction requested by a website') returned the agent CLI section 'Inspection before signing', 'Signing Soroban contract invocations', two x402 pages, and the Lab section 'Transaction Validation'. stellarDocs.search_wallet_dapp_docs('phishing blind signing verify domain before signing') returned the wallet SEP-7 and SEP-10 pages and two Varial developer guides. None lists what a person checks before approval."
   - "2026-11-14T05:04:48Z same run: scout.searchResearch (8 rows) returned Signatures and Multisig, SEP-0007, SEP-0008, CAP-0002, and build guides. lumenloop.search_content_semantic returned the SDF scam guide of July 2022 and two third-party wallet-security articles."
   - "2026-11-14T05:06:50Z Raven execute, unsolicited assets: stellarDocs.search_docs('unknown tokens appear in wallet unsolicited claimable balance safe to claim') returned the claimable balances guide and three Horizon reference pages. No returned text mentions unsolicited, spam, or airdropped assets. scout.searchResearch (6 rows) and lumenloop.search_content_semantic (6 rows) returned no guidance."

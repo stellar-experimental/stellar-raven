@@ -5,6 +5,7 @@ status: reported-upstream
 discovered: 2026-07-11
 upstreamTitle: Replace legacy Wallets Kit v1 references in current tutorials
 evidence:
+  - "2026-12-16 https://github.com/stellar/stellar-docs/pull/3234 awaits review. It corrects the callout and pins tutorial links to the v1 BasicPay revision a27a0a59894a8bd10cd6eda703f74664f56b9c4d. It leaves the v2 tutorial migration outstanding."
   - "2026-11-09 sweep (still-repro): Tutorial still pins the dotted npm package to @^1 and explicitly teaches new StellarWalletsKit(...). Maintained Kit README uses static StellarWalletsKit.init with defaultModules(). The deployed stopgap is not the durable joint tutorial/BasicPay v2 migration. Recheck: https://developers.stellar.org/docs/build/apps/example-application-tutorial/overview.md; https://raw.githubusercontent.com/Creit-Tech/Stellar-Wallets-Kit/main/README.md"
   - re-verified 2026-07-14: docs/build/apps/example-application-tutorial/overview.mdx installs @creit.tech/stellar-wallets-kit (line 199) and lists it in Vite ssr.noExternal (line 254)
   - premise correction 2026-07-27: the maintainer corrected this record on https://github.com/stellar/stellar-docs/issues/2609#issuecomment-5035729421 - the dotted npm scope is not legacy-v1-only; npm dist-tag latest is 2.5.0 (published 2026-06-29), which is exactly why an unpinned install broke against v1 tutorial code
@@ -17,6 +18,8 @@ evidence:
   - narrowed residual posted and read back 2026-07-15: https://github.com/stellar/stellar-docs/issues/2609#issuecomment-4982273197
   - premise correction acknowledged upstream 2026-07-27: https://github.com/stellar/stellar-docs/issues/2609#issuecomment-5091976739
 recurrences:
+  - date: 2026-12-16
+    evidence: "The deployed overview still installs @creit.tech/stellar-wallets-kit@^1 and says BasicPay uses v1. stellar/basic-payment-app at 1a91deefb5a20a70ce3db70b8f42167490c1ac81 already requires ^2.7.0 and calls StellarWalletsKit.authModal()."
   - date: 2026-11-09
     evidence: "Tutorial still pins the dotted npm package to @^1 and explicitly teaches new StellarWalletsKit(...). Maintained Kit README uses static StellarWalletsKit.init with defaultModules(). The deployed stopgap is not the durable joint tutorial/BasicPay v2 migration."
   - date: 2026-11-06
@@ -27,35 +30,19 @@ recurrences:
 
 ## Finding
 
-One current Docs tutorial surface still teaches the Wallets Kit v1 API. The
-English Example Application tutorial pins `@creit.tech/stellar-wallets-kit@^1`
-(stopgap from PR #2659, since npm publishes v2 under the same scope) and teaches
-the v1 `new StellarWalletsKit(...)` constructor instead of static
-`StellarWalletsKit.init(...)` with `defaultModules()`.
-
-The durable fix requires migrating this tutorial and `stellar/basic-payment-app`
-to v2 together.
+The Example Application tutorial pins Wallets Kit v1 and says the companion BasicPay app uses v1.
+BasicPay already uses v2. Readers who combine the examples encounter incompatible initialization APIs.
 
 ## Evidence
 
-Live source re-check on 2026-07-14:
-
-- https://github.com/stellar/stellar-docs/blob/main/docs/build/apps/example-application-tutorial/overview.mdx#L195-L203
-- https://github.com/stellar/stellar-docs/blob/main/docs/build/apps/example-application-tutorial/overview.mdx#L252-L257
-- https://github.com/stellar/stellar-docs/blob/main/docs/build/apps/dapp-frontend.mdx
-- https://jsr.io/@creit-tech/stellar-wallets-kit
-- https://github.com/Creit-Tech/Stellar-Wallets-Kit/blob/main/README.md
-- https://github.com/Creit-Tech/Stellar-Wallets-Kit/blob/main/docs/files/how-to/init.md
-
-The Wallet Integration page at
-https://developers.stellar.org/docs/tools/developer-tools/wallets was separately
-checked. It only links to the maintained Kit site and contains no package or
-API example; it is deliberately excluded from this finding.
+On 2026-12-16, the [tutorial](https://developers.stellar.org/docs/build/apps/example-application-tutorial/overview)
+still installed `@creit.tech/stellar-wallets-kit@^1` and described `new StellarWalletsKit(...)`.
+The [BasicPay dependencies](https://github.com/stellar/basic-payment-app/blob/1a91deefb5a20a70ce3db70b8f42167490c1ac81/package.json)
+specify `^2.7.0`. Its [wallet component](https://github.com/stellar/basic-payment-app/blob/1a91deefb5a20a70ce3db70b8f42167490c1ac81/src/lib/components/WalletKitComponent.svelte)
+calls `StellarWalletsKit.authModal()`.
 
 ## Recommendation
 
-Migrate the Example Application tutorial and `stellar/basic-payment-app` to the
-v2 API in lockstep: static `StellarWalletsKit.init(...)` with `defaultModules()`
-or explicitly selected modules, and the JSR distribution the kit maintainer
-prefers. The `@^1` pin from #2659 is the right interim state; the durable fix is
-the API migration, not a scope swap, since npm serves both major versions.
+Review the callout and source pin in PR #3234. Keep the tutorial's v1 pin until its examples use the
+same v2 initialization and wallet selection APIs as BasicPay. Update the install command and
+examples together.

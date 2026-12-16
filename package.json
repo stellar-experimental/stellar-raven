@@ -65,7 +65,7 @@
     "@ai-sdk/anthropic": "^4.0.106",
     "@ai-sdk/google": "^4.0.122",
     "@ai-sdk/openai": "^4.0.121",
-    "@cloudflare/codemode": "0.5.6",
+    "@cloudflare/codemode": "0.5.9",
     "@cloudflare/workers-oauth-provider": "^1.4.1",
     "@modelcontextprotocol/server": "2.4.0",
     "acorn": "^8.19.0",

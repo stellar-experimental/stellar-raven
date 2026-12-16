@@ -3,7 +3,7 @@ id: sd-081
 service: stellar-docs
 status: reported-upstream
 discovered: 2026-11-02
-upstreamTitle: "Contract-restoration example fails parsing and reads the WASM hash and footprint with obsolete XDR access"
+upstreamTitle: "Data restoration example redeclares Api when combined with the polling helper"
 evidence:
   - "2026-11-09 sweep (still-repro): Known partial fix in merged PR2977 persists: both copies setTimeout(30). Both live contract-restoration fences still fail TypeScript parsing TS1131/TS1128 at the empty return type; both still pass instance LedgerKey as entry and response as footprint key. Combined polling/data-restoration fences with SDK17.4.0 reproduce TS2440 Api redeclaration. Recheck: https://developers.stellar.org/docs/build/guides/archival/restore-contract-js.md; https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival.md; https://developers.stellar.org/docs/build/guides/archival/restore-data-js.md; https://developers.stellar.org/docs/build/guides/transactions/submit-transaction-wait-js.md"
   - "Raven verification of the PR 3083 fix and the remaining Api defect posted and read back 2026-11-17 (author kalepail): https://github.com/stellar/stellar-docs/issues/2562#issuecomment-6933906845"
@@ -16,6 +16,8 @@ evidence:
   - "2026-11-02 GET https://developers.stellar.org/docs/build/guides/archival/restore-data-js.md (HTTP 200) line 30 tells readers to reuse submitTx from https://developers.stellar.org/docs/build/guides/transactions/submit-transaction-wait-js.md, whose line 13 is 'import { Server, Api } from \"@stellar/stellar-sdk/rpc\";'. restore-data-js line 43 declares 'const { Api, assembleTransaction } = StellarRpc;'. Reviewer check tmp/rv-fu/fixtures/check-shared-types.mjs (TypeScript, the two code blocks combined) reports TS2440 'Import declaration conflicts with local declaration of 'Api'.' (evidence2/shared-types.log). Issue #2562 does not list this conflict."
   - "Pre-existing upstream report: https://github.com/stellar/stellar-docs/issues/2562 (open, filed 2026-07-07 by oceans404, a JS SDK snippet audit) lists restore-contract-js.mdx line 69 for the empty return type and the missing xdr import. It does not list the state-archival copy or the obsolete XDR access, the response-as-key footprint, or the missing time bounds."
 recurrences:
+  - date: 2026-12-16
+    evidence: "The linked polling example still imports Api. The data restoration guide still redeclares Api when reusing submitTx. The contract restoration correction remains deployed."
   - date: 2026-11-09
     evidence: "Known partial fix in merged PR2977 persists: both copies setTimeout(30). Both live contract-restoration fences still fail TypeScript parsing TS1131/TS1128 at the empty return type; both still pass instance LedgerKey as entry and response as footprint key. Combined polling/data-restoration fences with SDK17.4.0 reproduce TS2440 Api redeclaration."
   - date: 2026-11-06
@@ -26,13 +28,8 @@ recurrences:
 
 ## Finding
 
-The contract-restoration example on two docs pages once failed to parse and could not build a valid
-restoration transaction. stellar/stellar-docs PR #3083 (merged 2026-11-10) fixed it. On
-2026-11-17 both JavaScript restoration fences parse. The restore-contract fence type-checks with
-`@stellar/stellar-sdk` 17.4.0.
-
-One defect remains in the data-restoration guide. The guide tells readers to reuse `submitTx` from
-the polling guide. That guide imports `Api` from `@stellar/stellar-sdk/rpc`. The data-restoration
+The data-restoration guide tells readers to reuse `submitTx` from the polling guide.
+That guide imports `Api` from `@stellar/stellar-sdk/rpc`. The data-restoration
 code then declares `const { Api, assembleTransaction } = StellarRpc;`. TypeScript reports
 `TS2440` when a reader combines the two code blocks.
 

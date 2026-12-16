@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-10T15:34:27.809Z",
+  "capturedAt": "2026-12-16T15:44:09.454Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -2889,8 +2889,8 @@
       "ML-DSA Account example": [
         "ml-dsa-account-example"
       ],
-      "ML-DSA smart account demo": [
-        "ml-dsa-smart-account-demo"
+      "Nido": [
+        "nido"
       ],
       "OpenZeppelin smart accounts": [
         "openzeppelin-smart-accounts"
@@ -11618,6 +11618,9 @@
       ],
       "Blux": [
         "blux"
+      ],
+      "Cosmos Pay Wallet": [
+        "cosmos-pay-wallet"
       ],
       "Dfns": [
         "dfns"

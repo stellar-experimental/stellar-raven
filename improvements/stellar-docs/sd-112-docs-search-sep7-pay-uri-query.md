@@ -11,16 +11,19 @@ evidence:
   - "Both queries also ran through the Docs search tool that Raven exposes (stellarDocs.search_docs, hitsPerPage 20). The results match the direct calls: the long query omits the page; the bare query ranks it first. Raven's path scoping does not hide the page, because the backend response does not contain it."
   - upstream issue filed 2026-11-17: https://github.com/stellar/stellar-docs/issues/3163
   - "2026-11-23 upstream state check: https://github.com/stellar/stellar-docs/issues/3163 remains open; the 2026-11-17 triage reply (https://github.com/stellar/stellar-docs/issues/3163#issuecomment-6935769826) independently distinguished site search from Mintlify Discovery and asked Docs maintainers to choose among a page edit, vendor escalation, both, or closure. No maintainer decision recorded yet."
+recurrences:
+  - date: 2026-12-16
+    evidence: "Raw Discovery, pageSize 50, HTTP 200 for both probes. The long query omits SEP-7 from all 41 sections. The literal web+stellar:pay alone ranks it second of 36."
 ---
 
 ## Finding
 
 Docs search does not return the SEP-7 page, `/docs/build/apps/wallet/sep7`, for the query
 `web+stellar:pay payment request QR code`. The page holds the exact string `web+stellar:pay` three
-times. The same search ranks the page first for the bare query `web+stellar:pay`.
+times. The same search ranks the page second for the bare query `web+stellar:pay`.
 
-The long query adds three generic words. The page does not hold the word "QR", and it says "request to pay" instead of
-"payment request". The backend then returns 43 sections from other pages and none from the
+The long query adds four words. The page does not hold the word "QR", and it says "request to pay" instead of
+"payment request". The backend then returns 41 sections from other pages and none from the
 SEP-7 page. The exact URI string in the query does not rescue the page.
 
 A reader who searches for how to build a payment-request link gets x402 and anchor pages instead of
@@ -36,11 +39,11 @@ curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopment
   -d '{"query":"web+stellar:pay payment request QR code","pageSize":50}'   # no /wallet/sep7 section
 curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation \
   -H "Authorization: Bearer $MINTLIFY_ASSISTANT_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"query":"web+stellar:pay","pageSize":50}'                          # first section: /wallet/sep7
+  -d '{"query":"web+stellar:pay","pageSize":50}'                          # second section: /wallet/sep7
 curl -sS https://developers.stellar.org/docs/build/apps/wallet/sep7.md | grep -c 'web+stellar:pay'   # 3
 ```
 
-The first request returns 43 sections although `pageSize` is 50. The page is absent from all 43.
+The first request returns 41 sections although `pageSize` is 50. The page is absent from all 41.
 
 ## Recommendation
 

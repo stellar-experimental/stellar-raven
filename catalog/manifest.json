@@ -39776,7 +39776,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39791,7 +39791,7 @@
         "sha": "7fb2c00dc078e41a46462c509c4110205697f96e",
         "sha256": "10278dd0153e2e70ca883e6a67b16c96192c6d3ef4e1e818b0d6c38083bbee11",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/mpp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/mpp.md"
       }
     },
     {
@@ -39806,7 +39806,7 @@
         "sha": "682570bd4051100c39918ef8c9c73ba6d3aa93bb",
         "sha256": "e6239c3dbcfb6d3173a83d6f656ff1508f2e2e03953ccca604e340590d289cd9",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/x402.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/x402.md"
       }
     },
     {
@@ -39821,7 +39821,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39836,7 +39836,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39851,7 +39851,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39866,7 +39866,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39881,7 +39881,7 @@
         "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
         "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
       }
     },
     {
@@ -39892,10 +39892,10 @@
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39907,10 +39907,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39922,10 +39922,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39940,7 +39940,7 @@
         "sha": "3c2d4d5eea1e21df8b66b68bd04d0b6a8292a09f",
         "sha256": "db38238c113adfdecf7260f31b47ff91cb0bcf3ae160fd2f14118174d9776650",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/regulated-assets.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/regulated-assets.md"
       }
     },
     {
@@ -39952,10 +39952,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39967,10 +39967,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39982,10 +39982,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -39997,10 +39997,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40012,10 +40012,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40027,10 +40027,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40042,10 +40042,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40057,10 +40057,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40072,10 +40072,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40087,10 +40087,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde",
-        "sha256": "c88cc42460803e48f2b316311ae33bdd7f130a23b9710cd356d02fd2599f1146",
+        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
+        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
       }
     },
     {
@@ -40104,7 +40104,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -40119,7 +40119,7 @@
         "sha": "d166c48d41081eee0a0da6925cf7fc199e76bde6",
         "sha256": "71fc3d0cc217fa7218798f9d3bace35698ae3dda8f21e50ea9379ded3425d9b5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/axelar.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/axelar.md"
       }
     },
     {
@@ -40131,10 +40131,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "65a57802d2d2315c527a5f06e678eb31a5a100ac",
-        "sha256": "a2978ef6893b67ece8ab6efec52e3506ce0801eab6c95f53a54cfc163c916c6d",
+        "sha": "f22d1fd0591e2c18797a61fe390889818cf46101",
+        "sha256": "f1521be116749c5e11f6b228d6db2215783e3bfb64eebd8d84daa693a2b7acc2",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/cctp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/cctp.md"
       }
     },
     {
@@ -40149,7 +40149,7 @@
         "sha": "a7905630f4ae3ebfb6e49bb3ace822a1d7bfdd19",
         "sha256": "47fb851f9df9c10cd816d4ced5127fbd3c4b4d8225977e4164b93acdcc3a5526",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/layerzero.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/layerzero.md"
       }
     },
     {
@@ -40164,7 +40164,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -40179,7 +40179,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -40194,7 +40194,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -40209,7 +40209,7 @@
         "sha": "c90d9501001f70338d2e777f300eda59128d8378",
         "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
       }
     },
     {
@@ -40224,10 +40224,10 @@
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40242,7 +40242,7 @@
         "sha": "90bf855d8e4b312054e0267a700a8b57456d8981",
         "sha256": "7f9d4752d1a30f31b1a24763d4c29e08077da8c0d68448a05ef212f5ed28cdca",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/data-fetching.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/data-fetching.md"
       }
     },
     {
@@ -40257,7 +40257,7 @@
         "sha": "98c3423a8477dd38a7d088a89291ccabb39e1b32",
         "sha256": "36728540402ee94baa5e0418928db75fcb49c66bf5e80791f23d548a772f2fc6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/react.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/react.md"
       }
     },
     {
@@ -40272,7 +40272,7 @@
         "sha": "d3e815f8d0be06d76948568d336e8c4f55413b8c",
         "sha256": "12dbeea25786a7d16b48c40560dcfa148e01786bf89b8f9927f60780c7cd0047",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/smart-accounts.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/smart-accounts.md"
       }
     },
     {
@@ -40287,7 +40287,7 @@
         "sha": "51495be50e77220f95896189d5bd55af0db72285",
         "sha256": "29fd13d17bc084a59f14337855cac4c324c58aa133123a5bb9365ae25aaa7322",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/walletconnect.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/walletconnect.md"
       }
     },
     {
@@ -40299,10 +40299,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40314,10 +40314,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40329,10 +40329,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40344,10 +40344,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40359,10 +40359,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40374,10 +40374,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40389,10 +40389,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40404,10 +40404,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40419,10 +40419,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40434,10 +40434,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "76475978b10644b2dfa164c7f92d3be39d768590",
-        "sha256": "bd45278006574b503452e8a2cd813720e0611271b088cec849ffbc4f52cc1942",
+        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
+        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
       }
     },
     {
@@ -40451,10 +40451,10 @@
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40466,10 +40466,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40484,7 +40484,7 @@
         "sha": "b991365d3acccd4e3a1f309249f2786cb6f8c3ae",
         "sha256": "448dcc6dd9752c28a879b06cdbfcae12f8224c11c5f7f2459a43516cf91b6deb",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/horizon.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/horizon.md"
       }
     },
     {
@@ -40496,10 +40496,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40511,10 +40511,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40526,10 +40526,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40541,10 +40541,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40556,10 +40556,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40571,10 +40571,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40586,10 +40586,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40601,10 +40601,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21",
-        "sha256": "92f0e43d98166e6122f04d0ad8ddb12b1378db45d80cb929d3022c3193fa10da",
+        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
+        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
       }
     },
     {
@@ -40618,10 +40618,10 @@
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40633,10 +40633,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40648,10 +40648,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40663,10 +40663,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40678,10 +40678,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40693,10 +40693,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "6c2a1e7245eb35a527c974736a0d6af2f58a4002",
-        "sha256": "0bc4067401f64c516710d59a34255d7c0765551d79314ae66b51d3c0deca67fc",
+        "sha": "6614c224a1a6500390b63f3a8f3044442abe3067",
+        "sha256": "f25a6826037019d7b8363028daa9047ff23aa3c287e06549cb9db904d6b13790",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/development.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/development.md"
       }
     },
     {
@@ -40708,10 +40708,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "43f5d4083555e6263e1eb34aaef93d54cf638a85",
-        "sha256": "30f445aa003332d7220d09fa013bf35e6234ff5af36af570077c711373b72c7d",
+        "sha": "19163473a87590a303a1a2510490fc60601ade9e",
+        "sha256": "42360b9176ba6fa4582d8c0d8ea418492353c88ca6ea3921ce3f6a0515e43974",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/security.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/security.md"
       }
     },
     {
@@ -40723,10 +40723,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b658a86a19676b82335514d3aeaa35409acd8b91",
-        "sha256": "ca5d6db8de5e84b2bb75beed95486ba316713dbf366665c5d2274ded5e50f1e7",
+        "sha": "cbb95f9f35f2dbf0942745bd6a08e81f11c3e854",
+        "sha256": "72cbb458212092f929ac09a072e1a18c9e76581aedfe4ce66932c33bb7ec8ef3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/testing.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/testing.md"
       }
     },
     {
@@ -40738,10 +40738,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40753,10 +40753,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40768,10 +40768,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40783,10 +40783,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40798,10 +40798,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40813,10 +40813,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40828,10 +40828,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b98c4816cf95825fc59fa4a023282c711773d461",
-        "sha256": "66558715c8755220cabd748937793a52b78fd9e44422878028755b9dba393ae5",
+        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
+        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
       }
     },
     {
@@ -40848,7 +40848,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40863,7 +40863,7 @@
         "sha": "0defe7ebdce20dbecd59b38408c2c40331a2376e",
         "sha256": "43fc57840cc805dee2dc44c415a1d3d71e548ec96216a0eb489afa5615083a44",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/ecosystem.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/ecosystem.md"
       }
     },
     {
@@ -40878,7 +40878,7 @@
         "sha": "5a9b7d262c24306fa9166744d73292edb064e229",
         "sha256": "9e73a24b9cb320882731da7448f96020dbcf1007876fee0c369814102c476133",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/resources.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/resources.md"
       }
     },
     {
@@ -40893,7 +40893,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40908,7 +40908,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40923,7 +40923,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40938,7 +40938,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40953,7 +40953,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40968,7 +40968,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40983,7 +40983,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -40998,7 +40998,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -41013,7 +41013,7 @@
         "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
         "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
       }
     },
     {
@@ -41024,10 +41024,10 @@
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41039,10 +41039,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41054,10 +41054,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41069,10 +41069,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41084,10 +41084,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41099,10 +41099,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41114,10 +41114,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41129,10 +41129,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41144,10 +41144,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41159,10 +41159,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41174,10 +41174,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -41189,10 +41189,10 @@
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b",
-        "sha256": "dd9a550fe604eb38d5a50d2075762d894f0f9f191e016abe60ea51fa6d21410b",
+        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
+        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
       }
     },
     {
@@ -43820,10 +43820,10 @@
       }
     }
   ],
-  "generatedAt": "2026-12-14T02:11:14Z",
+  "generatedAt": "2026-12-16T15:48:01Z",
   "sources": {
     "lumenloop": {
-      "fetchedAt": "2026-12-14T02:11:00.456Z",
+      "fetchedAt": "2026-12-16T15:43:47.828Z",
       "source": "https://api.lumenloop.com/v1/tools",
       "tier": "guest"
     },
@@ -43833,9 +43833,9 @@
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
-      "commit": "a93f7a9219044a3ad4d5ad316f6c17028fa92b91",
-      "fetchedAt": "2026-12-14T02:11:14Z",
-      "source": "https://github.com/stellar/stellar-dev-skill/tree/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills"
+      "commit": "5ced167888cc0dc67d4d881a82b7bcd006a92494",
+      "fetchedAt": "2026-12-16T15:48:01Z",
+      "source": "https://github.com/stellar/stellar-dev-skill/tree/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills"
     },
     "stellarDocs": {
       "fetchedAt": "2026-11-02T00:00:00Z",
