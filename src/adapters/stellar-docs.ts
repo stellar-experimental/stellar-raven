@@ -286,8 +286,13 @@ function lookupAnchor(pages: AnchorPages, path: string, heading: string): string
   if (!Object.hasOwn(pages, path)) return undefined;
   const page = pages[path]!;
   const text = heading.replace(/`([^`]+)`/g, "$1").replace(/\u200b/g, "").trim();
-  if (!Object.hasOwn(page, text)) return undefined;
-  const ids = page[text]!;
+  // Discovery keeps Markdown links. The index stores the rendered heading label.
+  // Only unwrap a whole, simple link if a literal heading did not already match.
+  const label = Object.hasOwn(page, text)
+    ? text
+    : /^\[([^\[\]\\\r\n]+)\]\(https?:\/\/[^\s()]+\)$/.exec(text)?.[1];
+  if (!label || !Object.hasOwn(page, label)) return undefined;
+  const ids = page[label]!;
   return ids.length === 1 ? ids[0] : undefined;
 }
 
