@@ -90,3 +90,8 @@ matching immutable link until committed.
 `npm run improvements:index` regenerated 49 rows. The 30 reported, 18 declined and one
 verified finding include the cs-013 successor. The cs-012 receipt brings the archive to 277.
 The pin review and gate evidence refer to this ledger.
+
+Final independent review by Gemini 4 Neon high covered `47e45f75..d8ed71e4` after archival.
+[CI](https://github.com/stellar-experimental/stellar-raven/actions/runs/49839835743) and the
+49-record live intake check passed. Rechecked sd-081 against the deployed Markdown and corrected
+the line references. Kept the network cause code in refresh errors while excluding cause messages.

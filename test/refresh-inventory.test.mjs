@@ -157,6 +157,14 @@ describe("Lumenloop NG inventory", () => {
     expect(JSON.stringify(keyed)).not.toMatch(/private fixture|volatile fixture|body fixture|api\.lumenloop\.dev/);
   });
 
+  it("reports the failing endpoint and network code without the cause message", async () => {
+    vi.stubGlobal("fetch", async (url) => {
+      if (!url.endsWith("/tools")) return Response.json({ success: true, data: { skills: [], entries: [] } });
+      throw new TypeError("fetch failed", { cause: { code: "ECONNRESET", message: "private fixture" } });
+    });
+    await expect(captureLumenloopInventory()).rejects.toThrow(/^lumenloop \/tools: fetch failed \(ECONNRESET\)$/);
+  });
+
   it("labels malformed JSON without repeating response content or retrying", async () => {
     const fetch = vi.fn(async (url) => {
       if (url.endsWith("/openapi.json")) return new Response("private fixture");

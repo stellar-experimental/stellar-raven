@@ -165,8 +165,10 @@ async function readInventoryGet(url, headers, label, read) {
       const timedOut = err?.name === "TimeoutError" || (err?.name === "AbortError" && signal.aborted);
       if (!timedOut) {
         // A JSON parser error can contain part of an authenticated response.
-        const message = err instanceof SyntaxError ? "invalid JSON" : err.message;
-        throw new Error(`${label}: ${message}`);
+        const message = err instanceof SyntaxError ? "invalid JSON" : err?.message ?? "request failed";
+        const code = err?.cause?.code;
+        const suffix = typeof code === "string" && /^[A-Z][A-Z0-9_]{1,39}$/.test(code) ? ` (${code})` : "";
+        throw new Error(`${label}: ${message}${suffix}`);
       }
       if (attempt === 2) throw new Error(`${label}: timed out twice (30s per attempt)`);
     }

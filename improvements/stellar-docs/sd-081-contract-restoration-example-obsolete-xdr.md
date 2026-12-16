@@ -47,12 +47,12 @@ type. The caller reads `entries[0].val` from `getLedgerEntries(instance)`. The f
 `LedgerKey` values. Each fence parses, and the restore-contract fence has 0 type errors with SDK
 17.4.0.
 
-Still failing. `restore-data` line 42 declares `Api` again:
+On 2026-12-16 the deployed Markdown still declared `Api` twice when combined.
 
 ```typescript
-// submit-transaction-wait, line 38
+// submit-transaction-wait.md, line 48
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
-// restore-data, line 42
+// restore-data.md, line 50
 const { Api, assembleTransaction } = StellarRpc;
 ```
 
