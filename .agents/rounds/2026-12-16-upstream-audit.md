@@ -95,3 +95,23 @@ Final independent review by Gemini 4 Neon high covered `47e45f75..d8ed71e4` afte
 [CI](https://github.com/stellar-experimental/stellar-raven/actions/runs/49839835743) and the
 49-record live intake check passed. Rechecked sd-081 against the deployed Markdown and corrected
 the line references. Kept the network cause code in refresh errors while excluding cause messages.
+
+### Production follow-up for #678
+
+PR #681 merged as `6a42c697`. After `npm run deploy`, the live MCP served the new testing
+skill at `5ced167888cc` and the Nido fragment. Cosmos Pay Wallet still returned a page URL.
+Discovery sends a Markdown link for that heading. The rendered index stores its visible text.
+
+At 16:06 UTC a read-only comparison fetched Markdown and HTML for 106 indexed paths
+under `/docs/tools/` or containing `/quantum-readiness/`. Of these, 68 had candidate lines.
+For each H2 through H6 Markdown candidate, compare the old lookup with a fallback to the visible label of one whole HTTP(S)
+link. Check the returned ID against `extractPageAnchors` on fresh HTML. Replaying the 1,280
+candidates through `sectionAnchor` confirmed 612 existing matches preserved and 53 additional
+matches on 16 pages. All 665 IDs matched unique rendered headings. No new upstream requests
+are needed at runtime. The page still wins over an uncertain fragment.
+
+`npm run typecheck`, `npm test` (4,195 passed), `npm run build`, `npm run test:smoke`
+(185 passed) and `npm run eval:routing -- --gate` passed on the linked-heading change.
+Independent Gemini 4 Neon high review confirmed the gains, literal precedence and ambiguity
+checks. Added explicit prototype-key and inline-code tests. Unrecognized markup continues
+to use the page URL. The fallback does not follow the Markdown destination.
