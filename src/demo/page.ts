@@ -1139,7 +1139,7 @@ ${raw(sampleTrace())}\
 function chatBody(): string {
   return (
     `<main class="play pwrap">` +
-    `<p class="fineprint"><strong>Live trace.</strong> See the same tools agents use through ` +
+    `<p class="fineprint"><b>Live trace.</b> See the same tools agents use through ` +
     `<code>/mcp</code>. Try “How does RPC report transaction status?”, ` +
     `“Which wallets support Stellar?” or “How do I fund a testnet account?”</p>` +
     `<div id="log" role="log" aria-live="off"></div>` +
