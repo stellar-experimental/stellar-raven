@@ -31,6 +31,42 @@ describe("Lumenloop NG inventory", () => {
   const retiredPreview = "https://api.lumenloop.dev";
   const production = "https://api.lumenloop.com";
 
+  it("retries only the timed-out inventory read with a fresh deadline", async () => {
+    const signals = [];
+    const fetch = vi.fn(async (url, { signal }) => {
+      const resource = new URL(url).pathname.split("/").pop();
+      if (resource === "openapi.json") {
+        signals.push(signal);
+        if (signals.length === 1) {
+          return { ok: true, json: async () => { throw new DOMException("timeout", "TimeoutError"); } };
+        }
+        return Response.json({ openapi: "3.1.0" });
+      }
+      return Response.json({ success: true, data: { [resource === "changelog" ? "entries" : resource]: [] } });
+    });
+    vi.stubGlobal("fetch", fetch);
+    await expect(captureLumenloopInventory()).resolves.toMatchObject({ openapi: { openapi: "3.1.0" } });
+    expect(fetch).toHaveBeenCalledTimes(5);
+    expect(new Set(signals).size).toBe(2);
+  });
+
+  it("names the failing GET after two timeouts and never retries an HTTP error", async () => {
+    for (const timeout of [true, false]) {
+      const fetch = vi.fn(async (url) => {
+        if (url.endsWith("/changelog")) {
+          if (timeout) throw new DOMException("timeout", "TimeoutError");
+          return new Response(null, { status: 403 });
+        }
+        return Response.json({ success: true, data: { tools: [], skills: [] } });
+      });
+      vi.stubGlobal("fetch", fetch);
+      await expect(captureLumenloopInventory()).rejects.toThrow(
+        timeout ? "lumenloop /changelog: timed out twice" : "lumenloop /changelog: HTTP 403"
+      );
+      expect(fetch).toHaveBeenCalledTimes(timeout ? 5 : 4);
+    }
+  });
+
   it("keeps public bytes identical in keyed and keyless captures and retains only caller stubs", async () => {
     const name = "documents_get";
     const publicSkill = { name: "public-skill", set: "public", tier: "guest", description: "Public description." };
@@ -119,6 +155,24 @@ describe("Lumenloop NG inventory", () => {
       { ...publicSkill, files: ["SKILL.md", "z.md"] },
     ]);
     expect(JSON.stringify(keyed)).not.toMatch(/private fixture|volatile fixture|body fixture|api\.lumenloop\.dev/);
+  });
+
+  it("reports the failing endpoint and network code without the cause message", async () => {
+    vi.stubGlobal("fetch", async (url) => {
+      if (!url.endsWith("/tools")) return Response.json({ success: true, data: { skills: [], entries: [] } });
+      throw new TypeError("fetch failed", { cause: { code: "ECONNRESET", message: "private fixture" } });
+    });
+    await expect(captureLumenloopInventory()).rejects.toThrow(/^lumenloop \/tools: fetch failed \(ECONNRESET\)$/);
+  });
+
+  it("labels malformed JSON without repeating response content or retrying", async () => {
+    const fetch = vi.fn(async (url) => {
+      if (url.endsWith("/openapi.json")) return new Response("private fixture");
+      return Response.json({ success: true, data: { tools: [], skills: [], entries: [] } });
+    });
+    vi.stubGlobal("fetch", fetch);
+    await expect(captureLumenloopInventory()).rejects.toThrow(/^lumenloop \/openapi\.json: invalid JSON$/);
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
   it("rejects non-guest Lumenloop access tiers by default in CLI refresh unless explicitly overridden", () => {

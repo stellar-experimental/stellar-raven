@@ -154,15 +154,34 @@ function writeInventory(fileName, candidate) {
 // ---------------------------------------------------------------------------
 // fetch helpers (fetchJson imported from ./lib/shared.mjs)
 // ---------------------------------------------------------------------------
+// Retry only the timed-out metadata GET, including time spent reading its body.
+async function readInventoryGet(url, headers, label, read) {
+  for (let attempt = 1; ; attempt++) {
+    const signal = AbortSignal.timeout(30_000);
+    try {
+      const res = await fetch(url, { headers, redirect: "manual", signal });
+      return await read(res);
+    } catch (err) {
+      const timedOut = err?.name === "TimeoutError" || (err?.name === "AbortError" && signal.aborted);
+      if (!timedOut) {
+        // A JSON parser error can contain part of an authenticated response.
+        const message = err instanceof SyntaxError ? "invalid JSON" : err?.message ?? "request failed";
+        const code = err?.cause?.code;
+        const suffix = typeof code === "string" && /^[A-Z][A-Z0-9_]{1,39}$/.test(code) ? ` (${code})` : "";
+        throw new Error(`${label}: ${message}${suffix}`);
+      }
+      if (attempt === 2) throw new Error(`${label}: timed out twice (30s per attempt)`);
+    }
+  }
+}
+
 async function fetchLumenloopJson(base, path, apiKey) {
   const label = `lumenloop ${path || "/v1"}`;
-  const res = await fetch(`${base}${path}`, {
-    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-    redirect: "manual",
-    signal: AbortSignal.timeout(30_000),
+  const headers = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+  return readInventoryGet(`${base}${path}`, headers, label, (res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
   });
-  if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`);
-  return res.json();
 }
 
 async function lumenloopGet(base, path, apiKey) {
@@ -577,12 +596,12 @@ async function refreshStellarOrg() {
     throw new Error("stellar.org search: expected a non-empty results array");
   }
   const rowKeys = [...new Set(search.results.flatMap((row) => Object.keys(row ?? {})))].sort();
-  const res = await fetch(`${STELLAR_ORG_ORIGIN}${STELLAR_ORG_PROBE_PATH}`, {
-    headers: { "User-Agent": STELLAR_ORG_USER_AGENT },
-    redirect: "manual",
-    signal: AbortSignal.timeout(30_000),
-  });
-  const html = await res.text();
+  const { res, html } = await readInventoryGet(
+    `${STELLAR_ORG_ORIGIN}${STELLAR_ORG_PROBE_PATH}`,
+    { "User-Agent": STELLAR_ORG_USER_AGENT },
+    "stellar.org page",
+    async (res) => ({ res, html: await res.text() }),
+  );
   writeInventory("stellar-org.json", {
     service: "stellar-org",
     fetchedAt: new Date().toISOString(),

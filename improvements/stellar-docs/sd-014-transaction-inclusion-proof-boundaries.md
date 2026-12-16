@@ -14,6 +14,8 @@ evidence:
   - GT-41 recurrence: document timestamping guidance required historical transaction/result and ledger-close evidence because the current Manage Data entry is mutable
   - upstream issue filed 2026-07-14: https://github.com/stellar/stellar-docs/issues/2611
 recurrences:
+  - date: 2026-12-16
+    evidence: "The previous fundamentals/ledger.md URL returns 404. https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/ledgers.md describes txSetHash and the Bucket List hash separately. No joined inclusion procedure surfaced in the Docs index or repository search."
   - date: 2026-11-09
     evidence: "Fresh Discovery transaction inclusion proof query returns 48 adjacent sections, headed by lifecycle/simulation material, without a joined proof guide. Fresh GitHub code searches for inclusion proof and proof of inclusion return zero results (incomplete_results=false). Live Ledgers page explains scpValue.txSetHash but does not provide the joined verification recipe."
   - date: 2026-11-06

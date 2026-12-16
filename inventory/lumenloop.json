@@ -4,12 +4,12 @@
     "tier": "guest"
   },
   "changelogCursor": {
-    "breaking": false,
-    "date": "2026-12-13",
-    "title": "funding_search: answer field `items[].body` is new and required"
+    "breaking": true,
+    "date": "2026-12-16",
+    "title": "A published document can be sent to channels again"
   },
-  "changelogEntryCount": 723,
-  "fetchedAt": "2026-12-14T02:11:00.456Z",
+  "changelogEntryCount": 724,
+  "fetchedAt": "2026-12-16T15:43:47.828Z",
   "openapi": {
     "components": {
       "headers": {

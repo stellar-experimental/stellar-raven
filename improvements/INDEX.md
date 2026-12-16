@@ -8,7 +8,7 @@ Total findings: 49
 
 | id     | title                                                                                                                                      | status            | discovered | recurrences |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ---------- | ----------- |
-| sk-004 | Two lumenloop-skills playbooks teach that find_av_passages yields verbatim, quotable transcript passages: stellar-project-dossier labels…  | reported-upstream | 2026-07-03 | 4           |
+| sk-004 | Lumenloop playbooks promise verbatim quotes from find_av_passages. The current public API and anonymous MCP catalog omit that tool. An…    | reported-upstream | 2026-07-03 | 5           |
 | sk-005 | The Lumenloop skill corpus lacks machine-readable audience and transport metadata                                                          | reported-upstream | 2026-07-03 | 6           |
 | sk-007 | The ecosystem-digest skill hard-codes a stale 2026-06-08 recency window                                                                    | reported-upstream | 2026-07-03 | 6           |
 | sk-014 | develop-secure-contracts says it supports Stellar. Its trigger list names only Solidity components. It omits the Stellar terms that its…   | reported-upstream | 2026-08-11 | 4           |
@@ -23,7 +23,7 @@ Total findings: 49
 | id      | title                                                                                                                                   | status            | discovered | recurrences |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------- |
 | sls-039 | Scout's project-level tvlUSD/tvlAsOf point cannot answer a trend question or distinguish current, quarter start/end, quarter peak, and… | declined-upstream | 2026-07-10 | 1           |
-| sls-123 | POST /api/partners/match has not returned a match in any call we observed since 2026-10-26. The 503 unavailable: true response is the…  | reported-upstream | 2026-11-17 | 0           |
+| sls-123 | POST /api/partners/match has not returned a match in any call we observed since 2026-10-26. The 503 unavailable: true response is the…  | reported-upstream | 2026-11-17 | 1           |
 
 ## stellar-docs
 
@@ -31,22 +31,22 @@ Total findings: 49
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------- |
 | sd-004 | The RPC method reference pages describe pagination limits as "hardcoded in Stellar-RPC for performance reasons" (getTransactions and…       | declined-upstream | 2026-07-03 | 3           |
 | sd-009 | The docs omit SEP-6's canonical interactive-component deprecation status                                                                    | declined-upstream | 2026-07-09 | 6           |
-| sd-014 | Official documentation exposes bucketListHash, txSetHash, txSetResultHash, LedgerCloseMeta, SCP envelopes, and archive retrieval in…        | reported-upstream | 2026-07-10 | 4           |
-| sd-035 | One current Docs tutorial surface still teaches the Wallets Kit v1 API. The English Example Application tutorial pins…                      | reported-upstream | 2026-07-11 | 3           |
+| sd-014 | Official documentation exposes bucketListHash, txSetHash, txSetResultHash, LedgerCloseMeta, SCP envelopes, and archive retrieval in…        | reported-upstream | 2026-07-10 | 5           |
+| sd-035 | The Example Application tutorial pins Wallets Kit v1 and says the companion BasicPay app uses v1. BasicPay already uses v2. Readers who…    | reported-upstream | 2026-07-11 | 4           |
 | sd-048 | The CAP-0075 poseidon2_permutation interface lists d values 3, 5, 7, and 11. The same CAP later says that only d=5 is supported. Its error… | reported-upstream | 2026-09-01 | 4           |
 | sd-050 | The JavaScript SDK section calls the package stellar-sdk. The official SDK repository installs @stellar/stellar-sdk                         | reported-upstream | 2026-09-04 | 2           |
-| sd-059 | The Mintlify Discovery search API (POST /discovery/v1/search/<domain>) ranks Horizon result-code pages low for the codes those pages…       | reported-upstream | 2026-11-02 | 2           |
+| sd-059 | The Mintlify Discovery search API (POST /discovery/v1/search/<domain>) ranks Horizon result-code pages low for the codes those pages…       | reported-upstream | 2026-11-02 | 3           |
 | sd-061 | The claimable-balances guide says that RPC getLedgerEntries gets the Balance ID. The sample that follows needs the Balance ID as its input  | reported-upstream | 2026-11-02 | 2           |
 | sd-070 | The storage migration guide says that reading a stored DataV1 as a DataV2 with an added Option field traps with Error(Object,…              | reported-upstream | 2026-11-02 | 2           |
 | sd-074 | The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…   | reported-upstream | 2026-11-02 | 3           |
 | sd-077 | Two stellar.org pages describe Marketing Grants eligibility differently for a project that has not launched                                 | reported-upstream | 2026-11-02 | 2           |
-| sd-081 | The contract-restoration example on two docs pages once failed to parse and could not build a valid restoration transaction.…               | reported-upstream | 2026-11-02 | 3           |
+| sd-081 | The data-restoration guide tells readers to reuse submitTx from the polling guide. That guide imports Api from @stellar/stellar-sdk/rpc.…   | reported-upstream | 2026-11-02 | 4           |
 | sd-096 | Three invented source paths redirect to pages that do not exist. The original old-page premise was incorrect; the maintainer confirmed…     | declined-upstream | 2026-11-03 | 1           |
 | sd-102 | RPC backfill checks existing local ledger history for internal sequence gaps before fetching older history. A gap returns db verify: gap…   | declined-upstream | 2026-11-09 | 0           |
 | sd-108 | Stellar Docs explain how an application asks a wallet to sign. They do not explain what a person or a wallet must review before approval    | reported-upstream | 2026-11-14 | 1           |
 | sd-111 | The stellar.org audit register at https://stellar.org/audit-bank/projects gives 4 of its 77 records the title "Unnamed record". Each title… | reported-upstream | 2026-11-17 | 0           |
-| sd-112 | Docs search does not return the SEP-7 page, /docs/build/apps/wallet/sep7, for the query web+stellar:pay payment request QR code. The page…  | reported-upstream | 2026-11-17 | 0           |
-| sd-114 | Docs search omits or buries /docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction for natural questions…  | reported-upstream | 2026-11-20 | 1           |
+| sd-112 | Docs search does not return the SEP-7 page, /docs/build/apps/wallet/sep7, for the query web+stellar:pay payment request QR code. The page…  | reported-upstream | 2026-11-17 | 1           |
+| sd-114 | Docs search omits or buries /docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction for natural questions…  | reported-upstream | 2026-11-20 | 2           |
 
 ## lumenloop
 
@@ -74,11 +74,11 @@ Total findings: 49
 
 | id     | title                                                                                                                                       | status            | discovered | recurrences |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------- |
-| cs-001 | searchConnectors in @cloudflare/codemode returns connector methods that share no real word with the query. scoreField accepts a prefix…     | reported-upstream | 2026-09-17 | 2           |
+| cs-001 | searchConnectors in @cloudflare/codemode returns connector methods that share no real word with the query. scoreField accepts a prefix…     | reported-upstream | 2026-09-17 | 3           |
 | cs-004 | Circle's CCTP Stellar contracts reference lists the TokenMessengerMinter receive handlers as handle_receive_finalized_message and…          | reported-upstream | 2026-11-02 | 3           |
 | cs-005 | The Stellar to Arc quickstart passes 1000 to deposit_for_burn and labels it a Fast Transfer finality threshold. Circle's supported-chains…  | reported-upstream | 2026-11-02 | 3           |
 | cs-006 | The SEP-1 stellar.toml that Paxos publishes for its Stellar assets describes the issuer as "Paxos Trust Company LLC". Paxos converted that… | verified          | 2026-11-02 | 3           |
 | cs-007 | The trionlabs/stellar-8004 README expands MPP as "Managed Payment Protocol". The repository's own registration UI and mppx client use…      | reported-upstream | 2026-11-02 | 3           |
 | cs-008 | CAP-0046-06 (Stellar Asset Contract, Status Final) says a SAC deployment uses a ContractExecutable of type CONTRACT_EXECUTABLE_TOKEN. The…  | declined-upstream | 2026-11-02 | 1           |
 | cs-010 | createAI from agents/models/ai-sdk drops Anthropic provider options for string catalog models. A call to ai("anthropic/claude-fable-5")…    | reported-upstream | 2026-11-03 | 2           |
-| cs-012 | DynamicWorkerExecutor in @cloudflare/codemode reports no error when sandbox code throws a value that is not an Error. The generated module… | reported-upstream | 2026-11-17 | 1           |
+| cs-013 | DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…          | reported-upstream | 2026-12-16 | 0           |

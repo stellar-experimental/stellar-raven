@@ -509,28 +509,17 @@ adapter-envelope revision.
 Done when: a reviewed general mechanism (no per-question rule) makes both runs flag identity as
 unverified or ask for context, with no abstention/absence regression.
 
-### Re-check the upstream codemode short-token repair
+### Recheck codemode search and error handling on a matching release
 
-Two upstream `@cloudflare/codemode` bugs reproduce through `0.5.6`:
-
-- **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)): false routing
-  on short-token prefixes (Raven mirrors the rule; reverse-prefix deletion and Porter stemming
-  failed coverage — do not use query exceptions or a tuned length threshold).
-- **`cs-012`** ([Cloudflare #2897](https://github.com/cloudflare/agents/issues/2897)): non-Error
-  throws reach `@cloudflare/codemode` as `error: undefined` (`ok: true`). Raven currently carries a
-  local throw-safety wrapper (`wrapExecuteCodeForThrowSafety` in `src/executor/run.ts`, landed in
-  `2197092f`) so non-Error and empty-message throws surface as `ok: false`. Upstream
-  [#2898](https://github.com/cloudflare/agents/pull/2898) (open) turns them into `ok: false` with
-  `String(err)` (model-facing) and reserves `String`, `Object`, `Proxy`, `JSON`, `Math`,
-  `Uint8Array`, `ArrayBuffer`, `btoa`, `atob` (none collides with Raven); remove the local wrapper
-  and retire `cs-012` once an upstream release carries the fix.
-
-Trigger: `@cloudflare/codemode` release past `0.5.6` carrying either fix. For `cs-012`, re-run the
-[item 5.2 scratch repro](rounds/2026-11-16-next-phase/items/5.2/EXEC.md) and retire `cs-012` via
-`improvements-pipeline`.
-
-Done when: upstream or general local fixes pass original triggers, positive controls, and routing
-gates, and both findings are retired.
+- **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)) still reproduces
+  on 0.5.9. Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
+  before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
+- **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
+  error messages. Recheck when [#4092](https://github.com/cloudflare/agents/pull/4092) or an
+  equivalent fix ships. Run the raw package controls and the executor smoke tests. Keep
+  `wrapExecuteCodeForThrowSafety` until removing it preserves failure status, useful messages
+  and logs for empty throws, objects and throwing accessors, plus success for genuine `undefined`.
+  Version 0.5.9 still drops empty errors and can lose logs when error conversion itself throws.
 
 ### Revisit general directory admission after the rejected D3 experiment
 

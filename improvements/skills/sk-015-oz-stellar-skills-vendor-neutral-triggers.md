@@ -5,6 +5,7 @@ status: reported-upstream
 discovered: 2026-08-11
 upstreamTitle: Scope generic Stellar triggers to OpenZeppelin-specific skills
 evidence:
+  - "2026-12-16 https://github.com/OpenZeppelin/openzeppelin-skills/pull/18 touches both skills, but still lists generic upgrade triggers. Recheck the trigger scope separately from the API changes tracked by sk-022."
   - 2026-08-11 setup source: https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/6f215af60eb60017ab1a933ce9d22a479cd42b26/skills/setup-stellar-contracts/SKILL.md
   - 2026-08-11 upgrade source: https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-skills/6f215af60eb60017ab1a933ce9d22a479cd42b26/skills/upgrade-stellar-contracts/SKILL.md
   - Both pinned descriptions matched upstream `main` byte for byte on 2026-08-11.

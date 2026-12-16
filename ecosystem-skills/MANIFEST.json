@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-14T02:11:14Z",
+  "synced_at": "2026-12-16T15:48:01Z",
   "status": "complete",
   "skill_count": 8,
   "sources": [
@@ -10,9 +10,9 @@
       "repo": "stellar-dev-skill",
       "path": "skills",
       "ref": "main",
-      "commit": "a93f7a9219044a3ad4d5ad316f6c17028fa92b91",
-      "commit_date": "2026-12-10T16:56:41Z",
-      "url": "https://github.com/stellar/stellar-dev-skill/tree/a93f7a9219044a3ad4d5ad316f6c17028fa92b91/skills",
+      "commit": "5ced167888cc0dc67d4d881a82b7bcd006a92494",
+      "commit_date": "2026-12-15T16:34:36Z",
+      "url": "https://github.com/stellar/stellar-dev-skill/tree/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills",
       "license_files": [
         "LICENSE"
       ],
@@ -42,8 +42,8 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 19663,
-              "sha": "e6493237cbc9c236a7ec9f5bfb179faf3d105cde"
+              "size": 19794,
+              "sha": "48568566ee3e00f181037a318f5ad625c72cca3b"
             },
             {
               "path": "regulated-assets.md",
@@ -67,8 +67,8 @@
             },
             {
               "path": "cctp.md",
-              "size": 17083,
-              "sha": "65a57802d2d2315c527a5f06e678eb31a5a100ac"
+              "size": 17088,
+              "sha": "f22d1fd0591e2c18797a61fe390889818cf46101"
             },
             {
               "path": "layerzero.md",
@@ -82,8 +82,8 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 19830,
-              "sha": "76475978b10644b2dfa164c7f92d3be39d768590"
+              "size": 20166,
+              "sha": "9628f42516d92b96ed8adbaadce869959b208720"
             },
             {
               "path": "data-fetching.md",
@@ -112,8 +112,8 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 14634,
-              "sha": "e5a380fd7d932fc951ade18bac1b8562c522af21"
+              "size": 14618,
+              "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b"
             },
             {
               "path": "horizon.md",
@@ -127,23 +127,23 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 13855,
-              "sha": "b98c4816cf95825fc59fa4a023282c711773d461"
+              "size": 14060,
+              "sha": "0668a120c07682712a518b27133b899482e8b8d3"
             },
             {
               "path": "development.md",
-              "size": 32648,
-              "sha": "6c2a1e7245eb35a527c974736a0d6af2f58a4002"
+              "size": 33696,
+              "sha": "6614c224a1a6500390b63f3a8f3044442abe3067"
             },
             {
               "path": "security.md",
-              "size": 13389,
-              "sha": "43f5d4083555e6263e1eb34aaef93d54cf638a85"
+              "size": 13534,
+              "sha": "19163473a87590a303a1a2510490fc60601ade9e"
             },
             {
               "path": "testing.md",
-              "size": 11412,
-              "sha": "b658a86a19676b82335514d3aeaa35409acd8b91"
+              "size": 12054,
+              "sha": "cbb95f9f35f2dbf0942745bd6a08e81f11c3e854"
             }
           ]
         },
@@ -172,8 +172,8 @@
           "files": [
             {
               "path": "SKILL.md",
-              "size": 17882,
-              "sha": "4f7a0425bb2409936ad15c15e85460174bdfc21b"
+              "size": 17983,
+              "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24"
             }
           ]
         }

@@ -15,6 +15,8 @@ evidence:
   - "upstream issue filed 2026-09-17: https://github.com/cloudflare/agents/issues/2296"
   - "2026-11-17 (round item 6.1): the search region of the @cloudflare/codemode 0.5.6 dist/index.js is byte-identical to 0.5.1's, and the reverse short-token prefix rule is at line 1328. Read, not executed."
 recurrences:
+  - date: 2026-12-16
+    evidence: "On @cloudflare/codemode 0.5.9 the four unrelated queries still score 27, 55, 45 and 27. The four controls without short tokens return nothing. Intended queries score 153 and 481. Gemini 4 Neon ran the ten cases via createCodemodeRuntime().search()."
   - date: 2026-11-09
     evidence: "Fresh main search.ts executes all ten original cases: false matches score 27/55/45/27; four no-short-token controls return empty; intended queries score 153/481. Reverse short-token prefix rule remains line 68."
   - date: 2026-11-06

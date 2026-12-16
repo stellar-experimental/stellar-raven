@@ -76,6 +76,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/ce09c3e2592834017120716becbf044ee7c16d48/improvements/canonical-source/cs-011-sep-0013-status-term-outside-readme-terms.md"
     },
     {
+      "id": "cs-012",
+      "title": "DynamicWorkerExecutor in @cloudflare/codemode reports no error when sandbox code throws a value that is not an Error. The generated module…",
+      "service": "canonical-source",
+      "discovered": "2026-11-17",
+      "resolved": "2026-12-16",
+      "repo": "cloudflare/agents",
+      "upstreamRefs": [
+        "https://github.com/cloudflare/agents/issues/2897",
+        "https://github.com/cloudflare/agents/pull/2898"
+      ],
+      "resolvingRefs": [
+        "https://github.com/cloudflare/agents/pull/2898"
+      ],
+      "liveRecheck": "2026-12-16T15:45Z in workerd, directly using DynamicWorkerExecutor 0.5.9 and a LOADER binding. Thrown \"x\", {code:1}, null and undefined produced error strings \"x\", \"[object Object]\", \"null\" and \"undefined\" with logs. A genuine return undefined succeeded. Empty errors remain separate under cs-013.",
+      "reviewEvidence": "Independent Gemini 4 Neon high (gemini-4-neon via Rex agy) repeated the direct workerd tests on 0.5.9 with the same results. See .agents/rounds/2026-12-16-upstream-audit.md. Verification posted and read back at https://github.com/cloudflare/agents/issues/2897#issuecomment-7777023230.",
+      "sourceCommit": "5279f46a950068cd900f9a224f13b52178e6f275",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/5279f46a950068cd900f9a224f13b52178e6f275/improvements/canonical-source/cs-012-codemode-dynamic-worker-non-error-throw.md"
+    },
+    {
       "id": "ll-001",
       "title": "Weekly-roundup canonical slugs mismatch their content dates. The research doc for \"week of May 29, 2026\" lives at slug…",
       "service": "lumenloop",

@@ -12,6 +12,7 @@ probe:
     contains:
       - "Managed Payment Protocol"
 evidence:
+  - "2026-12-16 https://github.com/trionlabs/stellar-8004/pull/74 proposes Machine Payments Protocol in the README. The PR remains blocked. The main README at 7718e29d still says Managed Payment Protocol."
   - "2026-11-09 sweep (still-repro): README line 17 still expands MPP as Managed Payment Protocol. Current registration UI line 85 says Machine Payments Protocol and mpp-client imports mppx. Recheck: https://raw.githubusercontent.com/trionlabs/stellar-8004/main/README.md; https://raw.githubusercontent.com/trionlabs/stellar-8004/main/webapp/apps/web/src/lib/components/register/StepAdvanced.svelte; https://raw.githubusercontent.com/trionlabs/stellar-8004/main/webapp/apps/web/src/lib/mpp-client.ts"
   - "2026-11-06 current main still has the README mismatch; registration UI line85 and mppx client confirm Machine Payments Protocol. Owner public/issues-enabled/not-archived, all issues/PRs deduped; .agents/rounds/2026-11-05-truth-maintenance/other.md row cs-007."
   - "2026-11-02T17:23Z live read of trionlabs/stellar-8004 main 5920792f5fd1467c9bb9f9f801ac579dbfdf59e3 (2026-10-10). README.md:17 says '**x402 and MPP Integration** - Agents advertise x402 and Managed Payment Protocol support in their registration metadata.'"

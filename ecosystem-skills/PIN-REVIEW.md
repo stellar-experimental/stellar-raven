@@ -51,6 +51,23 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-16 — stellar-dev updates SDK 30 guidance and transaction handling
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `5ced167888cc0dc67d4d881a82b7bcd006a92494` | `sel:d6e293a216de` | Codex and independent Gemini 4 Neon high reviewed the nine changed files |
+
+The two commits under `skills/` since `a93f7a921904` retain all 24 files. Assets and cross-chain
+update token clients and clarify SAC admin limits. The dapp example handles uncertain transaction
+status. Data and testing use the current local RPC path. Smart contract guidance covers SDK and CLI
+versions, network-specific addresses, storage compatibility, restoration, TTL, key collisions,
+authorization mocks and resource measurement. The ZK guide links to the simulation procedure.
+
+The served changes match the source diff. No conflicting instructions, credential requests, new
+external destinations, gateway claims or excluded operations appeared. All 24 files passed
+`node scripts/check-mirrors.mjs --fetch`. The [audit](../.agents/rounds/2026-12-16-upstream-audit.md)
+records the routing comparison.
+
 ### 2026-12-13 — stellar-dev corrects x402 scheme name from `exact-v2` to `exact` (#672)
 
 | Source | Pinned commit | Selection | Reviewed |
