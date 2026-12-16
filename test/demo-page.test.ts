@@ -91,6 +91,17 @@ describe("demo page states", () => {
     expect(lockedHtml).toContain('id="signin-status" class="sr-only" role="status" aria-live="polite"');
   });
 
+  it("shows example questions only when authenticated", () => {
+    for (const question of [
+      "How does RPC report transaction status?",
+      "Which wallets support Stellar?",
+      "How do I fund a testnet account?"
+    ]) {
+      expect(chatHtml).toContain(question);
+      expect(lockedHtml).not.toContain(question);
+    }
+  });
+
   it("authenticated: renders the composer and trace regions", () => {
     expect(chatHtml).toContain('id="composer-form"');
     expect(chatHtml).toContain('id="log" role="log" aria-live="off"');

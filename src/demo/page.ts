@@ -1139,10 +1139,9 @@ ${raw(sampleTrace())}\
 function chatBody(): string {
   return (
     `<main class="play pwrap">` +
-    `<p class="fineprint"><b>Live trace.</b> Ask about Stellar and Raven will search its ` +
-    `connected sources, run focused lookups, and summarize what it found. The cards below ` +
-    `show the real work behind the answer, using the same core tools available to agents ` +
-    `through <code>/mcp</code>.</p>` +
+    `<p class="fineprint"><b>Live trace.</b> See the same tools agents use through ` +
+    `<code>/mcp</code>. Try “How does RPC report transaction status?”, ` +
+    `“Which wallets support Stellar?” or “How do I fund a testnet account?”</p>` +
     `<div id="log" role="log" aria-live="off"></div>` +
     `<div class="composer"><button id="jump" class="jump" type="button" hidden></button>` +
     `<div id="sr" class="sr-only" role="status"></div><form id="composer-form">` +
