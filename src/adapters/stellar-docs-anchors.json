@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-16T15:44:09.454Z",
+  "capturedAt": "2026-12-18T16:48:19.044Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -1141,10 +1141,9 @@
       ]
     },
     "/docs/build/guides": {},
-    "/docs/build/guides/archival": {},
-    "/docs/build/guides/archival/create-restoration-footprint": {
-      "Code walkthrough": [
-        "code-walkthrough"
+    "/docs/build/guides/archival": {
+      "Guides": [
+        "guides"
       ]
     },
     "/docs/build/guides/archival/extend-persistent-entry": {
@@ -1164,14 +1163,85 @@
         "the-extension-process"
       ]
     },
+    "/docs/build/guides/archival/extending-wasm-ttl": {
+      "Breaking Down the Code": [
+        "breaking-down-the-code"
+      ],
+      "Extending Contract Code and Instance TTL with a Contract": [
+        "extending-contract-code-and-instance-ttl-with-a-contract"
+      ],
+      "Extending Contract Code and Instance TTL with a Transaction": [
+        "extending-contract-code-and-instance-ttl-with-a-transaction"
+      ],
+      "Prerequisites": [
+        "prerequisites"
+      ],
+      "Understanding TTL in Soroban": [
+        "understanding-ttl-in-soroban"
+      ]
+    },
+    "/docs/build/guides/archival/keep-data-alive": {
+      "Before you start": [
+        "before-you-start"
+      ],
+      "Check that it works": [
+        "check"
+      ],
+      "Keeping the list of keys": [
+        "key-file"
+      ],
+      "One record over a year": [
+        "record-lifetime"
+      ],
+      "Runbook": [
+        "runbook"
+      ],
+      "Steps": [
+        "steps"
+      ],
+      "Three ways to extend": [
+        "ways-to-extend"
+      ],
+      "What can go wrong": [
+        "troubleshooting"
+      ],
+      "What has to stay alive": [
+        "what-to-extend"
+      ],
+      "What the job costs": [
+        "job-cost"
+      ]
+    },
     "/docs/build/guides/archival/restore-contract": {},
-    "/docs/build/guides/archival/restore-data": {},
+    "/docs/build/guides/archival/restore-data": {
+      "Build the footprint by hand": [
+        "build-the-footprint-by-hand"
+      ],
+      "Code walkthrough": [
+        "code-walkthrough"
+      ],
+      "Write the transaction data field by field": [
+        "transaction-data-field-by-field"
+      ]
+    },
     "/docs/build/guides/archival/test-ttl-extension": {
       "Example": [
         "example"
       ],
+      "Persistent data that survives": [
+        "persistent-restore"
+      ],
+      "Simulate an expired entry": [
+        "expired-entry"
+      ],
       "Testing TTL extension for other contract instances": [
         "testing-ttl-extension-for-other-contract-instances"
+      ],
+      "The guard that a test catches": [
+        "temporary-guard"
+      ],
+      "TTL settings in tests": [
+        "test-settings"
       ]
     },
     "/docs/build/guides/auth": {},
@@ -1261,11 +1331,17 @@
       "3. Contract account authorization": [
         "3-contract-account-authorization"
       ],
+      "A contract whose callee acts for it": [
+        "callee-acts"
+      ],
       "Addition contract": [
         "addition-contract"
       ],
       "Address-based authorization": [
         "address-based-authorization"
+      ],
+      "Amounts the contract computes": [
+        "computed-amounts"
       ],
       "Authorization logic": [
         "authorization-logic"
@@ -1291,9 +1367,6 @@
       "require_auth()": [
         "require_auth"
       ],
-      "set_auths()": [
-        "set_auths"
-      ],
       "Test": [
         "test",
         "test-1"
@@ -1313,11 +1386,17 @@
       "Data automation on Testnet and Futurenet": [
         "data-automation-on-testnet-and-futurenet"
       ],
+      "Keep the same contract address": [
+        "keep-the-same-contract-address"
+      ],
       "Overview": [
         "overview"
       ],
       "Prerequisites:": [
         "prerequisites"
+      ],
+      "Run the script": [
+        "run-the-script"
       ],
       "What is the Testnet and Futurenet reset?": [
         "what-is-the-testnet-and-futurenet-reset"
@@ -1360,6 +1439,15 @@
       ]
     },
     "/docs/build/guides/basics/verify-trustlines": {
+      "Check with Address::exists()": [
+        "check-with-addressexists"
+      ],
+      "Check with authorized": [
+        "check-with-authorized"
+      ],
+      "Checking a Trustline from inside a Contract": [
+        "check-from-a-contract"
+      ],
       "Checking a Trustline through the Stellar Asset Contract (SAC)": [
         "checking-a-trustline-through-the-stellar-asset-contract-sac"
       ],
@@ -1454,14 +1542,26 @@
     },
     "/docs/build/guides/conventions": {},
     "/docs/build/guides/conventions/cross-contract": {
+      "Calling a contract that can fail": [
+        "contract-can-fail"
+      ],
       "Contract as a dependency": [
         "contract-as-a-dependency"
       ],
       "Depending on another contract": [
         "depending-on-another-contract"
       ],
+      "Example: map each outcome to your own error": [
+        "map-outcomes"
+      ],
       "Examples": [
         "examples"
+      ],
+      "Failures that look the same": [
+        "same-error"
+      ],
+      "Getting a client": [
+        "getting-a-client"
       ],
       "Handling responses": [
         "handling-responses"
@@ -1471,6 +1571,12 @@
       ],
       "Public API": [
         "public-api"
+      ],
+      "The four outcomes of a try_ call": [
+        "four-outcomes"
+      ],
+      "What a failed call rolls back": [
+        "rollback"
       ]
     },
     "/docs/build/guides/conventions/deploy-contract": {
@@ -1479,6 +1585,15 @@
       ],
       "Code overview": [
         "code-overview"
+      ],
+      "Compute an address before deploying": [
+        "compute-an-address-before-deploying"
+      ],
+      "Contract addresses": [
+        "contract-addresses"
+      ],
+      "Deploying twice with one salt": [
+        "deploying-twice-with-one-salt"
       ],
       "Function breakdown": [
         "function-breakdown"
@@ -1502,39 +1617,11 @@
         "setup-environment"
       ]
     },
-    "/docs/build/guides/conventions/deploy-sac-with-code": {
-      "Code explanation": [
-        "code-explanation"
-      ],
-      "Code overview": [
-        "code-overview"
-      ],
-      "Overview": [
-        "overview"
-      ],
-      "Prerequisites:": [
-        "prerequisites"
-      ]
-    },
     "/docs/build/guides/conventions/error-enum": {},
-    "/docs/build/guides/conventions/extending-wasm-ttl": {
-      "Breaking Down the Code": [
-        "breaking-down-the-code"
-      ],
-      "Extending Contract Code and Instance TTL with a Contract": [
-        "extending-contract-code-and-instance-ttl-with-a-contract"
-      ],
-      "Extending Contract Code and Instance TTL with a Transaction": [
-        "extending-contract-code-and-instance-ttl-with-a-transaction"
-      ],
-      "Prerequisites": [
-        "prerequisites"
-      ],
-      "Understanding TTL in Soroban": [
-        "understanding-ttl-in-soroban"
-      ]
-    },
     "/docs/build/guides/conventions/upgrading-contracts": {
+      "Authorizing the upgrade and the migration": [
+        "authorizing-the-upgrade-and-the-migration"
+      ],
       "Build the contract": [
         "build-the-contract"
       ],
@@ -1550,17 +1637,83 @@
       "Introduction": [
         "introduction"
       ],
+      "Migrating in a later transaction": [
+        "later-transaction"
+      ],
+      "Point many contracts at one executable": [
+        "executable-references"
+      ],
       "Prerequisites:": [
         "prerequisites"
       ],
       "Run the contract": [
         "run-the-contract"
       ],
+      "Testing the upgrade and migration": [
+        "testing-the-upgrade-and-migration"
+      ],
       "Tests": [
         "tests"
+      ],
+      "The upgrader contract": [
+        "the-upgrader-contract"
+      ],
+      "Upgrade and migrate in one transaction": [
+        "upgrade-and-migrate-in-one-transaction"
+      ],
+      "What changes and when": [
+        "what-changes-and-when"
       ]
     },
-    "/docs/build/guides/conventions/wasm-metadata": {},
+    "/docs/build/guides/conventions/verify-deployed-contract": {
+      "Add the attestation workflow": [
+        "add-the-attestation-workflow"
+      ],
+      "Build with a source_repo entry": [
+        "build-with-a-source_repo-entry"
+      ],
+      "Check a deployed contract": [
+        "check-a-deployed-contract"
+      ],
+      "Check the signature": [
+        "signature"
+      ],
+      "Compare the Wasm hash": [
+        "compare-the-wasm-hash"
+      ],
+      "Deploy the attested Wasm": [
+        "deploy-the-attested-wasm"
+      ],
+      "Read the attestation in Lab": [
+        "read-the-attestation-in-lab"
+      ],
+      "Read the attestation with the CLI": [
+        "info-build"
+      ],
+      "Rebuild from source": [
+        "rebuild"
+      ],
+      "Review what the attestation points to": [
+        "review-what-the-attestation-points-to"
+      ],
+      "What a build attestation proves": [
+        "what-a-build-attestation-proves"
+      ]
+    },
+    "/docs/build/guides/conventions/wasm-metadata": {
+      "Add metadata at build time": [
+        "add-metadata-at-build-time"
+      ],
+      "Entries every build adds": [
+        "entries-every-build-adds"
+      ],
+      "Read the metadata back": [
+        "read-the-metadata-back"
+      ],
+      "What metadata proves": [
+        "what-metadata-proves"
+      ]
+    },
     "/docs/build/guides/conventions/workspace": {
       "Adding contract interfaces": [
         "adding-contract-interfaces"
@@ -1571,6 +1724,15 @@
     },
     "/docs/build/guides/conversions": {},
     "/docs/build/guides/conversions/address-conversions": {
+      "Raw 32-byte form": [
+        "raw-32-byte-form"
+      ],
+      "Raw 32-Byte Form in Client SDKs": [
+        "raw-32-byte-form-in-client-sdks"
+      ],
+      "Raw 32-Byte Form in Smart Contracts": [
+        "raw-32-byte-form-in-smart-contracts"
+      ],
       "String conversions": [
         "string-conversions"
       ],
@@ -1619,7 +1781,7 @@
       "String to address": [
         "string-to-address"
       ],
-      "String to bytesN": [
+      "String to bytes": [
         "string-to-bytesn"
       ],
       "String to ScVal": [
@@ -1649,7 +1811,7 @@
       "7. Common Pitfalls": [
         "7-common-pitfalls"
       ],
-      "ABI or Spec": [
+      "Contract Spec": [
         "abi-or-spec"
       ],
       "Creating reusable components": [
@@ -1724,6 +1886,9 @@
       ],
       "The role of frontend in Stellar dapps": [
         "the-role-of-frontend-in-stellar-dapps"
+      ],
+      "When the wallet doesn’t sign": [
+        "when-the-wallet-doesnt-sign"
       ],
       "XDR": [
         "xdr"
@@ -1847,9 +2012,6 @@
       "A complex example": [
         "a-complex-example"
       ],
-      "Comparison to Ethereum ABI": [
-        "comparison-to-ethereum-abi"
-      ],
       "Enum (integer variants)": [
         "enum-integer-variants"
       ],
@@ -1867,6 +2029,9 @@
       ],
       "Generating the contract spec from Wasm": [
         "generating-the-contract-spec-from-wasm"
+      ],
+      "How the spec compares to an ABI": [
+        "comparison-to-ethereum-abi"
       ],
       "Introduction": [
         "introduction"
@@ -1943,7 +2108,17 @@
         "store-events-in-the-database"
       ]
     },
-    "/docs/build/guides/events/publish": {},
+    "/docs/build/guides/events/publish": {
+      "Design events for readers": [
+        "design-events"
+      ],
+      "Failed calls, the size limit, and the interface": [
+        "failed-calls-and-limits"
+      ],
+      "How readers find your events": [
+        "find-events"
+      ]
+    },
     "/docs/build/guides/events/replay-ledger-close-meta": {
       "Collect the ledger": [
         "collect-the-ledger"
@@ -1978,104 +2153,74 @@
     },
     "/docs/build/guides/fees": {},
     "/docs/build/guides/fees/analyzing-smart-contract-cost": {
-      "1. Efficient loop and storage calls usage": [
-        "1-efficient-loop-and-storage-calls-usage"
-      ],
-      "1. Use of built-in tools": [
-        "1-use-of-built-in-tools"
-      ],
-      "2. Manual code review": [
-        "2-manual-code-review"
-      ],
-      "2. Proper use of batch operations": [
-        "2-proper-use-of-batch-operations"
-      ],
-      "3. Unit testing with gas measurements": [
-        "3-unit-testing-with-gas-measurements"
-      ],
-      "3. Use of events over storage": [
-        "3-use-of-events-over-storage"
-      ],
-      "4. Static analysis tools": [
-        "4-static-analysis-tools"
-      ],
-      "4. Use of efficient data structures": [
-        "4-use-of-efficient-data-structures"
-      ],
-      "5. Reconsidering storage locations": [
-        "5-reconsidering-storage-locations"
-      ],
-      "6. Contract size": [
-        "6-contract-size"
-      ],
       "Alternative: using keyed vecs ✅": [
         "alternative-using-keyed-vecs-"
       ],
-      "Cost": [
-        "cost",
-        "cost-1",
-        "cost-2"
+      "Calls to other contracts": [
+        "calls"
+      ],
+      "Collecting the total first": [
+        "optimal-contract--1"
+      ],
+      "Contract size": [
+        "wasm-size"
       ],
       "Current Approach (Using Events)": [
         "current-approach-using-events"
       ],
+      "Data kept off chain": [
+        "off-chain"
+      ],
       "Default Contract": [
         "default-contract"
       ],
-      "env.storage().instance()": [
-        "envstorageinstance"
+      "Direct transfers": [
+        "not-optimal-contract--1"
       ],
-      "env.storage().persistent()": [
-        "envstoragepersistent"
-      ],
-      "env.storage().temporary()": [
-        "envstoragetemporary"
-      ],
-      "Event Logs": [
-        "event-logs"
-      ],
-      "Example (Fixed-Sized Array) ✅": [
-        "example-fixed-sized-array-"
-      ],
-      "Example (Heap Allocated Array) ❎": [
-        "example-heap-allocated-array-"
-      ],
-      "Example (Inefficient Data Storage) ❎": [
-        "example-inefficient-data-storage-"
+      "Events": [
+        "events"
       ],
       "External Data Sources": [
         "external-data-sources"
       ],
-      "How to optimize smart contract cost:": [
-        "how-to-optimize-smart-contract-cost"
-      ],
       "Immutable Data and Constants": [
         "immutable-data-and-constants"
       ],
-      "Lifetime": [
-        "lifetime",
-        "lifetime-1",
-        "lifetime-2"
+      "In a unit test": [
+        "3-unit-testing-with-gas-measurements"
+      ],
+      "In simulation and on the network": [
+        "measure-on-the-network"
+      ],
+      "Ledger entries and bytes": [
+        "state-variables"
+      ],
+      "Loops": [
+        "loops"
+      ],
+      "Measure first": [
+        "measure"
+      ],
+      "Memory and the alloc feature": [
+        "memory"
       ],
       "Not Optimal Contract ❎": [
-        "not-optimal-contract-",
-        "not-optimal-contract--1"
-      ],
-      "Off-Chain Storage and IPFS": [
-        "off-chain-storage-and-ipfs"
+        "not-optimal-contract-"
       ],
       "Optimal Contract ✅": [
-        "optimal-contract-",
-        "optimal-contract--1"
+        "optimal-contract-"
       ],
       "Optimized Using Events": [
         "optimized-using-events"
       ],
-      "Other tips to optimize smart contract cost:": [
-        "other-tips-to-optimize-smart-contract-cost"
+      "Reduce the cost, resource by resource": [
+        "reduce"
       ],
-      "State Variables": [
-        "state-variables"
+      "Rent": [
+        "rent"
+      ],
+      "Review and static analysis": [
+        "review"
       ],
       "Storing Latest Move in Persistent Storage and History in Temporary Storage": [
         "storing-latest-move-in-persistent-storage-and-history-in-temporary-storage"
@@ -2083,13 +2228,34 @@
       "Trade-offs:": [
         "trade-offs"
       ],
-      "Use cases": [
-        "use-cases",
-        "use-cases-1",
-        "use-cases-2"
-      ],
       "Use of appropriate env.storage mechanisms": [
         "5-use-of-appropriate-envstorage-mechanisms"
+      ],
+      "What a call pays for": [
+        "what-a-call-pays"
+      ]
+    },
+    "/docs/build/guides/fees/resource-limits": {
+      "Call depth and memory": [
+        "call-depth"
+      ],
+      "Mainnet’s resource limits": [
+        "limits-table"
+      ],
+      "Measuring against the network": [
+        "real-state"
+      ],
+      "Metering and the resource fee": [
+        "metering"
+      ],
+      "Patterns that hit a limit": [
+        "limit-patterns"
+      ],
+      "Reading what a call used": [
+        "cost-estimate"
+      ],
+      "Resource limits in unit tests": [
+        "tests"
       ]
     },
     "/docs/build/guides/freighter": {},
@@ -2102,11 +2268,53 @@
     },
     "/docs/build/guides/freighter/prompt-to-sign-tx": {},
     "/docs/build/guides/freighter/send-token-payments": {},
-    "/docs/build/guides/freighter/sign-auth-entries": {},
+    "/docs/build/guides/freighter/sign-auth-entries": {
+      "Sign a single entry": [
+        "build-the-preimage-yourself"
+      ],
+      "Sign with signAuthEntries": [
+        "sign-with-signauthentries"
+      ],
+      "Use the client’s network": [
+        "use-the-clients-network"
+      ]
+    },
     "/docs/build/guides/freighter/sign-soroban-xdrs": {},
     "/docs/build/guides/rpc": {},
-    "/docs/build/guides/rpc/generate-ledger-keys": {},
-    "/docs/build/guides/rpc/retrieve-contract-code": {},
+    "/docs/build/guides/rpc/generate-ledger-keys": {
+      "Build the key": [
+        "build-the-key"
+      ],
+      "Choose how to read": [
+        "choose-how-to-read"
+      ],
+      "Past values": [
+        "past-values"
+      ],
+      "Read instance storage": [
+        "instance"
+      ],
+      "Read several entries in one request": [
+        "read-several-entries-in-one-request"
+      ],
+      "Read the entry": [
+        "read-the-entry"
+      ],
+      "Read through a getter": [
+        "read-through-a-getter"
+      ],
+      "The example contract": [
+        "the-example-contract"
+      ],
+      "When the entry is missing or archived": [
+        "when-the-entry-is-missing-or-archived"
+      ]
+    },
+    "/docs/build/guides/rpc/retrieve-contract-code": {
+      "Other kinds of executable": [
+        "other-kinds-of-executable"
+      ]
+    },
     "/docs/build/guides/storage": {},
     "/docs/build/guides/storage/choosing-the-right-storage": {
       "A note on TTL": [
@@ -2123,6 +2331,9 @@
       ],
       "Temporary storage": [
         "temporary-storage"
+      ],
+      "Where to go next": [
+        "where-to-go-next"
       ]
     },
     "/docs/build/guides/storage/migrate-contract-storage": {
@@ -2161,7 +2372,7 @@
       "Versioned Enum Pattern": [
         "versioned-enum-pattern"
       ],
-      "Why intuitive approaches fail": [
+      "When intuitive approaches fail": [
         "why-intuitive-approaches-fail"
       ],
       "Writing always uses the current version": [
@@ -2181,6 +2392,9 @@
       ],
       "Decision path: composing strategies": [
         "decision-path-composing-strategies"
+      ],
+      "Default lifetime policies": [
+        "default-policies"
       ],
       "Pattern → complexity": [
         "pattern--complexity"
@@ -2230,13 +2444,13 @@
       "Tier picker": [
         "tier-picker"
       ],
+      "What a missing entry means": [
+        "missing-entry"
+      ],
       "Why storage is the hard part": [
         "why-storage-is-the-hard-part"
       ]
     },
-    "/docs/build/guides/storage/use-instance": {},
-    "/docs/build/guides/storage/use-persistent": {},
-    "/docs/build/guides/storage/use-temporary": {},
     "/docs/build/guides/testing": {},
     "/docs/build/guides/testing/code-coverage": {
       "How to Generate a Coverage Report with Code": [
@@ -2323,8 +2537,41 @@
       ]
     },
     "/docs/build/guides/testing/test-contract-auth": {
+      "Allow a check below the top-level call": [
+        "non-root"
+      ],
+      "Assert the authorizations a call required": [
+        "assert-auths"
+      ],
       "Authorization in constructors": [
         "authorization-in-constructors"
+      ],
+      "Authorization modes in tests": [
+        "modes"
+      ],
+      "Call __check_auth() directly": [
+        "try-invoke-check-auth"
+      ],
+      "require_auth_for_args()": [
+        "require-auth-for-args"
+      ],
+      "set_auths()": [
+        "set-auths"
+      ],
+      "Supply chosen entries with mock_auths()": [
+        "mock-auths"
+      ],
+      "Test a call that fails authorization": [
+        "failed-authorization"
+      ],
+      "Test a contract account": [
+        "contract-accounts"
+      ],
+      "The same address checked twice": [
+        "same-address-twice"
+      ],
+      "What mock_all_auths() does not check": [
+        "mock-all-auths"
       ]
     },
     "/docs/build/guides/testing/test-contract-events": {},
@@ -2335,6 +2582,9 @@
     },
     "/docs/build/guides/tokens": {},
     "/docs/build/guides/tokens/custom-sac-admin": {
+      "Airdrops of an asset that requires authorization": [
+        "authorization-required"
+      ],
       "Check the initial Admin address": [
         "check-the-initial-admin-address"
       ],
@@ -2353,8 +2603,25 @@
       "Making a payment operation from the issuer account": [
         "making-a-payment-operation-from-the-issuer-account"
       ],
+      "Plan the admin contract’s functions": [
+        "plan-the-admin-contract"
+      ],
       "Set the Admin address to some contract C... address": [
         "set-the-admin-address-to-some-contract-c-address"
+      ]
+    },
+    "/docs/build/guides/tokens/deploy-sac-with-code": {
+      "Code explanation": [
+        "code-explanation"
+      ],
+      "Code overview": [
+        "code-overview"
+      ],
+      "Overview": [
+        "overview"
+      ],
+      "Prerequisites:": [
+        "prerequisites"
       ]
     },
     "/docs/build/guides/tokens/deploying-a-sac": {
@@ -2378,19 +2645,80 @@
         "prerequisites"
       ]
     },
+    "/docs/build/guides/tokens/pay-out-from-a-contract": {
+      "Add the trustline in the claim": [
+        "claim-with-trustline"
+      ],
+      "Check that an account exists before paying XLM": [
+        "address-exists"
+      ],
+      "One failed transfer stops every payout": [
+        "whole-call"
+      ],
+      "Payout loops and the limits": [
+        "loops-and-limits"
+      ],
+      "Recipients that can’t receive": [
+        "recipient-states"
+      ],
+      "Record each amount for the recipient to claim": [
+        "record-and-claim"
+      ],
+      "Related pages": [
+        "related"
+      ],
+      "Try each transfer and record the failures": [
+        "try-and-record"
+      ]
+    },
     "/docs/build/guides/tokens/stellar-asset-contract": {
+      "Accounts and trustlines": [
+        "accounts-and-trustlines"
+      ],
+      "Amounts": [
+        "amounts"
+      ],
       "Contract Code": [
         "contract-code"
       ],
       "Examples": [
         "examples"
       ],
+      "Failing transfers": [
+        "failing-transfers"
+      ],
+      "Pull tokens inside the user’s call": [
+        "pull"
+      ],
+      "Receive tokens": [
+        "receive"
+      ],
       "Testing": [
         "testing"
       ]
     },
-    "/docs/build/guides/transactions": {},
-    "/docs/build/guides/transactions/channel-accounts": {},
+    "/docs/build/guides/transactions": {
+      "Accounts, payments, and other operations": [
+        "classic-operations"
+      ],
+      "Contract transactions": [
+        "contract-transactions"
+      ],
+      "Fees and sponsorship": [
+        "fees-and-sponsorship"
+      ]
+    },
+    "/docs/build/guides/transactions/channel-accounts": {
+      "Create the channel accounts": [
+        "create-the-channel-accounts"
+      ],
+      "Use channels for contract calls": [
+        "channels-for-contract-calls"
+      ],
+      "When a channel’s transaction fails": [
+        "when-a-channel’s-transaction-fails"
+      ]
+    },
     "/docs/build/guides/transactions/claimable-balances": {
       "Additional parameters": [
         "additional-parameters"
@@ -2417,6 +2745,9 @@
       ],
       "Clawback Claimable Balance": [
         "clawback-claimable-balance"
+      ],
+      "Clawback through the Stellar Asset Contract": [
+        "stellar-asset-contract"
       ],
       "Example 1: Payments": [
         "example-1-payments"
@@ -2479,6 +2810,9 @@
       "Fee account": [
         "fee-account"
       ],
+      "Fee-bump a contract call": [
+        "fee-bumps-of-contract-transactions"
+      ],
       "Fee-bump transaction envelope": [
         "fee-bump-transaction-envelope"
       ],
@@ -2528,20 +2862,54 @@
       "Initialize a sample Rust Contract": [
         "initialize-a-sample-rust-contract"
       ],
-      "Installing the Wasm on the network": [
-        "installing-the-wasm-on-the-network"
-      ],
       "Prerequisites": [
         "prerequisites"
       ],
       "Running the Script": [
         "running-the-script"
       ],
+      "Salt and constructor arguments": [
+        "salt-and-constructor-arguments"
+      ],
       "Set Up Deployment Scripts": [
         "set-up-deployment-scripts"
+      ],
+      "Uploading the Wasm to the network": [
+        "installing-the-wasm-on-the-network"
       ]
     },
-    "/docs/build/guides/transactions/invoke-contract-tx-sdk": {},
+    "/docs/build/guides/transactions/invoke-contract-tx-sdk": {
+      "Call the function": [
+        "call"
+      ],
+      "Deploy an instance from JavaScript": [
+        "client-deploy"
+      ],
+      "Deploy the example contract": [
+        "deploy"
+      ],
+      "Read a value without sending a transaction": [
+        "read"
+      ],
+      "The simulation fails": [
+        "contract-errors"
+      ],
+      "The steps of a contract call": [
+        "steps"
+      ],
+      "The transaction fails after you send it": [
+        "failed-after-sending"
+      ],
+      "Use the JavaScript contract client": [
+        "contract-client"
+      ],
+      "When a call fails": [
+        "failed-calls"
+      ],
+      "When another address signs": [
+        "authorization-entries"
+      ]
+    },
     "/docs/build/guides/transactions/path-payments": {
       "Example": [
         "example"
@@ -2604,6 +2972,9 @@
       ]
     },
     "/docs/build/guides/transactions/send-and-receive-c-accounts": {
+      "Before you send": [
+        "before-you-send"
+      ],
       "Example using Horizon": [
         "example-using-horizon"
       ],
@@ -2630,6 +3001,9 @@
       ],
       "Sending to a muxed contract address": [
         "sending-to-a-muxed-contract-address"
+      ],
+      "What the receiving contract gets": [
+        "what-the-receiving-contract-gets"
       ]
     },
     "/docs/build/guides/transactions/send-and-receive-payments": {
@@ -2700,6 +3074,9 @@
       "Signing auth entries with different methods": [
         "signing-auth-entries-with-different-methods"
       ],
+      "Simulate from another source account": [
+        "simulate-from-another-source-account"
+      ],
       "Simulation modes: Recording vs Enforcing": [
         "simulation-modes-recording-vs-enforcing"
       ],
@@ -2715,9 +3092,15 @@
       "Visual: Transaction signing": [
         "visual-transaction-signing"
       ],
+      "What the fee-payer checks before signing": [
+        "fee-payer-checks"
+      ],
       "When to use": [
         "when-to-use",
         "when-to-use-1"
+      ],
+      "Withdraw a signed entry": [
+        "withdraw-a-signed-entry"
       ]
     },
     "/docs/build/guides/transactions/simulateTransaction-Deep-Dive": {
@@ -2809,6 +3192,9 @@
       ]
     },
     "/docs/build/guides/transactions/submit-transaction-wait": {
+      "Read a failed result": [
+        "read-a-failed-result"
+      ],
       "Send statuses": [
         "send-statuses"
       ],
@@ -2823,9 +3209,6 @@
       "Initialize and build a sample Rust contract": [
         "initialize-and-build-a-sample-rust-contract"
       ],
-      "Install WebAssembly (Wasm) bytecode using code": [
-        "install-webassembly-wasm-bytecode-using-code"
-      ],
       "Prerequisites": [
         "prerequisites"
       ],
@@ -2834,6 +3217,9 @@
       ],
       "Upload Wasm to the Stellar blockchain": [
         "upload-wasm-to-the-stellar-blockchain"
+      ],
+      "Upload WebAssembly (Wasm) bytecode using code": [
+        "install-webassembly-wasm-bytecode-using-code"
       ]
     },
     "/docs/build/quantum-readiness": {
@@ -3090,7 +3476,32 @@
         "run-the-example"
       ]
     },
-    "/docs/build/smart-contracts/example-contracts/atomic-multi-swap": {},
+    "/docs/build/smart-contracts/example-contracts/atomic-multi-swap": {
+      "Authorization": [
+        "authorization"
+      ],
+      "Build the Contract": [
+        "build-the-contract"
+      ],
+      "Code": [
+        "code"
+      ],
+      "How it Works": [
+        "how-it-works"
+      ],
+      "Matching the swaps": [
+        "matching-the-swaps"
+      ],
+      "Run the Example": [
+        "run-the-example"
+      ],
+      "Simulating the batch": [
+        "simulation"
+      ],
+      "Tests": [
+        "tests"
+      ]
+    },
     "/docs/build/smart-contracts/example-contracts/atomic-swap": {
       "Code": [
         "code"
@@ -3205,6 +3616,9 @@
       ],
       "Tests": [
         "tests"
+      ],
+      "What the spend limit covers": [
+        "what-the-spend-limit-covers"
       ]
     },
     "/docs/build/smart-contracts/example-contracts/cross-contract-call": {
@@ -3268,6 +3682,9 @@
       ],
       "Build the Contract": [
         "build-the-contract"
+      ],
+      "Build the Entry from a Client": [
+        "build-the-entry-from-a-client"
       ],
       "Code": [
         "code"
@@ -3507,7 +3924,50 @@
         "without-logs"
       ]
     },
-    "/docs/build/smart-contracts/example-contracts/mint-lock": {},
+    "/docs/build/smart-contracts/example-contracts/mint-lock": {
+      "Admin and minters": [
+        "minters"
+      ],
+      "Build the Contract": [
+        "build-the-contract"
+      ],
+      "Code": [
+        "code"
+      ],
+      "How it Works": [
+        "how-it-works"
+      ],
+      "Make the Contract the Token’s Admin": [
+        "token-admin"
+      ],
+      "Minting": [
+        "mint"
+      ],
+      "Periods and the counter": [
+        "periods"
+      ],
+      "Removing a minter": [
+        "remove-minter"
+      ],
+      "Run the Example": [
+        "run-the-example"
+      ],
+      "Tests": [
+        "tests"
+      ],
+      "The counter’s lifetime": [
+        "counter-lifetime"
+      ],
+      "The token’s other admin functions": [
+        "token-admin-functions"
+      ],
+      "What the Example Leaves Out": [
+        "limits"
+      ],
+      "What the minter authorizes": [
+        "authorization"
+      ]
+    },
     "/docs/build/smart-contracts/example-contracts/ml-dsa-account": {
       "Build the Contract": [
         "build-the-contract"
@@ -3560,7 +4020,50 @@
         "tests"
       ]
     },
-    "/docs/build/smart-contracts/example-contracts/single-offer-sale": {},
+    "/docs/build/smart-contracts/example-contracts/single-offer-sale": {
+      "Build the Contract": [
+        "build-the-contract"
+      ],
+      "Code": [
+        "code"
+      ],
+      "Creating and funding the offer": [
+        "create"
+      ],
+      "How it Works": [
+        "how-it-works"
+      ],
+      "Moving the tokens": [
+        "transfers"
+      ],
+      "Prices and rounding": [
+        "prices"
+      ],
+      "Run the Example": [
+        "run-the-example"
+      ],
+      "Tests": [
+        "tests"
+      ],
+      "The buyer’s minimum": [
+        "minimum"
+      ],
+      "What the buyer authorizes": [
+        "authorization"
+      ],
+      "What the Example Leaves Out": [
+        "limits"
+      ],
+      "When the seller can’t receive": [
+        "seller-cannot-receive"
+      ],
+      "Who can create the offer": [
+        "first-create"
+      ],
+      "Withdrawing and changing the price": [
+        "withdraw"
+      ]
+    },
     "/docs/build/smart-contracts/example-contracts/storage": {
       "Build the Contracts": [
         "build-the-contracts"
@@ -3599,8 +4102,57 @@
         "tests"
       ]
     },
-    "/docs/build/smart-contracts/example-contracts/timelock": {},
+    "/docs/build/smart-contracts/example-contracts/timelock": {
+      "Build the Contract": [
+        "build-the-contract"
+      ],
+      "Claimable balances without a contract": [
+        "claimable-balances"
+      ],
+      "Claimants who can’t receive": [
+        "cannot-receive"
+      ],
+      "Claiming": [
+        "claim"
+      ],
+      "Code": [
+        "code"
+      ],
+      "Depositing": [
+        "deposit"
+      ],
+      "Deposits nobody claims": [
+        "unclaimed"
+      ],
+      "How it Works": [
+        "how-it-works"
+      ],
+      "Long locks": [
+        "long-locks"
+      ],
+      "Run the Example": [
+        "run-the-example"
+      ],
+      "Tests": [
+        "tests"
+      ],
+      "Time bounds": [
+        "time-bounds"
+      ],
+      "What the Example Leaves Out": [
+        "limits"
+      ],
+      "Who can make the deposit": [
+        "first-deposit"
+      ]
+    },
     "/docs/build/smart-contracts/example-contracts/tokens": {
+      "Allowances Expire": [
+        "allowances-expire"
+      ],
+      "Balances and Their Lifetime": [
+        "balances-and-their-lifetime"
+      ],
       "Build the Contract": [
         "build-the-contract"
       ],
@@ -5335,6 +5887,9 @@
       ],
       "Network Access": [
         "network-access"
+      ],
+      "Public Node Settings": [
+        "public-node-settings"
       ]
     },
     "/docs/data/apis/rpc/admin-guide/running": {
@@ -5555,8 +6110,8 @@
       "Examples": [
         "examples"
       ],
-      "Params (4)": [
-        "params-4"
+      "Params (5)": [
+        "params-5"
       ],
       "Result": [
         "result"
@@ -6154,7 +6709,20 @@
       ]
     },
     "/docs/learn/fundamentals/contract-development/contract-interactions": {},
-    "/docs/learn/fundamentals/contract-development/contract-interactions/cross-contract": {},
+    "/docs/learn/fundamentals/contract-development/contract-interactions/cross-contract": {
+      "Call depth": [
+        "call-depth"
+      ],
+      "Re-entry": [
+        "re-entry"
+      ],
+      "Re-entry across several contracts": [
+        "re-entry-across-several-contracts"
+      ],
+      "Testing re-entry": [
+        "testing-re-entry"
+      ]
+    },
     "/docs/learn/fundamentals/contract-development/contract-interactions/overview": {
       "Recoverable and Non-Recoverable Errors": [
         "recoverable-and-non-recoverable-errors"
@@ -6268,28 +6836,52 @@
       ]
     },
     "/docs/learn/fundamentals/contract-development/errors-and-debugging/debugging-errors": {
-      "1. Transaction Simulation": [
-        "1-transaction-simulation"
-      ],
-      "2. Core Accepts the Transaction": [
-        "2-core-accepts-the-transaction"
-      ],
       "3. Core Includes the Transaction in the Ledger": [
         "3-core-includes-the-transaction-in-the-ledger"
       ],
-      "4. Core Applies the Transaction to the Ledger": [
+      "Building the Contract": [
+        "build"
+      ],
+      "Core Accepts the Transaction": [
+        "2-core-accepts-the-transaction"
+      ],
+      "Core Applies the Transaction to the Ledger": [
         "4-core-applies-the-transaction-to-the-ledger"
       ],
       "Detailed Soroban Errors": [
         "detailed-soroban-errors"
       ],
+      "Errors Raised in the Contract": [
+        "contract-errors"
+      ],
       "General Transaction Flow": [
         "general-transaction-flow"
+      ],
+      "Problems That Raise No Error": [
+        "problems-that-raise-no-error"
+      ],
+      "Reading the Event Log": [
+        "reading-the-event-log"
+      ],
+      "Transaction Simulation": [
+        "1-transaction-simulation"
+      ],
+      "Where an Error Appears": [
+        "where-errors-appear"
       ]
     },
     "/docs/learn/fundamentals/contract-development/errors-and-debugging/errors": {
+      "Error Codes Are Part of the Interface": [
+        "error-codes-are-part-of-the-interface"
+      ],
       "Error Enums": [
         "error-enums"
+      ],
+      "Panics and Traps": [
+        "panics-and-traps"
+      ],
+      "What Reaches an Application": [
+        "applications"
       ]
     },
     "/docs/learn/fundamentals/contract-development/overview": {
@@ -6370,6 +6962,9 @@
       "Granularity": [
         "granularity"
       ],
+      "Keys": [
+        "keys"
+      ],
       "Ledger entries": [
         "ledger-entries"
       ],
@@ -6378,6 +6973,9 @@
       ]
     },
     "/docs/learn/fundamentals/contract-development/storage/state-archival": {
+      "Archival and TTL Errors": [
+        "errors"
+      ],
       "Behavior of transactions that try to access an archived Persistent entry": [
         "behavior-of-transactions-that-try-to-access-an-archived-persistent-entry"
       ],
@@ -6454,41 +7052,32 @@
       "Address (Address)": [
         "address-address"
       ],
-      "Bool (bool)": [
-        "bool-bool"
+      "Amounts": [
+        "amounts"
       ],
       "Bytes, Strings (Bytes, BytesN, String)": [
         "bytes-strings-bytes-bytesn-string"
       ],
+      "Integers and Booleans": [
+        "primitive-types"
+      ],
       "Map (Map)": [
         "map-map"
+      ],
+      "MuxedAddress (MuxedAddress)": [
+        "muxedaddress-muxedaddress"
       ],
       "Option (Option)": [
         "option-option"
       ],
-      "Primitive Types": [
-        "primitive-types"
-      ],
-      "Signed 128-bit Integer (i128)": [
-        "signed-128-bit-integer-i128"
-      ],
-      "Signed 32-bit Integer (i32)": [
-        "signed-32-bit-integer-i32"
-      ],
-      "Signed 64-bit Integer (i64)": [
-        "signed-64-bit-integer-i64"
-      ],
       "Symbol (Symbol)": [
         "symbol-symbol"
       ],
-      "Unsigned 128-bit Integer (u128)": [
-        "unsigned-128-bit-integer-u128"
+      "Timepoint and Duration (Timepoint, Duration)": [
+        "timepoint-and-duration-timepoint-duration"
       ],
-      "Unsigned 32-bit Integer (u32)": [
-        "unsigned-32-bit-integer-u32"
-      ],
-      "Unsigned 64-bit Integer (u64)": [
-        "unsigned-64-bit-integer-u64"
+      "U256 and I256 (U256, I256)": [
+        "u256-i256"
       ],
       "Vec (Vec)": [
         "vec-vec"
@@ -6500,6 +7089,9 @@
       ],
       "Enum (Unit and Tuple Variants)": [
         "enum-unit-and-tuple-variants"
+      ],
+      "Name Limits": [
+        "name-limits"
       ],
       "Structs (with Named Fields)": [
         "structs-with-named-fields"
@@ -6517,6 +7109,44 @@
       ],
       "Stellar JS SDK: contract.Client": [
         "stellar-js-sdk-contractclient"
+      ]
+    },
+    "/docs/learn/fundamentals/contract-development/types/integer-arithmetic": {
+      "Amounts": [
+        "amounts"
+      ],
+      "Checked, wrapping and saturating methods": [
+        "checked-methods"
+      ],
+      "Division and rounding": [
+        "division"
+      ],
+      "How to test it": [
+        "test"
+      ],
+      "Multiply, then divide": [
+        "multiply-then-divide"
+      ],
+      "Overflow": [
+        "overflow"
+      ],
+      "Related pages": [
+        "related"
+      ],
+      "Rounding up": [
+        "rounding-up"
+      ],
+      "Scaled integers": [
+        "scaled-integers"
+      ],
+      "Shifts": [
+        "shifts"
+      ],
+      "Two shares of one amount": [
+        "shares"
+      ],
+      "What the caller sees": [
+        "caller-errors"
       ]
     },
     "/docs/learn/fundamentals/data-format": {},
@@ -6567,9 +7197,6 @@
       "Cost types": [
         "cost-types"
       ],
-      "Dynamic pricing for storage": [
-        "dynamic-pricing-for-storage"
-      ],
       "Fee-bumps on past transactions": [
         "fee-bumps-on-past-transactions"
       ],
@@ -6597,6 +7224,9 @@
       "Refundable and non-refundable resource fees": [
         "refundable-and-non-refundable-resource-fees"
       ],
+      "Rent": [
+        "rent"
+      ],
       "Resource fee": [
         "resource-fee"
       ],
@@ -6611,6 +7241,15 @@
       ],
       "Surge pricing": [
         "surge-pricing"
+      ],
+      "What each limit covers": [
+        "what-each-limit-covers"
+      ],
+      "When a transaction fails": [
+        "when-a-transaction-fails"
+      ],
+      "Which layer checks each limit": [
+        "which-layer-checks"
       ]
     },
     "/docs/learn/fundamentals/liquidity-on-stellar-sdex-liquidity-pools": {
@@ -6770,6 +7409,9 @@
       "Amount precision": [
         "amount-precision"
       ],
+      "Amounts in a contract": [
+        "amounts-in-a-contract"
+      ],
       "Asset code": [
         "asset-code"
       ],
@@ -6781,6 +7423,9 @@
       ],
       "Deleting or burning assets": [
         "deleting-or-burning-assets"
+      ],
+      "In a contract": [
+        "in-a-contract"
       ],
       "Issuer": [
         "issuer"
@@ -6798,7 +7443,11 @@
         "using-stellar-assets-in-smart-contracts"
       ]
     },
-    "/docs/learn/fundamentals/stellar-data-structures/contracts": {},
+    "/docs/learn/fundamentals/stellar-data-structures/contracts": {
+      "A contract on the ledger": [
+        "a-contract-on-the-ledger"
+      ]
+    },
     "/docs/learn/fundamentals/stellar-data-structures/events": {
       "ContractEvent": [
         "contractevent"
@@ -7183,6 +7832,9 @@
       ],
       "9. Fees are collected (Validator)": [
         "9-fees-are-collected-validator"
+      ],
+      "When a transaction is final": [
+        "finality"
       ]
     },
     "/docs/learn/glossary": {
@@ -7442,7 +8094,7 @@
     "/docs/learn/interactive/quest": {},
     "/docs/learn/migrate": {},
     "/docs/learn/migrate/evm": {},
-    "/docs/learn/migrate/evm/introduction-to-solidity-and-rust": {
+    "/docs/learn/migrate/evm/background/introduction-to-solidity-and-rust": {
       "Rust: Performance and Safety": [
         "rust-performance-and-safety"
       ],
@@ -7459,7 +8111,7 @@
         "summary"
       ]
     },
-    "/docs/learn/migrate/evm/smart-contract-deployment": {
+    "/docs/learn/migrate/evm/background/smart-contract-deployment": {
       "Developing Smart Contracts with Rust and Soroban": [
         "developing-smart-contracts-with-rust-and-soroban"
       ],
@@ -7494,14 +8146,14 @@
       "Soroban Client": [
         "soroban-client"
       ],
-      "Soroban Framework": [
-        "soroban-framework"
-      ],
       "Soroban Scripts": [
         "soroban-scripts"
       ],
       "Soroban Testing": [
         "soroban-testing"
+      ],
+      "Soroban Tools": [
+        "soroban-framework"
       ],
       "Table of Contents": [
         "table-of-contents"
@@ -7517,7 +8169,7 @@
         "writing-a-smart-contract"
       ]
     },
-    "/docs/learn/migrate/evm/solidity-and-rust-advanced-concepts": {
+    "/docs/learn/migrate/evm/background/solidity-and-rust-advanced-concepts": {
       "A Note on Inheritance and Composability": [
         "a-note-on-inheritance-and-composability"
       ],
@@ -7605,7 +8257,7 @@
         "writing-safe-and-efficient-rust-code-for-smart-contracts"
       ]
     },
-    "/docs/learn/migrate/evm/solidity-and-rust-basics": {
+    "/docs/learn/migrate/evm/background/solidity-and-rust-basics": {
       "1. Modules": [
         "1-modules"
       ],
@@ -7668,7 +8320,7 @@
         "writing-and-interacting-with-simple-smart-contracts"
       ]
     },
-    "/docs/learn/migrate/evm/solidity-support-via-solang": {},
+    "/docs/learn/migrate/evm/background/solidity-support-via-solang": {},
     "/docs/networks": {
       "Friendbot": [
         "friendbot"
@@ -7710,14 +8362,26 @@
     "/docs/networks/audits/stellar-core": {},
     "/docs/networks/audits/stellar-rpc": {},
     "/docs/networks/resource-limits-fees": {
+      "Entry and code sizes": [
+        "sizes"
+      ],
+      "Entry lifetimes": [
+        "lifetimes"
+      ],
+      "Per-ledger limits": [
+        "ledger-limits"
+      ],
+      "Per-transaction limits": [
+        "transaction-limits"
+      ],
+      "Read the current settings": [
+        "read-settings"
+      ],
       "Stellar CLI": [
         "stellar-cli"
       ],
       "Stellar Lab": [
         "stellar-lab"
-      ],
-      "Where to find the current resource limits and fees": [
-        "where-to-find-the-current-resource-limits-and-fees"
       ]
     },
     "/docs/networks/software-versions": {
@@ -7747,6 +8411,9 @@
         "core-2",
         "core-3",
         "core-4"
+      ],
+      "Network settings changes": [
+        "network-settings-changes"
       ],
       "Preview 1 (August 1st, 2022)": [
         "preview-1-august-1st-2022"
@@ -9661,6 +10328,12 @@
       ],
       "TL;DR": [
         "tldr"
+      ],
+      "Using either form from a contract": [
+        "from-a-contract"
+      ],
+      "Which form fits your token": [
+        "which-form"
       ]
     },
     "/docs/tokens/anatomy-of-an-asset": {
@@ -9670,20 +10343,8 @@
       "2. SEP-41 Contract Tokens": [
         "2-sep-41-contract-tokens"
       ],
-      "Benefits of the SAC": [
-        "benefits-of-the-sac"
-      ],
-      "Compatibility": [
-        "compatibility"
-      ],
       "Compliance": [
         "compliance"
-      ],
-      "Contract Tokens": [
-        "contract-tokens"
-      ],
-      "Cost & Resource Efficiency": [
-        "cost--resource-efficiency"
       ],
       "Decision Guide": [
         "decision-guide"
@@ -9691,19 +10352,10 @@
       "ERC-3643 / SEP-57 (T-REX) Tokens": [
         "3-erc-3643--sep-57-t-rex-tokens"
       ],
-      "Extensible Administration": [
-        "extensible-administration"
-      ],
       "How they work": [
         "how-they-work",
         "how-they-work-1",
         "how-they-work-2"
-      ],
-      "Limitations of the SAC": [
-        "limitations-of-the-sac"
-      ],
-      "Minimal Setup": [
-        "minimal-setup"
       ],
       "More Info about Stellar Asset Contract (SAC)": [
         "more-info-about-stellar-asset-contract-sac"
@@ -9738,9 +10390,6 @@
         "when-to-use",
         "when-to-use-1",
         "when-to-use-2"
-      ],
-      "When You Need a Contract Token (Examples)": [
-        "when-you-need-a-contract-token-examples"
       ]
     },
     "/docs/tokens/asset-issuance-stack": {
@@ -9817,6 +10466,9 @@
       ],
       "Flag types": [
         "flag-types"
+      ],
+      "Flags and contracts": [
+        "flags-and-contracts"
       ],
       "Issuing and distribution accounts": [
         "issuing-and-distribution-accounts"
@@ -9902,6 +10554,44 @@
       ],
       "Three Operations": [
         "three-operations"
+      ],
+      "Use the asset in a contract": [
+        "use-the-asset-in-a-contract"
+      ]
+    },
+    "/docs/tokens/non-fungible-tokens": {
+      "A library with SEP-50’s eleven functions": [
+        "library"
+      ],
+      "Approvals": [
+        "approvals"
+      ],
+      "Events": [
+        "events"
+      ],
+      "Functions": [
+        "functions"
+      ],
+      "Metadata": [
+        "metadata"
+      ],
+      "Minting and burning": [
+        "minting"
+      ],
+      "Related pages": [
+        "related"
+      ],
+      "Sending a token to a contract": [
+        "contract-recipient"
+      ],
+      "SEP-50, a draft standard": [
+        "sep-50"
+      ],
+      "Token IDs": [
+        "token-ids"
+      ],
+      "Transfers": [
+        "transfers"
       ]
     },
     "/docs/tokens/publishing-asset-info": {
@@ -9920,8 +10610,14 @@
       "Completing your stellar.toml": [
         "completing-your-stellartoml"
       ],
+      "Contract tokens": [
+        "contract-tokens"
+      ],
       "How to publish your Stellar info file": [
         "how-to-publish-your-stellar-info-file"
+      ],
+      "How wallets find the file": [
+        "how-the-file-is-found"
       ],
       "Required field for all asset issuers:": [
         "required-field-for-all-asset-issuers",
@@ -9967,6 +10663,12 @@
       "Interacting with classic Stellar assets": [
         "interacting-with-classic-stellar-assets"
       ],
+      "Metadata": [
+        "metadata"
+      ],
+      "Native XLM": [
+        "native-xlm"
+      ],
       "Overview": [
         "overview"
       ],
@@ -9983,6 +10685,9 @@
     "/docs/tokens/token-interface": {
       "Admin functions:": [
         "admin-functions"
+      ],
+      "Allowances": [
+        "allowances"
       ],
       "Code": [
         "code"
@@ -10013,6 +10718,9 @@
       ],
       "Token Interface": [
         "token-interface"
+      ],
+      "What the interface leaves out": [
+        "what-the-interface-leaves-out"
       ]
     },
     "/docs/tokens/usdt0-layerzero": {
@@ -11804,6 +12512,9 @@
       ]
     },
     "/docs/tools/lab/transaction-dashboard": {
+      "Call Stack Trace": [
+        "call-stack-trace"
+      ],
       "Contracts": [
         "contracts"
       ],

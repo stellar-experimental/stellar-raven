@@ -36,4 +36,5 @@ A ledger records what happened. It never sets a rule.
 - Deleted branches are archived in dated git bundles outside the repository; the item record that
   deleted them lists each ref, SHA, and bundle
   ([`rounds/2026-11-16-next-phase/items/0.3/DISPOSITION.md`](rounds/2026-11-16-next-phase/items/0.3/DISPOSITION.md),
+  [`rounds/2026-12-18-maintenance-round.md`](rounds/2026-12-18-maintenance-round.md),
   retained for this index).

@@ -1836,7 +1836,7 @@
             "type": "array"
           },
           "sort": {
-            "description": "newest (the default for a browse) and oldest order by the document's date (date, the day it is about: its occurredAt where it has one), published by when Lumen Loop published it (publishedAt), newest first; undated last. stream orders a mixed feed newest first by when each document entered it: the earliest of its date, its publishedAt and when Lumen Loop first recorded it, so an upcoming event stands at when it was announced, a document gathered late at its own date, and none in the future. relevance (the default for a words query) orders it by how well each document matches it (its words in the title count most, then the summary, then the text; a title starting with the query ranks first; an older article or recording ranks a little lower), the newer first among equals. It is also the order a match: 'meaning' or like search answers in, and the only one those take. With pinned, the list is the most recently pinned first, and only newest is taken.",
+            "description": "newest (the default for a browse) and oldest order by the document's date (date, the day it is about: its occurredAt where it has one), published by when Lumen Loop published it (publishedAt), newest first; undated last. stream orders a mixed feed newest first by when each document entered it: the earliest of its date, its publishedAt and when Lumen Loop first recorded it, so an upcoming event stands at when it was announced, a document gathered late at its own date, and none in the future; where the feed holds both events and recordings, an event that is over gives way to its recording when the same request lists that recording. relevance (the default for a words query) orders it by how well each document matches it (its words in the title count most, then the summary, then the text; a title starting with the query ranks first; an older article or recording ranks a little lower), the newer first among equals. It is also the order a match: 'meaning' or like search answers in, and the only one those take. With pinned, the list is the most recently pinned first, and only newest is taken.",
             "enum": [
               "newest",
               "oldest",
@@ -3938,8 +3938,8 @@
       }
     },
     {
-      "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants, the SDF treasury and SDF Assets and Liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true).\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects. For SCF, record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
-      "fullDescription": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants, the SDF treasury and SDF Assets and Liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view, and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects. For SCF, record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.\n\nEach submission row also carries `totalPaidUsd`; project-level `totalAwardedUsd` may include paid USD values for legacy XLM-era awards without a published SCF budget.",
+      "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true).\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects. For SCF, record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.",
+      "fullDescription": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view, and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force; a marketing grant is listed but counted in no program total and no `program` count. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\nWhen to use: The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\nCatalog note: semantic and keyword search over Stellar Community Fund (SCF) submissions, rounds, awards, grant amounts, and similar funded projects. For SCF, record reads one submission with its full application text, which no list row carries. totalAwardedUsd is null when the project is credited by name match alone: null is not zero.\n\nEach submission row also carries `totalPaidUsd`; project-level `totalAwardedUsd` may include paid USD values for legacy XLM-era awards without a published SCF budget.",
       "id": "lumenloop.funding_search",
       "inputSchema": {
         "additionalProperties": false,
@@ -4003,8 +4003,7 @@
               "scf",
               "enterprise_fund",
               "sdf_grant",
-              "sdf_treasury",
-              "sdf_assets_liquidity"
+              "sdf_treasury"
             ],
             "type": "string"
           },
@@ -4181,8 +4180,7 @@
                             "scf",
                             "enterprise_fund",
                             "sdf_grant",
-                            "sdf_treasury",
-                            "sdf_assets_liquidity"
+                            "sdf_treasury"
                           ],
                           "type": "string"
                         }
@@ -5482,8 +5480,7 @@
                             "scf",
                             "enterprise_fund",
                             "sdf_grant",
-                            "sdf_treasury",
-                            "sdf_assets_liquidity"
+                            "sdf_treasury"
                           ],
                           "type": "string"
                         }
@@ -12101,12 +12098,11 @@
                 "scf",
                 "enterprise_fund",
                 "sdf_grant",
-                "sdf_treasury",
-                "sdf_assets_liquidity"
+                "sdf_treasury"
               ],
               "type": "string"
             },
-            "maxItems": 5,
+            "maxItems": 4,
             "minItems": 1,
             "type": "array"
           },
@@ -32926,11 +32922,13 @@
             "enum": [
               "Infrastructure",
               "Tooling",
+              "Partner Integration",
               "User-Facing App",
               "Asset",
               "Protocol/Contract",
               "Anchor",
-              "Partner Integration"
+              "Community",
+              "Content"
             ],
             "type": "string"
           },
@@ -33024,10 +33022,12 @@
         "type": "object"
       },
       "keywords": [
-        "user",
-        "facing",
         "partner",
         "integration",
+        "user",
+        "facing",
+        "community",
+        "content",
         "bridge",
         "sdk",
         "indexer",
@@ -34074,11 +34074,13 @@
                   "enum": [
                     "Infrastructure",
                     "Tooling",
+                    "Partner Integration",
                     "User-Facing App",
                     "Asset",
                     "Protocol/Contract",
                     "Anchor",
-                    "Partner Integration"
+                    "Community",
+                    "Content"
                   ],
                   "type": "string"
                 },
@@ -41417,7 +41419,6 @@
         "signed",
         "challenge",
         "refresh",
-        "token",
         "reset",
         "rassword",
         "statistics",
@@ -41590,8 +41591,10 @@
         "set",
         "admin",
         "deploy",
-        "within",
-        "integrate",
+        "client",
+        "pay",
+        "out",
+        "use",
         "vs",
         "creating",
         "key",
@@ -41605,10 +41608,11 @@
         "considerations",
         "cctp",
         "tutorial",
+        "non",
+        "fungible",
         "publish",
         "information",
         "quickstart",
-        "use",
         "issued",
         "standards",
         "usdt0",
@@ -42578,10 +42582,9 @@
         "type": "object"
       },
       "keywords": [
-        "generate",
-        "key",
-        "parameters",
-        "symbol",
+        "read",
+        "storage",
+        "outside",
         "retrieve",
         "code",
         "entry",
@@ -42609,6 +42612,7 @@
         "pools",
         "offers",
         "restored",
+        "key",
         "trustlines",
         "ttl",
         "gold",
@@ -42630,7 +42634,6 @@
         "cex",
         "fex",
         "sdex",
-        "token",
         "transfers",
         "lineage",
         "model",
@@ -42725,7 +42728,6 @@
         "info",
         "indexers",
         "exporting",
-        "storage",
         "example",
         "usages",
         "export",
@@ -43111,12 +43113,14 @@
         "type": "object"
       },
       "keywords": [
-        "restoration",
-        "footprint",
-        "manually",
-        "restore",
         "extend",
         "entry",
+        "extending",
+        "deployed",
+        "code",
+        "keep",
+        "alive",
+        "restore",
         "test",
         "extension",
         "logic",
@@ -43138,14 +43142,10 @@
         "installed",
         "bytecode",
         "deployer",
-        "sac",
-        "code",
         "organize",
         "error",
         "enum",
         "type",
-        "extending",
-        "deployed",
         "upgrading",
         "write",
         "metadata",
@@ -43172,6 +43172,9 @@
         "analyzing",
         "cost",
         "efficiency",
+        "fit",
+        "resource",
+        "limits",
         "choose",
         "right",
         "use",
@@ -43192,10 +43195,9 @@
         "bump",
         "sponsorship",
         "approach",
-        "install",
-        "invoke",
-        "function",
-        "sdks",
+        "upload",
+        "call",
+        "client",
         "pooled",
         "muxed",
         "memos",
@@ -43206,7 +43208,6 @@
         "sponsored",
         "reserves",
         "submit",
-        "upload",
         "web",
         "assembly",
         "allocator",
@@ -43244,8 +43245,11 @@
         "built",
         "fully",
         "typed",
+        "integer",
+        "arithmetic",
         "cookbook",
         "management",
+        "invoke",
         "argument",
         "uploaded",
         "keys",
@@ -43254,6 +43258,7 @@
         "balance",
         "op",
         "sign",
+        "install",
         "plugins",
         "manual"
       ],
@@ -43456,7 +43461,6 @@
         "prompt",
         "sign",
         "developer",
-        "token",
         "authorization",
         "entries",
         "xdrs"
@@ -43820,16 +43824,16 @@
       }
     }
   ],
-  "generatedAt": "2026-12-16T15:48:01Z",
+  "generatedAt": "2026-12-18T16:47:43.963Z",
   "sources": {
     "lumenloop": {
-      "fetchedAt": "2026-12-16T15:43:47.828Z",
+      "fetchedAt": "2026-12-18T16:47:43.087Z",
       "source": "https://api.lumenloop.com/v1/tools",
       "tier": "guest"
     },
     "scout": {
-      "fetchedAt": "2026-12-14T02:11:00.897Z",
-      "openapiVersion": "1.9.182",
+      "fetchedAt": "2026-12-18T16:47:43.963Z",
+      "openapiVersion": "1.9.186",
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
