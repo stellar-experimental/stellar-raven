@@ -130,9 +130,9 @@ stay ignored. Only the compact benchmark ships with the change.
 
 Fable cleared the Dec 12–17 aggregate collection after a separate offline check of dates,
 coverage, labels and both age bounds. The snapshot and its digest stay private. UTC boundary
-inclusivity remains unverified. Local one-time Rex jobs target Dec 19 for startup, Dec 22
-and 26 for private telemetry and Dec 27 for SCF public evidence. They need an available
-host and a live session. Check their results manually. Never combine alternate attempts.
+inclusivity remains unverified. The owner switched all four checks to
+[manual follow-up](../TODO.md#manual-follow-ups-for-december-2026) on Dec 18.
+The lead stopped the waiting Rex jobs before they ran. Never combine alternate attempts.
 
 The integrated QA candidate and the pinned review tree passed typecheck, 4,208 unit and
 185 smoke tests, dry Worker build, docs lint, tree secret scan, offline eval self-test,

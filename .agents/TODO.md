@@ -29,6 +29,24 @@ held until new mechanism evidence exists. The tool surface stays trimmed `search
 accepted in [decision 5](rounds/2026-11-16-next-phase/DECISIONS.md), reopened by a fix that keeps
 most of the token saving).
 
+## Manual follow-ups for December 2026
+
+Run each check manually at or after the UTC time shown. Telemetry ranges include both
+listed dates in full.
+Keep production data private. Record the verdict and any gaps in the
+[Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
+
+- [ ] **Dec 19, 20:00** — Compare startup CPU P90/P99 for the 24 hours before and after
+  the Dec 18 19:20:26 deployment. Separate all three versions and check coverage, errors
+  and first-use effects.
+- [ ] **Dec 22, 13:00** — Collect private aggregates for Dec 18–21 before they expire.
+  Check the boundary with Dec 12–17, sampling and missing counters.
+- [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
+  days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
+- [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
+  Reconcile conflicting sources and complete dated maintenance and independent review
+  before the Dec 28 deadline.
+
 ## Held-out status
 
 The first-principles split is void, because the 2026-11-14 golden coverage audit rebuilt the
@@ -181,7 +199,7 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
   The [Dec 18 interim check](rounds/2026-12-18-startup-and-qa.md) found conflicting evidence.
   The orchestrator or owner should re-probe by Dec 27 UTC before the Dec 28 deadline and review
-  any newly reopened entries in an isolated maintenance session. A local one-time evidence capture is pending.
+  any newly reopened entries in an isolated maintenance session.
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
