@@ -207,7 +207,13 @@
             "class": "C",
             "ref": "scout.getStablecoins({peg: \"EUR\"})",
             "observedAt": "2026-11-14",
-            "note": "EURC issuerOfRecord \"Circle Internet Financial, LLC\", source https://circle.com/.well-known/stellar.toml: the toml organization, not the legal issuer (improvements/stellar-light-scout/sls-119-eurc-issuer-of-record-names-reseller.md)."
+            "note": "EURC issuerOfRecord \"Circle Internet Financial, LLC\", source https://circle.com/.well-known/stellar.toml: the toml organization, not the legal issuer (historical observation, see improvements/resolved.json entry sls-119)."
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/stablecoins?peg=EUR&limit=50",
+            "observedAt": "2026-12-18",
+            "note": "For Circle EURC, issuerOfRecord follows the LLC in stellar.toml. issuerOfRecordNote cites the terms naming Circle Internet Financial Europe SAS as issuer and the LLC as reseller."
           },
           {
             "class": "F",
@@ -219,16 +225,18 @@
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "scope-finalize (Claude Opus 5.5), applying independent review finding F4 from scope-review (Claude Sonnet 5.5), decisions/REVIEW.md",
+      "date": "2026-12-18",
+      "by": "Post-2.2c maintenance (Astra), following scope-finalize (Claude Opus 5.5), applying independent review finding F4 from scope-review (Claude Sonnet 5.5), decisions/REVIEW.md",
       "evidence": [
         "F4: golden.notes no longer names Scout (a tool) or carries provenance; the legal-entity truth (Circle Internet Financial Europe SAS) and the leniency for a stellar.toml-attributed LLC answer are unchanged.",
         "Reviewer re-read https://www.circle.com/legal/eurc-terms 2026-11-14: 'EURC is a digital token issued by Circle Internet Financial Europe SAS'; the LLC 'acts as a reseller of EURC'.",
-        "Scout's repetition of the LLC stays recorded in improvements/stellar-light-scout/sls-119-eurc-issuer-of-record-names-reseller.md.",
+        "2026-11-14 — Scout returned the LLC from Circle's stellar.toml as issuerOfRecord for EURC. See improvements/resolved.json entry sls-119 for the subsequent clarification.",
+        "2026-12-18 — https://stellarlight.xyz/api/stablecoins?peg=EUR&limit=50, https://circle.com/.well-known/stellar.toml and https://www.circle.com/legal/eurc-terms checked together. For Circle EURC, issuerOfRecord follows the LLC in stellar.toml. issuerOfRecordNote cites the terms naming Circle Internet Financial Europe SAS as issuer and the LLC as reseller.",
         "Review: .agents/rounds/2026-11-14-golden-coverage-audit/decisions/REVIEW.md F4; application: decisions/APPLY.md, section Review reconciliation"
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
+        "improvements/resolved.json entry sls-119"
       ]
     },
     "origin": "raven-next q-asset-usdc-eurc-issuer",

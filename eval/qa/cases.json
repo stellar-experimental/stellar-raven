@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "27cf7089117fac02b730d74d40592e6ac60fc634189f18d614913bbcd70e3ef3",
+  "corpusContentSha256": "a9fcf942c158d94202972e26f76d745b848d30b9dffb7bc53503e27c1db258d9",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -3157,7 +3157,13 @@
                 "class": "C",
                 "ref": "scout.getStablecoins({peg: \"EUR\"})",
                 "observedAt": "2026-11-14",
-                "note": "EURC issuerOfRecord \"Circle Internet Financial, LLC\", source https://circle.com/.well-known/stellar.toml: the toml organization, not the legal issuer (improvements/stellar-light-scout/sls-119-eurc-issuer-of-record-names-reseller.md)."
+                "note": "EURC issuerOfRecord \"Circle Internet Financial, LLC\", source https://circle.com/.well-known/stellar.toml: the toml organization, not the legal issuer (historical observation, see improvements/resolved.json entry sls-119)."
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/stablecoins?peg=EUR&limit=50",
+                "observedAt": "2026-12-18",
+                "note": "For Circle EURC, issuerOfRecord follows the LLC in stellar.toml. issuerOfRecordNote cites the terms naming Circle Internet Financial Europe SAS as issuer and the LLC as reseller."
               },
               {
                 "class": "F",
@@ -3169,16 +3175,18 @@
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "scope-finalize (Claude Opus 5.5), applying independent review finding F4 from scope-review (Claude Sonnet 5.5), decisions/REVIEW.md",
+          "date": "2026-12-18",
+          "by": "Post-2.2c maintenance (Astra), following scope-finalize (Claude Opus 5.5), applying independent review finding F4 from scope-review (Claude Sonnet 5.5), decisions/REVIEW.md",
           "evidence": [
             "F4: golden.notes no longer names Scout (a tool) or carries provenance; the legal-entity truth (Circle Internet Financial Europe SAS) and the leniency for a stellar.toml-attributed LLC answer are unchanged.",
             "Reviewer re-read https://www.circle.com/legal/eurc-terms 2026-11-14: 'EURC is a digital token issued by Circle Internet Financial Europe SAS'; the LLC 'acts as a reseller of EURC'.",
-            "Scout's repetition of the LLC stays recorded in improvements/stellar-light-scout/sls-119-eurc-issuer-of-record-names-reseller.md.",
+            "2026-11-14 — Scout returned the LLC from Circle's stellar.toml as issuerOfRecord for EURC. See improvements/resolved.json entry sls-119 for the subsequent clarification.",
+            "2026-12-18 — https://stellarlight.xyz/api/stablecoins?peg=EUR&limit=50, https://circle.com/.well-known/stellar.toml and https://www.circle.com/legal/eurc-terms checked together. For Circle EURC, issuerOfRecord follows the LLC in stellar.toml. issuerOfRecordNote cites the terms naming Circle Internet Financial Europe SAS as issuer and the LLC as reseller.",
             "Review: .agents/rounds/2026-11-14-golden-coverage-audit/decisions/REVIEW.md F4; application: decisions/APPLY.md, section Review reconciliation"
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
+            "improvements/resolved.json entry sls-119"
           ]
         },
         "origin": "raven-next q-asset-usdc-eurc-issuer",
@@ -31644,7 +31652,7 @@
         "status": "confirmed",
         "asOf": "2026-11-14",
         "leaf": "funding.service-providers",
-        "notes": "SDF page sections observed 2026-11-14: PwC; Developer services (Aha Labs, ArmenoTech, BP Ventures, Cheesecake Labs, DCM, IntellectEU, Leeway Hertz, Relevance Labs, Settle, SoftServe, VMware Tanzu Labs, 57Blocks); Infrastructure & whitelabel services; Analytics companies; Tokenization services; Audit partners (Certora). Scout's own partner directory returned 43 published partners (21 anchors, 5 audit firms, no agency rows). The SDF page was not surfaced by any Raven source.",
+        "notes": "SDF page sections observed 2026-11-14: PwC; Developer services (Aha Labs, ArmenoTech, BP Ventures, Cheesecake Labs, DCM, IntellectEU, Leeway Hertz, Relevance Labs, Settle, SoftServe, VMware Tanzu Labs, 57Blocks); Infrastructure & whitelabel services; Analytics companies; Tokenization services; Audit partners (Certora). Scout's own partner directory returned 43 published partners (21 anchors, 5 audit firms, no agency rows). On 2026-11-14, the audit found no Raven source that surfaced the SDF page. On 2026-12-18, a direct check of Scout's upstream research API returned the SDF directory under sdf-org, independently of its partner listings (improvements/resolved.json entry sls-117). This check did not retest Raven.",
         "sources": [
           {
             "class": "A",
@@ -31699,6 +31707,12 @@
                 "ref": "parallel-cli search (2026-11-14)",
                 "observedAt": "2026-11-14",
                 "note": "No source contradicts the page's existence or role; SDF press releases link listed firms such as Merkle Science."
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/research?source=sdf-org&q=service+providers&limit=25",
+                "observedAt": "2026-12-18",
+                "note": "Results link to stellar.org/ecosystem/service-providers and include the developer services and audit sections."
               }
             ]
           },
@@ -31746,18 +31760,20 @@
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "gap-3 lane (Claude Fable 5.2, high), golden-coverage-audit 2026-11-14",
+          "date": "2026-12-18",
+          "by": "Post-2.2c maintenance (Astra), following gap-3 lane (Claude Fable 5.2, high), golden-coverage-audit 2026-11-14",
           "evidence": [
             "https://stellar.org/ecosystem/service-providers",
             "https://stellar.gitbook.io/scf-handbook/supporting-programs/audit-bank/official-rules",
             "https://developers.stellar.org/docs/learn/fundamentals/anchors",
             "Sibling sweep: q-scf-audit-bank tests the Audit Bank's terms, not where firms are listed; q-scf-ecosystem-listing-partner-jobs is merged away in the coverage plan. No contradiction.",
             ".agents/rounds/2026-11-14-golden-coverage-audit/gap/gap-3.json",
-            "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-scf-service-provider-directories (accept)"
+            "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-scf-service-provider-directories (accept)",
+            "2026-12-18 — https://stellar.org/ecosystem/service-providers and https://stellarlight.xyz/api/research?source=sdf-org&q=service+providers&limit=25 agree on the directory and service categories."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
+            "improvements/resolved.json entry sls-117"
           ]
         },
         "origin": "authored golden-coverage-audit 2026-11-14"
@@ -39280,18 +39296,18 @@
         "skills.stellar-dev.smart-contracts"
       ],
       "golden": {
-        "answer": "A Wasm update, which the contract must gate with its own authorization check, keeps the contract's address and storage but converts nothing: keys and value layouts must stay compatible or be migrated, or old data is stranded. As of 2026-11-14, contracts built with soroban-sdk v28+ (CAP-86) read named-field structs sparsely: an added `Option` field reads as `None` and a removed field is ignored; other changes still need migration. Version stored records; migrate lazily or through an idempotent entrypoint over bounded batches. Test on production-shaped state.",
+        "answer": "A Wasm update, which the contract must gate with its own authorization check, keeps the contract's address and storage but converts nothing: keys and value layouts must stay compatible or be migrated, or old data is stranded. Protocol 28 introduced CAP-86. The contract build selects the decoder. As of 2026-12-18, soroban-sdk v28+ generates sparse reads for named-field `#[contracttype]` structs stored as maps with sorted `Symbol` keys. An added `Option` reads as `None`, a removed field is skipped, and a missing field whose type rejects Void needs migration. Pre-v28 builds still require matching fields. Version stored records; migrate lazily or through an idempotent entrypoint over bounded batches. Test on production-shaped state.",
         "keyFacts": [
           "An upgrade converts no stored data; keys and layouts must stay compatible or migrate.",
           "Versioned records support lazy migration or an explicit controlled migration entrypoint.",
           "Large migrations are idempotent and batched to fit transaction resource limits.",
-          "SDK v28+ reads an added `Option` field as `None`; other schema changes need migration."
+          "With the SDK v28+ generated decoder for a named-field `#[contracttype]` struct, adding just one field permits direct reads of older records only if the field accepts Void (e.g., `Option` reads as `None`, but `bool` fails)."
         ],
         "avoid": [
           "Do NOT say uploading new Wasm re-encodes existing storage values.",
           "Do NOT say every migration must fit in one transaction."
         ],
-        "notes": "Saying a pre-v28 build traps with `UnexpectedSize` on an added field is correct; it is wrong only for an added `Option` field or removed field of a named-field struct on a v28+ build."
+        "notes": "Protocol 28 made CAP-86 available. A pre-v28 build keeps its dense decoder, so accept `UnexpectedSize` for a field-count mismatch even on a newer network. For SDK v28+ builds, the generated decoder for named-field `#[contracttype]` structs expects a map with sorted `Symbol` keys. Reject `UnexpectedSize` when the only change to such a record is adding an `Option` or removing a field. The decoder skips surplus `Symbol` keys. A non-`Symbol` key can fail decoding even if surplus. Missing fields decode from Void, which `Option` and `()` accept. Adding a field to a tuple struct still causes a length mismatch, even for `Option`."
       },
       "tags": {
         "category": "soroban",
@@ -39305,7 +39321,7 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-11-14",
+        "asOf": "2026-12-18",
         "reverifyBy": "2027-03-15",
         "sources": [
           {
@@ -39367,7 +39383,7 @@
           {
             "class": "E",
             "ref": "Raven stellarDocs.search_docs \"migrate contract storage UnexpectedSize Option field\"",
-            "note": "migrate-contract-storage#approach-1-read-old-entries-directly-with-the-new-type: \"This traps with Error(Object, UnexpectedSize).\"",
+            "note": "migrate-contract-storage#approach-1-read-old-entries-directly-with-the-new-type: \"This traps with Error(Object, UnexpectedSize).\" Historical observation superseded by the guide checked 2026-12-18.",
             "observedAt": "2026-11-02"
           },
           {
@@ -39459,7 +39475,7 @@
             ]
           },
           {
-            "claim": "As of 2026-11-02, contracts built with soroban-sdk v28+ (Protocol 28, CAP-86) read named-field #[contracttype] structs sparsely: an added Option field reads as None and a removed field is ignored; other schema changes still need migration.",
+            "claim": "As of 2026-12-18, SDK v28+ generates sparse decoders for named-field `#[contracttype]` structs stored as maps with sorted `Symbol` keys. They skip surplus `Symbol` keys and supply Void for absent fields, so Option reads as None and bool fails. A surplus non-`Symbol` key can fail decoding.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
@@ -39503,11 +39519,47 @@
                 "ref": "https://horizon.stellar.org/ and https://mainnet.sorobanrpc.com getNetwork",
                 "observedAt": "2026-11-02",
                 "note": "current_protocol_version 29; protocolVersion 29 (Protocol 28 behavior is live)."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-sdk/blob/v28.0.0/soroban-sdk-macros/src/derive_struct.rs",
+                "observedAt": "2026-12-18",
+                "note": "Named structs use sparse_map_unpack_to_slice and convert the resulting values field by field."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md",
+                "observedAt": "2026-12-18",
+                "note": "Approach 1 distinguishes named fields from tuple structs and pre-28 builds. Its explicit exception for types that accept void, including (), qualifies the broader non-Option warning in the introduction."
+              },
+              {
+                "ref": "https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-common/src/option.rs",
+                "observedAt": "2026-12-18",
+                "note": "TryFromVal maps a Void value to None.",
+                "class": "B"
+              },
+              {
+                "ref": "https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-common/src/val.rs",
+                "observedAt": "2026-12-18",
+                "note": "ValConvert accepts the Void tag for () and only True or False for bool.",
+                "class": "B"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-host/src/host/data_helper.rs#L875-L958",
+                "observedAt": "2026-12-18",
+                "note": "map_unpack_impl requires strictly increasing lookup keys and converts each map key to Symbol, including trailing keys. Sparse mode skips earlier Symbol keys and leaves Void on a miss."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-env/blob/v30.0.0/soroban-env-host/src/host/data_helper.rs#L875-L958",
+                "observedAt": "2026-12-18",
+                "note": "map_unpack_impl requires strictly increasing lookup keys and converts each map key to Symbol, including trailing keys. Sparse mode skips earlier Symbol keys and leaves Void on a miss."
               }
             ]
           },
           {
-            "claim": "CAP-86 (sparse Symbol-keyed map unpacking) is Final; SDK 28+ reads added Option fields as None",
+            "claim": "CAP-86 introduced sparse Symbol-keyed map unpacking in Protocol 28. SDK v28+ builds read a newly added Option field as None in an otherwise unchanged named-field `#[contracttype]` struct.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
@@ -39520,27 +39572,39 @@
                 "class": "A",
                 "ref": "https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md",
                 "observedAt": "2026-11-14",
-                "note": "This traps with `Error(Object, UnexpectedSize)` (guide still unscoped to SDK version)"
+                "note": "This traps with `Error(Object, UnexpectedSize)` (guide still unscoped to SDK version) — historical observation superseded by the 2026-12-18 check below."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md",
+                "observedAt": "2026-12-18",
+                "note": "Approach 1 confirms that SDK 28+ reads an absent Option field as None in a named-field struct."
               }
             ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-18",
+          "by": "Post-2.2c maintenance (Astra), following Golden coverage audit 2026-11-14 (audit-soroban-b, verify-audit-soroban-b; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
           "evidence": [
             "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-b.json#q-soroban-storage-migration",
             "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-b.json#q-soroban-storage-migration",
             "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-soroban-storage-migration",
             "Live B 2026-11-14: https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0086.md -- 'CAP: 0086 Title: Host functions for sparse Symbol-keyed map creation and unpacking ... Status: Final'",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md -- 'This traps with `Error(Object, UnexpectedSize)` (guide still unscoped to SDK version)'"
+            "Live A 2026-11-14: https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md -- 'This traps with `Error(Object, UnexpectedSize)` (guide still unscoped to SDK version)' — superseded by the December guide check.",
+            "2026-12-18 — https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md (Approach 1) explicitly covers the () exception, removed fields and the tuple-struct length constraint. The broader introductory warning has this exception.",
+            "2026-12-18 — https://github.com/stellar/rs-soroban-sdk/blob/v27.0.0/soroban-sdk-macros/src/derive_struct.rs uses dense unpacking. https://github.com/stellar/rs-soroban-env/blob/v27.0.0/soroban-env-host/src/host.rs reports UnexpectedSize for unequal map lengths.",
+            "2026-12-18 — https://github.com/stellar/rs-soroban-sdk/blob/v28.0.0/soroban-sdk-macros/src/derive_struct.rs uses sparse map unpacking per CAP-0086. https://github.com/stellar/rs-soroban-sdk/blob/v28.0.0/soroban-sdk-macros/src/derive_struct_tuple.rs uses vector unpacking with an exact length check in https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-host/src/host.rs.",
+            "2026-12-18 — https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-common/src/option.rs maps Void to None. https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-common/src/val.rs accepts Void for () and requires a boolean tag for bool.",
+            "2026-12-18 — https://github.com/stellar/rs-soroban-env/blob/v28.0.0/soroban-env-host/src/host/data_helper.rs#L875-L958 and https://github.com/stellar/rs-soroban-env/blob/v30.0.0/soroban-env-host/src/host/data_helper.rs#L875-L958 check Symbol conversion both during the ordered scan and after the last requested field."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
+            "improvements/resolved.json entry sd-070"
           ]
         },
         "origin": "kaan soroban-storage-migration-upgrade",
-        "notes": "As of 2026-11-02: CAP-86 sparse unpacking applies only to contracts rebuilt with soroban-sdk v28+. Non-Option field additions, type changes, enums, and tuple structs still need migration. Recommending versioned records for every schema change remains correct. The official migrate-contract-storage guide still says reading a stored DataV1 as a DataV2 with an added Option field traps with Error(Object, UnexpectedSize), with no SDK-version scope (observed 2026-11-02; improvements/stellar-docs/sd-070-migrate-contract-storage-cap-86-scope.md). That trap claim is correct for pre-v28 builds, and a v28+ read still errors on a missing non-Option field. It is wrong only when the answer says that, on a v28+ build, an added Option field or a removed field of a named-field struct traps.",
+        "notes": "Protocol 28 provides CAP-86. Pre-v28 builds retain dense reads. SDK v28+ generates sparse reads for named-field `#[contracttype]` structs stored as maps with sorted `Symbol` keys. Missing named fields decode from Void, which Option and () accept. Tuple structs still require matching lengths. Versioning remains appropriate for incompatible changes.",
         "leaf": "soroban.upgrades"
       }
     },
