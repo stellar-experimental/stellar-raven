@@ -1,16 +1,15 @@
 {
-  "changelogEntryCount": 440,
+  "changelogEntryCount": 444,
   "changelogLatest": {
-    "date": "2026-12-13",
-    "detail": "The six logins are a checked list in code, each with the day GitHub answered 404. Stellar Passport still holds the profiles and the daily sync rewrites their rows, so nothing is deleted and no row is edited: the one rule every reader applies for a public profile now also leaves these out. Three of the six still own repos in the index; a search for one of those logins returned the profile, and would otherwise return a row built from the repos, so that path is closed for a listed login too. A login comes off the list when GitHub answers for it again. A renamed account answers 404 on its old login just the same, and the new login has to come from Passport.",
-    "summary": "A builder profile whose GitHub login no longer exists is not served. Six of the 584 profiles `/api/builders` listed on 11 Dec 2026 had a `githubUsername` GitHub's users API answers 404 for, so every link on them was dead. They leave the list, the count (584 to 578), search, the profile pages and the home page.",
+    "date": "2026-12-17",
+    "summary": "/api/cohort/projects carries lifecycleActive on every project: the lifecycle report's own answer (active, building or quiet), with the kinds of evidence and the newest date, so the cohort and /api/lifecycle agree on who is active. meta.asOfDates.lifecycleActive names the snapshot it was read from.",
     "surfaces": [
       "api"
     ],
-    "type": "fixed",
-    "version": "spec@1.9.182"
+    "type": "added",
+    "version": "spec@1.9.186"
   },
-  "fetchedAt": "2026-12-14T02:11:00.897Z",
+  "fetchedAt": "2026-12-18T16:47:43.963Z",
   "openapi": {
     "components": {
       "parameters": {
@@ -2650,11 +2649,13 @@
               "enum": [
                 "Infrastructure",
                 "Tooling",
+                "Partner Integration",
                 "User-Facing App",
                 "Asset",
                 "Protocol/Contract",
                 "Anchor",
-                "Partner Integration"
+                "Community",
+                "Content"
               ],
               "type": "string"
             },
@@ -5781,7 +5782,7 @@
       },
       "summary": "Agent-native data layer for the Stellar ecosystem: projects, builders, hackathons, SCF, audits, research.",
       "title": "Stellar Scout API",
-      "version": "1.9.182"
+      "version": "1.9.186"
     },
     "openapi": "3.1.0",
     "paths": {
@@ -16145,11 +16146,13 @@
                 "enum": [
                   "Infrastructure",
                   "Tooling",
+                  "Partner Integration",
                   "User-Facing App",
                   "Asset",
                   "Protocol/Contract",
                   "Anchor",
-                  "Partner Integration"
+                  "Community",
+                  "Content"
                 ],
                 "type": "string"
               }
@@ -23277,7 +23280,7 @@
       }
     ]
   },
-  "openapiVersion": "1.9.182",
+  "openapiVersion": "1.9.186",
   "operationCount": 44,
   "service": "stellar-light",
   "source": {
@@ -23289,7 +23292,7 @@
     "status": "https://stellarlight.xyz/api/status"
   },
   "status": {
-    "apiVersion": "1.9.182",
+    "apiVersion": "1.9.186",
     "docs": "https://stellarlight.xyz/scout",
     "endpoints": [
       "/api/status",
