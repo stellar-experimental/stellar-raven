@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. Pending owner scheduling (target 2026-12-11 missed): the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks, with `sd-070` joining once retired), plus separate SCF re-probe by 2026-12-28.
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. Pending owner scheduling (target 2026-12-11 missed): the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the five retired-finding golden checks), plus separate SCF re-probe by 2026-12-28.
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -220,14 +220,16 @@ edit reopened). It must also override the "Never open a held-out or reserve QA c
 
 Folded retired-finding golden handoff (`improvements-pipeline` golden follow-up; deferred from #557 with Astra
 and Fable plan-review approval): the post-2.2c maintenance lead also owns checking the corpus cases
-linked by the four retired findings `sls-117`, `sls-118`, `sls-119`, and `sk-027` (derive the exact
-case paths from the archived records `git show 392c0276^:improvements/...` and receipts in
-`improvements/resolved.json`; do not copy case IDs here). The brief must name both triggers
-(reopened register entries and the deployed primary-source upstream fixes `stellarlight#1988`,
-`#1989`, `#1991`, `#1995`) or run the four-finding check as a second session and PR under the same
-maintenance exception, repointing any `truth.verified.rootCause` pointers to `resolved.json` and
-re-deriving via `golden-truth`. **Hold:** run no QA headline eval until this merges (if a headline
-run becomes necessary sooner, advance this isolated review first).
+linked by the five retired findings `sls-117`, `sls-118`, `sls-119`, `sk-027`, and `sd-070` (derive
+the exact case paths from the archived records `git show 392c0276^:improvements/...`,
+`git show 62154bff:improvements/stellar-docs/sd-070-migrate-contract-storage-cap-86-scope.md`, and
+receipts in `improvements/resolved.json`; do not copy case IDs here). The brief must name both
+triggers (reopened register entries and the deployed primary-source upstream fixes
+`stellarlight#1988`, `#1989`, `#1991`, `#1995`, and `stellar-docs#3315`/`#3332`) or run the
+five-finding check as a second session and PR under the same maintenance exception, repointing any
+`truth.verified.rootCause` pointers to `resolved.json` and re-deriving via `golden-truth`. **Hold:**
+run no QA headline eval until this merges (if a headline run becomes necessary sooner, advance this
+isolated review first).
 
 Related QA hygiene items:
 - **Run 2.1 exposure split amendment:** Run 2.1 logged one pre-redaction lint exposure in
@@ -249,9 +251,9 @@ dated runs leave zero open register entries), with a brief authorizing only that
 or have the owner accept it as unaudited.
 
 Done when: the left-open register count is zero (or the owner accepts the entries still open), the
-four retired-finding golden checks (`sls-117`, `sls-118`, `sls-119`, `sk-027`) are reconciled, the
-Run 2.1 exposure split amendment is recorded, and `eval/corpus/PROVENANCE.md` is checked and corrected in
-that separate post-2.2c pass (or the owner accepts it as unaudited).
+five retired-finding golden checks (`sls-117`, `sls-118`, `sls-119`, `sk-027`, `sd-070`) are
+reconciled, the Run 2.1 exposure split amendment is recorded, and `eval/corpus/PROVENANCE.md` is
+checked and corrected in that separate post-2.2c pass (or the owner accepts it as unaudited).
 
 ### Golden follow-ups from the sls-024 and sls-029 cap review
 
@@ -1108,7 +1110,7 @@ rejected after the 2026-12-05 spike). **Phase A is complete** (`#629` `P2`, `#63
 Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
 
 Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
-lane and folded four-finding golden check) and `systemctl --user list-timers` on agentpc shows no
+lane and folded five-finding golden check) and `systemctl --user list-timers` on agentpc shows no
 `raven-dated` or `raven-watchdog` unit. (State on 2026-12-08: `agentpc` timers verified clear — `0`
 `raven-dated`/`raven-watchdog` units — and `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` is
 intact and unread; as of 2026-12-18, the remaining post-2.2c blockers are the maintenance lane
