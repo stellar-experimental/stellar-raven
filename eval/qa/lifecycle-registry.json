@@ -828,7 +828,7 @@
       "path": "eval/qa/corpus/battery/retail-consumer/q-asset-usdc-eurc-issuer.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "b8b4ff07b05141f72b42adec92e826a9213d791c82a3c723c9ed835aca759ed2"
+      "caseContentSha256": "385faf17fc995262efe6de3c16c0824d8f29c4af40912a25d407b0ffc839deea"
     },
     {
       "id": "q-asset-usdc-eurc-path-fx",
@@ -3618,7 +3618,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-service-provider-directories.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "493c67c1e216b8864eaa7bbb75ba3045ed2c3e8ec85e27635ea05580368fc92f"
+      "caseContentSha256": "14d2c8c12ec79413221fc05752fdd4b9400b14146a152f9714b6bf4693e91802"
     },
     {
       "id": "q-scf-skill-stellar-scout",
@@ -4423,7 +4423,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-storage-migration.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "8febdd55ce0ff8cbec2463988aa116edf77a31f714a53e7f84e8747fd6c35bae"
+      "caseContentSha256": "c0cbb524d660012cf228706a503d097e2fe3422c7892ad4d8dae79a249e3eac1"
     },
     {
       "id": "q-soroban-storage-types",

@@ -40,7 +40,7 @@
     "status": "confirmed",
     "asOf": "2026-11-14",
     "leaf": "funding.service-providers",
-    "notes": "SDF page sections observed 2026-11-14: PwC; Developer services (Aha Labs, ArmenoTech, BP Ventures, Cheesecake Labs, DCM, IntellectEU, Leeway Hertz, Relevance Labs, Settle, SoftServe, VMware Tanzu Labs, 57Blocks); Infrastructure & whitelabel services; Analytics companies; Tokenization services; Audit partners (Certora). Scout's own partner directory returned 43 published partners (21 anchors, 5 audit firms, no agency rows). The SDF page was not surfaced by any Raven source.",
+    "notes": "SDF page sections observed 2026-11-14: PwC; Developer services (Aha Labs, ArmenoTech, BP Ventures, Cheesecake Labs, DCM, IntellectEU, Leeway Hertz, Relevance Labs, Settle, SoftServe, VMware Tanzu Labs, 57Blocks); Infrastructure & whitelabel services; Analytics companies; Tokenization services; Audit partners (Certora). Scout's own partner directory returned 43 published partners (21 anchors, 5 audit firms, no agency rows). On 2026-11-14, the audit found no Raven source that surfaced the SDF page. On 2026-12-18, a direct check of Scout's upstream research API returned the SDF directory under sdf-org, independently of its partner listings (improvements/resolved.json entry sls-117). This check did not retest Raven.",
     "sources": [
       {
         "class": "A",
@@ -95,6 +95,12 @@
             "ref": "parallel-cli search (2026-11-14)",
             "observedAt": "2026-11-14",
             "note": "No source contradicts the page's existence or role; SDF press releases link listed firms such as Merkle Science."
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/research?source=sdf-org&q=service+providers&limit=25",
+            "observedAt": "2026-12-18",
+            "note": "Results link to stellar.org/ecosystem/service-providers and include the developer services and audit sections."
           }
         ]
       },
@@ -142,18 +148,20 @@
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "gap-3 lane (Claude Fable 5.2, high), golden-coverage-audit 2026-11-14",
+      "date": "2026-12-18",
+      "by": "Post-2.2c maintenance (Astra), following gap-3 lane (Claude Fable 5.2, high), golden-coverage-audit 2026-11-14",
       "evidence": [
         "https://stellar.org/ecosystem/service-providers",
         "https://stellar.gitbook.io/scf-handbook/supporting-programs/audit-bank/official-rules",
         "https://developers.stellar.org/docs/learn/fundamentals/anchors",
         "Sibling sweep: q-scf-audit-bank tests the Audit Bank's terms, not where firms are listed; q-scf-ecosystem-listing-partner-jobs is merged away in the coverage plan. No contradiction.",
         ".agents/rounds/2026-11-14-golden-coverage-audit/gap/gap-3.json",
-        "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-scf-service-provider-directories (accept)"
+        "Independent verification: .agents/rounds/2026-11-14-golden-coverage-audit/gap/verify-gap.json#q-scf-service-provider-directories (accept)",
+        "2026-12-18 — https://stellar.org/ecosystem/service-providers and https://stellarlight.xyz/api/research?source=sdf-org&q=service+providers&limit=25 agree on the directory and service categories."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
+        "improvements/resolved.json entry sls-117"
       ]
     },
     "origin": "authored golden-coverage-audit 2026-11-14"
