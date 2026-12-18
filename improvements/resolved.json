@@ -1788,6 +1788,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/ea544f5f190552cb7616c80407aa24fb550e75c9/improvements/stellar-docs/sd-069-evm-advanced-concepts-deprecated-events-publish.md"
     },
     {
+      "id": "sd-070",
+      "title": "The storage migration guide originally said that reading a stored DataV1 as a DataV2 with an added Option field traps with Error(Object,…",
+      "service": "stellar-docs",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-18",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar/stellar-docs/pull/2763"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar/stellar-docs/pull/3315",
+        "https://github.com/stellar/stellar-docs/pull/3332"
+      ],
+      "liveRecheck": "2026-12-18T16:52:44Z and 17:08:15Z GET https://developers.stellar.org/docs/build/guides/storage/migrate-contract-storage.md returned HTTP 200 (18,441 B, SHA-256 86d442c856eea3ed2f2303e9c9b34785cfd9ef2a4b463eed50daf0a8f327718e); lines 17, 31, 342, 344, 363, 365 document soroban-sdk 28+ Option missing-field=None behavior and pre-28 errors, removing the unconditional UnexpectedSize claim (deployed via #3315 commit 34052b3e and #3332 commit 7c896e13 independently of draft #2763). Upstream resolution comment posted and verified: https://github.com/stellar/stellar-docs/pull/2763#issuecomment-7848599560.",
+      "reviewEvidence": "Independent cross-family live verification by Claude Fable (claude-fable-5-2, high, 2026-12-18T17:08:15Z & 17:08:31Z): reproduced byte-identical SHA-256 86d442c856eea3ed2f2303e9c9b34785cfd9ef2a4b463eed50daf0a8f327718e and rendered HTML, verified line 17/31/342/344/363/365 wording against CAP-0086 and soroban-sdk v28.0.0, verdict FIXED LIVE.",
+      "sourceCommit": "62154bff3f535477f9ff462e2be6fb4fc70c2d6a",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/62154bff3f535477f9ff462e2be6fb4fc70c2d6a/improvements/stellar-docs/sd-070-migrate-contract-storage-cap-86-scope.md"
+    },
+    {
       "id": "sd-071",
       "title": "The ZK page section \"BN254 host functions\" lists three functions from Protocol 25. It omits the seven BN254 host functions that Protocol…",
       "service": "stellar-docs",
