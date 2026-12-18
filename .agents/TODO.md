@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. Pending owner scheduling (target 2026-12-11 missed): the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the five retired-finding golden checks), plus separate SCF re-probe by 2026-12-28.
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. The [post-2.2c maintenance round](rounds/2026-12-18-startup-and-qa.md) covers the register, five retired findings, split check and guide audit. The separate SCF re-probe remains due by 2026-12-28.
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -174,14 +174,14 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
   mirrors that page, and no second independent class pinned a clean phase. Re-checked live on
   2026-12-08: `https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg` still reads "Panel
-  Review" with the Nov 23–Dec 3 Community Vote window. The post-2.2c maintenance lane (target
-  2026-12-11 missed; isolated maintenance-exception session, awaiting owner scheduling) owns the
-  reopened register entries; separately, maintenance exception #673 (merged in #675, `4f7ccadf`,
+  Review" with the Nov 23–Dec 3 Community Vote window. Maintenance exception #673 (merged in #675, `4f7ccadf`,
   2026-12-14T02:09Z, outcome X again) extended `reverifyBy` to 2026-12-28 with no judge-facing
   change: the awards index and SCF #46 detail page still read "Panel Review" (Community Vote window
   closed 2026-12-03, notification TBD, no awarded submissions, no SCF #47 listing); Scout mirrors
   it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
-  Re-probe by 2026-12-28; the orchestrator or owner owns that follow-up (no timer was scheduled).
+  The [Dec 18 interim check](rounds/2026-12-18-startup-and-qa.md) found conflicting evidence.
+  The orchestrator or owner should re-probe by Dec 27 UTC before the Dec 28 deadline and review
+  any newly reopened entries in an isolated maintenance session. No timer was scheduled.
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
@@ -195,65 +195,23 @@ Use the `golden-truth` skill, then `npm run eval:qa:register`.
 
 Done when: no battery case has a `reverifyBy` date before 2027-01-01.
 
-### Close the register entries the dated runs leave open
+### Complete independent QA review and recheck closure after the next SCF edit
 
-The owner adopted the maintenance exception (2026-11-17; rule in
-[`eval/qa/README.md`](../eval/qa/README.md), "Held-out split"; answer in
-[DECISIONS.md](rounds/2026-11-16-next-phase/DECISIONS.md), "Follow-up answers (2026-11-17)"). The
-dated runs keep their narrow scope: a run closes its reopened register entries all or none, and
-closes none when it could not read every member (orchestrator's answer 2 (1) in
-[`QUESTION.md`](rounds/2026-11-16-next-phase/items/1.4/QUESTION.md)). Such an entry stays at
-`reopen`. Count left open so far: 29 (before run 2.2c, 20: 17 from run 2.1 plus 3 clusters `cluster-023`, `cluster-053`,
-`cluster-066` reopened 2026-11-27 when `sd-105`/`sd-109` partial caps were lifted; all at `reopen`
-with no `reSwept` written). Run 2.2a adds 0 (it closed none; its reopened entries were already
-counted). Run 2.2c adds 6 (it closed none). Maintenance Exception `M2` (#624) adds 0 (both entries
-already reopened). Maintenance Exception `M3` (#626, lifting `sd-110`/`sd-005` partial caps) adds 3
-(`cluster-095`, `cluster-103`, `cluster-125`). Maintenance exception #673 adds 0 (it re-reopened
-the same 6 SCF entries run 2.2c left open; all stay at `reopen` with no `reSwept`). Each dated run
-adds its count here.
+The [Dec 18 maintenance round](rounds/2026-12-18-startup-and-qa.md) completed the guide
+audit and Run 2.1 exposure check. The split remains v12. The separate QA candidate covers the
+29 open entries, two additional clusters and five retired findings. Keep the 29 entries on
+the base open until the revised source and register text pass independent review and merge.
+Run no headline QA before that merge. A later run still needs a named decision.
 
-Next, after round item 2.2c (target 2026-12-11 missed; awaiting owner scheduling): one
-maintenance lane under the exception reads every member of each left-open entry and closes or
-accepts it. Its brief must claim the exception and name the trigger (a register entry that an earlier
-edit reopened). It must also override the "Never open a held-out or reserve QA case" rule in
-`ITEM-LEAD.md`.
+Trigger: a dated edit reopens entries. Under the maintenance exception read every member of
+each affected entry before recording a supported verdict and matching review stamp. Confirm
+the aggregate open count separately from `npm run eval:qa:register -- --check`.
 
-Folded retired-finding golden handoff (`improvements-pipeline` golden follow-up; deferred from #557 with Astra
-and Fable plan-review approval): the post-2.2c maintenance lead also owns checking the corpus cases
-linked by the five retired findings `sls-117`, `sls-118`, `sls-119`, `sk-027`, and `sd-070` (derive
-the exact case paths from the archived records `git show 392c0276^:improvements/...`,
-`git show 62154bff:improvements/stellar-docs/sd-070-migrate-contract-storage-cap-86-scope.md`, and
-receipts in `improvements/resolved.json`; do not copy case IDs here). The brief must name both
-triggers (reopened register entries and the deployed primary-source upstream fixes
-`stellarlight#1988`, `#1989`, `#1991`, `#1995`, and `stellar-docs#3315`/`#3332`) or run the
-five-finding check as a second session and PR under the same maintenance exception, repointing any
-`truth.verified.rootCause` pointers to `resolved.json` and re-deriving via `golden-truth`. **Hold:**
-run no QA headline eval until this merges (if a headline run becomes necessary sooner, advance this
-isolated review first).
+On the next edit to `eval/qa/register-helper.mjs`, replace the `entryLabel()` fallback to register
+labels or event text in WARN/REOPEN output with entry indexes.
 
-Related QA hygiene items:
-- **Run 2.1 exposure split amendment:** Run 2.1 logged one pre-redaction lint exposure in
-  `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` (before #561 redacted `lint-corpus.mjs`).
-  Runs with the post-2.2c maintenance lane via `split-amend.mjs` on `agentpc` (IDs unseen; record
-  the new split SHA-256 without naming case IDs); if run earlier, also check any still-active split
-  consumers pinning `gca-2026-11-14-split-v12.json`.
-- **`register-helper.mjs` label fallback:** `entryLabel()` (`eval/qa/register-helper.mjs:59-62`)
-  falls back to register `label` / `triggerDateEvent` in WARN/REOPEN output (`:210`, `:212`); switch
-  to register entry indexes on the next edit to that file.
-
-Folded corpus-guide audit (deferred from item 8.2, which could not open `.ignore`d corpus paths):
-also audit `eval/corpus/PROVENANCE.md` against the code and fix what is stale (`eval/qa/corpus/README.md`
-was deleted in #619; `PROVENANCE.md` is not QA case text, and no other lane has read it). Because the
-maintenance exception restricts its own session to work made necessary by the qualifying trigger
-(`eval/qa/README.md`, "Held-out split": "its sessions do no other work"), run this guide audit
-as a separate post-2.2c session and PR (not inside a maintenance-exception session, and even if the
-dated runs leave zero open register entries), with a brief authorizing only that guide path,
-or have the owner accept it as unaudited.
-
-Done when: the left-open register count is zero (or the owner accepts the entries still open), the
-five retired-finding golden checks (`sls-117`, `sls-118`, `sls-119`, `sk-027`, `sd-070`) are
-reconciled, the Run 2.1 exposure split amendment is recorded, and `eval/corpus/PROVENANCE.md` is
-checked and corrected in that separate post-2.2c pass (or the owner accepts it as unaudited).
+Done when: all affected entries are reviewed or explicitly accepted by the owner and the
+diagnostic fallback is safe.
 
 ### Golden follow-ups from the sls-024 and sls-029 cap review
 
@@ -789,14 +747,13 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `cf o11y telemetry query` (`preview: true`, Dec 12–18 UTC) confirmed numeric nonnegative
      `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
      `demo-execute`.
-2. **PR 2 — Wrangler `Text` modules for large JSON (the measured startup win):**
-   - Move compact `catalog/manifest.json`, `specs/super-spec.json`, and
-     `src/adapters/stellar-docs-anchors.json` out of `server.js` via Wrangler `Text` rules + lazy
-     `JSON.parse` (spike measured −30% harness startup with unused locales stubbed, `71.9 → 50.6 ms`).
-   - Add a non-gate `scripts/measure-startup.mjs` harness (25 alternating runs); verify `Total Upload`
-     stays within +5% and confirm production `startupCpuTimeUs` P90/P99 drop 24h post-deploy.
-   - Stop if harness gain is <10%, upload grows >5%, or Vitest needs more than one small shim.
+2. **PR 2 — Wrangler Text modules (local verification in the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
+   - Confirm production `startupCpuTimeUs` P90/P99 by script version in comparable 24-hour
+     windows after deployment. Check first-use behavior, errors and coverage before closure.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
+   - Private aggregate coverage starts Dec 12 UTC. Collect the next interval from Dec 18
+     before it expires, then continue through at least Dec 26 UTC. Check interval boundaries,
+     sampling and missing data before treating the evidence as 14 complete days.
    - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
      `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
      produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
@@ -1067,11 +1024,10 @@ Move all three together, check the lockfile for exactly one `node_modules/worker
 `@cloudflare/vitest-pool-workers` (breaks on `miniflare >= 5.20261103.0-beta`) or `overrides`. #612
 cleared the #596 root audit to 0 vulnerabilities.
 
-Separate cleanup outside the root `dependency-audit.yml` scope:
-`plugins/openai/domain-verification/package-lock.json` carries 6 advisories: 1 critical `vite`
-(`8.3.3`, in-range lockfile fix available at `8.3.7`; avoid exposing its Vite dev server to the
-network pending fix or removal) and 5 high `ws` advisories waiting on a coordinated
-`@cloudflare/vite-plugin` (`2.2.0`) / `miniflare` upgrade because both currently pin `ws` `8.21.0`.
+Outside the root audit, the domain-verification Worker lock now resolves Vite 8.3.7.
+Five high findings remain in the nested audit. Both `@cloudflare/vite-plugin@2.0.0-beta.v.12`
+and `miniflare@5.20261104.0-beta` pin `ws@8.21.0`. Recheck a coordinated upgrade when those
+pins move (npm suggests plugin 2.2.0 as the upgrade target). Keep the challenge and route unchanged until the portal decision.
 
 Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete this note then.
 
@@ -1111,11 +1067,10 @@ Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-p
 
 Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
 lane and folded five-finding golden check) and `systemctl --user list-timers` on agentpc shows no
-`raven-dated` or `raven-watchdog` unit. (State on 2026-12-08: `agentpc` timers verified clear — `0`
-`raven-dated`/`raven-watchdog` units — and `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` is
-intact and unread; as of 2026-12-18, the remaining post-2.2c blockers are the maintenance lane
-(target `2026-12-11` missed; awaiting owner scheduling), its separate `eval/corpus/PROVENANCE.md`
-guide audit or owner acceptance, and the SCF re-probe due `2026-12-28`.) Run Phase B waves
+`raven-dated` or `raven-watchdog` unit. The Dec 18 agentpc timer check was clear. Recheck after the
+[maintenance round](rounds/2026-12-18-startup-and-qa.md) merges and the Dec 28 SCF check
+and any follow-ups are complete. Recompute deletion candidates against current citations.
+Run Phase B waves
 `P3`–`P4` (Tier B/C rounds prune), Priority 3 (`eval/qa/compiled/` case-file move, opening the QA
 comparison epoch), and strict erasable TS migration waves `T1`–`T8` (including updating
 `qaImplementationSha256` and deleting the three test-only `eval/qa/` helpers
