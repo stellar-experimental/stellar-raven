@@ -8,6 +8,12 @@ This guide holds operator-only release, retention, and account-deletion procedur
 - After deploy, verify canonical `/`, `/health`, `/health/skills` (confirm post-deploy `checkedAt`), and unauthenticated `/mcp` challenge.
 - Named API keys (`scripts/mcp-key.mjs`) authorize MCP tool calls and carry no user artifact identity. Allow KV propagation time when planning key rotations or emergency revocations.
 
+## Production KV reads
+
+Use `wrangler kv key list --remote`, `wrangler kv key get --remote` or
+`wrangler kv bulk get --remote` with the intended binding. Limit bulk reads to 100 keys
+per call. Keep raw values and identifying keys out of reports.
+
 ## Data retention
 - Application TTLs and logical expiry are owned by `src/auth/retention.ts`, `src/artifacts/store.ts`, `src/demo/budget.ts`, and `usage/`.
 - External/physical retention (Cloudflare Workers Logs, AI Gateway metadata, R2 bucket lifecycle, WorkOS records, and provider-managed keys) is configured in provider dashboards and must be verified there—app TTLs do not establish vendor-side physical erasure.

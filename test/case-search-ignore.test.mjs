@@ -1,7 +1,7 @@
 /**
  * The `.ignore` layout that keeps case-bearing paths out of a recursive ripgrep (eval/qa/README.md,
- * "Held-out split"). The layout test pins each file's exact entries, so adding or dropping a path is
- * a reviewed change. The behavior test runs real ripgrep over a canary tree that carries copies of
+ * "Searching without reading case text"). The layout test pins each file's entries. Review any
+ * path addition or removal. The behavior test runs real ripgrep over a canary tree that carries copies of
  * the three files; it prints paths and never file content. It skips locally when `rg` is not on
  * PATH and fails when `CI` is set, so the layout is exercised where it is enforced.
  */

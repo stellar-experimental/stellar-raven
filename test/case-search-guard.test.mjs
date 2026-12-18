@@ -435,7 +435,7 @@ describe("case-search guard as a process", () => {
     const output = JSON.parse(run.stdout);
     expect(output.hookSpecificOutput.hookEventName).toBe("PreToolUse");
     expect(output.hookSpecificOutput.permissionDecision).toBe("deny");
-    expect(output.hookSpecificOutput.permissionDecisionReason).toContain("eval/qa/README.md");
+    expect(output.hookSpecificOutput.permissionDecisionReason).toContain('eval/qa/README.md, "Searching without reading case text"');
     expect(output.hookSpecificOutput.permissionDecisionReason).not.toContain("CASE_TEXT");
   });
 
@@ -501,7 +501,7 @@ describe("case-search guard as a process", () => {
     expect(deny.status).toBe(0);
     const parsed = JSON.parse(deny.stdout);
     expect(parsed.decision).toBe("deny");
-    expect(parsed.reason).toContain("eval/qa/README.md");
+    expect(parsed.reason).toContain('eval/qa/README.md, "Searching without reading case text"');
     expect(parsed.reason).toContain("(rule: recursive grep)");
 
     const allow = runHook(

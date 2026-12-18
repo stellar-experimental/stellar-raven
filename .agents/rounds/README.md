@@ -30,6 +30,15 @@ Per lane: verdict, evidence stamps, commit refs, issue or PR URLs, remaining ris
 retained evidence and the current artifact that needs it.
 ```
 
+## Handoff
+
+- Give parallel lanes disjoint write sets and a fixed comparison commit. Send the path to a
+  brief covering the decision, scope, checks, stop rule and report path.
+- Check for a completed written report before dispatching more work. If the lane is
+  still running, wait. Reviewers return the path to their findings.
+- Do not use `gh pr merge --delete-branch` while a lane runs in that branch's worktree.
+  Before deleting a branch, follow the [retention checks](../README.md#retention).
+
 ## Rules
 
 - Before you open `<date>-<slug>.md`, check that the file does not exist and that no other agent
@@ -43,4 +52,4 @@ retained evidence and the current artifact that needs it.
 - When a round changes a golden answer, record the root cause here and link it from the change.
 - Close the round by writing the Outcome section; [`../README.md`](../README.md#retention) says
   where open work and durable rules go.
-- Nothing wakes you. A future check is a dated `.agents/TODO.md` entry that the next round reads.
+- Record the date of each future check in `.agents/TODO.md`. If a job was scheduled, verify its result before relying on it.

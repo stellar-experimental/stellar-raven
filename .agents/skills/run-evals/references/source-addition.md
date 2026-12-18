@@ -3,6 +3,9 @@
 A new service, index, corpus, or source namespace changes evidence access and routing competition
 at once. Before a paid A/B for one, add these to the pre-spend lines and have them reviewed.
 
+For a new source or tuning change, write independent development and audit questions.
+Include unrelated controls, require no new wrong answers and keep routing gates intact.
+
 1. **Fix the gainable denominator.** Count a case as upside only when its baseline is below
    Correct, a probe verified every missing key fact in the new source, and the residual is not
    answer craft. State `X of N audited-gainable` before launch.

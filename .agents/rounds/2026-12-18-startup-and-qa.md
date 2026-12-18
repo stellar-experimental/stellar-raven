@@ -2,19 +2,21 @@
 
 ## Scope
 
-Base `04bc28e2`. The owner authorized the runtime and dated maintenance blocks. Use subscriptions
-for repository work. No model-calling evals, routing changes, production writes or public posts.
+Base `04bc28e2`. The owner authorized the runtime and dated maintenance blocks, then release.
+Subscription agents handled review. No model-calling evals, routing changes or posts to third-party repos.
 The current TODO cites this ledger for the rollout, dated follow-up and split decision.
 
 ## Lanes
 
-The lead coordinated fresh Rex children. All ran at high effort. Each independent review used
-Claude Fable `claude-fable-5-2` in a separate session.
+The lead coordinated fresh Rex children and isolated review sessions at high effort.
+Independent Fable reviews used `claude-fable-5-2`. Sol inspected protected wording
+as an assigned maintenance reviewer under the maintenance exception.
 
-| Rex lane | Author | Work |
+| Lane | Model | Work |
 |---|---|---|
 | raven-H, raven-V, raven-G | `gemini-4-neon` | Benchmark design, dependency assessment and corpus guide |
 | raven-C, raven-S, raven-Q, raven-D | `gpt-6.3-astra` | Worker, split amendment, register maintenance and SCF |
+| Local QA review | `gpt-6.2-sol` | Initial findings and corrected wording recheck |
 | Lead | Astra | Integration, compact harness, npm lock generation and private telemetry |
 
 ## Ledger
@@ -49,21 +51,29 @@ and warm search at 2.76 vs 2.70 ms. These are local proxies. Offline workerd exe
 the emitted modules twice each for search, spec and a fixture-backed Docs anchor. It
 confirmed first-use parsing and cache reuse. Rebuilding unchanged bytes preserves mtimes. Tool metadata stayed byte-identical.
 Compare private production startup P90/P99 over matched 24-hour windows by script version
-after a separately authorized deployment.
+after deployment.
 
 ### Dated maintenance
 
 - The assigned maintenance lane checked all members of 29 reopened entries. After stamping
   two further affected clusters it reviewed 64 distinct members across 121 memberships.
   The resulting 27 clusters, two numeric invariants and two date traps have review stamps.
-  The lead counted 31 matching review stamps and zero open entries out of 96 on the separate
-  candidate `a0b92386`. The base still has 29 open. Register sync alone cannot prove closure.
+  The lead verified 31 matching review stamps and zero open entries out of 96.
+  The owner approved publication of the seven reviewed files. PR #696 merged as
+  `a251cd66` with QA subtree `f913b89c` identical to the reviewed revision.
+  Register sync alone cannot prove closure.
 - Five retired findings checked against primary sources and resolution receipts. Provenance
   changed for sls-117 and sls-119, technical scope and provenance for sd-070. The linked
   sls-118 records remained supported. sk-027 linked only to a retirement record.
   The revised technical scope can affect grading across snapshots. The SCF recheck
   explicitly records the event trigger in two entries. The verdict covers dated consistency
-  only. Keep the latest edits separate until the revised text passes independent review.
+  only. Sol requested narrower SDK scope and restoration of two dated observations.
+  Astra addressed both findings, rechecking all nine distinct members of two affected
+  entries. Sol passed the revised wording. Fable cleared the final dispositions against
+  public evidence and sanitized reports. The merged tree regenerated cleanly.
+  The two source-only updates preserve grading. The technical edit retains an existing
+  length warning. Keep scores separate under the
+  [comparability rules](../../eval/qa/README.md#grading--comparability).
 - Separate guide review corrected the deleted QA policy link and routing compiler input
   description. Manual checks covered this guide outside docs lint. Retained the existing
   protected-path policy link. No evidence justified changing historic source attribution.
@@ -82,7 +92,7 @@ after a separately authorized deployment.
   and helper `d144315d…9b08`. For notes 5–8 the lead verified no residue, same-day execution,
   aggregate-only reporting and the pinned membership check. Fresh final review passed.
 - No dated or watchdog timers were present on agentpc. Recheck before Phase B after all
-  dated follow-ups merge. Item 8.2 point 3 still needs owner approval.
+  dated follow-ups merge. The owner approved item 8.2 point 3 after #696 merged.
 
 ### Verification Worker
 
@@ -120,11 +130,69 @@ stay ignored. Only the compact benchmark ships with the change.
 
 Fable cleared the Dec 12–17 aggregate collection after a separate offline check of dates,
 coverage, labels and both age bounds. The snapshot and its digest stay private. UTC boundary
-inclusivity remains unverified. The Dec 22 and 26 checks are manual. Do not combine alternate
-attempts at the same interval.
+inclusivity remains unverified. Local one-time Rex jobs target Dec 19 for startup, Dec 22
+and 26 for private telemetry and Dec 27 for SCF public evidence. They need an available
+host and a live session. Check their results manually. Never combine alternate attempts.
 
-The local combined candidate passed typecheck, 4,208 unit and 185 smoke tests, the dry
-Worker build, docs lint, the tree secret scan, improvements lint, eval self-test, routing
-gate, QA compile, stale and floor lint, and register sync. The MCP surface matched the base
-byte for byte. Offline protocol history reported expired sources on both builds. No scores
-were taken and no sources were repinned. No remote CI, merge or deployment was attempted.
+The integrated QA candidate and the pinned review tree passed typecheck, 4,208 unit and
+185 smoke tests, dry Worker build, docs lint, tree secret scan, offline eval self-test,
+routing gate, QA compile, stale and floor lint and register sync. The MCP surface matched
+the base byte for byte on the runtime change. Offline protocol history reported expired
+sources on both builds. No scores were taken and no sources were repinned. The separate
+release PRs #694, #695 and #696 passed CI before and after merge.
+
+## Release
+
+PR #694 deployed from `dbae9ff9` at 19:20 UTC. Cloudflare routed all traffic to `7d87f532`.
+Wrangler reported 48 ms startup versus 64 ms on `6650e2d9`. The latter started at 17:48 UTC
+and ran for only 92 minutes. Keep it separate from `261247a0` in the prior 24-hour window.
+The first full comparison window ends 2026-12-19 at 19:20:26 UTC. Wrangler's reading
+cannot establish production P90 or P99. Neither the prior 24 hours nor the new version's
+first five minutes showed runtime errors in the private aggregates.
+
+The usage postdeploy check, canonical site and health, both 308 aliases and all three
+origin-specific MCP challenges passed. Live search, 56 spec paths and a Docs result
+with a section anchor exercised the three modules. The scheduled skills canary returned a fresh
+healthy verdict at `2026-12-18T20:07:40.201Z`. The site, health, redirects, MCP challenges
+and domain verification response passed again after the refresh.
+
+PR #695 deployed the separate OpenAI domain verification Worker from `c21cc1ad` as `abdab124`.
+Live GET and HEAD responses and no-store policy matched the source. The main service and
+its aliases passed again.
+
+## Scout follow-up
+
+The [November review](2026-11-30-observability-and-sdf-followups.md) left the cause of
+`scout.getRepoTrust` misses open. On Dec 18 the documented sample and `stellar/stellar-core`
+returned reports. A repository URL produced HTTP 400, an input error. An unindexed
+synthetic owner/name repeatedly returned HTTP 404 classified as soft-empty. Historical
+arguments were never logged, so these probes cannot attribute earlier misses.
+
+Keep owner/name input and the current hint. It already scopes the miss to the index
+and suggests a broader pass. There is no evidence to justify normalizing URLs or changing
+the runtime. Fable concurred.
+
+## Deferred guidance
+
+After #696 the owner approved [item 8.2, point 3](2026-11-16-next-phase/items/8.2/RECONCILE.md).
+The lead updated roles, posting authority, handoffs, verification guidance, source controls
+and production KV instructions. The gauntlet sets per-run Wrangler overrides, so it needs
+exclusive use of the server slot. The hook and all three ignore headers now point directly
+to the search instructions. The opt-in and ignore entries are unchanged.
+
+The update applied the `CLAUDE.md` prohibition, posting and role terms (O-10, O-27),
+KV read guidance (O-30) and server exception (C-17). It clarified control samples,
+handoffs, ID reservations, branch retention and independent review (O-32 through O-37).
+Manifest guard names stayed next to their implementations. `AGENTS.md` now links the
+exposure decision (O-38). B-13 points to the upstream PR rule. The filing skill routes
+Raven scoping gaps to the repo queue. The golden-truth skill links the maintenance
+exception and leaves lifecycle mechanics to code.
+
+B-12 was superseded. Earlier cleanup had cut the outdated lint description (B-14),
+the Solo rule (O-40) and the size preference. The proposed O-12 file split was declined.
+The original audit described an 864-line QA guide. Only 24 lines remained, with operator
+policy in `eval/EVALS.md` and mechanics in code. The maintenance exception now has its
+own heading. Fable cleared the corrections in a second review.
+
+`npm run docs:lint` and `./node_modules/.bin/vitest run test/case-search-guard.test.mjs test/case-search-ignore.test.mjs test/check-agent-docs.test.mjs`
+passed, including 314 focused tests.

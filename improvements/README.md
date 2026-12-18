@@ -6,5 +6,5 @@ unique required sections, ID uniqueness, intake mapping, and resolution receipts
 
 - Prove every defect live; separate missing upstream facts from failed Raven discovery before filing.
 - Route Raven-owned fixes to `.agents/TODO.md`, not here.
-- File through `npm run improvements:file` (never hand-file or open upstream PRs without owner approval).
+- Use `npm run improvements:file` and follow [posting authority](../AGENTS.md#coordination--release).
 - Keep defects open until an independent reviewer verifies resolution live and records a receipt via `npm run improvements:resolve`.

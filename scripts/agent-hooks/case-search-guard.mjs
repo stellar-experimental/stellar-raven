@@ -66,7 +66,7 @@ const OPT_IN_VALUE = "maintenance";
 export const DENY_MESSAGE =
   "Blocked: this search would reach case-bearing paths (held-out, reserve or golden text). " +
   "Search with `rg --hidden -g '!.git' <pattern> [path]`, and pass no shell glob over eval/ or .agents/. " +
-  'See eval/qa/README.md, "Held-out split".';
+  'See eval/qa/README.md, "Searching without reading case text".';
 
 /** Entries from the three `.ignore` files: { path: absolute, isDir }. */
 export function loadEntries(projectDir = PROJECT_DIR) {
