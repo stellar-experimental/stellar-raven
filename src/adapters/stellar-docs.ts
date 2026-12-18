@@ -276,8 +276,8 @@ let cachedAnchorPages: AnchorPages | undefined;
 
 async function loadAnchorPages(): Promise<AnchorPages> {
   if (!cachedAnchorPages) {
-    const { default: anchorIndex } = await import("./stellar-docs-anchors.json");
-    cachedAnchorPages = anchorIndex.pages as AnchorPages;
+    const { default: text } = await import("../../worker-text/stellar-docs-anchors.json.txt");
+    cachedAnchorPages ??= JSON.parse(text).pages as AnchorPages;
   }
   return cachedAnchorPages;
 }

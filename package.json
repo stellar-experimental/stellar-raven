@@ -13,6 +13,7 @@
     "mcp-key": "node scripts/mcp-key.mjs",
     "mcp:surface": "node scripts/run-mcp-surface.mjs",
     "mcp:surface:live": "node eval/report-live-surface.mjs",
+    "worker-text:build": "node scripts/build-worker-text.mjs",
     "prebuild": "node scripts/build-family-text.mjs",
     "build": "wrangler deploy --dry-run --outdir dist",
     "build:usage": "cd usage && wrangler deploy --config wrangler.jsonc --dry-run --outdir ../dist/usage",

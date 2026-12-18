@@ -1,8 +1,6 @@
 /**
- * Lazily import, validate, and cache `catalog/manifest.json` per isolate
- * (plain Node + Workers; no `cloudflare:workers` import). Dynamic `import()`
- * keeps the ~920 KB catalog out of cold-boot evaluation on routes that never
- * read the catalog.
+ * Parse and validate the compact manifest Text module once per isolate.
+ * Keep both import and parse off the cold path for routes that never read it.
  */
 import { loadManifest, type Catalog } from "./search.ts";
 
@@ -14,6 +12,6 @@ export function getCachedCatalog(): Catalog | undefined {
 
 export async function loadCatalog(): Promise<Catalog> {
   if (cached) return cached;
-  const { default: manifestJson } = await import("../../catalog/manifest.json");
-  return (cached ??= loadManifest(manifestJson));
+  const { default: manifestJson } = await import("../../worker-text/manifest.json.txt");
+  return (cached ??= loadManifest(JSON.parse(manifestJson)));
 }

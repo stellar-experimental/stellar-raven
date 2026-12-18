@@ -11,6 +11,7 @@ eval/corpus/raven-golden-qa/jutsu/
 # deps / build output
 node_modules/
 dist/
+/worker-text/
 .wrangler/
 # skill bodies are never vendored (legal: fetched live from upstream at the
 # pinned commit, hash-verified) — this is only the builders' working cache,

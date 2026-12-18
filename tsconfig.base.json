@@ -8,8 +8,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
-    // catalog/manifest.json is imported as a module by src/catalog/load.ts
-    // (wrangler/esbuild bundles JSON natively).
+    // Tests import canonical JSON independently of the Worker Text modules.
     "resolveJsonModule": true,
     // src/catalog/** uses explicit .ts extensions so the frozen search
     // contract (src/catalog/search.ts) loads under plain Node type stripping
