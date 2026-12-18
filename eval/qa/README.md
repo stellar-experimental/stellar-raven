@@ -6,7 +6,10 @@ rubric/pack mechanics, schemas, and hook enforcement.
 
 ## Held-out split
 - Never record a case's tuning/held-out/reserve assignment in ledgers or `.agents/TODO.md`. Any held-out or reserve case seen by a non-maintenance session moves permanently to tuning via `eval/qa/split-amend.mjs`.
-- **Maintenance exception:** an assigned golden-maintenance lane may open/edit a named case without moving it ONLY when triggered by a world fact (`reverifyBy`, sentinel drift, primary-source change, or reopened register entry), without reading any Raven answer/transcript/verdict or changing product/eval code, and without quoting judge-facing text outside the corpus/register.
+
+### Maintenance exception
+
+- An assigned golden-maintenance lane may open/edit a named case without moving it ONLY when triggered by a world fact (`reverifyBy`, sentinel drift, primary-source change, or reopened register entry), without reading any Raven answer/transcript/verdict or changing product/eval code, and without quoting judge-facing text outside the corpus/register.
 - Prefix commands with `CASE_TEXT=maintenance` only inside an authorized golden-maintenance lane.
 
 ### Searching without reading case text

@@ -13,3 +13,8 @@
 Run evals, judging, and testing on subscription CLIs as `hc` children (no AI Gateway judging; unset provider API keys and verify subscription auth before paid runs). `test/model-call-billing.test.mjs` enforces the code allowlist. Only two API-billed AI Gateway exceptions exist (both require an explicit `--max-budget-usd` cap):
 - **E1** (`scripts/run-playground-semantic-eval.mjs`): Playground product questions through local `/playground/chat`, judged by subscription Claude Code.
 - **E2** (`scripts/run-demo-model-gauntlet.mjs`): 8-case Playground SSE transport & tool-loop smoke test.
+  Unlike the semantic eval, which reuses a running server, the gauntlet starts and stops
+  Wrangler for each model and reasoning configuration to set its overrides. Reserve Wrangler
+  exclusively. Each configuration takes the next port starting at `--port-base`, with its
+  inspector 1,000 ports higher. Without a budget cap the gauntlet prints the plan and
+  exits with an error before starting a server.

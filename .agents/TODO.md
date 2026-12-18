@@ -181,7 +181,7 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
   The [Dec 18 interim check](rounds/2026-12-18-startup-and-qa.md) found conflicting evidence.
   The orchestrator or owner should re-probe by Dec 27 UTC before the Dec 28 deadline and review
-  any newly reopened entries in an isolated maintenance session. No timer was scheduled.
+  any newly reopened entries in an isolated maintenance session. A local one-time evidence capture is pending.
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
@@ -195,13 +195,16 @@ Use the `golden-truth` skill, then `npm run eval:qa:register`.
 
 Done when: no battery case has a `reverifyBy` date before 2027-01-01.
 
-### Complete independent QA review and recheck closure after the next SCF edit
+### Recheck consistency after the next dated edit
 
-The [Dec 18 maintenance round](rounds/2026-12-18-startup-and-qa.md) completed the guide
-audit and Run 2.1 exposure check. The split remains v12. The separate QA candidate covers the
-29 open entries, two additional clusters and five retired findings. Keep the 29 entries on
-the base open until the revised source and register text pass independent review and merge.
-Run no headline QA before that merge. A later run still needs a named decision.
+The [Dec 18 round](rounds/2026-12-18-startup-and-qa.md) covered all 31 affected entries
+and five retired findings. PR #696 merged with zero open entries. Split v12 stands.
+The maintenance hold is lifted. A headline run still requires a named decision.
+
+The SCF #46 verdict covers dated consistency only. Re-probe by 2026-12-27 UTC before
+the 2026-12-28 freshness deadline. Check for a changed phase, awards, a notification or a
+new round. Record conflicting evidence explicitly. A one-time public capture cannot
+replace independent review.
 
 Trigger: a dated edit reopens entries. Under the maintenance exception read every member of
 each affected entry before recording a supported verdict and matching review stamp. Confirm
@@ -622,21 +625,6 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
 
 Done when: each bullet has a merged fix or a recorded "no change" decision.
 
-### Explain the soft-empty anomalies from the production read
-
-From round item 3.1 and the
-[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)
-(`2026-11-23T20:45:00Z`–`2026-11-30T20:45:00Z`, `abr_level = 1`; `artifact_write` `ok = false` closed as expected ownerless `/playground/chat` behavior):
-
-- **Soft-empty `op` calls (still open):** `scout.getRepoTrust` returned `soft-empty` on a
-  meaningful minority of calls (`caveat` is emitted only on `outcome = "ok"` by design in
-  `src/executor/providers.ts`). *(Historical V1 `lumenloop.get_scf_submissions` retired in #604.)*
-
-Next: check triggering arguments for `scout.getRepoTrust` via live probes (query text is not logged)
-and decide whether hints should suggest a broader call.
-
-Done when: the soft-empty item has a cause and a merged fix or recorded "no change" decision.
-
 ### Fix the `getChangelog` ranking trap for release questions
 
 Raven lacks current npm/JSR/crates versions, latest OpenZeppelin stellar-contracts releases, and
@@ -747,9 +735,11 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `cf o11y telemetry query` (`preview: true`, Dec 12–18 UTC) confirmed numeric nonnegative
      `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
      `demo-execute`.
-2. **PR 2 — Wrangler Text modules (local verification in the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
+2. **PR 2 — Wrangler Text modules (deployed in #694, see the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
    - Confirm production `startupCpuTimeUs` P90/P99 by script version in comparable 24-hour
-     windows after deployment. Check first-use behavior, errors and coverage before closure.
+     windows after deployment. Version `7d87f532` went live Dec 18 at 19:20 UTC. Its immediate
+     predecessor ran for only 92 minutes. Separate the baseline by version and flag that
+     limitation. Check first-use behavior, errors and coverage before closure.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Private aggregate coverage starts Dec 12 UTC. Collect the next interval from Dec 18
      before it expires, then continue through at least Dec 26 UTC. Check interval boundaries,
@@ -985,32 +975,6 @@ primary/fallback.
 
 Done when: no trigger remains open (delete and re-add at next trigger).
 
-## Documentation follow-ups
-
-### Apply the item 8.2 deferred documentation changes after run 2.2c merges
-
-Deferred from round item 8.2 until the dated runs finish, because they read `AGENTS.md`,
-`golden-truth`, `improvements-pipeline`, `eval/qa/README.md`, and TODO anchors. Run 2.2c (outcome
-X) merged in #610; this still waits on post-2.2c completion and on owner approval of "Approval
-list" point 3 in
-[8.2 RECONCILE.md](rounds/2026-11-16-next-phase/items/8.2/RECONCILE.md):
-
-- `CLAUDE.md` prohibition ("there is no `CLAUDE.md`" already landed).
-- O-10: one statement of posting authority across `AGENTS.md` and skills (deploy authority is
-  already unified).
-- O-27: define owner, lead, orchestrator, and lane once in `AGENTS.md` "Coordination".
-- O-30 (move `wrangler kv` rules to `docs/operations.md`), O-32–O-38 (move/reword orchestrator
-  handoff rules in `AGENTS.md`). O-40 is moot: the Solo rule was removed on 2026-11-20.
-- C-17: document the playground gauntlet's per-model Wrangler exception or let it reuse a server.
-- "File and response size come second" in `AGENTS.md` "Spend, evals, and case-text privacy".
-- B-13, B-14, "Raven scoping" in `improvements-pipeline`, and `golden-truth` lifecycle overlap
-  (B-12 declined as superseded).
-- O-12: split `eval/qa/README.md` (operator guide, repo-wide rules, pack internals, dated results).
-- Point the case-search hook message and three `.ignore` headers at "Searching without reading case
-  text".
-
-Done when: approved changes land and the rest are declined in the round ledger.
-
 ## Dependencies
 
 ### Move `wrangler`, `miniflare`, and `@cloudflare/vitest-plugin` together
@@ -1060,11 +1024,10 @@ rejected after the 2026-12-05 spike). **Phase A is complete** (`#629` `P2`, `#63
 `#632` `P1` — 168 uncited Tier A round files pruned); full decision, merged Phase A record, and
 Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
 
-Trigger: after every dated run and follow-up merges (including the post-2.2c register maintenance
-lane and folded five-finding golden check) and `systemctl --user list-timers` on agentpc shows no
-`raven-dated` or `raven-watchdog` unit. The Dec 18 agentpc timer check was clear. Recheck after the
-[maintenance round](rounds/2026-12-18-startup-and-qa.md) merges and the Dec 28 SCF check
-and any follow-ups are complete. Recompute deletion candidates against current citations.
+Trigger: all dated runs and follow-ups have merged and `systemctl --user list-timers` on
+agentpc shows no `raven-dated` or `raven-watchdog` unit. PR #696 completed the register and
+retired-finding work. The Dec 18 timer check was clear. Recheck after the Dec 28 SCF
+deadline and any resulting follow-ups. Recompute deletion candidates against current citations.
 Run Phase B waves
 `P3`–`P4` (Tier B/C rounds prune), Priority 3 (`eval/qa/compiled/` case-file move, opening the QA
 comparison epoch), and strict erasable TS migration waves `T1`–`T8` (including updating
