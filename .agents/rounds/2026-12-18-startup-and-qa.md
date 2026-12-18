@@ -89,10 +89,18 @@ after a separately authorized deployment.
 The nested verification lock changed independently. A scratch npm install with temporary
 Vite 8.3.7 and pluginutils 1.0.1 pins and `--before 2026-11-10` followed by a lock-only
 install with the original manifest reproduced blob `f92ea4a8` on clean tree `a5a65c75`.
-The nested clean install, typecheck and build passed. Audit still exits 1 with five
-pre-existing high ws findings. The Vite critical is gone. The plugin pin is 2.0.0-beta.v.12 and 2.2.0 is the audit target. The lead accepts this limited
-repair with that explicit residual. Fable reviewed the reproduction, audit delta and diff.
-No challenge, deployment or manifest change.
+The nested clean install, typecheck and build passed. The initial audit exited 1 with five
+pre-existing high ws findings. The Vite critical is gone. The plugin pin is 2.0.0-beta.v.12 and 2.2.0 is the audit target. Fable reviewed the reproduction, audit delta and diff.
+
+After #694 the stable Vite plugin 2.2.0 and CLI 1.2.0 cleared the remaining findings.
+The old CLI expected build format v0 while the stable plugin emits v1. Upgrading both
+resolved that mismatch and selected a single ws 8.23.1. Kept the CLI range policy and
+committed the lock. No script uses the removed cf-vite binary or v0 path. The lock already
+supplies zod 4.6.6. Fable reviewed the paired diff and the build and audit evidence.
+Node 24.22.3 passed a clean nested install, typecheck, build and dependency graph check.
+The built response matched source status, headers and body on GET, HEAD, POST, wrong host
+and wrong path. Both audits including development dependencies were clean. No challenge,
+routing or Worker source change.
 
 ### Observability
 

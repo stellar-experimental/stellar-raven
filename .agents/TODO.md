@@ -1024,11 +1024,6 @@ Move all three together, check the lockfile for exactly one `node_modules/worker
 `@cloudflare/vitest-pool-workers` (breaks on `miniflare >= 5.20261103.0-beta`) or `overrides`. #612
 cleared the #596 root audit to 0 vulnerabilities.
 
-Outside the root audit, the domain-verification Worker lock now resolves Vite 8.3.7.
-Five high findings remain in the nested audit. Both `@cloudflare/vite-plugin@2.0.0-beta.v.12`
-and `miniflare@5.20261104.0-beta` pin `ws@8.21.0`. Recheck a coordinated upgrade when those
-pins move (npm suggests plugin 2.2.0 as the upgrade target). Keep the challenge and route unchanged until the portal decision.
-
 Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete this note then.
 
 ### Move the demo off the deprecated `workers-ai-provider`
