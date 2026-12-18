@@ -35,18 +35,18 @@ Total findings: 49
 | sd-035 | The Example Application tutorial pins Wallets Kit v1 and says the companion BasicPay app uses v1. BasicPay already uses v2. Readers who…    | reported-upstream | 2026-07-11 | 4           |
 | sd-048 | The CAP-0075 poseidon2_permutation interface lists d values 3, 5, 7, and 11. The same CAP later says that only d=5 is supported. Its error… | reported-upstream | 2026-09-01 | 4           |
 | sd-050 | The JavaScript SDK section calls the package stellar-sdk. The official SDK repository installs @stellar/stellar-sdk                         | reported-upstream | 2026-09-04 | 2           |
-| sd-059 | The Mintlify Discovery search API (POST /discovery/v1/search/<domain>) ranks Horizon result-code pages low for the codes those pages…       | reported-upstream | 2026-11-02 | 3           |
+| sd-059 | The Mintlify Discovery search API (POST /discovery/v1/search/<domain>) ranks Horizon result-code pages low for the codes those pages…       | reported-upstream | 2026-11-02 | 4           |
 | sd-061 | The claimable-balances guide says that RPC getLedgerEntries gets the Balance ID. The sample that follows needs the Balance ID as its input  | reported-upstream | 2026-11-02 | 2           |
-| sd-070 | The storage migration guide says that reading a stored DataV1 as a DataV2 with an added Option field traps with Error(Object,…              | reported-upstream | 2026-11-02 | 2           |
-| sd-074 | The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…   | reported-upstream | 2026-11-02 | 3           |
+| sd-070 | The storage migration guide originally said that reading a stored DataV1 as a DataV2 with an added Option field traps with Error(Object,…   | fixed-upstream    | 2026-11-02 | 2           |
+| sd-074 | The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…   | reported-upstream | 2026-11-02 | 4           |
 | sd-077 | Two stellar.org pages describe Marketing Grants eligibility differently for a project that has not launched                                 | reported-upstream | 2026-11-02 | 2           |
-| sd-081 | The data-restoration guide tells readers to reuse submitTx from the polling guide. That guide imports Api from @stellar/stellar-sdk/rpc.…   | reported-upstream | 2026-11-02 | 4           |
+| sd-081 | The data-restoration guide tells readers to reuse submitTx from the polling guide. That guide imports Api from @stellar/stellar-sdk/rpc.…   | reported-upstream | 2026-11-02 | 5           |
 | sd-096 | Three invented source paths redirect to pages that do not exist. The original old-page premise was incorrect; the maintainer confirmed…     | declined-upstream | 2026-11-03 | 1           |
 | sd-102 | RPC backfill checks existing local ledger history for internal sequence gaps before fetching older history. A gap returns db verify: gap…   | declined-upstream | 2026-11-09 | 0           |
 | sd-108 | Stellar Docs explain how an application asks a wallet to sign. They do not explain what a person or a wallet must review before approval    | reported-upstream | 2026-11-14 | 1           |
 | sd-111 | The stellar.org audit register at https://stellar.org/audit-bank/projects gives 4 of its 77 records the title "Unnamed record". Each title… | reported-upstream | 2026-11-17 | 0           |
 | sd-112 | Docs search does not return the SEP-7 page, /docs/build/apps/wallet/sep7, for the query web+stellar:pay payment request QR code. The page…  | reported-upstream | 2026-11-17 | 1           |
-| sd-114 | Docs search omits or buries /docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction for natural questions…  | reported-upstream | 2026-11-20 | 2           |
+| sd-114 | Docs search omits or buries /docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction for natural questions…  | reported-upstream | 2026-11-20 | 3           |
 
 ## lumenloop
 
@@ -74,11 +74,11 @@ Total findings: 49
 
 | id     | title                                                                                                                                       | status            | discovered | recurrences |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------- |
-| cs-001 | searchConnectors in @cloudflare/codemode returns connector methods that share no real word with the query. scoreField accepts a prefix…     | reported-upstream | 2026-09-17 | 3           |
+| cs-001 | searchConnectors in @cloudflare/codemode returns connector methods that share no real word with the query. scoreField accepts a prefix…     | reported-upstream | 2026-09-17 | 4           |
 | cs-004 | Circle's CCTP Stellar contracts reference lists the TokenMessengerMinter receive handlers as handle_receive_finalized_message and…          | reported-upstream | 2026-11-02 | 3           |
 | cs-005 | The Stellar to Arc quickstart passes 1000 to deposit_for_burn and labels it a Fast Transfer finality threshold. Circle's supported-chains…  | reported-upstream | 2026-11-02 | 3           |
 | cs-006 | The SEP-1 stellar.toml that Paxos publishes for its Stellar assets describes the issuer as "Paxos Trust Company LLC". Paxos converted that… | verified          | 2026-11-02 | 3           |
 | cs-007 | The trionlabs/stellar-8004 README expands MPP as "Managed Payment Protocol". The repository's own registration UI and mppx client use…      | reported-upstream | 2026-11-02 | 3           |
 | cs-008 | CAP-0046-06 (Stellar Asset Contract, Status Final) says a SAC deployment uses a ContractExecutable of type CONTRACT_EXECUTABLE_TOKEN. The…  | declined-upstream | 2026-11-02 | 1           |
-| cs-010 | createAI from agents/models/ai-sdk drops Anthropic provider options for string catalog models. A call to ai("anthropic/claude-fable-5")…    | reported-upstream | 2026-11-03 | 2           |
-| cs-013 | DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…          | reported-upstream | 2026-12-16 | 0           |
+| cs-010 | createAI from agents/models/ai-sdk drops Anthropic provider options for string catalog models. A call to ai("anthropic/claude-fable-5")…    | reported-upstream | 2026-11-03 | 3           |
+| cs-013 | DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…          | reported-upstream | 2026-12-16 | 1           |

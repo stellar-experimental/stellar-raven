@@ -8,7 +8,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
-    // catalog/manifest.json is imported as a module by src/mcp/tools.ts
+    // catalog/manifest.json is imported as a module by src/catalog/load.ts
     // (wrangler/esbuild bundles JSON natively).
     "resolveJsonModule": true,
     // src/catalog/** uses explicit .ts extensions so the frozen search

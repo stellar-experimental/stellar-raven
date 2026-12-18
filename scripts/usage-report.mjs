@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { countsSql } from "../usage/report-site/cloudflare/queries.js";
 
-export function monthTimestamp(value) {
+function monthTimestamp(value) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? "")) throw new Error("Expected a month as YYYY-MM");
   const time = Date.parse(value + "-01T00:00:00Z");
   if (!Number.isSafeInteger(time)) throw new Error("Invalid month");

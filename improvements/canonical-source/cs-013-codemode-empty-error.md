@@ -8,6 +8,9 @@ evidence:
   - "2026-12-16 direct workerd executions with @cloudflare/codemode 0.5.9 and a LOADER binding, repeated independently by Gemini 4 Neon. Both empty throws and a genuine return undefined preserved logs but omitted error."
   - "2026-12-16 existing report https://github.com/cloudflare/agents/issues/4089 and open fix https://github.com/cloudflare/agents/pull/4092 cover this behavior."
   - "Source at https://github.com/cloudflare/agents/blob/c0b41c0c2c0b839eb3232860bf87afc0134960d6/packages/codemode/src/executor.ts#L615 and npm dist/index.js:419 checks response.error for truthiness."
+recurrences:
+  - date: 2026-12-18
+    evidence: "@cloudflare/codemode@0.5.10 still tests response.error for truthiness at dist/index.js line 421. In workerd the unwrapped DynamicWorkerExecutor preserved logs but omitted error for both empty throws and a successful undefined return. PR https://github.com/cloudflare/agents/pull/4092 remains open with conflicts. Keep the Raven wrapper."
 ---
 
 ## Finding

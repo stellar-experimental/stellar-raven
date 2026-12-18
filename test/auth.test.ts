@@ -192,14 +192,14 @@ describe("named API keys", () => {
   });
 
   it("uses the runtime's crypto.subtle.timingSafeEqual when available (Workers path)", () => {
-    const native = vi.fn((x: ArrayBufferView, y: ArrayBufferView) => true);
+    const native = vi.fn((_x: ArrayBufferView, _y: ArrayBufferView) => true);
     const realSubtle = crypto.subtle;
     // Node's crypto.subtle lacks timingSafeEqual; graft it on to prove the
     // Workers branch is taken and delegated to.
     vi.stubGlobal("crypto", {
       ...crypto,
       subtle: new Proxy(realSubtle, {
-        get(target, prop, receiver) {
+        get(target, prop) {
           if (prop === "timingSafeEqual") return native;
           const value = Reflect.get(target, prop, target);
           return typeof value === "function" ? value.bind(target) : value;

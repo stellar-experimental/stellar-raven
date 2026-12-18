@@ -177,7 +177,7 @@ type SearchCard = { id: string; description: string; signature?: string };
  * returns the full description and the output type within its size bound. An entry's `cardCaveat` is the one line the cut
  * must not drop: it takes its room out of the same description budget.
  */
-export function compactCardDescription(catalog: Catalog, id: string, description: string): string {
+function compactCardDescription(catalog: Catalog, id: string, description: string): string {
   const caveat = catalog.entries.find((e) => e.id === id)?.cardCaveat;
   return caveat
     ? `${clipProse(description, SEARCH_CARD_DESCRIPTION_CHARS - caveat.length - 1)} ${caveat}`
