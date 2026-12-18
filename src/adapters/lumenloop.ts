@@ -24,7 +24,7 @@ const MAX_RAW_ERROR_NEXT = 16;
 const MAX_ERROR_NEXT_ARGS_CHARS = 512;
 const RESERVED_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-export function resolveLumenloopBase(envBase: string | undefined): string | null {
+function resolveLumenloopBase(envBase: string | undefined): string | null {
   if (envBase === undefined || envBase === "") {
     return DEFAULT_LUMENLOOP_BASE;
   }

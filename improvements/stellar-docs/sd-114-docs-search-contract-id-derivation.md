@@ -17,6 +17,8 @@ evidence:
   - "2026-11-27 upstream state: https://github.com/stellar/stellar-docs/pull/3171 merged 2026-11-24T16:59:21Z as 386b7d333e509b56cd504c5a171a7ab3669c1086 (four files). https://github.com/stellar/stellar-docs/issues/3170 closed as completed at 2026-11-24T16:59:23Z. Inbound handoff https://github.com/stellar-experimental/stellar-raven/issues/571 reports the content change and says it did not check search ranking. Closure did not resolve the finding: the primary trigger still reproduces (see recurrences, 2026-11-27)."
   - "2026-11-27T22:07:31Z content re-check, all HTTP 200. .../contract-interactions/stellar-transaction.md (40,736 bytes) serves the heading \"#### Contract ID derivation\" at line 626, the sentence \"Contract ID derivation is deterministic.\" at line 628, and the HashIDPreimage / ENVELOPE_TYPE_CONTRACT_ID formula at lines 649 to 666; the old text \"The final contract identifier is created by computing SHA-256\" is absent. /docs/build/smart-contracts/example-contracts/deployer.md (line 141), /docs/build/guides/conventions/deploy-contract.md (line 107), and /docs/tokens/stellar-asset-contract.md (line 53) each link #contract-id-derivation. The Recommendation's heading and links are deployed."
 recurrences:
+  - date: 2026-12-18
+    evidence: "After PRs #3311 and #3327, two raw Discovery runs (HTTP 200) ranked Example SDK Usage 34/44 for the primary query and Authorization Data 38/45 for the contract addresses query. Neither returned Contract ID derivation. Deployer address and salt dropped from 4th to 6/34 for that section. SHA-256 and preimage variants ranked the page 2nd and 1st respectively, and both XDR symbol controls ranked it 1st. The primary top-five check still fails."
   - date: 2026-12-16
     evidence: "Raw Discovery, pageSize 50, HTTP 200. The primary query omits stellar-transaction from all 41 sections. The contract addresses query ranks the page 36th of 46. Deployer and salt, SHA-256 and preimage variants rank the page 4th, 2nd and 1st respectively. Both symbol controls rank it first. The heading and three links from PR #3171 remain live."
   - date: 2026-11-27
@@ -30,36 +32,36 @@ for natural questions about Soroban contract ID derivation. That page is the one
 page that defines the full derivation formula. It specifies `ContractIDPreimage`, `HashIDPreimage`,
 `ENVELOPE_TYPE_CONTRACT_ID`, and the SHA-256 hash with `networkID`.
 
-The primary query `how is a Soroban contract ID derived` still misses the page after the
-heading and links shipped. The question `how are Soroban contract addresses derived` puts it
-at rank 36. Both exact XDR symbols and three more specific derivation queries now find the page
-in the first five results.
+On 2026-12-18 both `how is a Soroban contract ID derived` and `how are Soroban contract
+addresses derived` returned other sections of the page outside the top five. Only the SHA-256
+and preimage variants and the two exact XDR symbols still found the page in the top five.
 
 ## Evidence
 
-On 2026-12-16 the following Discovery queries used `pageSize: 50`. Ranks count raw sections
-before Raven filters the results.
+On 2026-12-18 (after PRs #3311 and #3327; the earlier `/docs/learn/migrate/evm/smart-contract-deployment`
+hit now redirects to `/docs/learn/migrate/evm/background/smart-contract-deployment`), the following
+Discovery queries used `pageSize: 50`. Ranks count raw sections before Raven filters the results.
 
 ```sh
 curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation \
   -H "Authorization: Bearer $MINTLIFY_ASSISTANT_API_KEY" -H 'Content-Type: application/json' \
   -d '{"query":"how is a Soroban contract ID derived","pageSize":50}'
-# No stellar-transaction section among 41 results
+# stellar-transaction "Example SDK Usage" at rank 34 of 44 ("Contract ID derivation" absent)
 
 curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation \
   -H "Authorization: Bearer $MINTLIFY_ASSISTANT_API_KEY" -H 'Content-Type: application/json' \
   -d '{"query":"how is a Soroban contract ID calculated from deployer address and salt","pageSize":50}'
-# stellar-transaction at rank 4 of 35
+# stellar-transaction "Contract ID derivation" at rank 6 of 34 (was 4 of 35 on 2026-12-16)
 
 curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation \
   -H "Authorization: Bearer $MINTLIFY_ASSISTANT_API_KEY" -H 'Content-Type: application/json' \
   -d '{"query":"Soroban contract ID derivation sha256 network identifier","pageSize":50}'
-# stellar-transaction at rank 2 of 50
+# stellar-transaction at rank 2 of 50 (preimage query at rank 1)
 
 curl -sS -X POST https://api.mintlify.com/discovery/v1/search/stellardevelopmentfoundation \
   -H "Authorization: Bearer $MINTLIFY_ASSISTANT_API_KEY" -H 'Content-Type: application/json' \
   -d '{"query":"contractIDPreimage","pageSize":50}'
-# stellar-transaction at rank 1 of 50
+# stellar-transaction at rank 1 of 50 (HOST_FUNCTION_TYPE_CREATE_CONTRACT also rank 1)
 ```
 
 The [Contract ID derivation](https://developers.stellar.org/docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction#contract-id-derivation)

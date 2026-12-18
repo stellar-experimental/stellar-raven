@@ -19,6 +19,8 @@ evidence:
   - "Consumer impact: Raven's demo chat sends providerOptions.anthropic { thinking: { type: \"adaptive\" }, effort } for Claude 5 catalog IDs (src/demo/model-config.ts demoAnthropicProviderOptions). It reaches catalog /run today through workers-ai-provider's anthropic run wire (runWireFormat: \"anthropic\")."
   - upstream issue filed 2026-11-03: https://github.com/cloudflare/agents/issues/2809
 recurrences:
+  - date: 2026-12-18
+    evidence: "The mocked binding reproduction against agents@0.37.1 (released Dec 17) still routes string catalog requests through /v1/chat/completions. Both low and xhigh requests dropped thinking, output_config and reasoning_effort. Native Messages preserved adaptive thinking and xhigh effort."
   - date: 2026-11-09
     evidence: "Latest npm agents 0.33.0 mocked-binding repro drops Anthropic thinking/effort for catalog strings; native Anthropic model preserves both but changes transport. Resume control check still makes one inference and one resume request, with zero external network calls. Main source still forces chat-completions. Issue 2809 is OPEN: only the separate resume/no-gateway issue 2790 is closed not_planned by github-actions[bot]."
   - date: 2026-11-06

@@ -1,5 +1,5 @@
 /** Skill-availability canary tests (src/skills/canary.ts): cache bypass, memo isolation, and public health output. */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

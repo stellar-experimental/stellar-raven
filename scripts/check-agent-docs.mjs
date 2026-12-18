@@ -4,12 +4,13 @@
  *
  * - checkSkillHygiene: `.claude/skills` symlink, SKILL.md frontmatter, and no dated state in skill
  *   text (finding IDs, case IDs, PR/issue numbers, code line numbers, bare ISO dates).
- * - checkDocLinksAndScripts: relative Markdown links resolve, `npm run <script>` names exist in
- *   package.json, and no private machine paths.
+ * - checkDocLinksAndScripts: relative Markdown links and local heading fragments resolve across
+ *   living docs, nested `docs/`, skills, and `.agents/TODO.md`; `npm run <script>` names exist in
+ *   package.json; no private machine paths (`.agents/TODO.md` exempts only `~/backups/`).
  *
  * Each check returns findings `{ file, line, rule, message }`; the CLI prints them and exits 1.
  */
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -18,7 +19,9 @@ const SKILLS_LINK = ".claude/skills";
 const SKILLS_LINK_TARGET = "../.agents/skills";
 const MAX_DESCRIPTION = 1024;
 
+const TODO = ".agents/TODO.md";
 const DOC_FILES = [
+  TODO,
   "AGENTS.md",
   "README.md",
   "CONTRIBUTING.md",
@@ -48,7 +51,8 @@ const ISO_DATE = /\b20\d{2}-\d{2}-\d{2}\b/g;
 const DATED_PATH = /[\w./-]*\bresearch\/[\w./%-]*/g;
 const VERSION_EXAMPLE_LINE = /protocolVersion|["'`]?\$?schema["'`]?\s*[:=]/;
 
-const PRIVATE_PATHS = [/\/Users\//, /\/home\/tyler\//, /~\/backups\//];
+const PRIVATE_BACKUP_PATH = /~\/backups\//;
+const PRIVATE_PATHS = [/\/Users\//, /\/home\/tyler\//, PRIVATE_BACKUP_PATH];
 // Gitignored output folders a doc may name as a link target before they exist.
 const IGNORED_SEGMENTS = new Set(["tmp", "results", "node_modules", "dist", ".wrangler"]);
 
@@ -124,19 +128,22 @@ function frontmatterSyntaxFindings(rel, text) {
   return findings;
 }
 
+// Require a matching closing fence (same char, at least as long); CommonMark forbids backticks in backtick info strings.
+const FENCED_CODE = /^ {0,3}(`{3,})[^\n`]*\r?\n[\s\S]*?^ {0,3}\1`*[ \t]*\r?$|^ {0,3}(~{3,})[^\n]*\r?\n[\s\S]*?^ {0,3}\2~*[ \t]*\r?$/gm;
+
 /** Replace fenced blocks and inline code with spaces, keeping offsets and line numbers. */
 function maskCode(text) {
   const blank = (span) => span.replace(/[^\n]/g, " ");
   return text
-    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, blank)
+    .replace(FENCED_CODE, blank)
     .replace(/`[^`\n]*`/g, blank);
 }
 
 /** Code spans and fenced blocks only, as `{ text, index }`. */
 function codeSpans(text) {
   const spans = [];
-  for (const match of text.matchAll(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm)) spans.push({ text: match[0], index: match.index });
-  const fenceless = text.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (span) => span.replace(/[^\n]/g, " "));
+  for (const match of text.matchAll(FENCED_CODE)) spans.push({ text: match[0], index: match.index });
+  const fenceless = text.replace(FENCED_CODE, (span) => span.replace(/[^\n]/g, " "));
   for (const match of fenceless.matchAll(/`[^`\n]*`/g)) spans.push({ text: match[0], index: match.index });
   return spans;
 }
@@ -211,7 +218,7 @@ export function checkSkillHygiene(rootDir) {
 export function agentDocFiles(rootDir) {
   const files = [
     ...DOC_FILES,
-    ...walkMarkdown(path.join(rootDir, "docs")).filter((file) => path.dirname(file) === path.join(rootDir, "docs")),
+    ...walkMarkdown(path.join(rootDir, "docs")),
     ...walkMarkdown(path.join(rootDir, SKILLS_DIR))
   ].map((file) => (path.isAbsolute(file) ? path.relative(rootDir, file).split(path.sep).join("/") : file));
   return files.filter((file) => existsSync(path.join(rootDir, file)));
@@ -235,7 +242,57 @@ function ignoredTarget(repoRelative) {
   return repoRelative.split("/").some((segment) => IGNORED_SEGMENTS.has(segment));
 }
 
+function decodeTarget(value) {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
+/** Remove HTML comments linearly without single-pass regex sanitization issues. */
+function stripHtmlComments(text) {
+  let out = "";
+  let pos = 0;
+  while (pos < text.length) {
+    const start = text.indexOf("<!--", pos);
+    if (start === -1) {
+      out += text.slice(pos);
+      break;
+    }
+    out += text.slice(pos, start);
+    const end = text.indexOf("-->", start + 4);
+    if (end === -1) break;
+    pos = end + 3;
+  }
+  return out;
+}
+
+/** GitHub-style IDs for ATX/Setext headings and HTML id/name anchors. Preserve inline code text and repeated spaces. */
+function headingSlugs(text) {
+  const ids = new Set();
+  const stripped = stripHtmlComments(text.replace(FENCED_CODE, "\n"));
+  for (const match of stripped.matchAll(/<[a-z][^>]*\b(?:id|name)=["']([^"']+)["']/gi)) {
+    ids.add(match[1]);
+  }
+  const lines = stripped.split(/\r?\n/);
+  for (const [i, rawLine] of lines.entries()) {
+    const line = rawLine.replace(/^(?: {0,3}>[ \t]?)+/, "").replace(/^ {0,3}(?:[-*+]|\d+[.)])[ \t]+/, "");
+    const atx = line.match(/^ {0,3}#{1,6}[ \t]+(.+)/);
+    if (!atx && !/^ {0,3}(?:=+|-+)\s*$/.test(lines[i + 1])) continue;
+    const heading = atx ? atx[1].replace(/\s+#+\s*$/, "") : rawLine;
+    const base = heading.trim().toLowerCase()
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      // Keep code and emphasis contents. Tags and these punctuation entities contribute no slug text.
+      .replace(/`([^`]+)`|\b(_{1,2})(.+?)\2\b|<\/?[a-z][^>]*>|&(?:amp|lt|gt|quot|apos);/g, "$1$3")
+      .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, "")
+      .replaceAll(" ", "-");
+    let id = base;
+    for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
+    ids.add(id);
+  }
+  return ids;
+}
+
 export function checkDocLinksAndScripts(rootDir, files = agentDocFiles(rootDir)) {
+  const root = realpathSync(rootDir) + path.sep;
+  const headings = new Map();
   const findings = [];
   let scripts = {};
   try {
@@ -250,16 +307,23 @@ export function checkDocLinksAndScripts(rootDir, files = agentDocFiles(rootDir))
     const text = readFileSync(file, "utf8");
 
     for (const { target, index } of linkTargets(text)) {
-      if (!target || target.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
-      let clean = target.replace(/[?#].*$/, "");
-      try { clean = decodeURIComponent(clean); } catch { /* keep the raw target */ }
-      const resolved = clean.startsWith("/")
+      if (!target || target.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+      const [href, fragment] = target.split("#", 2);
+      const clean = decodeTarget(href.split("?")[0]);
+      const resolved = !clean ? file : clean.startsWith("/")
         ? path.join(rootDir, clean)
         : path.resolve(path.dirname(file), clean);
       const repoRelative = path.relative(rootDir, resolved).split(path.sep).join("/");
       if (ignoredTarget(repoRelative)) continue;
       if (!existsSync(resolved)) {
         findings.push(finding(rel, lineAt(text, index), "broken-link", `link target '${target}' does not exist`));
+      } else if (fragment && /\.md$/i.test(resolved) && statSync(resolved).isFile()) {
+        const id = decodeTarget(fragment);
+        if (id === "top" || /^L\d+(?:-L\d+)?$/i.test(id) || !realpathSync(resolved).startsWith(root)) continue;
+        if (!headings.has(resolved)) headings.set(resolved, headingSlugs(readFileSync(resolved, "utf8")));
+        if (!headings.get(resolved).has(id)) {
+          findings.push(finding(rel, lineAt(text, index), "broken-link", `no matching heading for '${target}'`));
+        }
       }
     }
 
@@ -272,9 +336,11 @@ export function checkDocLinksAndScripts(rootDir, files = agentDocFiles(rootDir))
       }
     }
 
+    // The working queue intentionally names local ~/backups/ split and bundle paths.
+    const privatePatterns = rel === TODO ? PRIVATE_PATHS.filter((p) => p !== PRIVATE_BACKUP_PATH) : PRIVATE_PATHS;
     const lines = text.split("\n");
     lines.forEach((line, i) => {
-      for (const pattern of PRIVATE_PATHS) {
+      for (const pattern of privatePatterns) {
         if (pattern.test(line)) findings.push(finding(rel, i + 1, "private-path", `private machine path matching ${pattern.source.replace(/\\/g, "")}`));
       }
     });

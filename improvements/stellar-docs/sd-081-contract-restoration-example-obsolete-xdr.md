@@ -16,6 +16,8 @@ evidence:
   - "2026-11-02 GET https://developers.stellar.org/docs/build/guides/archival/restore-data-js.md (HTTP 200) line 30 tells readers to reuse submitTx from https://developers.stellar.org/docs/build/guides/transactions/submit-transaction-wait-js.md, whose line 13 is 'import { Server, Api } from \"@stellar/stellar-sdk/rpc\";'. restore-data-js line 43 declares 'const { Api, assembleTransaction } = StellarRpc;'. Reviewer check tmp/rv-fu/fixtures/check-shared-types.mjs (TypeScript, the two code blocks combined) reports TS2440 'Import declaration conflicts with local declaration of 'Api'.' (evidence2/shared-types.log). Issue #2562 does not list this conflict."
   - "Pre-existing upstream report: https://github.com/stellar/stellar-docs/issues/2562 (open, filed 2026-07-07 by oceans404, a JS SDK snippet audit) lists restore-contract-js.mdx line 69 for the empty return type and the missing xdr import. It does not list the state-archival copy or the obsolete XDR access, the response-as-key footprint, or the missing time bounds."
 recurrences:
+  - date: 2026-12-18
+    evidence: "Both guides returned HTTP 200. PR #3315 added Transaction to restore-data.md. Combining its first TypeScript block (lines 38–51 for the reuse instructions and declarations) with submit-transaction-wait.md (imports at lines 55–56) gives TS2440 for Api and TS2300 for Transaction and xdr. TypeScript 5.9.3 checked name binding with minimal ambient declarations only."
   - date: 2026-12-16
     evidence: "The linked polling example still imports Api. The data restoration guide still redeclares Api when reusing submitTx. The contract restoration correction remains deployed."
   - date: 2026-11-09
@@ -31,7 +33,8 @@ recurrences:
 The data-restoration guide tells readers to reuse `submitTx` from the polling guide.
 That guide imports `Api` from `@stellar/stellar-sdk/rpc`. The data-restoration
 code then declares `const { Api, assembleTransaction } = StellarRpc;`. TypeScript reports
-`TS2440` when a reader combines the two code blocks.
+`TS2440` for `Api` and `TS2300` for the duplicate `Transaction` and `xdr` imports when a
+reader combines the two code blocks.
 
 ## Evidence
 
@@ -47,17 +50,22 @@ type. The caller reads `entries[0].val` from `getLedgerEntries(instance)`. The f
 `LedgerKey` values. Each fence parses, and the restore-contract fence has 0 type errors with SDK
 17.4.0.
 
-On 2026-12-16 the deployed Markdown still declared `Api` twice when combined.
+On 2026-12-18 the deployed Markdown still declared `Api` twice and duplicated `Transaction` and
+`xdr` imports when combined (PR #3315 added `Transaction` to `restore-data.md`).
 
 ```typescript
-// submit-transaction-wait.md, line 48
+// submit-transaction-wait.md, lines 55-56
+import { Transaction, xdr } from "@stellar/stellar-sdk";
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
-// restore-data.md, line 50
+// restore-data.md, lines 45, 49, 51
+import { Transaction } from "@stellar/stellar-sdk";
+import { xdr } from "@stellar/stellar-sdk";
 const { Api, assembleTransaction } = StellarRpc;
 ```
 
-The two fences combined in one module report
-`TS2440: Import declaration conflicts with local declaration of 'Api'.` with SDK 17.4.0.
+Combining both blocks in one module produces `TS2440` for `Api` and `TS2300` for `Transaction`
+and `xdr` (checked on 2026-12-18 against TypeScript 5.9.3 name binding with minimal ambient
+declarations; the earlier SDK 17.4.0 check reported `TS2440` for `Api`).
 
 ## Recommendation
 
@@ -67,4 +75,5 @@ In `restore-data`, remove `Api` from the local declaration. Use this line:
 const { assembleTransaction } = StellarRpc;
 ```
 
-The guide already says to reuse the imports of `submitTx`, which include `Api`.
+Also remove `Transaction` and `xdr` from the imports in `restore-data` when combining the
+examples. Reuse all three bindings from the polling guide.

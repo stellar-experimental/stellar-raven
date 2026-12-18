@@ -206,7 +206,113 @@ describe("checkDocLinksAndScripts", () => {
     ]);
   });
 
-  it("covers docs/*.md and skill Markdown by default, and skips absent files", () => {
+  it("checks links, fragments, scripts, and /Users paths in TODO while exempting ~/backups/", () => {
+    const root = tree({
+      "package.json": pkg,
+      ".agents/TODO.md": [
+        "~/backups/archive.bundle and `npm run build`",
+        "bad /Users/someone/secret and `npm run unknown`",
+        "[ok](../AGENTS.md#spend-evals-and-case-text-privacy)",
+        "[missing](rounds/gone.md)",
+        "[stale](../AGENTS.md#old)"
+      ].join("\n"),
+      "AGENTS.md": "## Spend, evals, and case-text privacy\n"
+    });
+    expect(checkDocLinksAndScripts(root)).toEqual([
+      expect.objectContaining({ file: ".agents/TODO.md", line: 4, rule: "broken-link" }),
+      expect.objectContaining({ file: ".agents/TODO.md", line: 5, rule: "broken-link", message: expect.stringContaining("#old") }),
+      expect.objectContaining({ file: ".agents/TODO.md", line: 2, rule: "npm-script" }),
+      expect.objectContaining({ file: ".agents/TODO.md", line: 2, rule: "private-path" })
+    ]);
+  });
+
+  it("does not let inline triple-backtick code swallow later broken links and accepts HTML/line anchors", () => {
+    const root = tree({
+      "package.json": pkg,
+      "README.md": [
+        "```npm test``` runs tests.",
+        '<a id="custom-anchor"></a>',
+        "[ok](#custom-anchor) [line](README.md#L1) [broken](missing.md)"
+      ].join("\n")
+    }, { link: false });
+    expect(checkDocLinksAndScripts(root)).toEqual([
+      expect.objectContaining({ line: 3, rule: "broken-link", message: expect.stringContaining("missing.md") })
+    ]);
+  });
+
+  it("skips fragment reads for symlinked Markdown files outside the repository root", () => {
+    const outside = mkdtempSync(join(tmpdir(), "check-agent-docs-out-"));
+    roots.push(outside);
+    writeFileSync(join(outside, "ext.md"), "# Other Heading\n");
+    const root = tree({
+      "package.json": pkg,
+      "README.md": "[ext](ext-link.md#nonexistent)\n"
+    }, { link: false });
+    symlinkSync(join(outside, "ext.md"), join(root, "ext-link.md"));
+    expect(checkDocLinksAndScripts(root)).toEqual([]);
+  });
+
+  it("matches rendered headings, encoded fragments and duplicate suffixes across files", () => {
+    const root = tree({
+      "package.json": pkg,
+      "notes/other guide.md": [
+        "## [Café](url) & `run_it`! ##",
+        "## Repeat",
+        "## Repeat-1",
+        "## Repeat",
+        "~~~md",
+        "## Example",
+        "~~~"
+      ].join("\n"),
+      "docs/deep/ref.md": [
+        "[ok](../../notes/other%20guide.md?view=1#caf%C3%A9--run_it)",
+        "[repeat]: <../../notes/other guide.md#repeat-2>",
+        "[code](../../notes/other%20guide.md#example)",
+        "[missing]: ../../notes/other%20guide.md#repeat-3"
+      ].join("\n")
+    });
+    expect(checkDocLinksAndScripts(root)).toEqual([
+      expect.objectContaining({ line: 3, message: expect.stringContaining("#example") }),
+      expect.objectContaining({ line: 4, message: expect.stringContaining("#repeat-3") })
+    ]);
+  });
+
+  it("uses visible heading text and ignores indented fenced examples", () => {
+    const root = tree({
+      "package.json": pkg,
+      "README.md": [
+        "## _Quick_ start",
+        "## Tools &amp; setup",
+        "## `_private_`",
+        "  ```md",
+        "  [example](#only-in-code)",
+        "  ## Only in code",
+        "  ```",
+        "[start](#quick-start) [tools](#tools--setup) [code](#_private_)",
+        "[missing](#only-in-code)"
+      ].join("\n")
+    });
+    expect(checkDocLinksAndScripts(root)).toEqual([
+      expect.objectContaining({ line: 9, rule: "broken-link", message: expect.stringContaining("#only-in-code") })
+    ]);
+  });
+
+  it("checks same-page headings and skips external, ignored and non-Markdown fragments", () => {
+    const root = tree({
+      "package.json": pkg,
+      "README.md": [
+        "Quick start",
+        "===========",
+        "[here](#quick-start) [source](package.json#L1) [remote](https://example.test/#there)",
+        "[ignored](tmp/output.md#later) [missing](#gone)"
+      ].join("\n")
+    });
+    expect(checkDocLinksAndScripts(root)).toEqual([
+      expect.objectContaining({ line: 4, rule: "broken-link", message: expect.stringContaining("#gone") })
+    ]);
+  });
+
+  it("covers nested docs and skill Markdown by default, and skips absent files", () => {
     const root = tree({
       "package.json": pkg,
       "docs/ops.md": "[x](missing.md)\n",
@@ -216,6 +322,7 @@ describe("checkDocLinksAndScripts", () => {
     }, { link: false });
     expect(checkDocLinksAndScripts(root).map((item) => item.file).sort()).toEqual([
       ".agents/skills/demo/references/r.md",
+      "docs/nested/deep.md",
       "docs/ops.md"
     ]);
   });

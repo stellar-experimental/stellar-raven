@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (outcome X) extended it to 2026-12-28. Next, by 2026-12-11, comes the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks).
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. Pending owner scheduling (target 2026-12-11 missed): the post-2.2c register maintenance lane ("Close the register entries the dated runs leave open", also carrying the four retired-finding golden checks, with `sd-070` joining once retired), plus separate SCF re-probe by 2026-12-28.
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -174,14 +174,14 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
   mirrors that page, and no second independent class pinned a clean phase. Re-checked live on
   2026-12-08: `https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg` still reads "Panel
-  Review" with the Nov 23–Dec 3 Community Vote window. The post-2.2c maintenance lane (due
-  2026-12-11; isolated maintenance-exception session, held by owner until scheduled) re-probes and
-  pins the observed phase; the orchestrator or owner owns that follow-up (no timer was scheduled).
-  Maintenance exception #673 (2026-12-14T02:09Z, outcome X again) extended `reverifyBy` to
-  2026-12-28 with no judge-facing change: the awards index and SCF #46 detail page still read
-  "Panel Review" (Community Vote window closed 2026-12-03, notification TBD, no awarded
-  submissions, no SCF #47 listing); Scout mirrors it; stellar.org search and Lumenloop
-  `documents_search` publish no SCF #46 result or new phase. Re-probe by 2026-12-28.
+  Review" with the Nov 23–Dec 3 Community Vote window. The post-2.2c maintenance lane (target
+  2026-12-11 missed; isolated maintenance-exception session, awaiting owner scheduling) owns the
+  reopened register entries; separately, maintenance exception #673 (merged in #675, `4f7ccadf`,
+  2026-12-14T02:09Z, outcome X again) extended `reverifyBy` to 2026-12-28 with no judge-facing
+  change: the awards index and SCF #46 detail page still read "Panel Review" (Community Vote window
+  closed 2026-12-03, notification TBD, no awarded submissions, no SCF #47 listing); Scout mirrors
+  it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
+  Re-probe by 2026-12-28; the orchestrator or owner owns that follow-up (no timer was scheduled).
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
@@ -212,7 +212,7 @@ already reopened). Maintenance Exception `M3` (#626, lifting `sd-110`/`sd-005` p
 the same 6 SCF entries run 2.2c left open; all stay at `reopen` with no `reSwept`). Each dated run
 adds its count here.
 
-Next, after round item 2.2c (starts with the 2.2c close-out, no later than 2026-12-11): one
+Next, after round item 2.2c (target 2026-12-11 missed; awaiting owner scheduling): one
 maintenance lane under the exception reads every member of each left-open entry and closes or
 accepts it. Its brief must claim the exception and name the trigger (a register entry that an earlier
 edit reopened). It must also override the "Never open a held-out or reserve QA case" rule in
@@ -233,8 +233,8 @@ Related QA hygiene items:
 - **Run 2.1 exposure split amendment:** Run 2.1 logged one pre-redaction lint exposure in
   `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` (before #561 redacted `lint-corpus.mjs`).
   Runs with the post-2.2c maintenance lane via `split-amend.mjs` on `agentpc` (IDs unseen; record
-  the new split SHA-256 without naming case IDs); if run earlier, also update the three armed dated
-  briefs that currently pin `gca-2026-11-14-split-v12.json`.
+  the new split SHA-256 without naming case IDs); if run earlier, also check any still-active split
+  consumers pinning `gca-2026-11-14-split-v12.json`.
 - **`register-helper.mjs` label fallback:** `entryLabel()` (`eval/qa/register-helper.mjs:59-62`)
   falls back to register `label` / `triggerDateEvent` in WARN/REOPEN output (`:210`, `:212`); switch
   to register entry indexes on the next edit to that file.
@@ -323,23 +323,13 @@ Recheck only when the named trigger fires (full per-finding tables in the
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Trigger 2 (completed 2026-12-05/06 against `api.lumenloop.dev`, with 2026-12-08 `#650`,
-    2026-12-11 `#668`, and 2026-12-13 closeout; ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
-    active findings in [`improvements/INDEX.md`](../improvements/INDEX.md) and retirements in
-    `improvements/resolved.json`):* 27 NG-era Lumenloop findings retired across Trigger 2, `#634`,
-    `#650`, and `#668` (28 Lumenloop receipts all-time including pre-NG `ll-021`), and `ll-039`
-    moved to `declined-upstream` on 2026-12-13 after upstream confirmed curated knowledge note
-    `01a23052-e65d-75c5-bc26-3857688d7c61` / revision `01a27041-4cbf-727a-a4ef-2a9fffa77d4f` as the
-    intended resolution (`lumenloop/lumenloop-ng#5627#issuecomment-7677169187`), leaving zero
-    `reported-upstream` Lumenloop findings. `projects_get` still returns empty `knowledge`/`parts`
-    where standalone `knowledge_search` notes exist (see `inventory/lumenloop.json` for current
-    tool counts).
-  - *Trigger 3 (complete — 2026-12-13):* Upstream flipped `api.lumenloop.com` on 2026-12-11 ~00:40Z
-    (`#5627#issuecomment-7605738399`), Raven cut over defaults in PR `#667` (`3c5ddd02-52e5-41fd-bb00-2d117a1daf08`),
-    and upstream retired `api.lumenloop.dev` / `mcp.lumenloop.dev` and closed `#5627` on 2026-12-13
-    (`#5627#issuecomment-7677169187`, `#5627#issuecomment-7677185825`). Raven removed retired
-    `api.lumenloop.dev` from allowlists and refresh canonicalization and updated
-    `improvements/intake.json` to per-finding filing on `lumenloop/lumenloop-ng`.
+  - *Triggers 2 & 3 (complete — 2026-12-13; Trigger 2 ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
+    Trigger 3 cutover/closeout in PRs `#667` and `#676`; see [`improvements/INDEX.md`](../improvements/INDEX.md)
+    and `improvements/resolved.json`):* 27 NG-era Lumenloop findings retired across Trigger 2, `#634`,
+    `#650`, and `#668`, `ll-039` moved to `declined-upstream`, Raven cut over defaults to
+    `api.lumenloop.com` (`#667`), and retired `api.lumenloop.dev` allowlists were removed (`#676`).
+    `projects_get` still returns empty `knowledge`/`parts` where standalone `knowledge_search` notes
+    exist.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
@@ -353,7 +343,9 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `stellarlight-code-scan`, on both exact-constant and general phrasings; passed 2026-12-10 at value
 30, `scannedRef` `4e13b1b`, `generatedAt` `2026-12-10T15:35:41.168Z`, `answerSource`
 `stellarlight-code-scan`; passed 2026-12-14 at value 30, `scannedRef` `4e13b1b`, `generatedAt`
-`2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`).
+`2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`; passed 2026-12-18 at value 30,
+`scannedRef` `21c946cd`, `generatedAt` `2026-12-18T16:47:55.229Z`, `answerSource`
+`stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -512,14 +504,14 @@ unverified or ask for context, with no abstention/absence regression.
 ### Recheck codemode search and error handling on a matching release
 
 - **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)) still reproduces
-  on 0.5.9. Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
+  on 0.5.9 and 0.5.10 (checked 2026-12-18). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
 - **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
   error messages. Recheck when [#4092](https://github.com/cloudflare/agents/pull/4092) or an
   equivalent fix ships. Run the raw package controls and the executor smoke tests. Keep
   `wrapExecuteCodeForThrowSafety` until removing it preserves failure status, useful messages
   and logs for empty throws, objects and throwing accessors, plus success for genuine `undefined`.
-  Version 0.5.9 still drops empty errors and can lose logs when error conversion itself throws.
+  Versions 0.5.9 and 0.5.10 still drop empty errors and can lose logs when error conversion itself throws.
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -538,14 +530,14 @@ checks.
 Trigger: a new Scout inventory changes `x-routing`, description, request schema, or response schema
 of `GET /api/quality` or `GET /api/verify` (version-only bumps do not count). `scout.verifyClaim`
 ships only after general Scout routing regressions resolve
-([review](rounds/2026-09-03-truth-maintenance/final-routing-review-terra.md)). Last fired
+([review](rounds/2026-09-03-truth-maintenance/final-routing-review-terra.md)). Last full review
 2026-11-16 (Scout 1.9.150): `GET /api/quality` stayed excluded
 ([SCOUT-EXPOSURE.md](rounds/2026-11-16-next-phase/items/0.2/SCOUT-EXPOSURE.md)). On 2026-11-27
 (Scout 1.9.173), response-only schema additions landed on `GET /api/quality` (`weakestRows.*`,
 `deploymentSplit`, `strongBasisSplit`, `knowledgeNotes`, `byFailureMode`) and `GET /api/verify`
 (`meta.searched.stablecoins`) with zero `x-routing` or description changes; candidate re-exposure
 was explicitly deferred by the orchestrator and both stay in `EXCLUDED_SCOUT_OPERATIONS`
-([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S2).
+([review](rounds/2026-11-27-issue-pr-triage/review-drift-fable.md) S2; unchanged through Scout 1.9.186 on 2026-12-18).
 
 When triggered: rebuild catalog/surfaces, run exposure tests and `npm run eval:routing -- --gate`
 without changing `eval/gates.json`, and record manifest hash and lane totals.
@@ -584,9 +576,11 @@ Raven's filter, site-MCP fusion/replacement failed latency/recall checks (2026-1
 arm 1 shipped the `stellarDocs.get_doc_page` pointer (#446,
 [ARM-1.md](rounds/2026-11-14-baseline-tuning/ARM-1.md)).
 
-Trigger: upstream action on `stellar/stellar-docs#2995` (open; last checked 2026-11-09). Re-run the
-`op_bad_signer` (`pageSize: 50`) and 190-token checks in
-[`improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md`](../improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md).
+Trigger: upstream action on `stellar/stellar-docs#2995` (open; PR `#3336` opened 2026-12-17,
+not yet deployed; raw Discovery rechecked 2026-12-18). Re-run the `op_bad_signer` (`pageSize: 50`)
+and 190-token checks in
+[`improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md`](../improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md)
+after `#3336` deploys.
 
 Done when: `sd-059` is fixed upstream and retired under `improvements-pipeline`.
 
@@ -722,21 +716,14 @@ telemetry shows no spill problem and this item is retired.
 
 ### Lumenloop NG post-launch follow-ups from the PR #604 cutover audit
 
-The 2026-12-04 four-agent cutover audit (ledger `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`)
-cleared the `.dev` launch and queued these for after it. None blocks the launch.
-*(Resolved 2026-12-08: bounded untrusted `didYouMean` + `data.next` forwarding shipped; `F3` Horizon
-protocol ceiling confirmed fixed upstream at `MaxSupportedProtocolVersion = 30` on both phrasings
-at `scannedRef` `4e13b1b` via `stellarlight-code-scan`; `F3` SCF #46 deadline delta retired after
-live re-probe showed Lumenloop note `f1f75664` carries an explicit Discord-paste sourcing caveat
-beside the closed `2026-11-09` official web deadline; `SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"]`
-updated to alias-preserving `"Varial (formerly Freighter) wallet"` with 0 grade/list/holdout regressions;
-pre-`.com`-flip paid `p11` confirmation slice retired by owner on 2026-12-08 because Raven has run
-live on NG since 2026-12-04 and V1 rollback is no longer a live spend decision — the `p11` evidence-pack
-cleanup including dropping dead `match.passage.startOffset` stays queued for the next A/V-bearing QA
-run in `.agents/rounds/2026-12-03-lumenloop-ng-migration.md`, and upstream confirmed keeping Raven's
-imported V1 key on the flip checklist per `#5627#issuecomment-7506326738` (rollback viability stays
-conditional on that version's bound key remaining usable).)*
+The 2026-12-04 four-agent cutover audit (ledger [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md))
+cleared the NG launch; the 2026-12-08 follow-ups (bounded untrusted `didYouMean`/`data.next`,
+`F3` Horizon/SCF checks, Varial alias override, and retirement of the paid `p11` confirmation
+slice) were closed on 2026-12-08 (only the `p11` retirement is recorded in that ledger). Remaining
+queued items:
 
+- **`p11` evidence-pack cleanup:** drop dead `match.passage.startOffset` on the next A/V-bearing QA
+  run (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
   contact/application form (2026-12-04). It joins the post-2.2c maintenance lane as a named trigger
   only if a qualifying stale golden claim is identified (`golden-truth` skill).
@@ -796,8 +783,10 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `src/adapters/stellar-docs-anchors.json` (Docs search anchor resolution).
    - Verified locally via all bare gates, `test:smoke`, static `esbuild` import-graph guard
      (`test/site-lazy-counts.test.ts`), and isolated offline `workerd` cold-boot smoke test
-     (`test/smoke/cold-boot-lazy.test.ts`). Remaining post-deploy check: confirm `artifact_read.ageMs`
-     and `codemodeHelpers` appear in Workers Logs after deploy.
+     (`test/smoke/cold-boot-lazy.test.ts`). Post-deploy check verified 2026-12-18: read-only
+     `cf o11y telemetry query` (`preview: true`, Dec 12–18 UTC) confirmed numeric nonnegative
+     `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
+     `demo-execute`.
 2. **PR 2 — Wrangler `Text` modules for large JSON (the measured startup win):**
    - Move compact `catalog/manifest.json`, `specs/super-spec.json`, and
      `src/adapters/stellar-docs-anchors.json` out of `server.js` via Wrangler `Text` rules + lazy
@@ -818,8 +807,9 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
-Done when: PR 1 post-deploy log check and PR 2 ship with verified startup/log measurements (or hit an
-explicit stop rule) and each PR 3 sub-item is either shipped or closed with telemetry evidence.
+Done when: PR 2 ships with verified startup/log measurements (or hits an explicit stop rule; PR 1
+post-deploy log check verified 2026-12-18) and each PR 3 sub-item is either shipped or closed with
+telemetry evidence.
 
 ### Keep 30 days of observability data, including queries and responses
 
@@ -1075,8 +1065,11 @@ Move all three together, check the lockfile for exactly one `node_modules/worker
 `@cloudflare/vitest-pool-workers` (breaks on `miniflare >= 5.20261103.0-beta`) or `overrides`. #612
 cleared the #596 root audit to 0 vulnerabilities.
 
-Separate low-priority cleanup: `plugins/openai/domain-verification/package-lock.json` carries 5 high
-`ws` advisories, outside the root `dependency-audit.yml` scope.
+Separate cleanup outside the root `dependency-audit.yml` scope:
+`plugins/openai/domain-verification/package-lock.json` carries 6 advisories: 1 critical `vite`
+(`8.3.3`, in-range lockfile fix available at `8.3.7`; avoid exposing its Vite dev server to the
+network pending fix or removal) and 5 high `ws` advisories waiting on a coordinated
+`@cloudflare/vite-plugin` (`2.2.0`) / `miniflare` upgrade because both currently pin `ws` `8.21.0`.
 
 Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete this note then.
 
@@ -1086,7 +1079,7 @@ Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete th
 needs `agents >= 0.32.0` (met at `0.33.0`) but is blocked on `cs-010`
 ([cloudflare/agents#2809](https://github.com/cloudflare/agents/issues/2809)): string catalog models
 drop `providerOptions.anthropic` (adaptive `thinking`/`effort`) on the binding `/run` path (repro in
-`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0`). Owner decided (2026-11-03) not
+`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0` and `0.37.1` on 2026-12-18). Owner decided (2026-11-03) not
 to change transport. `createAI` also has no stream-resume opt-out (`cloudflare/agents#2790` closed
 not-planned), so migration needs a reviewed decision covering stream resume.
 
@@ -1118,8 +1111,9 @@ Trigger: after every dated run and follow-up merges (including the post-2.2c reg
 lane and folded four-finding golden check) and `systemctl --user list-timers` on agentpc shows no
 `raven-dated` or `raven-watchdog` unit. (State on 2026-12-08: `agentpc` timers verified clear — `0`
 `raven-dated`/`raven-watchdog` units — and `agentpc:~/.local/state/raven-dated/2.1-EXPOSURE.txt` is
-intact and unread; the remaining post-2.2c blockers are the maintenance lane due `2026-12-11` and
-its separate `eval/corpus/PROVENANCE.md` guide audit or owner acceptance.) Run Phase B waves
+intact and unread; as of 2026-12-18, the remaining post-2.2c blockers are the maintenance lane
+(target `2026-12-11` missed; awaiting owner scheduling), its separate `eval/corpus/PROVENANCE.md`
+guide audit or owner acceptance, and the SCF re-probe due `2026-12-28`.) Run Phase B waves
 `P3`–`P4` (Tier B/C rounds prune), Priority 3 (`eval/qa/compiled/` case-file move, opening the QA
 comparison epoch), and strict erasable TS migration waves `T1`–`T8` (including updating
 `qaImplementationSha256` and deleting the three test-only `eval/qa/` helpers
