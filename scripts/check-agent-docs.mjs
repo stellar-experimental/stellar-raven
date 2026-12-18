@@ -246,10 +246,28 @@ function decodeTarget(value) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
+/** Remove HTML comments linearly without single-pass regex sanitization issues. */
+function stripHtmlComments(text) {
+  let out = "";
+  let pos = 0;
+  while (pos < text.length) {
+    const start = text.indexOf("<!--", pos);
+    if (start === -1) {
+      out += text.slice(pos);
+      break;
+    }
+    out += text.slice(pos, start);
+    const end = text.indexOf("-->", start + 4);
+    if (end === -1) break;
+    pos = end + 3;
+  }
+  return out;
+}
+
 /** GitHub-style IDs for ATX/Setext headings and HTML id/name anchors. Preserve inline code text and repeated spaces. */
 function headingSlugs(text) {
   const ids = new Set();
-  const stripped = text.replace(FENCED_CODE, "\n").replace(/<!--[\s\S]*?-->/g, "");
+  const stripped = stripHtmlComments(text.replace(FENCED_CODE, "\n"));
   for (const match of stripped.matchAll(/<[a-z][^>]*\b(?:id|name)=["']([^"']+)["']/gi)) {
     ids.add(match[1]);
   }
