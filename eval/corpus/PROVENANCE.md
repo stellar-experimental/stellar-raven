@@ -1,7 +1,7 @@
 # Routing corpus provenance
 
 This directory contains retained source material for the routing evaluation.
-The QA battery uses its own [case files](../qa/corpus/README.md).
+The QA battery uses its own case files under `eval/qa/corpus/` (see the [QA battery policy](../qa/README.md)).
 Do not use these snapshots as current truth for QA answers.
 Use the owned cases and their [migration ledger](../qa/corpus/migration-ledger.json) to trace QA provenance.
 
@@ -14,7 +14,7 @@ Use the owned cases and their [migration ledger](../qa/corpus/migration-ledger.j
 - `_meta/compile.mjs`: the compiler that rebuilds that artifact from the cards.
 - `_meta/CARDS.md`: the card reference cited by retained case provenance.
 
-The [routing compiler](../compile-routing.mjs) reads the compiled artifact and per-question frontmatter.
+The [routing compiler](../compile-routing.mjs) reads `compiled/golden.json` and validates each entry with `assertCompiledGoldenCase` from `_meta/compile.mjs`; it does not read per-question frontmatter directly.
 CI runs `_meta/compile.mjs` and checks that `compiled/golden.json` stays byte-identical.
 Keep all 538 source cards, including cards that the routing compiler excludes from scored lanes.
 
