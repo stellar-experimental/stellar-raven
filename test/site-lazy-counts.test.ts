@@ -1,7 +1,7 @@
 /**
  * Pins the cold-boot laziness boundaries from `src/server.ts` and `src/executor/run.ts`:
- *  1. Static import-graph walk via esbuild verifies `catalog/manifest.json`, `src/site.ts`,
- *     `src/demo/page.ts`, `specs/super-spec.json`, `src/adapters/stellar-docs-anchors.json`,
+ *  1. Static import-graph walk via esbuild verifies `worker-text/manifest.json.txt`, `src/site.ts`,
+ *     `src/demo/page.ts`, `worker-text/super-spec.json.txt`, `worker-text/stellar-docs-anchors.json.txt`,
  *     `src/consent-globe.ts`, `src/executor/run.ts`, and `src/demo/chat.ts` are unreachable
  *     from `src/server.ts` via static imports (and heavy JSON assets stay unreachable from
  *     `src/executor/run.ts` until called).
@@ -33,6 +33,7 @@ describe("cold-boot static import graph and lazy site counts", () => {
     const built = await esbuild.build({
       entryPoints: ["src/server.ts"],
       bundle: true,
+      loader: { ".json.txt": "text" },
       format: "esm",
       write: false,
       metafile: true,
@@ -45,15 +46,19 @@ describe("cold-boot static import graph and lazy site counts", () => {
   it("keeps heavy catalog, site, playground, spec, and anchor modules out of the cold-boot static graph", () => {
     const inputs = metafile.inputs;
     const deferredFromColdBoot = [
-      "catalog/manifest.json",
+      "worker-text/manifest.json.txt",
       "src/site.ts",
       "src/demo/page.ts",
-      "specs/super-spec.json",
-      "src/adapters/stellar-docs-anchors.json",
+      "worker-text/super-spec.json.txt",
+      "worker-text/stellar-docs-anchors.json.txt",
       "src/consent-globe.ts",
       "src/executor/run.ts",
       "src/demo/chat.ts"
     ];
+
+    for (const source of ["catalog/manifest.json", "specs/super-spec.json", "src/adapters/stellar-docs-anchors.json"]) {
+      expect(inputs).not.toHaveProperty(source);
+    }
 
     // Positive control: every checked module still exists in the bundle (guards against silent path renames).
     for (const mod of deferredFromColdBoot) {
@@ -68,9 +73,9 @@ describe("cold-boot static import graph and lazy site counts", () => {
     // Heavy JSON payloads also stay dynamically deferred from execute startup until actually called.
     const fromRun = staticReachableFrom(inputs, "src/executor/run.ts");
     for (const mod of [
-      "catalog/manifest.json",
-      "specs/super-spec.json",
-      "src/adapters/stellar-docs-anchors.json"
+      "worker-text/manifest.json.txt",
+      "worker-text/super-spec.json.txt",
+      "worker-text/stellar-docs-anchors.json.txt"
     ]) {
       expect(fromRun.has(mod), `${mod} must not be statically reachable from src/executor/run.ts`).toBe(false);
     }

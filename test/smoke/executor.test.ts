@@ -1629,13 +1629,13 @@ describe("audit hardening regressions (2026-12-08)", () => {
       await codemode.describe("scout.searchProjects");
       await codemode.catalog({ compact: true });
       await codemode.catalog({ service: "stellarOrg" });
-      return { pathCount: Object.keys(s.paths).length };
+      return Object.keys(s.paths).sort();
     }`);
     expect(okRun.ok).toBe(true);
     if (okRun.ok) {
-      const expectedPaths = Object.keys(superSpec.paths).length;
-      expect(expectedPaths).toBeGreaterThan(0);
-      expect(JSON.parse(okRun.result)).toEqual({ pathCount: expectedPaths });
+      const expectedPaths = Object.keys(superSpec.paths).sort();
+      expect(expectedPaths.length).toBeGreaterThan(0);
+      expect(JSON.parse(okRun.result)).toEqual(expectedPaths);
       expect(okRun.codemodeHelpers).toEqual({
         spec: 1,
         catalogFull: 1,

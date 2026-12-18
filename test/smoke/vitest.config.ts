@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
+import { workerText } from "../worker-text.ts";
 import { loadSkillTexts, skillFileUrl } from "../../scripts/lib/skill-mirror.mjs";
 
 // Serve unscrubbed pinned skill bytes locally so workerd runs real sha256/git-blob verification offline.
@@ -28,6 +29,7 @@ for (const source of manifest.sources) {
 
 export default defineConfig({
   plugins: [
+    workerText,
     cloudflareTest({
       // Absolute path: the plugin resolves a relative configPath against
       // the process cwd, not this config file. (.href because @types/node 26

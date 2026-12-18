@@ -94,15 +94,21 @@ describe("cold-boot catalog non-allocation in workerd", () => {
     expect(await toolsList.text()).toContain('"search"');
     expect(getCachedCatalog()).toBeUndefined();
 
-    const search = await postRpc(
-      `${PUBLIC}/mcp`,
-      "tools/call",
-      { name: "search", arguments: { query: "soroban", limit: 1 } },
-      4,
-      authHeaders
-    );
-    expect(search.status).toBe(200);
-    expect(await search.text()).toContain('\\"hits\\":[');
-    expect(getCachedCatalog()).toBeDefined();
+    const search = async (id: number) => {
+      const response = await postRpc(
+        `${PUBLIC}/mcp`,
+        "tools/call",
+        { name: "search", arguments: { query: "soroban", limit: 1 } },
+        id,
+        authHeaders
+      );
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('\\"hits\\":[');
+    };
+    await search(4);
+    const first = getCachedCatalog();
+    expect(first).toBeDefined();
+    await search(5);
+    expect(getCachedCatalog()).toBe(first);
   });
 });

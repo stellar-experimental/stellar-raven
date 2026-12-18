@@ -53,8 +53,8 @@ import type { ExactEvidenceCall } from "../policy/exact-evidence.ts";
 let cachedSuperSpec: unknown | undefined;
 async function loadSuperSpec(): Promise<unknown> {
   if (cachedSuperSpec === undefined) {
-    const mod = await import("../../specs/super-spec.json");
-    cachedSuperSpec = mod.default;
+    const { default: text } = await import("../../worker-text/super-spec.json.txt");
+    cachedSuperSpec ??= JSON.parse(text);
   }
   return cachedSuperSpec;
 }

@@ -2,10 +2,12 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import "./build-worker-text.mjs";
 
 const built = await build({
   entryPoints: [fileURLToPath(new URL("./report-mcp-surface.mjs", import.meta.url))],
   bundle: true,
+  loader: { ".json.txt": "text" },
   platform: "node",
   format: "esm",
   logLevel: "silent",

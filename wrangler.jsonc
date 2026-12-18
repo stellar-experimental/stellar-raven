@@ -2,6 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "stellar-raven-codemode",
   "main": "src/server.ts",
+  // Regenerate compact Text modules before both dev and deploy, including direct Wrangler runs.
+  "build": {
+    "command": "npm run worker-text:build",
+    "watch_dir": ["src", "catalog/manifest.json", "specs/super-spec.json", "scripts/build-worker-text.mjs"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/worker-text/*.json.txt"], "fallthrough": true }],
   // Static brand, listing, social-preview (/og.png), and web-font (/fonts/*)
   // assets. A request for a file in public/ gets the file without running the
   // Worker; every other request reaches the Worker. public/_headers sets cache,

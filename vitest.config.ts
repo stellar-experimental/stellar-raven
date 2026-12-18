@@ -5,8 +5,10 @@
  */
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { workerText } from "./test/worker-text.ts";
 
 export default defineConfig({
+  plugins: [workerText],
   resolve: {
     alias: {
       "cloudflare:workers": fileURLToPath(new URL("./test/stubs/cloudflare-workers.ts", import.meta.url))
