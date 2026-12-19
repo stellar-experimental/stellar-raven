@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-18T16:48:19.044Z",
+  "capturedAt": "2026-12-19T13:04:17.485Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -2451,7 +2451,29 @@
         "why-storage-is-the-hard-part"
       ]
     },
-    "/docs/build/guides/testing": {},
+    "/docs/build/guides/testing": {
+      "A local network": [
+        "local-network"
+      ],
+      "Continuous integration": [
+        "ci"
+      ],
+      "Guides": [
+        "guides"
+      ],
+      "Layers of testing": [
+        "layers-of-testing"
+      ],
+      "On the test host": [
+        "on-the-test-host"
+      ],
+      "Where each topic is covered": [
+        "where-each-topic-is-covered"
+      ],
+      "With network state": [
+        "with-network-state"
+      ]
+    },
     "/docs/build/guides/testing/code-coverage": {
       "How to Generate a Coverage Report with Code": [
         "how-to-generate-a-coverage-report-with-code"
@@ -2482,6 +2504,12 @@
       ]
     },
     "/docs/build/guides/testing/fuzzing": {
+      "Fuzz a Sequence of Calls": [
+        "fuzz-a-sequence-of-calls"
+      ],
+      "Fuzz Targets and Mainnet’s Limits": [
+        "fuzz-targets-and-mainnet’s-limits"
+      ],
       "How to Get Code Coverage of cargo-fuzz Tests": [
         "how-to-get-code-coverage-of-cargo-fuzz-tests"
       ],
@@ -2575,9 +2603,38 @@
       ]
     },
     "/docs/build/guides/testing/test-contract-events": {},
+    "/docs/build/guides/testing/test-environment": {
+      "Defaults of the Test Environment": [
+        "env-defaults"
+      ],
+      "How the Test Host Differs from the Network": [
+        "differences"
+      ],
+      "Resource Limits in Tests": [
+        "resource-limits"
+      ]
+    },
     "/docs/build/guides/testing/unit-tests": {
+      "Assert a Failure": [
+        "assert-failure"
+      ],
       "How to Write Unit Tests": [
         "how-to-write-unit-tests"
+      ],
+      "Move the Ledger": [
+        "move-ledger"
+      ],
+      "Read and Write a Contract’s Storage": [
+        "as-contract"
+      ],
+      "Register a Contract": [
+        "register"
+      ],
+      "Test Addresses": [
+        "addresses"
+      ],
+      "Test Utilities": [
+        "testutils"
       ]
     },
     "/docs/build/guides/tokens": {},
@@ -4238,6 +4295,9 @@
       ],
       "Summary": [
         "summary"
+      ],
+      "What the deploy did": [
+        "what-the-deploy-did"
       ]
     },
     "/docs/build/smart-contracts/getting-started/hello-world": {
@@ -4291,13 +4351,16 @@
       "Initialize a frontend toolchain from scratch": [
         "initialize-a-frontend-toolchain-from-scratch"
       ],
-      "Using Scaffold Stellar to rapidly develop dapps": [
-        "using-scaffold-stellar-to-rapidly-develop-dapps"
+      "Using Stellar Scaffold to rapidly develop dapps": [
+        "using-stellar-scaffold-to-rapidly-develop-dapps"
       ]
     },
     "/docs/build/smart-contracts/getting-started/setup": {
       "Autocompletion": [
         "autocompletion"
+      ],
+      "Check your setup": [
+        "check-your-setup"
       ],
       "Configure an editor": [
         "configure-an-editor"
@@ -4316,6 +4379,9 @@
       ],
       "Install the target": [
         "install-the-target"
+      ],
+      "Versions that go together": [
+        "versions-that-go-together"
       ]
     },
     "/docs/build/smart-contracts/getting-started/storing-data": {
@@ -4354,11 +4420,17 @@
       "Host environment": [
         "host-environment"
       ],
+      "How a contract lives on Stellar": [
+        "how-a-contract-lives-on-stellar"
+      ],
       "Soroban Rust SDK": [
         "soroban-rust-sdk"
       ],
       "Stellar smart contract FAQs": [
         "stellar-smart-contract-faqs"
+      ],
+      "Where to go next": [
+        "where-to-go-next"
       ]
     },
     "/docs/data": {
@@ -6761,6 +6833,9 @@
     "/docs/learn/fundamentals/contract-development/contract-interactions/tests": {
       "Example": [
         "example"
+      ],
+      "Run code as the contract": [
+        "run-code-as-the-contract"
       ]
     },
     "/docs/learn/fundamentals/contract-development/contract-interactions/transaction-simulation": {
@@ -6793,6 +6868,9 @@
       ]
     },
     "/docs/learn/fundamentals/contract-development/contract-lifecycle": {
+      "A separate initialize function": [
+        "a-separate-initialize-function"
+      ],
       "Deployment": [
         "deployment"
       ],
@@ -6805,16 +6883,37 @@
       "Monitoring": [
         "monitoring"
       ],
+      "The constructor": [
+        "the-constructor"
+      ],
+      "The contract address": [
+        "the-contract-address"
+      ],
       "Upgrading contracts": [
         "upgrading-contracts"
       ]
     },
     "/docs/learn/fundamentals/contract-development/environment-concepts": {
+      "Cryptography and randomness": [
+        "cryptography-and-randomness"
+      ],
+      "Hashes and signatures": [
+        "hashes-and-signatures"
+      ],
       "Host and Guest": [
         "host-and-guest"
       ],
       "Host objects and functions": [
         "host-objects-and-functions"
+      ],
+      "Low-level functions behind hazmat-crypto": [
+        "hazmat-crypto"
+      ],
+      "Pairing curves": [
+        "pairing-curves"
+      ],
+      "Pseudo-random numbers": [
+        "pseudo-random-numbers"
       ],
       "Serialization": [
         "serialization"
@@ -6885,9 +6984,6 @@
       ]
     },
     "/docs/learn/fundamentals/contract-development/overview": {
-      "Comparison to Ethereum ABI": [
-        "comparison-to-ethereum-abi"
-      ],
       "Contract Info": [
         "contract-info"
       ],
@@ -6906,22 +7002,25 @@
       "Environment Meta": [
         "environment-meta"
       ],
-      "Fully Typed Contract Definitions": [
-        "fully-typed-contract-definitions"
-      ],
-      "Generating contract specs": [
-        "generating-contract-specs"
-      ],
       "Invoke Contracts": [
         "invoke-contracts"
       ],
+      "Reading a contract spec": [
+        "reading-a-contract-spec"
+      ],
       "Smart Contract in WebAssembly (Wasm)": [
         "smart-contract-in-webassembly-wasm"
+      ],
+      "Spec shaking": [
+        "spec-shaking"
       ]
     },
     "/docs/learn/fundamentals/contract-development/rust-dialect": {
       "Immediate panic": [
         "immediate-panic"
+      ],
+      "Integer overflow": [
+        "integer-overflow"
       ],
       "Limited (ideally zero) dynamic memory allocation": [
         "limited-ideally-zero-dynamic-memory-allocation"
@@ -10759,9 +10858,6 @@
       "Quickstart": [
         "quickstart"
       ],
-      "Scaffold Stellar": [
-        "scaffold-stellar"
-      ],
       "SDF Platforms": [
         "sdf-platforms"
       ],
@@ -10773,6 +10869,9 @@
       ],
       "Stellar Disbursement Platform (SDP)": [
         "stellar-disbursement-platform-sdp"
+      ],
+      "Stellar Scaffold": [
+        "stellar-scaffold"
       ]
     },
     "/docs/tools/cli": {
@@ -12764,32 +12863,6 @@
     },
     "/docs/tools/ramps": {},
     "/docs/tools/ramps/moneygram": {},
-    "/docs/tools/scaffold-stellar": {
-      "Creating a New Project": [
-        "creating-a-new-project"
-      ],
-      "Features": [
-        "features"
-      ],
-      "Getting Started": [
-        "getting-started"
-      ],
-      "Installation": [
-        "installation"
-      ],
-      "More Resources": [
-        "more-resources"
-      ],
-      "Prerequisites": [
-        "prerequisites"
-      ],
-      "Project Structure": [
-        "project-structure"
-      ],
-      "Video Series": [
-        "video-series"
-      ]
-    },
     "/docs/tools/sdks": {},
     "/docs/tools/sdks/build-your-own": {
       "Contract Meta Generation": [
@@ -12890,6 +12963,23 @@
       ],
       "Related guides": [
         "related-guides"
+      ]
+    },
+    "/docs/tools/stellar-scaffold": {
+      "Get started": [
+        "get-started"
+      ],
+      "Help us improve": [
+        "help-us-improve"
+      ],
+      "Learn more": [
+        "learn-more"
+      ],
+      "Stellar Scaffold": [
+        "stellar-scaffold"
+      ],
+      "What you get": [
+        "what-you-get"
       ]
     },
     "/docs/validators": {

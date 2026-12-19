@@ -4,12 +4,12 @@
     "tier": "guest"
   },
   "changelogCursor": {
-    "breaking": false,
-    "date": "2026-12-18",
-    "title": "An image in the text may be a GIF, animated too"
+    "breaking": true,
+    "date": "2026-12-19",
+    "title": "asks_get: answer field `about.contribution.askState` admits `\"draft\"`"
   },
-  "changelogEntryCount": 799,
-  "fetchedAt": "2026-12-18T16:47:43.087Z",
+  "changelogEntryCount": 843,
+  "fetchedAt": "2026-12-19T13:03:47.823Z",
   "openapi": {
     "components": {
       "headers": {

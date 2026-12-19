@@ -20,13 +20,13 @@
       }
     }
   },
-  "fetchedAt": "2026-12-18T16:47:43.363Z",
+  "fetchedAt": "2026-12-19T13:03:48.274Z",
   "pageIndex": {
     "indexFiles": [
       {
-        "pageCount": 197,
+        "pageCount": 199,
         "path": "/_llms/build.txt",
-        "sha256": "1af47781b1713c062e5165dd3ca36483a770318be02b6e94d2024bf2b9d602d4"
+        "sha256": "c6043dbbe7c13a506b9f0ae8888acbbe2df15b841b5521e54cd97a80bfc4e99d"
       },
       {
         "pageCount": 305,
@@ -39,12 +39,17 @@
         "sha256": "01050873cdb2ed5d175759aa3d02863b556e27f688e5d226af2261c3ee1e7f5e"
       },
       {
-        "pageCount": 294,
+        "pageCount": 104,
+        "path": "/_llms/tools.txt",
+        "sha256": "816daa99a7d2260f6bd28913b6131f56c3c70b6cd894bc72af283e3b0d97f23a"
+      },
+      {
+        "pageCount": 190,
         "path": "/llms.txt",
-        "sha256": "0960af34a82e5d4f82df38cadc60db22dd974ad9258c792b14daeea5c157379b"
+        "sha256": "07c554530516c81da56a37f686ebe1839dd73547898c01f1017369c543760692"
       }
     ],
-    "pageCount": 989
+    "pageCount": 991
   },
   "service": "stellar-docs",
   "source": {
