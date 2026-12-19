@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T16:47:43.363Z",
+  "fetchedAt": "2026-12-19T13:03:48.274Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -312,6 +312,10 @@
       "title": "Upgrading Wasm bytecode for a deployed contract"
     },
     {
+      "path": "/docs/build/guides/conventions/verify-deployed-contract",
+      "title": "Verify a deployed contract"
+    },
+    {
       "path": "/docs/build/guides/conventions/wasm-metadata",
       "title": "Write metadata for your contract"
     },
@@ -502,6 +506,10 @@
     {
       "path": "/docs/build/guides/testing/test-contract-events",
       "title": "Test Events"
+    },
+    {
+      "path": "/docs/build/guides/testing/test-environment",
+      "title": "The Test Environment"
     },
     {
       "path": "/docs/build/guides/testing/unit-tests",
@@ -3492,10 +3500,6 @@
       "title": "MoneyGram Ramps"
     },
     {
-      "path": "/docs/tools/scaffold-stellar",
-      "title": "Scaffold Stellar"
-    },
-    {
       "path": "/docs/tools/sdks",
       "title": "SDKs"
     },
@@ -3514,6 +3518,10 @@
     {
       "path": "/docs/tools/sdks/js-sdk-helpers",
       "title": "JavaScript SDK helpers for common tasks"
+    },
+    {
+      "path": "/docs/tools/stellar-scaffold",
+      "title": "Stellar Scaffold"
     },
     {
       "path": "/docs/validators",
@@ -3964,5 +3972,5 @@
       "title": "2026-11-19"
     }
   ],
-  "total": 989
+  "total": 991
 }
