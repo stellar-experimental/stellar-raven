@@ -1,11 +1,12 @@
 ---
 id: cs-014
 service: canonical-source
-status: verified
+status: reported-upstream
 discovered: 2026-12-22
 upstreamTitle: "codemode: DynamicWorkerExecutor.execute() rejects and loses logs when a thrown value cannot be converted to a string"
 evidence:
   - "2026-12-22: @cloudflare/codemode 0.5.11 and 0.5.10 in workerd (Miniflare 4, Worker Loader binding). On both versions execute() rejected for all three values, and throw \"x\" returned error \"x\" with its logs."
+  - upstream issue filed 2026-12-22: https://github.com/cloudflare/agents/issues/4142
 ---
 
 ## Finding
