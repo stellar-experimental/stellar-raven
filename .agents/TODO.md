@@ -503,13 +503,16 @@ unverified or ask for context, with no abstention/absence regression.
   on 0.5.9, 0.5.10, and 0.5.11 (checked 2026-12-22). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
 - **Execute throw safety.** Upstream fixed empty error messages in `@cloudflare/codemode@0.5.11`
-  (`cs-013`, retired 2026-12-22). Raven still pins 0.5.9. Bump to 0.5.11 in its own PR and rerun
-  `npm run test:smoke` in a configured checkout. Keep `wrapExecuteCodeForThrowSafety` after the
-  bump: a thrown value that cannot be converted to a string (`Object.create(null)`, a throwing
-  `toString` or `message` getter) still makes `execute()` reject and drop the logs. That defect
-  is `cs-014`, reproduced on 0.5.10 and 0.5.11 and filed as
+  (`cs-013`, retired 2026-12-22), and Raven pins 0.5.11 since 2026-12-22. Keep
+  `wrapExecuteCodeForThrowSafety`: a thrown value that cannot be converted to a string
+  (`Object.create(null)`, a throwing `toString` or `message` getter) still makes `execute()`
+  reject and drop the logs. That defect is `cs-014`, reproduced on 0.5.10 and 0.5.11 and filed as
   [Cloudflare #4142](https://github.com/cloudflare/agents/issues/4142) on 2026-12-22 with owner
-  approval. Remove the wrapper only after `cs-014` is fixed live.
+  approval. Upstream opened a fix in
+  [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143). When a release with that
+  fix passes a live `cs-014` recheck, decide whether to give up the wrapper's clearer error text
+  (an empty string, a plain object, an unprintable value); removing the wrapper means changing
+  the smoke cases in `test/smoke/executor.test.ts` that assert that text.
 
 ### Revisit general directory admission after the rejected D3 experiment
 
