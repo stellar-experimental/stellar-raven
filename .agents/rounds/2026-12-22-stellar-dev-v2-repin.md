@@ -50,8 +50,12 @@ accepted totals. Offline only, no paid runs.
   unchanged, with 0 grade changes. Extended top-1 moves 99 -> 98 (the one loss recorded above). 11
   legacy rows, 1 holdout row and 2 protocol-history rows gain the post-quantum skill in the top
   five without a grade change. These totals equal the adjudicator's forecast.
-- Adjudicator conditions. (1) Human read: the owner accepted model reviews for this pin, and
-  `PIN-REVIEW.md` now says a reviewer can be a person or a model. (2) The owner accepted the
+- Adjudicator conditions. (1) Human read: no person read the diff, and the owner accepted model
+  reviews for this pin. The option the owner chose included rewording the `PIN-REVIEW.md` sentence
+  that said a human read each diff. Its preamble now requires one complete read by an independent
+  reviewer, person or model, and the owner's acceptance when no person reads a diff that adds a
+  skill or a source. The adjudicator blocked the lead's first wording of that rule and wrote the
+  text now used. (2) The owner accepted the
   scripted ID edits to protected files and the 10 register stamps. (3) The pin entry now names
   `514f18d04a01` as the previous pin and no longer counts the upstream merge as independent review.
 - Integration check of the skill bodies: with the prefix normalized, the 24 renamed files differ

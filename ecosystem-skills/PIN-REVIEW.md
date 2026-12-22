@@ -5,9 +5,15 @@ not vendored here, so a re-pin commit shows only hash changes. This ledger is th
 
 **Every commit that changes what `MANIFEST.json` serves must add an entry here naming the new
 `sel:` digest.** `scripts/check-pin-review.mjs` enforces it in CI, and it is a review record, not
-a formality: the entry attests that the reviewers it names read the body diff
-`ecosystem-skills/update.sh` printed. A reviewer can be a person or a model; an entry needs at
-least one reviewer independent of the author, and it names each one.
+a formality: the entry attests that at least one independent reviewer, as
+[`AGENTS.md`](../AGENTS.md#coordination--release) defines it (different model or tier from author
+and lead), read the complete body diff `ecosystem-skills/update.sh` printed. That reviewer can be a
+person or a model. The entry names each reviewer, says what each one read, and says whether a
+person read the diff. When no person read a diff that adds a skill or a source, the owner must
+accept that pin.
+
+Until 2026-12-22 this file said a human read each diff. Many earlier entries record only model
+reviews; read each one for what it names.
 
 The `sel:` digest covers a source's whole selection — location (`owner`, `repo`, `path`), commit,
 skill names, file paths, and per-file blob shas — not just its commit. Retargeting an entry to a different file inside the same pinned
@@ -56,7 +62,7 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 | Source | Pinned commit | Selection | Reviewed |
 | --- | --- | --- | --- |
-| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author (Claude Opus 5.5, `claude-opus-5-5`) read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); Claude Sonnet 5.5 (`claude-sonnet-5-5`) reviewed the PR diff and found no blocker; Claude Opus 5.6 (`claude-opus-5-6`, independent of the PR) read all three post-quantum files and compared the 24 renamed files with `514f18d04a01`; a Claude Fable 5.2 (`claude-fable-5-2`) second look for the author read the body diff again; a separate Claude Fable 5.2 session (integration lead) repeated the `514f18d04a01` comparison and scanned the post-quantum text for instructions, credential requests and link hosts. No person read the body diff: the owner accepted model reviews for this pin on 2026-12-22 |
+| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | Complete independent read: Claude Opus 5.6 (`claude-opus-5-6`, neither author nor lead) read the three post-quantum files in full and compared the other 24 files with `514f18d04a01`. Also: the author (Claude Opus 5.5, `claude-opus-5-5`) read the full source diff from `5ced167888cc` (`git diff -M 5ced167 19f29c3 -- skills/`); a Claude Fable 5.2 (`claude-fable-5-2`) second look for the author read the body diff; Claude Sonnet 5.5 (`claude-sonnet-5-5`) reviewed the PR diff, which holds hashes and code but no skill text; the integration lead (a separate Claude Fable 5.2 session) repeated the 24-file comparison and scanned the post-quantum text. No person read the diff. The owner accepted this pin on 2026-12-22 |
 
 Upstream v2.0.0 ([stellar-dev-skill#215](https://github.com/stellar/stellar-dev-skill/pull/215))
 renames each skill directory to `stellar-<name>`. `diff-pins.mjs` prints the 24 renamed files as
