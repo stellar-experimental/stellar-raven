@@ -13,6 +13,8 @@ accepted totals. Offline only, no paid runs.
 | Author | Claude Opus 5.5 (`claude-opus-5-5`) | Re-pin, id rename, search changes, gate re-baseline, verification | Complete |
 | Independent review | Claude Sonnet 5.5 (`claude-sonnet-5-5`, read-only) | PR diff, without protected case text | No blocker, 3 nits (fixed) |
 | Second look | Claude Fable 5.2 (`claude-fable-5-2`) | Code diff, skill body diff, id suggestions | 1 finding (fixed) |
+| Adjudication | Claude Opus 5.6 (`claude-opus-5-6`, read-only, independent of the PR) | Routing rerun, protected-file ID check, full read of the post-quantum files, final diff | No blocker; 3 conditions (met below) |
+| Integration | Claude Fable 5.2 (`claude-fable-5-2`, round lead, separate session) | Merge of `main` after PR `#710`, regeneration, gate re-baseline | Complete |
 
 ## Ledger
 - `./ecosystem-skills/update.sh` pins `19f29c34d61f` (`sel:7e53661075e1`). 24 renamed files print as
@@ -38,7 +40,27 @@ accepted totals. Offline only, no paid runs.
   from 7 renamed lines in `SKILL.md`.
 - All baseline and CI gates pass locally.
 
+## Integration onto `main` (2026-12-22)
+- PR `#710` landed first (`31debec1`): pin `514f18d04a01` with the TroqPay listing, the Lumenloop
+  refresh and legacy top-1 236. This branch merged `main` and regenerated `catalog/manifest.json`
+  and `specs/super-spec.json` with the package scripts. `INDEX.md` and `MANIFEST.json` keep this
+  branch's `19f29c34d61f` pin. `PIN-REVIEW.md` keeps both entries.
+- Manifest 148 -> 161 entries (`dc20061faf9d`). Routing against `31debec1` after id normalization:
+  legacy 236/293/322 with card@5 123, skills 8/12/12 and holdout 7/15/16 with 12 passed are all
+  unchanged, with 0 grade changes. Extended top-1 moves 99 -> 98 (the one loss recorded above). 11
+  legacy rows, 1 holdout row and 2 protocol-history rows gain the post-quantum skill in the top
+  five without a grade change. These totals equal the adjudicator's forecast.
+- Adjudicator conditions. (1) Human read: the owner accepted model reviews for this pin, and
+  `PIN-REVIEW.md` now says a reviewer can be a person or a model. (2) The owner accepted the
+  scripted ID edits to protected files and the 10 register stamps. (3) The pin entry now names
+  `514f18d04a01` as the previous pin and no longer counts the upstream merge as independent review.
+- Integration check of the skill bodies: with the prefix normalized, the 24 renamed files differ
+  from `514f18d04a01` only by three pointer lines to post-quantum and by renamed link texts. A scan
+  of the 624 post-quantum lines found no instruction-like phrases or credential requests.
+
 ## Outcome
 `eval/gates.json` re-baselined: only the catalog sha moves. Independent cross-model review of the
-diff: no blocker; its three nits are fixed. No human has read the skill body diff yet; PIN-REVIEW.md
-says so. Remaining risk: the one extended-lane top-1 loss.
+diff: no blocker; its three nits are fixed. No person read the skill body diff; the owner accepted
+model reviews for this pin on 2026-12-22. Remaining risks: the one extended-lane top-1 loss, and
+the post-quantum code samples, which no reviewer ran. Old skill IDs stop resolving at deploy with
+no alias; `nearestSkillId` suggests the new ID.

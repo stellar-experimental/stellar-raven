@@ -20,7 +20,7 @@
       }
     }
   },
-  "fetchedAt": "2026-12-19T13:03:48.274Z",
+  "fetchedAt": "2026-12-22T14:55:18.144Z",
   "pageIndex": {
     "indexFiles": [
       {
@@ -44,12 +44,12 @@
         "sha256": "816daa99a7d2260f6bd28913b6131f56c3c70b6cd894bc72af283e3b0d97f23a"
       },
       {
-        "pageCount": 190,
+        "pageCount": 192,
         "path": "/llms.txt",
-        "sha256": "07c554530516c81da56a37f686ebe1839dd73547898c01f1017369c543760692"
+        "sha256": "6bc90bbb157781c7d57908cc0e90d838bddf7b664f8ffd58f58a0139ee76c245"
       }
     ],
-    "pageCount": 991
+    "pageCount": 993
   },
   "service": "stellar-docs",
   "source": {

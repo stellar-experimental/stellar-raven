@@ -5,8 +5,9 @@ not vendored here, so a re-pin commit shows only hash changes. This ledger is th
 
 **Every commit that changes what `MANIFEST.json` serves must add an entry here naming the new
 `sel:` digest.** `scripts/check-pin-review.mjs` enforces it in CI, and it is a review record, not
-a formality: the entry attests that a human read the body diff `ecosystem-skills/update.sh`
-printed.
+a formality: the entry attests that the reviewers it names read the body diff
+`ecosystem-skills/update.sh` printed. A reviewer can be a person or a model; an entry needs at
+least one reviewer independent of the author, and it names each one.
 
 The `sel:` digest covers a source's whole selection — location (`owner`, `repo`, `path`), commit,
 skill names, file paths, and per-file blob shas — not just its commit. Retargeting an entry to a different file inside the same pinned
@@ -55,21 +56,24 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 | Source | Pinned commit | Selection | Reviewed |
 | --- | --- | --- | --- |
-| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author (Claude Opus 5.5, `claude-opus-5-5`) read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); independent review by Claude Sonnet 5.5 (`claude-sonnet-5-5`) on the PR diff found no blocker; Claude Fable 5.2 (`claude-fable-5-2`) read the body diff again and agrees with this entry; the upstream maintainer (Kaan Kacar) approved the re-pin; human read of the body diff outstanding (it runs on the PR before merge) |
+| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author (Claude Opus 5.5, `claude-opus-5-5`) read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); Claude Sonnet 5.5 (`claude-sonnet-5-5`) reviewed the PR diff and found no blocker; Claude Opus 5.6 (`claude-opus-5-6`, independent of the PR) read all three post-quantum files and compared the 24 renamed files with `514f18d04a01`; a Claude Fable 5.2 (`claude-fable-5-2`) second look for the author read the body diff again; a separate Claude Fable 5.2 session (integration lead) repeated the `514f18d04a01` comparison and scanned the post-quantum text for instructions, credential requests and link hosts. No person read the body diff: the owner accepted model reviews for this pin on 2026-12-22 |
 
 Upstream v2.0.0 ([stellar-dev-skill#215](https://github.com/stellar/stellar-dev-skill/pull/215))
 renames each skill directory to `stellar-<name>`. `diff-pins.mjs` prints the 24 renamed files as
-REMOVED and NEW, because it keys on the path. With renames detected, the source diff has three parts:
+REMOVED and NEW, because it keys on the path. The author reviewed the range from `5ced167888cc`.
+`main` has since pinned `514f18d04a01` (next entry), which already serves the TroqPay listing.
+With renames detected, the source diff from `514f18d04a01` has two parts:
 
 - The rename itself. Cross-skill links and link texts change from `../<name>/` to
   `../stellar-<name>/`. Frontmatter `name:` fields gain the prefix.
 - `stellar-post-quantum`, a new skill from
   [stellar-dev-skill#212](https://github.com/stellar/stellar-dev-skill/pull/212) (3 files): ML-DSA
   signers on contract accounts (CAP-87, Protocol 30) and client-side signing. Three other skills add
-  one pointer line each to it.
-- A TroqPay entry in `stellar-standards/ecosystem.md`
-  ([stellar-dev-skill#208](https://github.com/stellar/stellar-dev-skill/pull/208)), with links to
-  troqpay.com, its docs, GitHub, npm and X.
+  one pointer line each to it. Its 624 lines link to GitHub, Stellar, NIST and library or vendor
+  documentation. The reviewers did not run its code samples.
+
+Upstream #212 and #215 merged without a recorded review, and their author opened this re-pin, so
+the upstream merge does not count as independent review here.
 
 The catalog keeps every non-skill entry. All 95 old skill entries map one-to-one to
 `skills.stellar-dev.stellar-<name>` entries, and post-quantum adds 13. There is no alias for the
@@ -79,6 +83,27 @@ each file byte for byte. No case text was read.
 
 No conflicting instructions, credential requests, gateway claims or excluded operations appeared,
 and `diff-pins.mjs` reported no scrub block. All 27 files passed `node scripts/check-mirrors.mjs --fetch`.
+
+### 2026-12-22 — stellar-dev adds TroqPay to the ecosystem catalog (#708)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `514f18d04a010129c3e9ca2b550360717f0f060d` | `sel:604323e776c0` | author (Claude Opus 5.6) read the complete raw and served diff of `standards/ecosystem.md`; independent review (Gemini Neon, high effort, 2026-12-22): APPROVE |
+
+One selected file changed: `standards/ecosystem.md` (blob `0defe7ebdce2` -> `dc5ff5a9fa8f`, 9 added
+lines, none removed). The other 23 selected files keep their blob hashes, and no selected skill or
+file was added or removed. The drift report in #708 said that no mirrored skill directory was
+touched. That was wrong: the two TroqPay commits are dated 2026-12-11, before the old pin's date, and
+the checker compares dates. They reached `main` through a merge on 2026-12-21.
+
+The diff adds an ecosystem entry and a team-table row for TroqPay, a third-party USDC account and
+payout service. It adds external links (website, docs, GitHub, X) and an `npm install` command for its
+SDK, in the same form as neighboring entries. This is a vendor description, not a Raven endorsement.
+No instruction overrides, credential requests, Raven capability claims, non-exposed operations or
+retired-skill references appear, and `update.sh` reported no scrub failures.
+
+This pin stops at the commit named in #708. Later commits on upstream `main` rename every skill to
+`stellar-*` and add a post-quantum skill. That changes exposed skill IDs and needs its own decision.
 
 ### 2026-12-16 — stellar-dev updates SDK 30 guidance and transaction handling
 

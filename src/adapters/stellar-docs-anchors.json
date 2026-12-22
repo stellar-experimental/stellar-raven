@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-19T13:04:17.485Z",
+  "capturedAt": "2026-12-22T14:55:38.420Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -14357,6 +14357,85 @@
       ],
       "What Stellar Go CLI Is": [
         "what-stellar-go-cli-is"
+      ]
+    },
+    "/meetings/2026/12/17": {
+      "Closing": [
+        "closing"
+      ],
+      "Demo: Co-Signers": [
+        "demo-co-signers"
+      ],
+      "How MPC Works": [
+        "how-mpc-works"
+      ],
+      "Live Demo: Threshold ML-DSA With mpcium": [
+        "live-demo-threshold-ml-dsa-with-mpcium"
+      ],
+      "Meet Fystack": [
+        "meet-fystack"
+      ],
+      "MPC or Multisig?": [
+        "mpc-or-multisig"
+      ],
+      "mpcium Architecture": [
+        "mpcium-architecture"
+      ],
+      "News Since the Last Meeting": [
+        "news-since-the-last-meeting"
+      ],
+      "Post-Quantum MPC": [
+        "post-quantum-mpc"
+      ],
+      "Thi’s Background": [
+        "thi’s-background"
+      ],
+      "Why MPC: the Single Point of Failure": [
+        "why-mpc-the-single-point-of-failure"
+      ]
+    },
+    "/meetings/2026/12/17/varial": {
+      "Closing": [
+        "closing"
+      ],
+      "Extension, Mobile, and Desktop": [
+        "extension-mobile-and-desktop"
+      ],
+      "From Developer Tool to Consumer Product": [
+        "from-developer-tool-to-consumer-product"
+      ],
+      "Getting Listed on Discover": [
+        "getting-listed-on-discover"
+      ],
+      "Jake’s Background": [
+        "jake’s-background"
+      ],
+      "Multi-Chain and Cross-Chain Deposits": [
+        "multi-chain-and-cross-chain-deposits"
+      ],
+      "Opening": [
+        "opening"
+      ],
+      "Passkeys and Android": [
+        "passkeys-and-android"
+      ],
+      "Revenue, and SDF Versus Varial": [
+        "revenue-and-sdf-versus-varial"
+      ],
+      "SEP-60": [
+        "sep-60"
+      ],
+      "Smart Accounts": [
+        "smart-accounts"
+      ],
+      "Swaps and Routing": [
+        "swaps-and-routing"
+      ],
+      "The Names Freighter and Varial": [
+        "the-names-freighter-and-varial"
+      ],
+      "Why List on Varial": [
+        "why-list-on-varial"
       ]
     }
   }
