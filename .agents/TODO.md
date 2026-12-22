@@ -1012,19 +1012,6 @@ primary/fallback.
 
 Done when: no trigger remains open (delete and re-add at next trigger).
 
-### Compare skill-pin drift by ancestry, not commit date
-
-`scripts/check-skills-drift.mjs:119` flags a mirrored file only when its latest upstream commit date
-is later than the pinned commit's date. A commit authored before the pin and merged after it is
-missed: drift issue `#708` reported no mirrored-file change while `skills/standards/ecosystem.md`
-had changed (commits dated 2026-12-11, merged 2026-12-21, pin dated 2026-12-15).
-
-Next step: compare the pinned commit with upstream `main` through the GitHub compare API and flag
-any changed path under a mirrored skill directory. Own small PR with independent review.
-
-Done when: a late-merged change to a mirrored file is reported, with a test that does not depend on
-upstream text.
-
 ### Test the keyless Docs search endpoint when Discovery misses recur
 
 Docs pages advertise `https://developers.stellar.org/.well-known/search?q=`, which needs no key and
