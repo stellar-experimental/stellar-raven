@@ -24,8 +24,8 @@ December follow-ups. No paid runs.
   `7ed19bb8`: `npm run typecheck`, `npm test` (4,210 passed), `npm run test:smoke` (185 passed),
   `npm run build`, `npm run docs:lint` and `npm run secrets:scan -- --tree` exit 0. The reviewer
   read the full 0.5.9 -> 0.5.11 package diff and ran both versions in workerd without Raven's
-  wrapper: the script timeout and its text are unchanged, and the only changed cases are the
-  empty-message throws upstream fixed. Findings, both low and fixed: the TODO's wrapper-removal
+  wrapper: of the seven cases it ran (script timeout at 300 ms included), only the empty-message
+  throws changed. Findings, both low and fixed: the TODO's wrapper-removal
   trigger omitted that the wrapper also supplies clearer error text that smoke cases assert, and
   the PR text said the smoke suite covers the script timeout (it does not).
 - `#715` (`1e884beb`): replay of the real `#708` pair (pin `5ced1678`, dated 2026-12-15, against
@@ -46,15 +46,16 @@ December follow-ups. No paid runs.
   `#714` as `b9f4f40c`. Dependabot alerts 59, 60 and 65 closed as fixed at 2026-12-22T20:03Z.
 - The owner approved the deploy. `main` at `b9f4f40c` deployed at about 2026-12-22T20:08Z as Worker
   version `6d9a8ba9`, after `test` and `secrets` passed on that commit. Live checks: `/`, `/health`
-  and `/health/skills` return 200 (canary at 20:07 UTC `ok: true`, 27 files), unauthenticated
-  `POST /mcp` returns 401, one connector `execute` read `skills.stellar-dev.stellar-standards` from
-  the `19f29c34d61f` pin, and `throw ""` and `throw Object.create(null)` each returned an error
-  with the console line kept.
+  and `/health/skills` return 200, unauthenticated `POST /mcp` returns 401, one connector `execute`
+  read `skills.stellar-dev.stellar-standards` from the `19f29c34d61f` pin, and `throw ""` and
+  `throw Object.create(null)` each returned an error with the console line kept. The stored canary
+  behind `/health/skills` (20:07 UTC, `ok: true`, 27 files) predates this deploy; the next run is
+  at 21:07 UTC.
 - Open work is in `.agents/TODO.md`: the wrapper decision waits for a release with
   [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143), and the Dec 26 telemetry
   check now names today's three Worker versions.
-- Cleanup: the three worktrees are removed. Each changed file of the three branches is identical
-  on `main`, and both `.agents/TODO.md` edits are there. Three older merged branches had trees
+- Cleanup: the three worktrees are removed. Each changed file of the three branches except
+  `.agents/TODO.md` is identical on `main`; that file carries both edits. Three older merged branches had trees
   equal to their squash commits (`chore/file-cs-014` to `7c0598db`, `chore/cs-014-reported` to
   `ddedf02c`, `chore/drift-2026-12-19` to `6299c845`). Deleted local refs, archived in
   `raven-branches-2026-12-22-followups.bundle` under the owner's `raven-next-phase` backup
