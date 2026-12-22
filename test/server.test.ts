@@ -889,7 +889,7 @@ describe("search behavior (host-side ranked)", () => {
       nextSteps: string;
     }>(result);
     expect(structured.hits.map(({ id, score, tier }) => ({ id, score, tier }))).toEqual([
-      { id: "skills.stellar-dev.dapp", score: 75, tier: "gated" },
+      { id: "skills.stellar-dev.stellar-dapp", score: 75, tier: "gated" },
       { id: "stellarDocs.search_wallet_dapp_docs", score: 75, tier: "gated" }
     ]);
     expect(structured.total).toBe(2);
@@ -984,7 +984,7 @@ describe("search behavior (host-side ranked)", () => {
     expect(structured.recoveryMetadata.serviceFilterExcludedSkills).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: "skills.stellar-dev.agentic-payments",
+          id: "skills.stellar-dev.stellar-agentic-payments",
           basis: "service-filter-excluded-skill"
         })
       ])
@@ -1051,13 +1051,13 @@ describe("search behavior (host-side ranked)", () => {
   it("skill hits cross the tool boundary with availableSections", async () => {
     const result = await client.callTool({
       name: "search",
-      arguments: { query: "skills.stellar-dev.assets", kind: "skill" }
+      arguments: { query: "skills.stellar-dev.stellar-assets", kind: "skill" }
     });
     expect(result.isError).toBeFalsy();
     const structured = parseSearchPayload<{
       hits: Array<{ id: string; kind: string; availableSections?: string[] }>;
     }>(result);
-    const hit = structured.hits.find((h) => h.id === "skills.stellar-dev.assets");
+    const hit = structured.hits.find((h) => h.id === "skills.stellar-dev.stellar-assets");
     expect(hit).toBeDefined();
     expect(hit!.kind).toBe("skill");
     expect(hit!.availableSections!.length).toBeGreaterThan(0);
@@ -1582,7 +1582,7 @@ describe("execute behavior", () => {
         evidenceSummary: {
           kind: "skill-content",
           skillRead: true,
-          buildAuthoritySkillIds: ["skills.stellar-dev.smart-contracts"],
+          buildAuthoritySkillIds: ["skills.stellar-dev.stellar-smart-contracts"],
           buildAuthorityRoles: ["contract"],
           artifactReads: 0
         }
@@ -1634,10 +1634,10 @@ describe("execute behavior", () => {
   });
 
   it.each([
-    ["skills.stellar-dev.dapp", "dapp"],
-    ["skills.stellar-dev.dapp", "sdk-integration"],
-    ["skills.stellar-dev.standards", "protocol"],
-    ["skills.stellar-dev.data", "infrastructure"]
+    ["skills.stellar-dev.stellar-dapp", "dapp"],
+    ["skills.stellar-dev.stellar-dapp", "sdk-integration"],
+    ["skills.stellar-dev.stellar-standards", "protocol"],
+    ["skills.stellar-dev.stellar-data", "infrastructure"]
   ] as const)("recognizes the exact %s build-authority role %s", async (skillId, role) => {
     const execClient = await connectedClient({
       runExecute: async () => ({

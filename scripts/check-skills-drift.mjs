@@ -2,7 +2,7 @@
 // check-skills-drift.mjs — detection-only upstream drift check for ecosystem-skills/.
 // Usage: node scripts/check-skills-drift.mjs [--json]
 //
-// Never auto-syncs: mirrored skills are prompt input requiring human review.
+// Never auto-syncs: mirrored skills are prompt input.
 // Source drift needs a reviewed re-pin (ecosystem-skills/update.sh).
 // Keyless (optional GITHUB_TOKEN / GH_TOKEN for rate limits; reads .env + process.env).
 //

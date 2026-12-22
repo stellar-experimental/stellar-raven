@@ -232,8 +232,8 @@ diagnostic fallback is safe.
 ### Check `q-ti-scaffold-stellar` against the rewritten Scaffold docs
 
 The retired finding `sd-074` cited this case. On 2026-12-18 the Docs dropped `environments.toml`,
-moved the page to `/docs/tools/stellar-scaffold`, and now name `scaffold.yml`. Nobody has opened
-the case since.
+moved the page to `/docs/tools/stellar-scaffold`, and now name `scaffold.yml`. The case has not
+been reviewed against the new pages.
 
 Trigger: the next golden-maintenance lane (`golden-truth` skill). Done when: that lane confirms the
 case accepts the current pages, or edits it with provenance.
@@ -401,7 +401,7 @@ Held by this item:
   a 2026-11-23 post-deploy assurance probe also observed natural-language `Where can I find SDF quarterly reports?`
   drop from rank 2 to absent).
   Address generally with this repair, never with a per-query patch.
-- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
+- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.stellar-dapp`'s search text and, since the 2026-12-22 v2.0.0 re-pin, a narrower `skills.stellar-dev.stellar-post-quantum` text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
 - **Stopwords in the coverage gate (2026-12-22, `#704`):** one new upstream sentence put `of` into
   `lumenloop.funding_search`. The first scoring pass uses the unfiltered query, so `of` counted
   toward the 60% coverage gate (`src/catalog/vendor/search-scoring.ts:132`) and matched `offer` by

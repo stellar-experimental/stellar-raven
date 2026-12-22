@@ -849,10 +849,10 @@ function skillEntryBase() {
 // from "any skill read": landscape/content skills are valuable but must not
 // trigger the host's bounded prior-art composition cue.
 export const BUILD_AUTHORITY_SKILL_ROLES = Object.freeze({
-  "skills.stellar-dev.smart-contracts": ["contract"],
-  "skills.stellar-dev.dapp": ["dapp", "sdk-integration"],
-  "skills.stellar-dev.standards": ["protocol"],
-  "skills.stellar-dev.data": ["infrastructure"]
+  "skills.stellar-dev.stellar-smart-contracts": ["contract"],
+  "skills.stellar-dev.stellar-dapp": ["dapp", "sdk-integration"],
+  "skills.stellar-dev.stellar-standards": ["protocol"],
+  "skills.stellar-dev.stellar-data": ["infrastructure"]
 });
 
 // Fail loud if a build-authority skill ID disappears on upstream re-pin.

@@ -2,7 +2,7 @@
   "id": "q-x402-payment-verification",
   "question": "How should a paid API verify and settle an x402 payment on Stellar?",
   "surface": [
-    "skills.stellar-dev.agentic-payments",
+    "skills.stellar-dev.stellar-agentic-payments",
     "stellarDocs.search_docs"
   ],
   "golden": {

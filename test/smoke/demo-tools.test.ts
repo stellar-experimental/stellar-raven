@@ -95,7 +95,7 @@ describe("demo tools at the worker boundary", () => {
       nextSteps: string;
     };
     expect(result.hits.map(({ id, score, tier }) => ({ id, score, tier }))).toEqual([
-      { id: "skills.stellar-dev.dapp", score: 75, tier: "gated" },
+      { id: "skills.stellar-dev.stellar-dapp", score: 75, tier: "gated" },
       { id: "stellarDocs.search_wallet_dapp_docs", score: 75, tier: "gated" }
     ]);
     expect(result.total).toBe(2);
@@ -758,7 +758,7 @@ describe("demo tools at the worker boundary", () => {
     const build = (await execute.execute({
       code: `async () => {
         const [skill, projects] = await Promise.all([
-          codemode.skill.read("skills.stellar-dev.smart-contracts", {}),
+          codemode.skill.read("skills.stellar-dev.stellar-smart-contracts", {}),
           scout.searchProjects({ query: "example", limit: 1 })
         ]);
         return { skillOk: skill.ok, projectsOk: projects.ok };

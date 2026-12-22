@@ -2,8 +2,8 @@
   "id": "q-smart-wallet-fee-sponsorship",
   "question": "How can a Stellar smart-wallet user receive and use USDC without first holding XLM for transaction fees and account reserves?",
   "surface": [
-    "skills.stellar-dev.agentic-payments",
-    "skills.stellar-dev.dapp",
+    "skills.stellar-dev.stellar-agentic-payments",
+    "skills.stellar-dev.stellar-dapp",
     "stellarDocs.search_wallet_dapp_docs"
   ],
   "golden": {

@@ -25,8 +25,8 @@ const SAMPLE_ENTRIES = [
   { id: "lumenloop.projects_get", service: "lumenloop", kind: "operation", searchable: true },
   { id: "lumenloop.terms_list", service: "lumenloop", kind: "operation", searchable: false },
   { id: "stellarDocs.search_docs", service: "stellarDocs", kind: "operation", searchable: true },
-  { id: "skills.stellar-dev.smart-contracts", service: "skills", kind: "skill", searchable: true },
-  { id: "skills.stellar-dev.smart-contracts#storage", service: "skills", kind: "skill-section", searchable: false },
+  { id: "skills.stellar-dev.stellar-smart-contracts", service: "skills", kind: "skill", searchable: true },
+  { id: "skills.stellar-dev.stellar-smart-contracts#storage", service: "skills", kind: "skill-section", searchable: false },
   { id: "scout.hiddenOp", service: "scout", kind: "operation", searchable: false },
 ];
 

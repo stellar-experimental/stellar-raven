@@ -1000,14 +1000,14 @@ const SAMPLE_QUERY = "soroban smart contract deploy";
 
 const SAMPLE_HITS: Array<{ id: string; kind: string; score: number }> = [
   { id: "stellarDocs.search_soroban_contract_docs", kind: "operation", score: 281 },
-  { id: "skills.stellar-dev.smart-contracts", kind: "skill", score: 237 },
+  { id: "skills.stellar-dev.stellar-smart-contracts", kind: "skill", score: 237 },
   { id: "stellarDocs.search_docs", kind: "operation", score: 105 },
   { id: "scout.getBuilders", kind: "operation", score: 68 }
 ];
 
 const SAMPLE_CODE = `async () => {
   const [skill, docs] = await Promise.all([
-    codemode.skill.read("skills.stellar-dev.smart-contracts", { sections: ["build-deploy-invoke"] }),
+    codemode.skill.read("skills.stellar-dev.stellar-smart-contracts", { sections: ["build-deploy-invoke"] }),
     stellarDocs.search_soroban_contract_docs({ query: "deploy to testnet", hitsPerPage: 3 })
   ]);
   return {

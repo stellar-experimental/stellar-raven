@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "a9fcf942c158d94202972e26f76d745b848d30b9dffb7bc53503e27c1db258d9",
+  "corpusContentSha256": "ce9abd6fa045da5cc1bd51e56f74fff8b1fda16552dee008915c1d5931cf9eb6",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -1115,7 +1115,7 @@
       "question": "How does a wallet discover and integrate a Stellar anchor's SEP-24 endpoints?",
       "surface": [
         "stellarDocs.search_anchor_sep_docs",
-        "skills.stellar-dev.standards"
+        "skills.stellar-dev.stellar-standards"
       ],
       "golden": {
         "answer": "The wallet starts from the issuer's home domain and fetches https://<domain>/.well-known/stellar.toml (SEP-1). It reads TRANSFER_SERVER_SEP0024 and the web-auth endpoint (WEB_AUTH_ENDPOINT for SEP-10, WEB_AUTH_FOR_CONTRACTS_ENDPOINT for SEP-45), authenticates, then calls the SEP-24 info and interactive endpoints. The issuer's current stellar.toml is authoritative, not a directory listing.",
@@ -3550,10 +3550,10 @@
       "id": "q-cctp-v2-usdc-stellar",
       "question": "How does Circle CCTP V2 move native USDC to or from Stellar, and which fee claims must be checked live?",
       "surface": [
-        "skills.stellar-dev.standards",
-        "skills.stellar-dev.assets",
+        "skills.stellar-dev.stellar-standards",
+        "skills.stellar-dev.stellar-assets",
         "stellarDocs.search_docs",
-        "skills.stellar-dev.cross-chain"
+        "skills.stellar-dev.stellar-cross-chain"
       ],
       "golden": {
         "answer": "Circle added Stellar mainnet CCTP support on 2026-05-18, and SDF and Circle announced it live on 2026-05-19; Stellar is CCTP domain 27. CCTP burns native USDC on the source chain and mints native USDC on the destination, with no wrapped token. Inbound transfers set both mintRecipient and destinationCaller to the CctpForwarder contract, which forwards to the G, M or C recipient named in hook data. Stellar USDC's seventh decimal stays on Stellar because CCTP messages use 6. Fees are live values: as of 2026-11-14 Circle's fee API showed Fast/Standard 0/0 for 27→0 and 1 bp/0 for 0→27.",
@@ -7237,7 +7237,7 @@
       "id": "q-defi-agentic-payment-standards-compare",
       "question": "How do x402, MPP, AP2, and ACP compare for agent payments, and which are Stellar-specific vs general?",
       "surface": [
-        "skills.stellar-dev.agentic-payments"
+        "skills.stellar-dev.stellar-agentic-payments"
       ],
       "golden": {
         "answer": "None of x402, MPP, AP2 or ACP is a Stellar standard. x402 and MPP are general payment protocols; Stellar docs define methods for them that settle SEP-41 token transfers through Soroban authorization, and, as of November 2026, none for AP2 or ACP. MPP covers one-time charge plus session and channel payments. AP2 is an emerging mandate-based authorization protocol that can use x402 but does not require it. ACP is a checkout protocol that delegates payment to PSPs.",
@@ -8386,7 +8386,7 @@
       "question": "If I have USDC on Ethereum in MetaMask, what is the safest way to bridge to Stellar, and how does Axelar's security model compare with other Stellar bridges?",
       "surface": [
         "scout.searchResearch",
-        "skills.stellar-dev.cross-chain"
+        "skills.stellar-dev.stellar-cross-chain"
       ],
       "golden": {
         "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core's pool routes were discontinued after a July 2026 exploit. Check the destination issuer or contract, re-quote at execution, and send a small test first.",
@@ -9284,7 +9284,7 @@
       "id": "q-defi-x402-on-stellar-what",
       "question": "What is x402 on Stellar and how does it let APIs or AI agents charge per request?",
       "surface": [
-        "skills.stellar-dev.agentic-payments"
+        "skills.stellar-dev.stellar-agentic-payments"
       ],
       "golden": {
         "answer": "x402 is an HTTP 402 payment protocol created at Coinbase and now under Linux Foundation stewardship. On Stellar it uses the v2 'exact' scheme: the client simulates a SEP-41 token transfer and signs Soroban authorization entries (a classic asset via its SAC). The resource server sets price and payee; a facilitator verifies and settles, sponsoring fees. Hosted facilitators may still need API keys. x402 differs from MPP.",
@@ -18486,7 +18486,7 @@
       "id": "q-mpp-discovery-and-modes",
       "question": "What is MPP on Stellar, what payment modes does it support, and how should an API advertise that agents can pay it?",
       "surface": [
-        "skills.stellar-dev.agentic-payments",
+        "skills.stellar-dev.stellar-agentic-payments",
         "stellarDocs.search_docs"
       ],
       "golden": {
@@ -20319,8 +20319,8 @@
       "question": "How do passkey smart wallets work on Stellar: what does __check_auth do, what does native secp256r1 provide, and what is shared versus per user?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
-        "skills.stellar-dev.dapp",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-dapp",
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A Stellar smart wallet is a contract account whose reserved `__check_auth` validates credentials and policy for each authorization. CAP-0051 added native secp256r1 (P-256) verification in Protocol 21, but a valid P-256 signature alone is not complete WebAuthn validation: the contract must bind the WebAuthn challenge to the Soroban authorization payload and check client data and authenticator flags. The contract stores public keys and policy or recovery state; the private key stays in the authenticator. WebAuthn also permits algorithms other than P-256, and a separate G account submits the transaction and pays its fee; the C account only authorizes.",
@@ -20632,8 +20632,8 @@
       "question": "How should recovery be designed for a Stellar passkey smart wallet before the primary passkey is lost?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
-        "skills.stellar-dev.dapp",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-dapp",
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A passkey has no Stellar seed to recover, so recovery must be pre-authorized in the wallet contract before loss: independent signers, guardians, or admin or upgrade authority, possibly an Ed25519 fallback with a securely held seed. If every authorized path is lost, the account is unrecoverable at protocol level. Good designs add rotation, delays, thresholds, and disclosed guardian power. Platform passkey sync is availability support, not an independent recovery path.",
@@ -33315,7 +33315,7 @@
       "question": "How does a SEP-31 cross-border payment move between a sending anchor and a receiving anchor, and where do SEP-38 indicative and firm quotes fit?",
       "surface": [
         "stellarDocs.search_anchor_sep_docs",
-        "skills.stellar-dev.standards"
+        "skills.stellar-dev.stellar-standards"
       ],
       "golden": {
         "answer": "In SEP-31 the sending anchor takes the sender's funds, creates a transaction with the receiving anchor, then pays that anchor's Stellar account using the memo it was given; the receiving anchor delivers the funds to the recipient. SEP-38 supplies prices: indicative prices are estimates, while a firm quote has an id and an expiry that the SEP-31 transaction can reference.",
@@ -33491,7 +33491,7 @@
       "surface": [
         "stellarDocs.search_anchor_sep_docs",
         "scout.searchResearch",
-        "skills.stellar-dev.standards"
+        "skills.stellar-dev.stellar-standards"
       ],
       "golden": {
         "answer": "Use SEP-24 when the anchor hosts the interactive deposit and withdrawal UI. Use SEP-6 for a programmatic API with no hosted UI; only SEP-6's old interactive flow is deprecated in favor of SEP-24. Use SEP-31 for anchor-to-anchor cross-border payments, where a sending anchor pays a receiving anchor with no end-user UI. SEP-38 adds quotes. SEP-6, SEP-24 and SEP-31 are all Active as of 2026-11-14; SEP-38 is Draft.",
@@ -34060,8 +34060,8 @@
       "question": "How can a Stellar smart account authorize scoped calls, spending limits, time windows, and co-signing without giving every signer full control, and how is a signer added or changed?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
-        "skills.stellar-dev.dapp",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-dapp",
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A contract account enforces scope inside `__check_auth`, which sees the invocation's authorization contexts, so rules can limit contracts, functions, amounts, and time windows. OpenZeppelin smart accounts compose context rules (scope), signers (authentication), and policies (limits, thresholds). Give delegated or session signers narrow rules instead of a master key. The signer set is contract state: add a signer by calling the deployed contract's signer-management method, authorized by an existing signer. Classic SetOptions does not apply to a C-address.",
@@ -34216,8 +34216,8 @@
       "id": "q-smart-wallet-fee-sponsorship",
       "question": "How can a Stellar smart-wallet user receive and use USDC without first holding XLM for transaction fees and account reserves?",
       "surface": [
-        "skills.stellar-dev.agentic-payments",
-        "skills.stellar-dev.dapp",
+        "skills.stellar-dev.stellar-agentic-payments",
+        "skills.stellar-dev.stellar-dapp",
         "stellarDocs.search_wallet_dapp_docs"
       ],
       "golden": {
@@ -38257,7 +38257,7 @@
       "question": "We are about to deploy a Soroban contract that will hold user funds to Mainnet. What security steps and tools does SDF recommend first?",
       "surface": [
         "stellarDocs.search_docs",
-        "skills.stellar-dev.smart-contracts",
+        "skills.stellar-dev.stellar-smart-contracts",
         "scout.searchResearch"
       ],
       "golden": {
@@ -39293,7 +39293,7 @@
       "question": "How should stored data be migrated when a Soroban contract upgrade changes its data structures?",
       "surface": [
         "stellarDocs.search_soroban_contract_docs",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A Wasm update, which the contract must gate with its own authorization check, keeps the contract's address and storage but converts nothing: keys and value layouts must stay compatible or be migrated, or old data is stranded. Protocol 28 introduced CAP-86. The contract build selects the decoder. As of 2026-12-18, soroban-sdk v28+ generates sparse reads for named-field `#[contracttype]` structs stored as maps with sorted `Symbol` keys. An added `Option` reads as `None`, a removed field is skipped, and a missing field whose type rejects Void needs migration. Pre-v28 builds still require matching fields. Version stored records; migrate lazily or through an idempotent entrypoint over bounded batches. Test on production-shaped state.",
@@ -40077,7 +40077,7 @@
       "id": "q-soroban-vuln-classes",
       "question": "What are the most common vulnerability classes auditors find in Soroban smart contracts?",
       "surface": [
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A non-exhaustive Soroban audit checklist: missing or wrong authorization (including initialization and Wasm upgrades); unsafe storage, TTL and archival assumptions; unchecked results of external token or contract calls; arithmetic, rounding and input-validation errors; panics and unbounded work that cause denial of service; and application-specific economic or state-transition flaws. The host blocks same-contract reentrancy, so Ethereum's reentrancy list does not transfer unchanged.",
@@ -40189,8 +40189,8 @@
       "question": "How should recurring or subscription payments be implemented safely on Stellar?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
-        "skills.stellar-dev.dapp",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-dapp",
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "Stellar has no native recurring-payment operation, and a past payment authorizes no future charge. Implement recurrence in the application or a contract-account policy: the user authorizes a scoped session or delegated signer limited to a named contract, asset, maximum amount, cadence and expiry, and a backend scheduler submits each charge. A token allowance is the other pull pattern: the payer approves a bounded amount and the charger calls `transfer_from`. Provide revocation, pause, idempotency and failed-payment handling; never take an unrestricted private key.",
@@ -40934,7 +40934,7 @@
       "id": "q-ti-connect-wallet-button-code",
       "question": "Show me the recommended 'Connect Wallet' button in React using Freighter (`@stellar/freighter-api`: requestAccess/getAddress/sign) or Stellar Wallets Kit, with a reusable hook - and how do I customize/strip the Wallets Kit modal UI? (incl. common errors like a missing `getAddress` export across versions)",
       "surface": [
-        "skills.stellar-dev.dapp"
+        "skills.stellar-dev.stellar-dapp"
       ],
       "golden": {
         "answer": "Put the connect control in a `\"use client\"` component or hook. `isConnected()` returns a structured result that only detects the extension, not authorization. On user click call `requestAccess()` for the one-call permission and address flow; `getAddress()` is a silent read for an already-authorized site. Check the network passphrase before signing, handle rejection, never prompt on mount and never handle a secret key. Freighter is now Varial; `@stellar/freighter-api` and `@stellar/varial-sdk` expose the same methods. For multi-wallet UX use Stellar Wallets Kit's public modules or a custom picker, not private modal DOM.",
@@ -46061,7 +46061,7 @@
       "id": "q-x402-payment-verification",
       "question": "How should a paid API verify and settle an x402 payment on Stellar?",
       "surface": [
-        "skills.stellar-dev.agentic-payments",
+        "skills.stellar-dev.stellar-agentic-payments",
         "stellarDocs.search_docs"
       ],
       "golden": {
@@ -46372,8 +46372,8 @@
       "id": "q-zk-host-functions-status",
       "question": "Which zero-knowledge host functions are live on Stellar, which CAPs introduced them, and what gaps remain for STARK-style verification?",
       "surface": [
-        "skills.stellar-dev.zk-proofs",
-        "skills.stellar-dev.standards",
+        "skills.stellar-dev.stellar-zk-proofs",
+        "skills.stellar-dev.stellar-standards",
         "stellarDocs.search_protocol_concepts_docs"
       ],
       "golden": {
@@ -46850,7 +46850,7 @@
       "id": "q-zk-proof-systems-stellar",
       "question": "Which proof systems and circuit languages can I use for a zero-knowledge application on Stellar, how are proofs verified on-chain, and when is a trusted setup needed?",
       "surface": [
-        "skills.stellar-dev.zk-proofs",
+        "skills.stellar-dev.stellar-zk-proofs",
         "stellarDocs.search_soroban_contract_docs"
       ],
       "golden": {

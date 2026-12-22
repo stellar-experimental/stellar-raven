@@ -2,7 +2,7 @@
   "id": "q-zk-proof-systems-stellar",
   "question": "Which proof systems and circuit languages can I use for a zero-knowledge application on Stellar, how are proofs verified on-chain, and when is a trusted setup needed?",
   "surface": [
-    "skills.stellar-dev.zk-proofs",
+    "skills.stellar-dev.stellar-zk-proofs",
     "stellarDocs.search_soroban_contract_docs"
   ],
   "golden": {

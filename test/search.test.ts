@@ -27,7 +27,7 @@ import { renderOutputBlock } from "../src/catalog/output-compaction.ts";
 import { readSkill } from "../src/skills/store.ts";
 import { lazyPinnedSkillSource as skillSource } from "./helpers/skill-source.ts";
 import { STOPWORDS, prepareScoringQuery, scoreEntryWeighted, canonicalizeQuery } from "../src/catalog/scoring.ts";
-import { lastIdSegment } from "../src/catalog/id.ts";
+import { lastIdSegment, routingName } from "../src/catalog/id.ts";
 import { prepareAliasQuery, queryContainsAliasTrigger } from "../src/catalog/known-aliases.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -272,12 +272,12 @@ describe("searchCatalogPage — structural wider candidates", () => {
 
     expect(page.hits.every((hit) => hit.service === "lumenloop")).toBe(true);
     expect(page.hits.map((hit) => hit.id)).not.toContain(
-      "skills.stellar-dev.agentic-payments"
+      "skills.stellar-dev.stellar-agentic-payments"
     );
     expect(advisories).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: "skills.stellar-dev.agentic-payments",
+          id: "skills.stellar-dev.stellar-agentic-payments",
           service: "skills",
           kind: "skill",
           basis: "service-filter-excluded-skill"
@@ -614,7 +614,7 @@ describe("searchCatalog — routing quality", () => {
   it.each([1, 5])("preserves the default-kind name ranking and page facts at limit %i", (limit) => {
     const page = searchCatalogPage(catalog, { query: "freighter", limit });
     const expected = [
-      { id: "skills.stellar-dev.dapp", tier: "gated" },
+      { id: "skills.stellar-dev.stellar-dapp", tier: "gated" },
       { id: "stellarDocs.search_wallet_dapp_docs", tier: "gated" }
     ];
     expect(page.hits.map(({ id, tier }) => ({ id, tier }))).toEqual(expected.slice(0, limit));
@@ -979,7 +979,7 @@ describe("searchCatalog — tiered gate-rescue backfill", () => {
     return scoreEntryWeighted(
       {
         id: entry.id,
-        name: [lastIdSegment(entry.id), ...(triggered ? aliasTokens : [])].join(" "),
+        name: [routingName(entry.id), ...(triggered ? aliasTokens : [])].join(" "),
         service: entry.service,
         kind: entry.kind,
         description: entry.description,
@@ -1265,7 +1265,7 @@ describe("searchCatalogPage — tier marker + total/truncated", () => {
 describe("searchCatalog — availableSections on skill hits", () => {
   it("skill hits carry availableSections matching the skills store's key set, slugs before file: keys", async () => {
     const hit = searchCatalog(catalog, {
-      query: "skills.stellar-dev.smart-contracts"
+      query: "skills.stellar-dev.stellar-smart-contracts"
     })[0] as SearchHit;
     expect(hit.kind).toBe("skill");
     expect(hit.availableSections!.length).toBeGreaterThan(0);
@@ -1297,7 +1297,7 @@ describe("searchCatalog — availableSections on skill hits", () => {
 describe("searchCatalog — section entries are addresses, not content", () => {
   it("carries no body-derived keywords for out-of-search sections, and still answers from elsewhere", () => {
     // Sections are searchable:false, so body-derived keywords are omitted from the manifest.
-    const sectionId = "skills.stellar-dev.smart-contracts#file:testing.md";
+    const sectionId = "skills.stellar-dev.stellar-smart-contracts#file:testing.md";
     const entry = catalog.entries.find((e) => e.id === sectionId)!;
     expect(entry).toBeDefined();
     expect(entry.description.toLowerCase()).not.toContain("fuzz");
@@ -1472,8 +1472,8 @@ describe("skills are read-only (ADR-0012)", () => {
   });
 
   it("skill hits carry availableSections and no signature", () => {
-    const hit = searchCatalog(catalog, { query: "skills.stellar-dev.dapp", limit: 5 }).find(
-      (h) => h.id === "skills.stellar-dev.dapp"
+    const hit = searchCatalog(catalog, { query: "skills.stellar-dev.stellar-dapp", limit: 5 }).find(
+      (h) => h.id === "skills.stellar-dev.stellar-dapp"
     )!;
     expect(hit.signature).toBeUndefined();
     expect(hit.availableSections!.length).toBeGreaterThan(0);

@@ -5,7 +5,7 @@
     "scout.searchProjects",
     "scout.searchRepos",
     "stellarDocs.search_soroban_contract_docs",
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "Before choosing the architecture, do one bounded prior-art pass in the same research step as the smart-contract skill and a Docs lookup: at most three distinct candidates, used to find requirements and build-versus-integrate options, not to copy. Then state a short design delta and a lifecycle-enum skeleton with role-authenticated entry points. Mark license, audit and deployment unknown unless a source shows them; if nothing close appears, say what was searched.",

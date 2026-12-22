@@ -1229,7 +1229,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
   it("guards a skill.read result: reading .content points to data.content", async () => {
     const outcome = await run(`async () => {
-      const skill = await codemode.skill.read("skills.stellar-dev.assets");
+      const skill = await codemode.skill.read("skills.stellar-dev.stellar-assets");
       let dataReadError = "";
       try {
         skill.content; // wrong level: content lives under data
@@ -1254,7 +1254,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
 
   it("returns skill sections and errors in service-call envelopes across RPC", async () => {
     const outcome = await run(`async () => {
-      const id = "skills.stellar-dev.assets";
+      const id = "skills.stellar-dev.stellar-assets";
       const whole = await codemode.skill.read(id);
       if (!whole.ok) throw new Error(whole.error.message);
       const key = whole.data.availableSections[0];
@@ -1325,7 +1325,7 @@ describe("execute runner (real Dynamic Worker isolate)", () => {
     const outcome = await run(`async () => {
       const found = await codemode.search("projects search");
       const catalog = await codemode.catalog();
-      const skill = await codemode.skill.read("skills.stellar-dev.assets");
+      const skill = await codemode.skill.read("skills.stellar-dev.stellar-assets");
       return {
         topHit: found.ok ? found.hits[0]?.id ?? null : null,
         confidence: found.ok ? found.confidence : null,

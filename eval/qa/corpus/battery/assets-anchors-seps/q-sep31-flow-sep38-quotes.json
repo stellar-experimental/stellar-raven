@@ -3,7 +3,7 @@
   "question": "How does a SEP-31 cross-border payment move between a sending anchor and a receiving anchor, and where do SEP-38 indicative and firm quotes fit?",
   "surface": [
     "stellarDocs.search_anchor_sep_docs",
-    "skills.stellar-dev.standards"
+    "skills.stellar-dev.stellar-standards"
   ],
   "golden": {
     "answer": "In SEP-31 the sending anchor takes the sender's funds, creates a transaction with the receiving anchor, then pays that anchor's Stellar account using the memo it was given; the receiving anchor delivers the funds to the recipient. SEP-38 supplies prices: indicative prices are estimates, while a firm quote has an id and an expiry that the SEP-31 transaction can reference.",

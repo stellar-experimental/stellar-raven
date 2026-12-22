@@ -59,7 +59,7 @@ export const CASES = [
     id: "skills-index-grep",
     label: "3. execute: grep the skills index for anchor/SEP playbooks, down to sections",
     tool: "execute",
-    expect: ["skills.stellar-dev.standards", "codemode.skill.read"],
+    expect: ["skills.stellar-dev.stellar-standards", "codemode.skill.read"],
     code: `async () => {
       const spec = await codemode.spec();
       const index = spec.paths["/skills/list_skills"].get["x-skill-index"];

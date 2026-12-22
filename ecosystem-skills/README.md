@@ -35,7 +35,7 @@ that `skill.read` can read but search does not return
 
 | Source id | Origin | What |
 | --- | --- | --- |
-| `stellar-dev` | [`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill) `skills/` | The eight official SDF developer skills |
+| `stellar-dev` | [`stellar/stellar-dev-skill`](https://github.com/stellar/stellar-dev-skill) `skills/` | The nine official SDF developer skills |
 
 The source is public, and the re-pin needs no Raven or service credential, only your own `gh`
 login. That is a deliberate publish-safety property: no re-pin can add private content. `MANIFEST.json` records the source's upstream

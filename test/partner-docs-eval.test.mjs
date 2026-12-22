@@ -202,8 +202,8 @@ describe("partner docs eval harness", () => {
 
     for (const id of [
       "skills.openzeppelin-stellar.setup-stellar-contracts",
-      "skills.stellar-dev.zk-proofs",
-      "skills.stellar-dev.dapp#file:react.md"
+      "skills.stellar-dev.stellar-zk-proofs",
+      "skills.stellar-dev.stellar-dapp#file:react.md"
     ]) {
       expect(() => validateSuite({
         contract: "partner-docs-retrieval-v1",
@@ -248,7 +248,7 @@ describe("partner docs eval harness", () => {
       question: "How do smart accounts and ecosystem tooling work?",
       baseline: [
         { type: "operation", id: "stellarDocs.search_docs" },
-        { type: "skill", id: "skills.stellar-dev.standards#file:ecosystem.md" },
+        { type: "skill", id: "skills.stellar-dev.stellar-standards#file:ecosystem.md" },
         { type: "operation", id: "scout.searchResearch" }
       ],
       candidateUrls: ["https://raw.githubusercontent.com/OpenZeppelin/docs/f304ed55579dedf7ee0d2cc46982cca67c48e700/content/stellar-contracts/index.mdx"],
@@ -309,7 +309,7 @@ describe("partner docs eval harness", () => {
     expect(executedScripts).toHaveLength(3);
     expect(callsPerScript).toEqual([
       [{ op: "stellarDocs.search_docs", args: { query: testCase.question, hitsPerPage: 10, includeContent: true } }],
-      [{ op: "codemode.skill.read", args: "skills.stellar-dev.standards#file:ecosystem.md" }],
+      [{ op: "codemode.skill.read", args: "skills.stellar-dev.stellar-standards#file:ecosystem.md" }],
       [{ op: "scout.searchResearch", args: { q: testCase.question, limit: 10 } }]
     ]);
     expect(baseline.error).toBeNull();
@@ -338,7 +338,7 @@ describe("partner docs eval harness", () => {
     expect(baseline.sources[0].rawChars).toBeGreaterThan(MODEL_BOUNDARY_MAX_CHARS);
     expect(baseline.sources[1]).toMatchObject({
       type: "skill",
-      id: "skills.stellar-dev.standards#file:ecosystem.md",
+      id: "skills.stellar-dev.stellar-standards#file:ecosystem.md",
       exceeds24k: true,
       matched: 1,
       total: 4,

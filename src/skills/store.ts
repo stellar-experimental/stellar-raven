@@ -119,8 +119,11 @@ function nearestSkillId(catalog: Catalog, name: string): string | undefined {
   const candidates = catalog.entries.filter(
     (e) => e.kind === "skill" && e.transport?.type === "file"
   );
-  const wanted = lastIdSegment(name);
-  const terminal = candidates.filter((e) => lastIdSegment(e.id) === wanted);
+  // Compare names without the `stellar-` prefix, so a pre-v2.0.0 id such as
+  // `skills.stellar-dev.assets` and a bare `stellar-assets` both get a suggestion.
+  const bareName = (id: string) => lastIdSegment(id).replace(/^stellar-/, "");
+  const wanted = bareName(name);
+  const terminal = candidates.filter((e) => bareName(e.id) === wanted);
   if (terminal.length === 1 && terminal[0]) return terminal[0].id;
   let best: CatalogEntry | undefined;
   let bestD = Infinity;
@@ -168,7 +171,7 @@ function resolveSkillEntry(catalog: Catalog, name: string): CatalogEntry | Skill
   if (direct) return direct;
   const nearest = nearestSkillId(catalog, name);
   return err(
-    `unknown skill "${name}" — names are exact catalog ids (e.g. "skills.stellar-dev.smart-contracts"); discover them with codemode.search or the search tool (kind: "skill")${nearest ? `. Did you mean "${nearest}"?` : ""}`
+    `unknown skill "${name}" — names are exact catalog ids (e.g. "skills.stellar-dev.stellar-smart-contracts"); discover them with codemode.search or the search tool (kind: "skill")${nearest ? `. Did you mean "${nearest}"?` : ""}`
   );
 }
 

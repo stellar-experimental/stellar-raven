@@ -128,7 +128,7 @@ describe("readSkill", () => {
   });
 
   it("reads a whole skill by exact catalog id, forwarding upstream frontmatter", async () => {
-    const r = await readSkill(catalog, source, "skills.stellar-dev.assets");
+    const r = await readSkill(catalog, source, "skills.stellar-dev.stellar-assets");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.data).not.toHaveProperty("sections");
@@ -138,7 +138,7 @@ describe("readSkill", () => {
   });
 
   it("reads selected ## sections by slug, matching catalog section ids", async () => {
-    const skillId = "skills.stellar-dev.assets";
+    const skillId = "skills.stellar-dev.stellar-assets";
     const sectionEntry = catalog.entries.find(
       (e) => e.kind === "skill-section" && e.id.startsWith(`${skillId}#`) && !e.id.includes("#file:")
     );
@@ -238,7 +238,23 @@ describe("readSkill", () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("error");
-    expect(r.error.message).toContain('Did you mean "skills.stellar-dev.assets"?');
+    expect(r.error.message).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
+  });
+
+  it("suggests the renamed id for a pre-v2.0.0 skill id, without resolving it", async () => {
+    const r = await readSkill(catalog, source, "skills.stellar-dev.assets");
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error.message).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
+  });
+
+  it("suggests the full id for a bare skill name, with or without the stellar- prefix", async () => {
+    for (const name of ["stellar-assets", "assets"]) {
+      const r = await readSkill(catalog, source, name);
+      expect(r.ok, name).toBe(false);
+      if (r.ok) return;
+      expect(r.error.message, name).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
+    }
   });
 
   it("unpinned skills simply do not exist (no entry, plain unknown-id error)", async () => {
@@ -259,14 +275,14 @@ describe("readSkill", () => {
   });
 
   it("refuses unknown skills and unknown sections with exact-match messages", async () => {
-    const unknown = await readSkill(catalog, source, "skills.stellar-dev.asset"); // near-miss
+    const unknown = await readSkill(catalog, source, "skills.stellar-dev.stellar-asset"); // near-miss
     expect(unknown.ok).toBe(false);
     if (unknown.ok) return;
     expect(Object.keys(unknown)).toEqual(["ok", "error"]);
     expect(unknown.error.kind).toBe("error");
     expect(unknown.error.message).toContain("exact catalog ids");
 
-    const badSection = await readSkill(catalog, source, "skills.stellar-dev.assets", {
+    const badSection = await readSkill(catalog, source, "skills.stellar-dev.stellar-assets", {
       sections: ["not-a-real-section"]
     });
     expect(badSection.ok).toBe(false);
@@ -277,11 +293,11 @@ describe("readSkill", () => {
   });
 
   it("suggests the nearest valid id on unknown-skill misses (suggestion only, never resolution)", async () => {
-    const nearMiss = await readSkill(catalog, source, "skills.stellar-dev.asset");
+    const nearMiss = await readSkill(catalog, source, "skills.stellar-dev.stellar-asset");
     expect(nearMiss.ok).toBe(false);
     if (nearMiss.ok) return;
     expect(nearMiss.error.message).toContain("exact catalog ids");
-    expect(nearMiss.error.message).toContain('Did you mean "skills.stellar-dev.assets"?');
+    expect(nearMiss.error.message).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
 
     const farMiss = await readSkill(catalog, source, "totally.unrelated.thing");
     expect(farMiss.ok).toBe(false);
@@ -291,7 +307,7 @@ describe("readSkill", () => {
 
   it("rejects unknown options instead of silently ignoring them (exact-match extends to option names)", async () => {
     // `section` singular used to no-op into a whole-skill read.
-    const singular = await readSkill(catalog, source, "skills.stellar-dev.assets", {
+    const singular = await readSkill(catalog, source, "skills.stellar-dev.stellar-assets", {
       section: ["overview"]
     });
     expect(singular.ok).toBe(false);
@@ -299,7 +315,7 @@ describe("readSkill", () => {
     expect(singular.error.message).toContain('unknown option "section"');
     expect(singular.error.message).toContain('"sections"');
 
-    const nonObject = await readSkill(catalog, source, "skills.stellar-dev.assets", "overview");
+    const nonObject = await readSkill(catalog, source, "skills.stellar-dev.stellar-assets", "overview");
     expect(nonObject.ok).toBe(false);
     if (nonObject.ok) return;
     expect(nonObject.error.message).toContain("options must be an object");
@@ -355,7 +371,7 @@ describe("readSkill", () => {
     // advisory threshold (the model boundary truncates the SERIALIZED return, so
     // raw-chars measurement warns with headroom).
     const key = "file:ecosystem.md";
-    const r = await readSkill(catalog, source, "skills.stellar-dev.standards", {
+    const r = await readSkill(catalog, source, "skills.stellar-dev.stellar-standards", {
       sections: [key]
     });
     expect(r.ok).toBe(true);
@@ -367,10 +383,10 @@ describe("readSkill", () => {
   });
 
   it("a small section read of an oversized skill returns full content with NO notice", async () => {
-    const whole = await readSkill(catalog, source, "skills.stellar-dev.standards");
+    const whole = await readSkill(catalog, source, "skills.stellar-dev.stellar-standards");
     if (!whole.ok) throw new Error("expected ok");
     const slug = whole.data.availableSections.find((s) => !s.startsWith("file:"))!;
-    const r = await readSkill(catalog, source, "skills.stellar-dev.standards", { sections: [slug] });
+    const r = await readSkill(catalog, source, "skills.stellar-dev.stellar-standards", { sections: [slug] });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     if (r.data.sections === undefined) throw new Error("expected section-read content");
@@ -415,7 +431,7 @@ describe("readSkill", () => {
     vi.useFakeTimers();
     try {
       const never: SkillSource = () => new Promise(() => {});
-      const promise = readSkill(catalog, never, "skills.stellar-dev.assets");
+      const promise = readSkill(catalog, never, "skills.stellar-dev.stellar-assets");
       await vi.advanceTimersByTimeAsync(SKILL_READ_DEADLINE_MS + 10);
       const r = await promise;
       expect(r.ok).toBe(false);
@@ -456,7 +472,7 @@ describe("readSkill", () => {
   });
 
   it("availableSections membership is identical across readSkill and search hits", async () => {
-    const skillId = "skills.stellar-dev.assets";
+    const skillId = "skills.stellar-dev.stellar-assets";
     const r = await readSkill(catalog, source, skillId);
     expect(r.ok).toBe(true);
     if (!r.ok) return;

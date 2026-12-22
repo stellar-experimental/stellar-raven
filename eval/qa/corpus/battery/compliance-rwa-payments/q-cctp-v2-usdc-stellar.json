@@ -2,10 +2,10 @@
   "id": "q-cctp-v2-usdc-stellar",
   "question": "How does Circle CCTP V2 move native USDC to or from Stellar, and which fee claims must be checked live?",
   "surface": [
-    "skills.stellar-dev.standards",
-    "skills.stellar-dev.assets",
+    "skills.stellar-dev.stellar-standards",
+    "skills.stellar-dev.stellar-assets",
     "stellarDocs.search_docs",
-    "skills.stellar-dev.cross-chain"
+    "skills.stellar-dev.stellar-cross-chain"
   ],
   "golden": {
     "answer": "Circle added Stellar mainnet CCTP support on 2026-05-18, and SDF and Circle announced it live on 2026-05-19; Stellar is CCTP domain 27. CCTP burns native USDC on the source chain and mints native USDC on the destination, with no wrapped token. Inbound transfers set both mintRecipient and destinationCaller to the CctpForwarder contract, which forwards to the G, M or C recipient named in hook data. Stellar USDC's seventh decimal stays on Stellar because CCTP messages use 6. Fees are live values: as of 2026-11-14 Circle's fee API showed Fast/Standard 0/0 for 27→0 and 1 bp/0 for 0→27.",

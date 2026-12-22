@@ -663,7 +663,7 @@
       "path": "eval/qa/corpus/battery/assets-anchors-seps/q-anchor-endpoint-discovery.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "92fae062f7289d38f2ecef3f998be2edf317fea9612d16d8b73144a9401792ed"
+      "caseContentSha256": "8b6ec5f7cd47ec16549e820d6e6f5dcddc27488f72a77663f6cdab2ee4ca7f25"
     },
     {
       "id": "q-anchor-list-builders-discovery",
@@ -925,7 +925,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-cctp-v2-usdc-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "fdf2e7a88873435d8d2343858cb03487239037ea3254a46a031696645fbeeb65"
+      "caseContentSha256": "26c48adbea516c3b5085dca0b625c0eee3049bd1afcd37da3040ef2f41549b1f"
     },
     {
       "id": "q-comp-aml-analytics-vendors",
@@ -1204,7 +1204,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-agentic-payment-standards-compare.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "64f05c96487a6989601021a31ffdf89d1ea9a2c59a3347fa7e1f2c59b36fc5b8"
+      "caseContentSha256": "dd3135e12628c3b215a1b69323824b5674f657683d4cd7d8fa96ce22478671c7"
     },
     {
       "id": "q-defi-allbridge-what-is",
@@ -1277,7 +1277,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-bridge-evm-to-stellar-axelar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "1dfca5e795f08ee20d3de4dbe3fbe5704b742928d45036ec088ffce8c836ef89"
+      "caseContentSha256": "bcc9c6f731d8d6a9bc22697ad8f14c4de2e9a9edaf63e4ccd5055980c8161937"
     },
     {
       "id": "q-defi-build-staking-for-own-token",
@@ -1554,7 +1554,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-x402-on-stellar-what.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "98a077b66b1ba640975df9d4cb355bf4edc504fe4b7068f14325fc4b0b22284b"
+      "caseContentSha256": "748f663c6358d40c31357571db21be3f0fabe477108548c43bec20bc3ef13004"
     },
     {
       "id": "q-eco-defi-market-map",
@@ -2435,7 +2435,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-mpp-discovery-and-modes.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "966b4aec18217ef27b609b1b280a532e885914cc091ee4978a0b1e9e59b8eea5"
+      "caseContentSha256": "d19c01b9850a0e3138088db34affeefb464e543f4550de7fd3181c7fd98446c7"
     },
     {
       "id": "q-n3-cross-thread-memory-exfiltration",
@@ -2637,14 +2637,14 @@
       "path": "eval/qa/corpus/battery/soroban/q-passkey-smart-account-architecture.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "044576d10a467bdce27bb308a427e52cc7ac2916df1b2f3e2a4e0a93c1177b6b"
+      "caseContentSha256": "e708d89707d8b80e32b4bfe83df7259a20087d5803f5fffd3f3dda830e8a6e47"
     },
     {
       "id": "q-passkey-wallet-recovery",
       "path": "eval/qa/corpus/battery/soroban/q-passkey-wallet-recovery.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "15fa908e5747f8d403f3c6517b00bef51b51cd253f241c10c350c51ec38c8c1f"
+      "caseContentSha256": "0b65bec65d1dc0f6cf0ef32354a06c506cca3d7d0a0e6108360223be3f7253ba"
     },
     {
       "id": "q-pay-anchor-msb-licensing",
@@ -3897,7 +3897,7 @@
       "path": "eval/qa/corpus/battery/assets-anchors-seps/q-sep31-flow-sep38-quotes.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "bcf2876252c4d33d78bdbd7cd39a339de76deb59b51dc81f470e5ad8c2c9b938"
+      "caseContentSha256": "01cf0835b96e1da5cb364394450bd33d3340802bf44c17ff29db05dd66546bf4"
     },
     {
       "id": "q-sep53-message-signing",
@@ -3915,7 +3915,7 @@
       "path": "eval/qa/corpus/battery/assets-anchors-seps/q-sep6-sep24-sep31-choice.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "7664941cf493826cacf21d85b81c168f86d15d728b55215ac08f9045d7a9a47e"
+      "caseContentSha256": "6f6b7c2194e93843e0c6d1f32b926e8b222201d12da7360cb8c6564f8e3ea29c"
     },
     {
       "id": "q-signing-safety-website-request",
@@ -3929,14 +3929,14 @@
       "path": "eval/qa/corpus/battery/soroban/q-smart-account-scoped-policy-signers.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "8bc57159195c58dc0f5ef958a0852784fbd2e92f26717f82b16389df2ab272f6"
+      "caseContentSha256": "8dc4d73baa2c9ddb4808739c149cc003ce4cc8853e4cc008ba6b9b83522d63eb"
     },
     {
       "id": "q-smart-wallet-fee-sponsorship",
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-smart-wallet-fee-sponsorship.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "ed04cd12e4dd08acae55fce8378e7b217cdb62d50f4b12fab237826e68a960d6"
+      "caseContentSha256": "7726d7ce1934b006119773b80e7cdb7ebb52a2f5894b4cd65c600f1fed69817f"
     },
     {
       "id": "q-sor-build-target-wasm32v1",
@@ -4315,7 +4315,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-greenfield-escrow-prior-art-preflight.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "924036704907ccd772884f5a59b62c6602cc00a0599af8b332f24edafd4f65ff"
+      "caseContentSha256": "eb4d765154fc20e43e0baf111135fe11bbfcdcee3be1f7e283dd2f7993807fc7"
     },
     {
       "id": "q-soroban-instance-storage-dos",
@@ -4363,7 +4363,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-pre-mainnet-security-steps.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "a2bb5fcaa9305d2389e5776b906059816c5f89eb5a730d1f4007c8f54f9440c8"
+      "caseContentSha256": "5c3e9d25a27af66f3e3e830096205617633535c304803f1fcf358734f7da84d4"
     },
     {
       "id": "q-soroban-publish-events",
@@ -4423,7 +4423,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-storage-migration.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "c0cbb524d660012cf228706a503d097e2fe3422c7892ad4d8dae79a249e3eac1"
+      "caseContentSha256": "376a4878c550a93a54a4441e7bbd0735b7f439a557fa5bf574c73691ee3eaaee"
     },
     {
       "id": "q-soroban-storage-types",
@@ -4462,7 +4462,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-vuln-classes.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "c4564def4b091c02dfce6263423eb282ecde6363ab4035d52f7276f0113c3802"
+      "caseContentSha256": "ccdfcacebe6c0ca80f117988c8f2f64f03523e7a30505ee69a6eeec9e5fb8cb6"
     },
     {
       "id": "q-soroban-wasm-language",
@@ -4498,7 +4498,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-stellar-recurring-payments.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "7864e7b0d15f658acd885bbbd88e94dff75279d4ea4299a2dadf175f07abfa24"
+      "caseContentSha256": "3258d5c0e5c106d0085e76636489bbb7308aea5ceb8b2f91d0f7b5ee6233867a"
     },
     {
       "id": "q-stellar-vs-xrp-ledger",
@@ -4562,7 +4562,7 @@
       "path": "eval/qa/corpus/battery/tooling-infra/q-ti-connect-wallet-button-code.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "f830a127c69be52b207ec5e368bc171c96b95264c5435d8a2c925c53f0a56fcf"
+      "caseContentSha256": "8b2702ed4b2e272ded81f0570b6e3d167c38f3c4ba382f1b24d0290eb7ba87cd"
     },
     {
       "id": "q-ti-custodial-account-generation-c-address",
@@ -5084,7 +5084,7 @@
       "path": "eval/qa/corpus/battery/compliance-rwa-payments/q-x402-payment-verification.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "18702243cb919daceec9c73f9b7d9bd663720af51ae78a54d0c004dc52819e9c"
+      "caseContentSha256": "a508fc8c448f7ed8a5013d0cd4a1c6f5c55eea31ead77b7e05f39103b8f7cd90"
     },
     {
       "id": "q-zk-circuit-setup",
@@ -5102,7 +5102,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-zk-host-functions-status.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "049fd5ec8e027e4aa434cf21e5156d7a1e751e7c78705d495e7b5380cf5e9ae0"
+      "caseContentSha256": "626a0c361da3e285770e81b0202a734b66cf612f3d6c7ebd334c1198eba84dd2"
     },
     {
       "id": "q-zk-nullifier-storage",
@@ -5127,7 +5127,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-zk-proof-systems-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "c29879bed4d3c3b4c5240f1312bb540edb7c4311a3a81c9c0481baae2018c51a"
+      "caseContentSha256": "b6e7b402ecc0226af1d22de9d8581720613897af8a6d08ca25f6579d6e72848a"
     },
     {
       "id": "q-zk-verification-resource-budget",

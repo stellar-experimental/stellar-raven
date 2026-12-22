@@ -154,11 +154,11 @@ jq -n --arg now "$NOW" --arg status "$MIRROR_STATUS" \
 # BODY DIFF — the review gate, not a convenience.
 #
 # Skill bodies are prompt input. When they were vendored, a re-pin put the text
-# change straight into `git diff` and a human could not avoid seeing it. Pinning
+# change straight into `git diff` and a reviewer could not avoid seeing it. Pinning
 # by hash removed that surface: the commit shows sha changes only. So before the
 # swap, print a real unified diff of every file whose sha moved, old pin vs new
 # pin, fetched from upstream. Nothing here is written to the repo — the diff is
-# for the human at the moment of re-pinning.
+# for the reviewer at the moment of re-pinning.
 # ---------------------------------------------------------------------------
 if [ -f "$MANIFEST" ]; then
   echo

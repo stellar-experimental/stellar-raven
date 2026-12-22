@@ -24,7 +24,7 @@ const skillReadRow = {
   transcript: [
     { tool: "mcp__stellar-raven__search", input: JSON.stringify({ query: "deploy a contract" }) },
     executeEntry(
-      `const s = await codemode.skill.read("skills.stellar-dev.smart-contracts", { sections: ["build-deploy-invoke"] });\nconst d = await stellarDocs.search_docs({ query: "deploy" });\nreturn { s, d };`,
+      `const s = await codemode.skill.read("skills.stellar-dev.stellar-smart-contracts", { sections: ["build-deploy-invoke"] });\nconst d = await stellarDocs.search_docs({ query: "deploy" });\nreturn { s, d };`,
       // whole execute result (the run-qa.mjs instrument) with a truncation footer
       `${JSON.stringify({ s: { ok: true }, d: { ok: true } })}\n--- TRUNCATED ---\n(output capped)`
     )
