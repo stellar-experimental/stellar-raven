@@ -2574,4 +2574,58 @@ describe("artifact_read ageMs and codemodeHelpers telemetry", () => {
     expect(helperCalls.filter((h) => h === "search")).toHaveLength(10);
     expect(readStats.at(-1)?.count).toBe(10);
   });
+
+  it("still logs a failed call after successes have spent the detail-log cap, within a bounded allowance", async () => {
+    const cap = 2;
+    const budget = createDetailLogBudget(cap);
+    const lines: Array<Record<string, unknown>> = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      try {
+        lines.push(JSON.parse(String(line)) as Record<string, unknown>);
+      } catch {
+        // Ignore non-JSON log lines.
+      }
+    });
+    let upstreamDown = false;
+    const fetchImpl: FetchLike = async () =>
+      upstreamDown
+        ? Response.json({ error: "forbidden" }, { status: 403 })
+        : Response.json({ success: true, data: { total: 1, items: [{ slug: "soroswap" }] } });
+    const deadSkillSource: SkillSource = async (pin) => {
+      throw new Error(`could not fetch ${pin.url}: fetch failed`);
+    };
+    const lateFailures = 30;
+    let calls = 0;
+    try {
+      const providers = buildSandbox(catalog, deadSkillSource, env, { fetchImpl, detailLogBudget: budget });
+      const lumenloop = fnsOf(providers, "lumenloop") as Record<string, Function>;
+      const codemode = fnsOf(providers, "codemode") as Record<string, Function>;
+      for (let i = 0; i < cap + 3; i += 1, calls += 1) {
+        await lumenloop.projects_search!({ query: "soroswap" });
+      }
+      upstreamDown = true;
+      expect(await lumenloop.projects_search!({ query: "soroswap" })).toMatchObject({ ok: false });
+      expect(await codemode.skill_read!("skills.stellar-dev.stellar-assets", {})).toMatchObject({ ok: false });
+      calls += 2;
+      for (let i = 0; i < lateFailures; i += 1, calls += 1) {
+        await lumenloop.projects_search!({ query: "soroswap" });
+      }
+      upstreamDown = false;
+      await lumenloop.projects_search!({ query: "soroswap" });
+      calls += 1;
+    } finally {
+      spy.mockRestore();
+    }
+
+    const ops = lines.filter((line) => line.evt === "op");
+    const failedOps = ops.filter((line) => line.outcome === "error");
+    // The late failures are named, the allowance is bounded, and successes cannot use it.
+    expect(failedOps[0]).toMatchObject({ id: "lumenloop.projects_search", outcome: "error" });
+    expect(lines.filter((line) => line.evt === "skill_read")).toMatchObject([
+      { id: "skills.stellar-dev.stellar-assets", outcome: "error" }
+    ]);
+    expect(failedOps.length).toBeLessThan(lateFailures);
+    expect(ops.filter((line) => line.outcome === "ok")).toHaveLength(cap);
+    expect(budget.emitted + budget.omitted).toBe(calls);
+  });
 });

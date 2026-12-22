@@ -119,7 +119,7 @@ export const WorkOSAuthHandler = {
       try {
         client = await provider.lookupClient(oauthReq.clientId);
       } catch (error) {
-        if (error instanceof CimdFetchError) return authorizationErrorResponse(error);
+        if (error instanceof CimdFetchError) return clientMetadataUnavailableResponse();
         throw error;
       }
       // Double-submit CSRF: random token goes into both a cookie and a
@@ -311,14 +311,7 @@ async function completeCallback(
       props: { subject, scopes, clientId: parked.oauthReq.clientId }
     }));
   } catch (error) {
-    if (error instanceof CimdFetchError) {
-      return text(
-        "Client metadata unavailable; please restart authorization",
-        502,
-        clearBinding,
-        "cimd_fetch_failed"
-      );
-    }
+    if (error instanceof CimdFetchError) return clientMetadataUnavailableResponse(clearBinding);
     if (error instanceof AuthorizationError) {
       return authorizationErrorResponse(error, clearBinding);
     }
@@ -464,7 +457,11 @@ type ResolvedAuthRequest =
  * Validate `/authorize` and enforce S256 PKCE for all clients (including confidential
  * ones, which the provider otherwise allows without PKCE). Throwing with already-validated
  * `parsed` fields preserves safe redirect error delivery; unvalidated client/redirect errors
- * stay local 400s.
+ * stay local 400s. Only the caller's mistakes that the provider reports as `AuthorizationError`
+ * are answered that way, plus a `client_id` too long for a KV key. A `client_id` that is a
+ * metadata URL the provider could not resolve is a 502, whether its host is unreachable or the
+ * URL itself is malformed (see `clientMetadataUnavailableResponse`). Any other error (KV,
+ * configuration) is ours and is rethrown.
  */
 async function resolveAuthRequest(
   provider: OAuthHelpers,
@@ -485,8 +482,24 @@ async function resolveAuthRequest(
     }
     return { ok: true, request: parsed };
   } catch (error) {
-    return { ok: false, response: authorizationErrorResponse(error) };
+    if (error instanceof CimdFetchError) return { ok: false, response: clientMetadataUnavailableResponse() };
+    if (error instanceof AuthorizationError) return { ok: false, response: authorizationErrorResponse(error) };
+    if (clientIdExceedsKvKey(request)) {
+      const invalidClient = new AuthorizationError("invalid_request", { description: "Invalid client_id" });
+      return { ok: false, response: authorizationErrorResponse(invalidClient) };
+    }
+    throw error;
   }
+}
+
+/**
+ * KV refuses a key over 512 bytes before it looks anything up, so the provider's read of
+ * `client:<client_id>` throws a plain error for an id that long. No client can be stored under
+ * such an id: the failure is the caller's, not a storage fault.
+ */
+function clientIdExceedsKvKey(request: Request): boolean {
+  const clientId = new URL(request.url).searchParams.get("client_id") ?? "";
+  return new TextEncoder().encode(`client:${clientId}`).byteLength > 512;
 }
 
 /**
@@ -495,11 +508,12 @@ async function resolveAuthRequest(
  * only, never `error.description` (which can interpolate request values).
  */
 function authorizationErrorResponse(
-  error: unknown,
+  error: AuthorizationError,
   headers: Record<string, string> = {}
 ): Response {
-  if (!(error instanceof AuthorizationError) || !error.redirectUri) {
-    return text("Invalid authorization request", 400, headers, unredirectableReason(error));
+  if (!error.redirectUri) {
+    // Unredirectable failures share one client response; the developer-authored code tells them apart.
+    return text("Invalid authorization request", 400, headers, `unredirectable:${error.code}`);
   }
   if (!hasAllowedRedirectTransport(error.redirectUri)) {
     return refusedRedirectResponse(error.redirectUri, headers);
@@ -527,13 +541,15 @@ function refusedRedirectResponse(redirectUri: string, headers: Record<string, st
 }
 
 /**
- * Unredirectable failures share one client response. Log a developer-authored
- * code or class name to distinguish them without recording attacker text.
+ * The client's metadata document (CIMD) could not be fetched or validated, so both `/authorize`
+ * legs and `/callback` answer 502. Usually that is the client host's fault, not the caller's.
+ * A malformed metadata URL in `client_id` (user info, a fragment, a space, bad percent encoding,
+ * a `..` segment) is the caller's mistake and answers 502 all the same: the provider wraps every
+ * one of these in `CimdFetchError` with no code to tell them apart. The log carries a fixed
+ * reason, never the client URL or the fetch error.
  */
-function unredirectableReason(error: unknown): string {
-  if (error instanceof AuthorizationError) return `unredirectable:${error.code}`;
-  if (error instanceof Error) return `unredirectable:${error.name}`;
-  return "unredirectable:unknown";
+function clientMetadataUnavailableResponse(headers: Record<string, string> = {}): Response {
+  return text("Client metadata unavailable; please restart authorization", 502, headers, "cimd_fetch_failed");
 }
 
 function readCookie(request: Request, name: string): string | null {

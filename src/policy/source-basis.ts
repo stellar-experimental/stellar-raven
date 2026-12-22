@@ -1,6 +1,6 @@
 import { UNTRUSTED_DATA_GUIDANCE } from "./evidence-checkpoint.ts";
 import type { ResultCaveat } from "../adapters/types.ts";
-import { CHARS_PER_TOKEN, type Truncated } from "./truncate.ts";
+import { CHARS_PER_TOKEN, MARKER_ESCAPE_MARGIN_CHARS, type Truncated } from "./truncate.ts";
 
 export const SOURCE_BASIS_MANIFEST_MAX_CHARS = 1600;
 export const SOURCE_BASIS_REASON_MAX_CHARS = 64;
@@ -166,20 +166,94 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
   return { ...base, kind: "string", stringChars: truncated.originalChars };
 }
 
-const HOST_BLOCK_MARKER_PATTERN =
-  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+(?: lines)?\)|demo advisory|host evidence summary) ---/g;
-const LEADING_TRUNCATION_NOTICE_PATTERN =
-  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])$/gm;
+/** Reserved block names, written as the host emits them between `--- ` and ` ---`. */
+const HOST_BLOCK_NAMES = [
+  "SOURCE BASIS",
+  "SOURCE METADATA",
+  "CANDIDATE EVIDENCE",
+  "EVIDENCE CHECKPOINT",
+  "EVIDENCE RECOVERY",
+  "SERVICE ERRORS",
+  "INCONCLUSIVE SERVICE OUTCOMES",
+  "PRIOR-ART CANDIDATES",
+  "TRUNCATED",
+  "demo advisory",
+  "host evidence summary"
+];
+
+/** A marker or notice never spans one of these. */
+const LINE_BREAK = "\\n\\r\\u2028\\u2029";
+/**
+ * Where a line ends for the notice, which must stand on a line of its own: vertical tab, form
+ * feed and U+0085 count too, so text before one cannot hide a notice after it.
+ */
+const LINE_END = `${LINE_BREAK}\\u000b\\u000c\\u0085`;
+/** Any run of spacing, control and invisible characters inside a line. */
+const GAP = `(?:(?![${LINE_BREAK}])[\\s\\p{Cc}\\p{Cf}\\p{Default_Ignorable_Code_Point}])*`;
+/** Digits with GAPs between and after them. */
+const DIGITS = `(?:\\d${GAP})+`;
+/** What may share a line with a notice without making the line prose: no letter or digit. */
+const FILLER = `[^\\p{L}\\p{N}${LINE_END}]`;
+
+/**
+ * Pattern source for `text` and its near-copies: the spaces in `text` are optional, a GAP may
+ * sit between any two of its characters, and any dash stands for a hyphen. The patterns below
+ * add the `i` flag, so letter case does not matter either.
+ */
+function nearCopy(text: string): string {
+  return [...text.replaceAll(" ", "")]
+    .map((char) => (char === "-" ? "\\p{Dash}" : char.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")))
+    .join(GAP);
+}
+
+/**
+ * `--- NAME` for a reserved name, `--- console (N)` or `--- console (N lines)`, when ` ---`
+ * follows. The closing dashes are not consumed, so they can also open the next marker.
+ */
+const HOST_BLOCK_MARKER = new RegExp(
+  `(${nearCopy("---")}${GAP}(?:${[
+    ...HOST_BLOCK_NAMES.map(nearCopy),
+    `${nearCopy("console (")}${GAP}${DIGITS}(?:${nearCopy("lines")}${GAP})?\\)`
+  ].join("|")}))(?=${GAP}${nearCopy("---")})`,
+  "giu"
+);
+
+const ARTIFACT_STATE =
+  `(?:(?:[0-9a-f\\p{Dash}]${GAP}){36}|${nearCopy("absent")}${GAP}|${nearCopy("skipped")}${GAP})`;
+/**
+ * `[TRUNCATED ~N tok -> M; artifact=<uuid|absent|skipped>; see SOURCE BASIS at end]` on a line
+ * that holds nothing else but FILLER. A line that quotes the notice inside a sentence is prose.
+ */
+const TRUNCATION_NOTICE = new RegExp(
+  `(?<![^${LINE_END}])(${FILLER}*?)(` +
+    `${nearCopy("[TRUNCATED ~")}${GAP}${DIGITS}${nearCopy("tok ->")}${GAP}${DIGITS}` +
+    `${nearCopy("; artifact=")}${GAP}${ARTIFACT_STATE}${nearCopy("; see SOURCE BASIS at end]")}` +
+    `)(?=${FILLER}*(?![^${LINE_END}]))`,
+  "giu"
+);
 
 /**
  * A model-returned string, log line, or error message must not impersonate a
  * host-appended boundary or leading truncation notice. Every reserved host
  * marker is escaped so host-emitted blocks remain authoritative.
+ *
+ * A near-copy is escaped too: one that differs from the host form only in letter case, in the
+ * dash used, or by spacing, control or invisible characters in or around it (and, for the
+ * notice, by punctuation or symbols beside it). Text that only looks alike is not caught:
+ * full-width letters and other compatibility (NFKC) forms, letters from other scripts, or
+ * different wording. The text itself is never changed; it only gains the label, after the
+ * block name or before the notice.
+ *
+ * Pass only text already cut to what the model can be shown (plus MARKER_ESCAPE_MARGIN_CHARS
+ * where the cut comes later), as every caller does: a result, a log line, the head of an error,
+ * a manifest atom. The patterns need the `u` flag for their Unicode classes, and a `u` pattern
+ * spends regex stack on every character of a long run: several million characters overflow it
+ * and the escape throws.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
   return text
-    .replace(HOST_BLOCK_MARKER_PATTERN, "--- $1 (result text) ---")
-    .replace(LEADING_TRUNCATION_NOTICE_PATTERN, "(result text) $1");
+    .replace(HOST_BLOCK_MARKER, "$1 (result text)")
+    .replace(TRUNCATION_NOTICE, "$1(result text) $2");
 }
 
 export function buildSourceBasisManifest(
@@ -470,7 +544,9 @@ function callTotals(calls: SourceBasisCall[]): string {
 }
 
 function truncateAtom(value: string, maxChars: number): string {
-  const cleaned = escapeSourceManifestMarkerCollisions(value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim());
+  // An atom has no size limit (a URL from the result, an upstream field); escape only what can be shown.
+  const shown = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, maxChars + MARKER_ESCAPE_MARGIN_CHARS);
+  const cleaned = escapeSourceManifestMarkerCollisions(shown);
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, Math.max(0, maxChars - 3))}...`;
 }

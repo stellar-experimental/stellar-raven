@@ -11,6 +11,16 @@ export const MIN_MODEL_BOUNDARY_MAX_TOKENS = 1000;
 export const MAX_MODEL_BOUNDARY_MAX_TOKENS = 32000;
 export const MODEL_BOUNDARY_MAX_TOKENS_ENV = "EXECUTE_MODEL_BOUNDARY_MAX_TOKENS";
 export const CHARS_PER_TOKEN = 4;
+/**
+ * How far past a model-boundary cut host-marker escaping still looks, in characters, so a
+ * forged marker that straddles the cut is whole inside the escaped text.
+ */
+export const MARKER_ESCAPE_MARGIN_CHARS = 512;
+/**
+ * The head of an execute error that host-marker escaping covers: the largest cut the callers
+ * of `truncateErrorForModel` ask for, plus the margin. No later text can reach the model.
+ */
+export const EXECUTE_ERROR_ESCAPE_CHARS = EXECUTE_ERROR_MAX_TOKENS * CHARS_PER_TOKEN + MARKER_ESCAPE_MARGIN_CHARS;
 
 export type Truncated = {
   text: string;
