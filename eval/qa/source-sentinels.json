@@ -33,6 +33,16 @@
       }
     },
     {
+      "id": "scf-2027-update-pending",
+      "caseId": "q-scf-current-round",
+      "caseAsOf": "2026-12-22",
+      "url": "https://communityfund.stellar.org/",
+      "check": {
+        "kind": "present",
+        "pattern": "2027 updates coming soon"
+      }
+    },
+    {
       "id": "rpc-archive-provider-rows",
       "caseId": "q-infra-rpc-provider-archive-tier",
       "caseAsOf": "2026-11-14",

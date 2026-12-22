@@ -197,12 +197,12 @@
           "q-scf-ambassador-program": "2032b3aa3591f7b1abd833550f225df3cf791fbf2b57b7d2976794402298117e",
           "q-scf-audit-bank": "8018348604af583baf2e9fa2b0b595f6746193f87a9ef94b32a0dc988d6060de",
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4",
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11",
           "q-scf-hackathons-active": "43a0814199f9348c299b541a1d36e05ca4fa20cbfc26666f5c800e216e95e412",
           "q-scf-how-to-apply": "f48f9cdd71ccbaa5ebc29a2f477b4eeeab043b1639d43d1b5b7b1b69733b1703",
           "q-scf-instawards": "0edfd385c171f7ef962d7d74e498e21cc7900defad926e946f2281301bb0490f",
           "q-scf-nqg-voting": "89a46a3d6cb39c68ebaa139c9a88839c0a76ffc2b82e9cfe67346956a14fdfa6",
-          "q-scf-open-rfps": "a94f6648cf52bfafc19a440db7f60a2cd99ff19bfa232cf70a4b8aad01b0da29",
+          "q-scf-open-rfps": "e4c87e5929f04f59ee3a881f9f164d553e0081740011614c28f6d7cb7d500ae1",
           "q-scf-v7-changes": "9ce7cb126469f286b4fda3e72ef49013fdb8eb3a353378125e5bef24f33ef620",
           "q-scf-vs-sdf-enterprise-fund": "c5bab8e17d9a6c9090fa2690ffc99df31681911aa8f63c2f503abac4b190e14f"
         }
@@ -645,7 +645,7 @@
         "note": "The Build award cap ($150,000 worth of XLM as of 2026-11-14), Soroswap's individual awards ($346,750 total, including the $50,000 Liquidity Award) and the current round's state (no round in Submission; the SCF #46 phase is dated in q-scf-current-round) are explicitly distinguished.",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4",
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11",
           "q-scf-history-soroswap": "e9f7846d90776bd4a2b74bcb63ec40cbf614ecce297efdabdee31e784ad54672"
         }
       },
@@ -758,7 +758,7 @@
         "note": "The dated 10/20/30/40 Build schedule (q-scf-build-award-cap), the three tracks and January 2026 launch (q-scf-v7-changes), and the interest-form-then-invitation flow (q-scf-how-to-apply) are distinct from current round, phase and deadline facts (q-scf-current-round).",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4",
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11",
           "q-scf-how-to-apply": "f48f9cdd71ccbaa5ebc29a2f477b4eeeab043b1639d43d1b5b7b1b69733b1703",
           "q-scf-v7-changes": "9ce7cb126469f286b4fda3e72ef49013fdb8eb3a353378125e5bef24f33ef620"
         }
@@ -1349,7 +1349,7 @@
         "note": "Rolling interest precedes eligibility/referral and invitation to a full proposal. Only Open uses project-level community voting; Integration/RFP are panel-led.",
         "memberContentSha256": {
           "q-scf-how-to-apply": "f48f9cdd71ccbaa5ebc29a2f477b4eeeab043b1639d43d1b5b7b1b69733b1703",
-          "q-scf-open-rfps": "a94f6648cf52bfafc19a440db7f60a2cd99ff19bfa232cf70a4b8aad01b0da29"
+          "q-scf-open-rfps": "e4c87e5929f04f59ee3a881f9f164d553e0081740011614c28f6d7cb7d500ae1"
         },
         "reSwept": {
           "date": "2026-12-22",
@@ -1764,7 +1764,7 @@
         "note": "As of 2026-11-14, q-scf-build-award-cap and q-scf-vs-sdf-enterprise-fund give the current SCF Build single-award cap as $150,000 worth of XLM and keep it apart from the Marketing Grants and Enterprise Fund Matching Fund amounts. q-scf-current-round and q-scf-how-to-apply state no cap amount and no conflicting figure.",
         "memberContentSha256": {
           "q-scf-build-award-cap": "09b01065f676d3497c39de01fe46a9007efc74fce3809b75dadd9b256b148956",
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4",
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11",
           "q-scf-how-to-apply": "f48f9cdd71ccbaa5ebc29a2f477b4eeeab043b1639d43d1b5b7b1b69733b1703",
           "q-scf-vs-sdf-enterprise-fund": "c5bab8e17d9a6c9090fa2690ffc99df31681911aa8f63c2f503abac4b190e14f"
         }
@@ -2321,7 +2321,7 @@
           "q-scf-current-round"
         ],
         "memberContentSha256": {
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4"
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11"
         },
         "verdict": "consistent",
         "reSwept": {
@@ -2427,14 +2427,14 @@
       {
         "triggerDateEvent": "Publication or state change for SCF #46/#45/#44 after the fixed SCF #43 recap",
         "requiredRecheck": "Keep SCF #43's fixed result separate. Refresh current-round and open-RFP cases after each official phase change.",
-        "disposition": "2026-11-10 author sweep: #46 moved to Initial Review after November 9 and #45 remains last concluded. The official awards index lists no open submission window and gives no #47 dates. On 2026-11-12 the official RFP page lists two Q4 briefs (published 2026-11-11) while Scout still shows none, and Scout emits no synthetic submission row. #43 remains fixed history. Recheck each official phase change and next-round opening. Watch mechanisms as of 2026-12-22: scf-47-not-listed fires when a new round is listed; scf-46-submission-deadline pins the Notification & Award Distribution label with the November 9 deadline, so it fires when #46 moves to Ended, returns to Submission or changes its deadline; q-scf-current-round reverifyBy 2027-01-11 backstops the phase wording (q-edge-fresh-latest-scf-round was retired on 2026-11-14). 2026-12-18 recheck of both members. The change from Initial Review to the Panel Review label triggered review. The index still shows the November 9 deadline, no Submission round and no #47. The detail lists panel dates November 11–19, voting November 23–December 3, notification TBD and no posted awardees. Scout cites this same source. The handbook and Scout list the same two Q4 briefs with no open submission window in Scout. The November 12 roster lag had cleared by November 14. Preserve both dated November observations and the separate #43 history. On December 18 the conflicting schedule and label did not establish a replacement phase. 2026-12-22 dated re-probe of both members: the index and #46 detail now show Notification & Award Distribution with the November 9 deadline, #45 Ended, no Submission round and no #47. The official results post of 2026-12-18 announces the #46 awards and gives no #47 date. Scout mirrors the index. This resolves the December 18 conflict. q-scf-current-round carries the 2026-12-22 state. q-scf-open-rfps keeps its 2026-11-14 roster, re-read unchanged on 2026-12-22, and no longer names a #46 phase. No deadline change.",
+        "disposition": "2026-11-10 author sweep: #46 moved to Initial Review after November 9 and #45 remains last concluded. The official awards index lists no open submission window and gives no #47 dates. On 2026-11-12 the official RFP page lists two Q4 briefs (published 2026-11-11) while Scout still shows none, and Scout emits no synthetic submission row. #43 remains fixed history. Recheck each official phase change and next-round opening. Watch mechanisms as of 2026-12-22: scf-47-not-listed fires when a new round is listed; scf-46-submission-deadline pins the Notification & Award Distribution label with the November 9 deadline, so it fires when #46 moves to Ended, returns to Submission or changes its deadline; scf-2027-update-pending fires when the SCF home page drops its '2027 updates coming soon' notice; q-scf-current-round reverifyBy 2027-01-11 and q-scf-open-rfps reverifyBy 2027-01-11 backstop the phase wording and the quarter rollover of the RFP roster (q-edge-fresh-latest-scf-round was retired on 2026-11-14). 2026-12-18 recheck of both members. The change from Initial Review to the Panel Review label triggered review. The index still shows the November 9 deadline, no Submission round and no #47. The detail lists panel dates November 11–19, voting November 23–December 3, notification TBD and no posted awardees. Scout cites this same source. The handbook and Scout list the same two Q4 briefs with no open submission window in Scout. The November 12 roster lag had cleared by November 14. Preserve both dated November observations and the separate #43 history. On December 18 the conflicting schedule and label did not establish a replacement phase. 2026-12-22 dated re-probe of both members: the index and #46 detail now show Notification & Award Distribution with the November 9 deadline, #45 Ended, no Submission round and no #47. The official results post of 2026-12-18 announces the #46 awards and gives no #47 date. Scout mirrors the index. This resolves the December 18 conflict. q-scf-current-round carries the 2026-12-22 state. q-scf-open-rfps keeps its 2026-11-14 roster, re-read unchanged on 2026-12-22, and no longer names a #46 phase. No deadline change.",
         "caseIds": [
           "q-scf-current-round",
           "q-scf-open-rfps"
         ],
         "memberContentSha256": {
-          "q-scf-current-round": "ca729f1e55f22276b3df3f5900f468b1cdb3e38ade6f7756bf2932539c7c46e4",
-          "q-scf-open-rfps": "a94f6648cf52bfafc19a440db7f60a2cd99ff19bfa232cf70a4b8aad01b0da29"
+          "q-scf-current-round": "de98ffada0055cbf78e82233720c944d7c9f87cad2b40f184b0933683349ad11",
+          "q-scf-open-rfps": "e4c87e5929f04f59ee3a881f9f164d553e0081740011614c28f6d7cb7d500ae1"
         },
         "verdict": "consistent",
         "reSwept": {
