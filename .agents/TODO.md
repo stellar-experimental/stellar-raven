@@ -507,8 +507,9 @@ unverified or ask for context, with no abstention/absence regression.
   `npm run test:smoke` in a configured checkout. Keep `wrapExecuteCodeForThrowSafety` after the
   bump: a thrown value that cannot be converted to a string (`Object.create(null)`, a throwing
   `toString` or `message` getter) still makes `execute()` reject and drop the logs. That defect
-  is recorded as `cs-014` (`verified`, reproduced on 0.5.10 and 0.5.11). It is not filed upstream:
-  the owner approves the issue text first. Remove the wrapper only after `cs-014` is fixed live.
+  is `cs-014`, reproduced on 0.5.10 and 0.5.11 and filed as
+  [Cloudflare #4142](https://github.com/cloudflare/agents/issues/4142) on 2026-12-22 with owner
+  approval. Remove the wrapper only after `cs-014` is fixed live.
 
 ### Revisit general directory admission after the rejected D3 experiment
 

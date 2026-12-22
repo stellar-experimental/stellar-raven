@@ -196,7 +196,8 @@ All bare verification commands rerun on `chore/dec22-round-sync` after the `#704
   and a renamed skill read from the `19f29c34d61f` pin, an old skill ID returns the "Did you mean"
   suggestion, and the 18:07 UTC canary checked 27 files with `ok: true`. Drift issues `#704`–`#708`
   are closed. The [re-pin ledger](2026-12-22-stellar-dev-v2-repin.md) holds the detail.
-- `cs-014` is recorded as `verified` and not filed. The owner approves the rendered issue first.
+- `cs-014` was recorded as `verified`. The owner then approved the rendered issue, and the lead
+  filed it as [Cloudflare #4142](https://github.com/cloudflare/agents/issues/4142).
 - One standing rule changed with `#709`: `ecosystem-skills/PIN-REVIEW.md` now asks for one complete
   read by an independent reviewer, person or model, and for the owner's acceptance when no person
   reads a diff that adds a skill or a source. The owner chose the option that reworded the old
