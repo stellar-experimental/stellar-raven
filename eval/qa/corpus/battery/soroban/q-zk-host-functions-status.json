@@ -2,8 +2,8 @@
   "id": "q-zk-host-functions-status",
   "question": "Which zero-knowledge host functions are live on Stellar, which CAPs introduced them, and what gaps remain for STARK-style verification?",
   "surface": [
-    "skills.stellar-dev.zk-proofs",
-    "skills.stellar-dev.standards",
+    "skills.stellar-dev.stellar-zk-proofs",
+    "skills.stellar-dev.stellar-standards",
     "stellarDocs.search_protocol_concepts_docs"
   ],
   "golden": {

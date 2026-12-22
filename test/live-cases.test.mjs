@@ -52,7 +52,7 @@ describe("manual live case contracts (offline)", () => {
       );
       expect(result.direct.map((hit) => hit.op)).toContain("stellarDocs.search_anchor_sep_docs");
     } else if (id === "skills-index-grep") {
-      expect(result.hits.map((hit) => hit.id)).toContain("skills.stellar-dev.standards");
+      expect(result.hits.map((hit) => hit.id)).toContain("skills.stellar-dev.stellar-standards");
     } else if (id === "oversized-spec-truncation") {
       expect(JSON.stringify(result).length).toBeGreaterThan(24_000);
       expect(check?.(`${"x".repeat(1000)}\n--- SOURCE BASIS ---\nok`)).toBeNull();

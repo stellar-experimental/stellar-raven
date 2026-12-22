@@ -13,7 +13,7 @@ import {
   type RetrievalReason
 } from "./types.ts";
 import { detailJoinKeys } from "./detail-relation.ts";
-import { lastIdSegment, VALID_IDENT } from "./id.ts";
+import { lastIdSegment, routingName, VALID_IDENT } from "./id.ts";
 import {
   STOPWORDS,
   scoreEntryWeighted,
@@ -304,9 +304,9 @@ export function loadManifest(json: unknown): Catalog {
   return refinedCatalogSchema.parse(json);
 }
 
-/** Last id segment (after the final "."), used as the high-weight name field. */
+/** Last id segment (after the final "."), used as the high-weight name field. See `routingName`. */
 function entryName(entry: CatalogEntry): string {
-  return lastIdSegment(entry.id);
+  return routingName(entry.id);
 }
 
 function entryScoringName(entry: CatalogEntry, queryTokens: readonly string[]): string {

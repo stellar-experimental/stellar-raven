@@ -48,12 +48,12 @@ describe("whole-skill search admission", () => {
 
   it("keeps exact short capabilities and named skill abbreviations", () => {
     const checks = [
-      ["ZK proofs", "skills.stellar-dev.zk-proofs"],
-      ["RPC data", "skills.stellar-dev.data"],
-      ["MPP payments", "skills.stellar-dev.agentic-payments"],
-      ["x402", "skills.stellar-dev.agentic-payments"],
-      ["SAC assets", "skills.stellar-dev.assets"],
-      ["dapp wallet", "skills.stellar-dev.dapp"]
+      ["ZK proofs", "skills.stellar-dev.stellar-zk-proofs"],
+      ["RPC data", "skills.stellar-dev.stellar-data"],
+      ["MPP payments", "skills.stellar-dev.stellar-agentic-payments"],
+      ["x402", "skills.stellar-dev.stellar-agentic-payments"],
+      ["SAC assets", "skills.stellar-dev.stellar-assets"],
+      ["dapp wallet", "skills.stellar-dev.stellar-dapp"]
     ] as const;
     for (const [query, expected] of checks) {
       expect(skillIds(query), query).toContain(expected);
@@ -61,8 +61,8 @@ describe("whole-skill search admission", () => {
   });
 
   it("matches a conservative regular plural without prefix matching", () => {
-    expect(skillIds("passkey")).toContain("skills.stellar-dev.dapp");
-    expect(skillIds("passkeys")).toContain("skills.stellar-dev.dapp");
+    expect(skillIds("passkey")).toContain("skills.stellar-dev.stellar-dapp");
+    expect(skillIds("passkeys")).toContain("skills.stellar-dev.stellar-dapp");
     expect(admitsWholeSkill(GENERIC_SLUG_ENTRY, "development")).toBe(false);
   });
 

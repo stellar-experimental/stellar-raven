@@ -2,7 +2,7 @@
   "id": "q-ti-connect-wallet-button-code",
   "question": "Show me the recommended 'Connect Wallet' button in React using Freighter (`@stellar/freighter-api`: requestAccess/getAddress/sign) or Stellar Wallets Kit, with a reusable hook - and how do I customize/strip the Wallets Kit modal UI? (incl. common errors like a missing `getAddress` export across versions)",
   "surface": [
-    "skills.stellar-dev.dapp"
+    "skills.stellar-dev.stellar-dapp"
   ],
   "golden": {
     "answer": "Put the connect control in a `\"use client\"` component or hook. `isConnected()` returns a structured result that only detects the extension, not authorization. On user click call `requestAccess()` for the one-call permission and address flow; `getAddress()` is a silent read for an already-authorized site. Check the network passphrase before signing, handle rejection, never prompt on mount and never handle a secret key. Freighter is now Varial; `@stellar/freighter-api` and `@stellar/varial-sdk` expose the same methods. For multi-wallet UX use Stellar Wallets Kit's public modules or a custom picker, not private modal DOM.",

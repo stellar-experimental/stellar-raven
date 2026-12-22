@@ -22,16 +22,16 @@ function withCasesFile(cases, manifestEntries, check) {
 }
 
 const entries = [
-  { id: "skills.stellar-dev.data", service: "skills", kind: "skill" },
-  { id: "skills.stellar-dev.data#stellar-rpc", service: "skills", kind: "skill-section", searchable: false },
+  { id: "skills.stellar-dev.stellar-data", service: "skills", kind: "skill" },
+  { id: "skills.stellar-dev.stellar-data#stellar-rpc", service: "skills", kind: "skill-section", searchable: false },
   { id: "stellarDocs.search_docs", service: "stellarDocs", kind: "operation" }
 ];
 const labeled = (acceptableOps) => [{ id: "c1", question: "q", expectedFamilies: ["skills"], acceptableOps }];
 
 describe("discovery case labels", () => {
   it("rejects a skill-section id that search can never rank", () => {
-    withCasesFile(labeled(["skills.stellar-dev.data#stellar-rpc"]), entries, (load) => {
-      expect(load).toThrow(/acceptableOps must be searchable manifest entries:\nc1: skills\.stellar-dev\.data#stellar-rpc/);
+    withCasesFile(labeled(["skills.stellar-dev.stellar-data#stellar-rpc"]), entries, (load) => {
+      expect(load).toThrow(/acceptableOps must be searchable manifest entries:\nc1: skills\.stellar-dev\.stellar-data#stellar-rpc/);
     });
   });
 
@@ -42,7 +42,7 @@ describe("discovery case labels", () => {
   });
 
   it("accepts whole skills and operations", () => {
-    withCasesFile(labeled(["skills.stellar-dev.data", "stellarDocs.search_docs"]), entries, (load) => {
+    withCasesFile(labeled(["skills.stellar-dev.stellar-data", "stellarDocs.search_docs"]), entries, (load) => {
       expect(load().cases).toHaveLength(1);
     });
   });

@@ -1,7 +1,7 @@
 {
-  "synced_at": "2026-12-22T14:56:13Z",
+  "synced_at": "2026-12-22T14:44:54Z",
   "status": "complete",
-  "skill_count": 8,
+  "skill_count": 9,
   "sources": [
     {
       "id": "stellar-dev",
@@ -10,20 +10,20 @@
       "repo": "stellar-dev-skill",
       "path": "skills",
       "ref": "main",
-      "commit": "514f18d04a010129c3e9ca2b550360717f0f060d",
-      "commit_date": "2026-12-21T11:46:52Z",
-      "url": "https://github.com/stellar/stellar-dev-skill/tree/514f18d04a010129c3e9ca2b550360717f0f060d/skills",
+      "commit": "19f29c34d61fd1f0b3d2485e6a1dc74331c26774",
+      "commit_date": "2026-12-22T13:34:15Z",
+      "url": "https://github.com/stellar/stellar-dev-skill/tree/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills",
       "license_files": [
         "LICENSE"
       ],
       "skills": [
         {
-          "name": "agentic-payments",
+          "name": "stellar-agentic-payments",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 6753,
-              "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527"
+              "size": 6801,
+              "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9"
             },
             {
               "path": "mpp.md",
@@ -38,27 +38,27 @@
           ]
         },
         {
-          "name": "assets",
+          "name": "stellar-assets",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 19794,
-              "sha": "48568566ee3e00f181037a318f5ad625c72cca3b"
+              "size": 19858,
+              "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa"
             },
             {
               "path": "regulated-assets.md",
-              "size": 2690,
-              "sha": "3c2d4d5eea1e21df8b66b68bd04d0b6a8292a09f"
+              "size": 2706,
+              "sha": "9823e593675f53056213c1ec4d11e0410ca3f9f9"
             }
           ]
         },
         {
-          "name": "cross-chain",
+          "name": "stellar-cross-chain",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 9333,
-              "sha": "c90d9501001f70338d2e777f300eda59128d8378"
+              "size": 9389,
+              "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5"
             },
             {
               "path": "axelar.md",
@@ -67,23 +67,23 @@
             },
             {
               "path": "cctp.md",
-              "size": 17088,
-              "sha": "f22d1fd0591e2c18797a61fe390889818cf46101"
+              "size": 17096,
+              "sha": "1f1ea6d6226cf2797c83db02a45b338693f46161"
             },
             {
               "path": "layerzero.md",
-              "size": 27948,
-              "sha": "a7905630f4ae3ebfb6e49bb3ace822a1d7bfdd19"
+              "size": 27956,
+              "sha": "1b3a2c63970d732ac5596bdf9df15cdf1dd7af2c"
             }
           ]
         },
         {
-          "name": "dapp",
+          "name": "stellar-dapp",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 20166,
-              "sha": "9628f42516d92b96ed8adbaadce869959b208720"
+              "size": 20338,
+              "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87"
             },
             {
               "path": "data-fetching.md",
@@ -108,12 +108,12 @@
           ]
         },
         {
-          "name": "data",
+          "name": "stellar-data",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 14618,
-              "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b"
+              "size": 14674,
+              "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308"
             },
             {
               "path": "horizon.md",
@@ -123,17 +123,37 @@
           ]
         },
         {
-          "name": "smart-contracts",
+          "name": "stellar-post-quantum",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 14060,
-              "sha": "0668a120c07682712a518b27133b899482e8b8d3"
+              "size": 16592,
+              "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017"
+            },
+            {
+              "path": "client-signing.md",
+              "size": 12819,
+              "sha": "8f198e61a36fb456d53134e01fd649027ae8db50"
+            },
+            {
+              "path": "contract-accounts.md",
+              "size": 26939,
+              "sha": "6d656f9a9dfbec5e6e1a14b216d848bbd40156a4"
+            }
+          ]
+        },
+        {
+          "name": "stellar-smart-contracts",
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 14204,
+              "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8"
             },
             {
               "path": "development.md",
-              "size": 33696,
-              "sha": "6614c224a1a6500390b63f3a8f3044442abe3067"
+              "size": 33720,
+              "sha": "bd11c19ce5abf41edc58a19f1b3729578f89713a"
             },
             {
               "path": "security.md",
@@ -148,32 +168,32 @@
           ]
         },
         {
-          "name": "standards",
+          "name": "stellar-standards",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 8399,
-              "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b"
+              "size": 8732,
+              "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885"
             },
             {
               "path": "ecosystem.md",
-              "size": 41370,
-              "sha": "dc5ff5a9fa8f1b9db73a2505a68ca300b66c2274"
+              "size": 41418,
+              "sha": "776d8b630e0e9ee7aad67f8a593390909c66a9e3"
             },
             {
               "path": "resources.md",
-              "size": 17454,
-              "sha": "5a9b7d262c24306fa9166744d73292edb064e229"
+              "size": 17478,
+              "sha": "fa3a2c4aecc2a77eea692b4a1ee777098eb3521d"
             }
           ]
         },
         {
-          "name": "zk-proofs",
+          "name": "stellar-zk-proofs",
           "files": [
             {
               "path": "SKILL.md",
-              "size": 17983,
-              "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24"
+              "size": 18023,
+              "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8"
             }
           ]
         }

@@ -1,7 +1,7 @@
 {
   "$comment": "Deterministic stratified sample (N=30, by service) of the owned QA battery.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "a9fcf942c158d94202972e26f76d745b848d30b9dffb7bc53503e27c1db258d9",
+  "corpusContentSha256": "ce9abd6fa045da5cc1bd51e56f74fff8b1fda16552dee008915c1d5931cf9eb6",
   "counts": {
     "total": 30,
     "byCategory": {
@@ -860,10 +860,10 @@
       "id": "q-cctp-v2-usdc-stellar",
       "question": "How does Circle CCTP V2 move native USDC to or from Stellar, and which fee claims must be checked live?",
       "surface": [
-        "skills.stellar-dev.standards",
-        "skills.stellar-dev.assets",
+        "skills.stellar-dev.stellar-standards",
+        "skills.stellar-dev.stellar-assets",
         "stellarDocs.search_docs",
-        "skills.stellar-dev.cross-chain"
+        "skills.stellar-dev.stellar-cross-chain"
       ],
       "golden": {
         "answer": "Circle added Stellar mainnet CCTP support on 2026-05-18, and SDF and Circle announced it live on 2026-05-19; Stellar is CCTP domain 27. CCTP burns native USDC on the source chain and mints native USDC on the destination, with no wrapped token. Inbound transfers set both mintRecipient and destinationCaller to the CctpForwarder contract, which forwards to the G, M or C recipient named in hook data. Stellar USDC's seventh decimal stays on Stellar because CCTP messages use 6. Fees are live values: as of 2026-11-14 Circle's fee API showed Fast/Standard 0/0 for 27→0 and 1 bp/0 for 0→27.",
@@ -2948,8 +2948,8 @@
       "question": "How should recovery be designed for a Stellar passkey smart wallet before the primary passkey is lost?",
       "surface": [
         "stellarDocs.search_wallet_dapp_docs",
-        "skills.stellar-dev.dapp",
-        "skills.stellar-dev.smart-contracts"
+        "skills.stellar-dev.stellar-dapp",
+        "skills.stellar-dev.stellar-smart-contracts"
       ],
       "golden": {
         "answer": "A passkey has no Stellar seed to recover, so recovery must be pre-authorized in the wallet contract before loss: independent signers, guardians, or admin or upgrade authority, possibly an Ed25519 fallback with a securely held seed. If every authorized path is lost, the account is unrecoverable at protocol level. Good designs add rotation, delays, thresholds, and disclosed guardian power. Platform passkey sync is availability support, not an independent recovery path.",

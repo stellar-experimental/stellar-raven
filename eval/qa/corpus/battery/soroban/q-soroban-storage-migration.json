@@ -3,7 +3,7 @@
   "question": "How should stored data be migrated when a Soroban contract upgrade changes its data structures?",
   "surface": [
     "stellarDocs.search_soroban_contract_docs",
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "A Wasm update, which the contract must gate with its own authorization check, keeps the contract's address and storage but converts nothing: keys and value layouts must stay compatible or be migrated, or old data is stranded. Protocol 28 introduced CAP-86. The contract build selects the decoder. As of 2026-12-18, soroban-sdk v28+ generates sparse reads for named-field `#[contracttype]` structs stored as maps with sorted `Symbol` keys. An added `Option` reads as `None`, a removed field is skipped, and a missing field whose type rejects Void needs migration. Pre-v28 builds still require matching fields. Version stored records; migrate lazily or through an idempotent entrypoint over bounded batches. Test on production-shaped state.",

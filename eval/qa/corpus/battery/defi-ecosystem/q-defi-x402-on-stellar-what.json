@@ -2,7 +2,7 @@
   "id": "q-defi-x402-on-stellar-what",
   "question": "What is x402 on Stellar and how does it let APIs or AI agents charge per request?",
   "surface": [
-    "skills.stellar-dev.agentic-payments"
+    "skills.stellar-dev.stellar-agentic-payments"
   ],
   "golden": {
     "answer": "x402 is an HTTP 402 payment protocol created at Coinbase and now under Linux Foundation stewardship. On Stellar it uses the v2 'exact' scheme: the client simulates a SEP-41 token transfer and signs Soroban authorization entries (a classic asset via its SAC). The resource server sets price and payee; a facilitator verifies and settles, sponsoring fees. Hosted facilitators may still need API keys. x402 differs from MPP.",

@@ -23,9 +23,9 @@ describe("skill Markdown frontmatter", () => {
   });
 
   it("uses the host-curated description in the generated index, never a folded-scalar marker", () => {
-    const expected = SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.dapp"];
+    const expected = SKILL_DESCRIPTION_OVERRIDES["skills.stellar-dev.stellar-dapp"];
     const index = readFileSync(path.join(ROOT, "ecosystem-skills/INDEX.md"), "utf8");
-    const indexRow = index.split("\n").find((line) => line.includes("[`dapp`]"));
+    const indexRow = index.split("\n").find((line) => line.includes("[`stellar-dapp`]"));
     expect(indexRow).toContain(expected);
     for (const row of index.split("\n").filter((line) => line.includes("| `stellar-dev` |"))) {
       expect(row).not.toMatch(/\|\s*>\s*\|$/);
@@ -37,7 +37,7 @@ describe("skill Markdown frontmatter", () => {
       "Upstream description"
     );
     expect(() => assertSkillDescriptionOverrideIdsResolve(new Set(), "test generator"))
-      .toThrow(/skills\.stellar-dev\.dapp/);
+      .toThrow(/skills\.stellar-dev\.stellar-dapp/);
     expect(() =>
       assertSkillDescriptionOverrideIdsResolve(
         new Set(Object.keys(SKILL_DESCRIPTION_OVERRIDES)),
@@ -47,7 +47,7 @@ describe("skill Markdown frontmatter", () => {
   });
 
   it("serves the held dApp search description without the upstream short-token sentence", () => {
-    const id = "skills.stellar-dev.dapp";
+    const id = "skills.stellar-dev.stellar-dapp";
     const expected = SKILL_DESCRIPTION_OVERRIDES[id];
     const manifest = JSON.parse(readFileSync(path.join(ROOT, "catalog/manifest.json"), "utf8"));
     expect(manifest.entries.find((item) => item.id === id).description).toBe(expected);

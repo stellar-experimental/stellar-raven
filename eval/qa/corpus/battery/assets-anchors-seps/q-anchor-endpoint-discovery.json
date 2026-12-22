@@ -3,7 +3,7 @@
   "question": "How does a wallet discover and integrate a Stellar anchor's SEP-24 endpoints?",
   "surface": [
     "stellarDocs.search_anchor_sep_docs",
-    "skills.stellar-dev.standards"
+    "skills.stellar-dev.stellar-standards"
   ],
   "golden": {
     "answer": "The wallet starts from the issuer's home domain and fetches https://<domain>/.well-known/stellar.toml (SEP-1). It reads TRANSFER_SERVER_SEP0024 and the web-auth endpoint (WEB_AUTH_ENDPOINT for SEP-10, WEB_AUTH_FOR_CONTRACTS_ENDPOINT for SEP-45), authenticates, then calls the SEP-24 info and interactive endpoints. The issuer's current stellar.toml is authoritative, not a directory listing.",

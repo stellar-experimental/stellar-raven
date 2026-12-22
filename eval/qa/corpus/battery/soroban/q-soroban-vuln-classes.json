@@ -2,7 +2,7 @@
   "id": "q-soroban-vuln-classes",
   "question": "What are the most common vulnerability classes auditors find in Soroban smart contracts?",
   "surface": [
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "A non-exhaustive Soroban audit checklist: missing or wrong authorization (including initialization and Wasm upgrades); unsafe storage, TTL and archival assumptions; unchecked results of external token or contract calls; arithmetic, rounding and input-validation errors; panics and unbounded work that cause denial of service; and application-specific economic or state-transition flaws. The host blocks same-contract reentrancy, so Ethereum's reentrancy list does not transfer unchanged.",

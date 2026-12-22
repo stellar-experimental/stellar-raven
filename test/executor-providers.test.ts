@@ -1557,7 +1557,7 @@ describe("skill.read service-call envelope guard", () => {
       skill: { read: (name: string, opts?: unknown) => Promise<SkillReadResult> };
     };
   }
-  const SKILL_ID = "skills.stellar-dev.assets";
+  const SKILL_ID = "skills.stellar-dev.stellar-assets";
 
   it("guards whole-read payload keys and preserves source URLs", async () => {
     const r = await guardedCodemode().skill.read(SKILL_ID);
@@ -1679,7 +1679,7 @@ describe("codemode fns", () => {
     };
     expect(r.ok).toBe(true);
     expect(r.recoveryMetadata.serviceFilterExcludedSkills.map((entry) => entry.id)).toContain(
-      "skills.stellar-dev.agentic-payments"
+      "skills.stellar-dev.stellar-agentic-payments"
     );
   });
 
@@ -2098,7 +2098,7 @@ describe("codemode fns", () => {
   });
 
   it("describe on a skill: availableSections (same derivation as search hits) + skill.read usage", async () => {
-    const skillId = "skills.stellar-dev.assets";
+    const skillId = "skills.stellar-dev.stellar-assets";
     const r = (await codemode.describe!(skillId)) as {
       ok: boolean;
       kind: string;
@@ -2178,7 +2178,7 @@ describe("codemode fns", () => {
   });
 
   it("skill_read serves pinned source content", async () => {
-    const r = (await codemode.skill_read!("skills.stellar-dev.assets", {})) as {
+    const r = (await codemode.skill_read!("skills.stellar-dev.stellar-assets", {})) as {
       ok: boolean;
       data: { content: string };
     };
@@ -2198,11 +2198,11 @@ describe("codemode fns", () => {
     expect(reads).toEqual([]); // failed read: no signal
     await fns.search!("skill content");
     expect(reads).toEqual([]); // discovery is not a skill read
-    await fns.skill_read!("skills.stellar-dev.smart-contracts", {});
-    await fns.skill_read!("skills.stellar-dev.assets", {});
+    await fns.skill_read!("skills.stellar-dev.stellar-smart-contracts", {});
+    await fns.skill_read!("skills.stellar-dev.stellar-assets", {});
     expect(reads).toEqual([
-      { id: "skills.stellar-dev.smart-contracts", roles: ["contract"] },
-      { id: "skills.stellar-dev.assets", roles: [] }
+      { id: "skills.stellar-dev.stellar-smart-contracts", roles: ["contract"] },
+      { id: "skills.stellar-dev.stellar-assets", roles: [] }
     ]);
   });
 });
@@ -2229,11 +2229,11 @@ describe("skill_read telemetry", () => {
 
   it("records a WHOLE read: shape, one retrieval, and a duration", async () => {
     const events = await captureSkillReadEvents((fns) =>
-      fns.skill_read!("skills.stellar-dev.assets", {})
+      fns.skill_read!("skills.stellar-dev.stellar-assets", {})
     );
     expect(events).toHaveLength(1);
     const e = events[0]!;
-    expect(e.id).toBe("skills.stellar-dev.assets");
+    expect(e.id).toBe("skills.stellar-dev.stellar-assets");
     expect(e.shape).toBe("whole");
     expect(e.requested).toBe(0);
     expect(e.retrievals).toBe(1);
@@ -2243,7 +2243,7 @@ describe("skill_read telemetry", () => {
   });
 
   it("distinguishes SECTION reads from whole reads — the question this exists to answer", async () => {
-    const skillId = "skills.stellar-dev.smart-contracts";
+    const skillId = "skills.stellar-dev.stellar-smart-contracts";
     const events = await captureSkillReadEvents((fns) =>
       fns.skill_read!(skillId, { sections: ["project-setup", "contract-anatomy"] })
     );
@@ -2256,7 +2256,7 @@ describe("skill_read telemetry", () => {
 
   it("counts one retrieval per companion FILE, which is what the concurrency fix bought", async () => {
     const events = await captureSkillReadEvents((fns) =>
-      fns.skill_read!("skills.stellar-dev.smart-contracts", {
+      fns.skill_read!("skills.stellar-dev.stellar-smart-contracts", {
         sections: ["file:development.md", "file:testing.md"]
       })
     );
@@ -2294,7 +2294,7 @@ describe("skill_read telemetry", () => {
         throw new Error(`could not fetch ${pin.url}: fetch failed`);
       };
       const fns = fnsOf(buildSandbox(catalog, dead, env), "codemode") as Record<string, Function>;
-      const r = (await fns.skill_read!("skills.stellar-dev.assets", {})) as {
+      const r = (await fns.skill_read!("skills.stellar-dev.stellar-assets", {})) as {
         ok: boolean;
       };
       expect(r.ok).toBe(false); // an ordinary envelope, never a throw
@@ -2304,7 +2304,7 @@ describe("skill_read telemetry", () => {
     expect(events).toHaveLength(1);
     const e = events[0]!;
     expect(e.outcome).toBe("error");
-    expect(e.id).toBe("skills.stellar-dev.assets");
+    expect(e.id).toBe("skills.stellar-dev.stellar-assets");
     expect(e).not.toHaveProperty("error");
     expect(JSON.stringify(e)).not.toContain("could not fetch");
     expect(typeof e.ms).toBe("number");

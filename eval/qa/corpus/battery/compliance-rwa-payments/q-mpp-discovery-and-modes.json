@@ -2,7 +2,7 @@
   "id": "q-mpp-discovery-and-modes",
   "question": "What is MPP on Stellar, what payment modes does it support, and how should an API advertise that agents can pay it?",
   "surface": [
-    "skills.stellar-dev.agentic-payments",
+    "skills.stellar-dev.stellar-agentic-payments",
     "stellarDocs.search_docs"
   ],
   "golden": {

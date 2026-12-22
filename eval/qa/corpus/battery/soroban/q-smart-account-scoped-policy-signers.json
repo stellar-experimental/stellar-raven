@@ -3,8 +3,8 @@
   "question": "How can a Stellar smart account authorize scoped calls, spending limits, time windows, and co-signing without giving every signer full control, and how is a signer added or changed?",
   "surface": [
     "stellarDocs.search_wallet_dapp_docs",
-    "skills.stellar-dev.dapp",
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-dapp",
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "A contract account enforces scope inside `__check_auth`, which sees the invocation's authorization contexts, so rules can limit contracts, functions, amounts, and time windows. OpenZeppelin smart accounts compose context rules (scope), signers (authentication), and policies (limits, thresholds). Give delegated or session signers narrow rules instead of a master key. The signer set is contract state: add a signer by calling the deployed contract's signer-management method, authorized by an existing signer. Classic SetOptions does not apply to a C-address.",

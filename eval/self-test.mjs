@@ -38,8 +38,8 @@ const E = {
   scoutProjects: { id: "scout.list_projects", service: "scout", kind: "operation", score: 0, description: "" },
   docsSearch: { id: "stellarDocs.search_docs", service: "stellarDocs", kind: "operation", score: 0, description: "" },
   llDirectory: { id: "lumenloop.projects_search", service: "lumenloop", kind: "operation", score: 0, description: "" },
-  skillContracts: { id: "skills.stellar-dev.smart-contracts", service: "skills", kind: "skill", score: 0, description: "" },
-  skillContractsSection: { id: "skills.stellar-dev.smart-contracts#storage", service: "skills", kind: "skill-section", score: 0, description: "" },
+  skillContracts: { id: "skills.stellar-dev.stellar-smart-contracts", service: "skills", kind: "skill", score: 0, description: "" },
+  skillContractsSection: { id: "skills.stellar-dev.stellar-smart-contracts#storage", service: "skills", kind: "skill-section", score: 0, description: "" },
   skillDossier: { id: "skills.lumenloop.stellar-project-dossier", service: "skills", kind: "skill", score: 0, description: "" },
 };
 const rank = (...entries) => entries.map((e, i) => ({ ...e, score: 1 - i * 0.1 }));
