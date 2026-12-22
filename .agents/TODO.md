@@ -36,11 +36,6 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
-- [ ] **Dec 19, 20:00** — Compare startup CPU P90/P99 for the 24 hours before and after
-  the Dec 18 19:20:26 deployment. Separate all three versions and check coverage, errors
-  and first-use effects.
-- [ ] **Dec 22, 13:00** — Collect private aggregates for Dec 18–21 before they expire.
-  Check the boundary with Dec 12–17, sampling and missing counters.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
 - [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
@@ -327,7 +322,9 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`; passed 2026-12-18 at value 30,
 `scannedRef` `21c946cd`, `generatedAt` `2026-12-18T16:47:55.229Z`, `answerSource`
 `stellarlight-code-scan`; passed 2026-12-19 at value 30, `scannedRef` `21c946cd`,
-`generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`).
+`generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`; passed
+2026-12-22 at value 30, `scannedRef` `21c946cd`, `generatedAt` `2026-12-22T14:56:26.598Z`,
+`answerSource` `stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -486,14 +483,15 @@ unverified or ask for context, with no abstention/absence regression.
 ### Recheck codemode search and error handling on a matching release
 
 - **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)) still reproduces
-  on 0.5.9 and 0.5.10 (checked 2026-12-18). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
+  on 0.5.9, 0.5.10, and 0.5.11 (checked 2026-12-22). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
 - **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
-  error messages. Recheck when [#4092](https://github.com/cloudflare/agents/pull/4092) or an
-  equivalent fix ships. Run the raw package controls and the executor smoke tests. Keep
-  `wrapExecuteCodeForThrowSafety` until removing it preserves failure status, useful messages
-  and logs for empty throws, objects and throwing accessors, plus success for genuine `undefined`.
-  Versions 0.5.9 and 0.5.10 still drop empty errors and can lose logs when error conversion itself throws.
+  error messages. [#4092](https://github.com/cloudflare/agents/pull/4092) shipped in
+  `@cloudflare/codemode@0.5.11` and was independently verified fixed live on 2026-12-22 (awaiting
+  owner-approved verification comment before `improvements:resolve`). Keep
+  `wrapExecuteCodeForThrowSafety` even after bumping to 0.5.11: unstringifiable throws
+  (`Object.create(null)`, throwing `toString`/`message` getters) still reject `execute()` and drop
+  logs.
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -559,7 +557,7 @@ arm 1 shipped the `stellarDocs.get_doc_page` pointer (#446,
 [ARM-1.md](rounds/2026-11-14-baseline-tuning/ARM-1.md)).
 
 Trigger: upstream action on `stellar/stellar-docs#2995` (open; PR `#3336` opened 2026-12-17,
-not yet deployed; raw Discovery rechecked 2026-12-18). Re-run the `op_bad_signer` (`pageSize: 50`)
+not yet deployed; raw Discovery rechecked 2026-12-22). Re-run the `op_bad_signer` (`pageSize: 50`)
 and 190-token checks in
 [`improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md`](../improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md)
 after `#3336` deploys.
@@ -755,14 +753,15 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
      `demo-execute`.
 2. **PR 2 — Wrangler Text modules (deployed in #694, see the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
-   - Confirm production `startupCpuTimeUs` P90/P99 by script version in comparable 24-hour
-     windows after deployment. Version `7d87f532` went live Dec 18 at 19:20 UTC. Its immediate
-     predecessor ran for only 92 minutes. Separate the baseline by version and flag that
-     limitation. Check first-use behavior, errors and coverage before closure.
+   - Dec 19 comparison (collected & independently adjudicated 2026-12-22 across `261247a0`,
+     `6650e2d9`, `7d87f532`, and `8cb30f52`) found zero Worker runtime errors and no stop rule
+     triggered, but production startup CPU effect is inconclusive (unmeasured cold-start share) and
+     first-use cost remains unmeasured (`Date.now()` in `search` does not advance during CPU work).
+     Keep open until the owner accepts the first-use gap or a CPU-time measure closes it.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
-   - Private aggregate coverage starts Dec 12 UTC. Collect the next interval from Dec 18
-     before it expires, then continue through at least Dec 26 UTC. Check interval boundaries,
-     sampling and missing data before treating the evidence as 14 complete days.
+   - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
+     missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
+     days.
    - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
      `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
      produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
@@ -1015,7 +1014,7 @@ Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete th
 needs `agents >= 0.32.0` (met at `0.33.0`) but is blocked on `cs-010`
 ([cloudflare/agents#2809](https://github.com/cloudflare/agents/issues/2809)): string catalog models
 drop `providerOptions.anthropic` (adaptive `thinking`/`effort`) on the binding `/run` path (repro in
-`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0` and `0.37.1` on 2026-12-18). Owner decided (2026-11-03) not
+`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0`, `0.37.1`, and `0.38.0` on 2026-12-22). Owner decided (2026-11-03) not
 to change transport. `createAI` also has no stream-resume opt-out (`cloudflare/agents#2790` closed
 not-planned), so migration needs a reviewed decision covering stream resume.
 

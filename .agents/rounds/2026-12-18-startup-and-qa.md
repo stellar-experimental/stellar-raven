@@ -196,3 +196,33 @@ own heading. Fable cleared the corrections in a second review.
 
 `npm run docs:lint` and `./node_modules/.bin/vitest run test/case-search-guard.test.mjs test/case-search-ignore.test.mjs test/check-agent-docs.test.mjs`
 passed, including 314 focused tests.
+
+## December 19 & 22 telemetry follow-ups (recorded 2026-12-22)
+
+**Dec 19 startup check.** Compared the 24 hours before and after the Dec 18 19:20:26 UTC deploy,
+plus an extended read through Dec 21. Four versions were separated: `261247a0` and the 92-minute
+`6650e2d9` before, `7d87f532` and `8cb30f52` after. The last carries the same Text-module runtime
+with refreshed data. No Worker runtime errors appeared, excluding client cancellations.
+Both new versions had lower P90 and P99 than `6650e2d9`, but that slice was short and followed a
+fresh deploy. Against `261247a0`, P90 was higher and stayed higher in the extended window, while P99
+showed no clear change. All-invocation quantiles mix cold-start share with cold-start cost, and
+share was not measured. The production effect is inconclusive and the local 13.2% improvement is
+neither confirmed nor refuted. First-use cost was not measured: the `search` timer does not
+advance during CPU work. No stop rule triggered.
+
+**Dec 22 aggregate check.** Collected Dec 18 through Dec 21 UTC with the same 16 definitions as
+Dec 12–17. Timestamps are contiguous, all queries were unsampled, and version, counter and age
+totals reconcile. Additivity held at one interior split. Exact endpoint inclusivity remains
+unverified, with exposure limited to events on the boundary millisecond. Some detail lines were
+capped, but artifact-read totals match the execution events. Ten of the 14 days are captured.
+The Dec 26 collection remains due.
+
+**PR 3 signals, no decision.** No artifact hit reached one day of age in either window.
+`codemode.spec()` use was absent in the first window and rare in the second. Most Playground
+executions were truncated in both windows, but none of those used the full catalog helper, so
+this data does not support full-catalog dumps as the cause. Playground volume is small and
+organic traffic cannot be isolated.
+
+Independent adjudication by Claude Opus 5.6 (`claude-opus-5-6`, high effort) cleared both private
+snapshots (`chmod 600` outside the repository) and reconciled all findings before recording here.
+See [2026-12-22 round ledger](2026-12-22-drift-improvements-telemetry.md).

@@ -13,6 +13,8 @@ evidence:
   - 2026-11-02 pre-existing upstream PR https://github.com/stellar/stellar-docs/pull/2708 (OPEN, opened 2026-07-28 by zachfedor) covers this defect; Raven did not file a separate issue
   - golden case q-ti-scaffold-stellar (golden audit pass 2, 2026-11-02)
 recurrences:
+  - date: 2026-12-22
+    evidence: "Fixed on the live docs, pending independent review. PRs https://github.com/stellar/stellar-docs/pull/2708 and https://github.com/stellar/stellar-docs/pull/3330 merged 2026-12-18. /docs/tools/scaffold-stellar returns HTTP 308 to /docs/tools/stellar-scaffold. That page and the Hello World frontend tutorial return HTTP 200 with no environments.toml, and the tutorial names scaffold.yml. The docs main source tree has no environments.toml. Three raw Discovery queries returned no section that contains it."
   - date: 2026-12-18
     evidence: "Scaffold Stellar (lines 83, 98, 118) and Hello World frontend (line 180) both returned HTTP 200 and still name environments.toml without mentioning scaffold.yml. Tracker https://github.com/stellar/stellar-docs/issues/3314 and PR https://github.com/stellar/stellar-docs/pull/3330 are open. The PR covers only the frontend tutorial."
   - date: 2026-11-14

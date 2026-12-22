@@ -9,6 +9,8 @@ evidence:
   - "2026-12-16 existing report https://github.com/cloudflare/agents/issues/4089 and open fix https://github.com/cloudflare/agents/pull/4092 cover this behavior."
   - "Source at https://github.com/cloudflare/agents/blob/c0b41c0c2c0b839eb3232860bf87afc0134960d6/packages/codemode/src/executor.ts#L615 and npm dist/index.js:419 checks response.error for truthiness."
 recurrences:
+  - date: 2026-12-22
+    evidence: "Fixed in @cloudflare/codemode@0.5.11 (released 2026-12-22T11:14:42Z), pending independent review. PR https://github.com/cloudflare/agents/pull/4092 merged 2026-12-21 as 810e04ab5377b4ae30e773ebdb654d7fc5dac389. Direct DynamicWorkerExecutor calls in workerd returned error \"\" for throw \"\" and \"Error\" for throw new Error(\"\"), both with logs. return undefined still had no error, and throw \"x\" returned \"x\". The same harness on 0.5.10 still dropped both empty errors. Separate residual: a throw whose message getter or string conversion throws still rejects execute() and loses the logs. Keep the Raven wrapper."
   - date: 2026-12-18
     evidence: "@cloudflare/codemode@0.5.10 still tests response.error for truthiness at dist/index.js line 421. In workerd the unwrapped DynamicWorkerExecutor preserved logs but omitted error for both empty throws and a successful undefined return. PR https://github.com/cloudflare/agents/pull/4092 remains open with conflicts. Keep the Raven wrapper."
 ---
