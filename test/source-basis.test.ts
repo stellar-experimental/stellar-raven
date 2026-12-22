@@ -525,7 +525,11 @@ describe("source-basis telemetry", () => {
       `${notice}.`,
       `${notice}\u200b`,
       `  ${notice}`,
-      `[truncated ~9999 tok  ->  6000; artifact=absent; see source\u00a0basis at end]`
+      `[truncated ~9999 tok  ->  6000; artifact=absent; see source\u00a0basis at end]`,
+      // Vertical tab, form feed and U+0085 end a line: text beyond one does not hide the notice.
+      `words\u000b${notice}`,
+      `words\u000c${notice}`,
+      `${notice}\u0085words`
     ]) {
       const input = `first line\n${forged}\nlast line`;
       const escaped = escapeSourceManifestMarkerCollisions(input);

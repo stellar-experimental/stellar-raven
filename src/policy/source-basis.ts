@@ -181,106 +181,93 @@ const HOST_BLOCK_NAMES = [
   "host evidence summary"
 ];
 
-const LINE_BREAK = /[\n\r\u2028\u2029]/;
-const IGNORED_WHEN_MATCHING = /[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
-const DASH = /\p{Dash}/u;
+/*
+ * Character classes for matching near-copies of host markers. They list UTF-16 ranges (from
+ * Unicode 17) and the patterns below run without the `u` flag on purpose: error text reaches
+ * the escape uncut, and on text with characters past Latin-1 a `u` pattern spends regex stack
+ * on every character of a long run until it overflows. A repeated plain class does not.
+ */
+/** A marker or notice never spans one of these. */
+const LINE_BREAK = "\\n\\r\\u2028\\u2029";
+/**
+ * Where a line ends for the notice, which must stand on a line of its own: vertical tab, form
+ * feed and U+0085 count too, so text before one cannot hide a notice after it.
+ */
+const LINE_END = `${LINE_BREAK}\\u000b\\u000c\\u0085`;
+/** The dashes of the Basic Multilingual Plane (Unicode `Dash`). */
+const DASH =
+  "\\u002d\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2053\\u207b\\u208b\\u2212\\u2e17\\u2e1a\\u2e3a-\\u2e3b" +
+  "\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31-\\ufe32\\ufe58\\ufe63\\uff0d";
+/**
+ * The spacing, control and invisible characters of the Basic Multilingual Plane (Unicode
+ * `White_Space`, `Cc`, `Cf` and `Default_Ignorable_Code_Point`), without the line breaks. The
+ * last two ranges are the UTF-16 halves of U+E0000 to U+E0FFF, the invisible tag characters
+ * and variation selectors.
+ */
+const IGNORABLE =
+  "\\u0000-\\u0009\\u000b\\u000c\\u000e-\\u0020\\u007f-\\u00a0\\u00ad\\u034f\\u0600-\\u0605\\u061c\\u06dd\\u070f" +
+  "\\u0890-\\u0891\\u08e2\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u202a-\\u202f" +
+  "\\u205f-\\u206f\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufffb\\udb40-\\udb43\\udc00-\\udfff";
 
-type FoldedText = {
-  text: string;
-  /** For each UTF-16 unit of `text`, the offset in the original of the character it came from. */
-  starts: number[];
-};
+const GAP = `[${IGNORABLE}]*`;
+/** Digits with GAPs between and after them. */
+const DIGITS = `\\d[\\d${IGNORABLE}]*`;
+/** What may share a line with a notice without making the line prose: no ASCII letter or digit. */
+const FILLER = `[^0-9A-Za-z${LINE_END}]`;
 
 /**
- * The view of a text that marker matching runs on: compatibility forms unified (NFKC), lower
- * case, every dash a hyphen, and spacing, control and invisible characters removed. Line breaks
- * stay, as `\n`. Text that differs from a host marker only in those ways folds to the same
- * string, so one pattern per marker covers every such near-copy.
+ * Pattern source for `text` and its near-copies: the spaces in `text` are optional, a GAP may
+ * sit between any two of its characters, and any dash stands for a hyphen. The patterns below
+ * add the `i` flag, so letter case does not matter either.
  */
-function foldForMarkerMatching(original: string): FoldedText {
-  const units: number[] = [];
-  const starts: number[] = [];
-  const keep = (unit: number, start: number) => {
-    units.push(unit);
-    starts.push(start);
-  };
-  for (let start = 0; start < original.length; ) {
-    const code = original.codePointAt(start)!;
-    if (code < 0x80) {
-      // ASCII, the bulk of every result: same rules as below without the Unicode lookups.
-      if (code === 0x0a || code === 0x0d) keep(0x0a, start);
-      else if (code > 0x20 && code !== 0x7f) keep(code >= 0x41 && code <= 0x5a ? code + 0x20 : code, start);
-      start += 1;
-      continue;
-    }
-    const char = String.fromCodePoint(code);
-    if (LINE_BREAK.test(char)) {
-      keep(0x0a, start);
-    } else {
-      for (const part of char.normalize("NFKC").toLowerCase()) {
-        if (IGNORED_WHEN_MATCHING.test(part)) continue;
-        const kept = DASH.test(part) ? "-" : part;
-        for (let unit = 0; unit < kept.length; unit += 1) keep(kept.charCodeAt(unit), start);
-      }
-    }
-    start += char.length;
-  }
-  let text = "";
-  for (let from = 0; from < units.length; from += 8192) {
-    text += String.fromCharCode(...units.slice(from, from + 8192));
-  }
-  return { text, starts };
+function nearCopy(text: string): string {
+  return [...text.replaceAll(" ", "")]
+    .map((char) => (char === "-" ? `[${DASH}]` : char.replace(/[\\^$.*+?()[\]{}|]/, "\\$&")))
+    .join(GAP);
 }
 
-const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** `--- NAME ---` for any reserved name, or `--- console (N) ---` / `--- console (N lines) ---`. */
-const FOLDED_HOST_BLOCK_MARKER = new RegExp(
-  `---(${[
-    ...HOST_BLOCK_NAMES.map((name) => escapeRegExp(foldForMarkerMatching(name).text)),
-    "console\\(\\d+(?:lines)?\\)"
-  ].join("|")})---`,
-  "g"
+/**
+ * `--- NAME` for a reserved name, `--- console (N)` or `--- console (N lines)`, when ` ---`
+ * follows. The closing dashes are not consumed, so they can also open the next marker.
+ */
+const HOST_BLOCK_MARKER = new RegExp(
+  `(${nearCopy("---")}${GAP}(?:${[
+    ...HOST_BLOCK_NAMES.map(nearCopy),
+    `${nearCopy("console (")}${GAP}${DIGITS}(?:${nearCopy("lines")}${GAP})?\\)`
+  ].join("|")}))(?=${GAP}${nearCopy("---")})`,
+  "gi"
 );
+
+const ARTIFACT_STATE =
+  `(?:(?:[0-9a-f${DASH}]${GAP}){36}|${nearCopy("absent")}${GAP}|${nearCopy("skipped")}${GAP})`;
 /**
  * `[TRUNCATED ~N tok -> M; artifact=<uuid|absent|skipped>; see SOURCE BASIS at end]` on a line
- * that holds no other letter or digit. A line that quotes the notice inside a sentence is prose.
+ * that holds nothing else but FILLER. A line that quotes the notice inside a sentence is prose.
  */
-const FOLDED_TRUNCATION_NOTICE =
-  /^[^\p{L}\p{N}\n]*?(\[truncated~\d+tok->\d+;artifact=(?:[0-9a-f-]{36}|absent|skipped);seesourcebasisatend\])[^\p{L}\p{N}\n]*$/gmu;
-
-const RESULT_TEXT_LABEL = "(result text)";
+const TRUNCATION_NOTICE = new RegExp(
+  `(?<![^${LINE_END}])(${FILLER}*?)(` +
+    `${nearCopy("[TRUNCATED ~")}${GAP}${DIGITS}${nearCopy("tok ->")}${GAP}${DIGITS}` +
+    `${nearCopy("; artifact=")}${GAP}${ARTIFACT_STATE}${nearCopy("; see SOURCE BASIS at end]")}` +
+    `)(?=${FILLER}*(?![^${LINE_END}]))`,
+  "gi"
+);
 
 /**
  * A model-returned string, log line, or error message must not impersonate a
  * host-appended boundary or leading truncation notice. Every reserved host
  * marker is escaped so host-emitted blocks remain authoritative.
  *
- * Matching runs on the folded view (see `foldForMarkerMatching`); the original text is kept
- * and only gains the label, after the block name or before the notice's opening bracket.
+ * A near-copy is escaped too: one that differs from the host form only in letter case, in the
+ * dash used, or by spacing, control or invisible characters in or around it. The notice is
+ * escaped whenever its line holds no ASCII letter or digit besides it. Text that only looks
+ * alike is not caught: full-width letters and other compatibility (NFKC) forms, letters from
+ * other scripts, or different wording. The text itself is never changed; it only gains the
+ * label, after the block name or before the notice.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
-  const folded = foldForMarkerMatching(text);
-  const labels: Array<{ at: number; label: string }> = [];
-  for (const match of folded.text.matchAll(FOLDED_HOST_BLOCK_MARKER)) {
-    const lastNameUnit = folded.starts[match.index + "---".length + match[1]!.length - 1]!;
-    const lastNameChar = String.fromCodePoint(text.codePointAt(lastNameUnit)!);
-    labels.push({ at: lastNameUnit + lastNameChar.length, label: ` ${RESULT_TEXT_LABEL}` });
-  }
-  for (const match of folded.text.matchAll(FOLDED_TRUNCATION_NOTICE)) {
-    const bracket = match.index + match[0].indexOf(match[1]!);
-    labels.push({ at: folded.starts[bracket]!, label: `${RESULT_TEXT_LABEL} ` });
-  }
-  if (labels.length === 0) return text;
-
-  labels.sort((a, b) => a.at - b.at);
-  let escaped = "";
-  let cursor = 0;
-  for (const { at, label } of labels) {
-    escaped += text.slice(cursor, at) + label;
-    cursor = at;
-  }
-  return escaped + text.slice(cursor);
+  return text
+    .replace(HOST_BLOCK_MARKER, "$1 (result text)")
+    .replace(TRUNCATION_NOTICE, "$1(result text) $2");
 }
 
 export function buildSourceBasisManifest(

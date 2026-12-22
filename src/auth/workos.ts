@@ -457,9 +457,11 @@ type ResolvedAuthRequest =
  * Validate `/authorize` and enforce S256 PKCE for all clients (including confidential
  * ones, which the provider otherwise allows without PKCE). Throwing with already-validated
  * `parsed` fields preserves safe redirect error delivery; unvalidated client/redirect errors
- * stay local 400s. Only the caller's own mistakes are answered that way: the provider reports
- * those as `AuthorizationError`, except a `client_id` too long for a KV key. An unreachable
- * client metadata host is a 502, and any other error (KV, configuration) is ours and is rethrown.
+ * stay local 400s. Only the caller's mistakes that the provider reports as `AuthorizationError`
+ * are answered that way, plus a `client_id` too long for a KV key. A `client_id` that is a
+ * metadata URL the provider could not resolve is a 502, whether its host is unreachable or the
+ * URL itself is malformed (see `clientMetadataUnavailableResponse`). Any other error (KV,
+ * configuration) is ours and is rethrown.
  */
 async function resolveAuthRequest(
   provider: OAuthHelpers,
@@ -539,9 +541,12 @@ function refusedRedirectResponse(redirectUri: string, headers: Record<string, st
 }
 
 /**
- * The client's metadata document (CIMD) could not be fetched or validated. That is the client
- * host's fault, not the caller's, so both `/authorize` legs and `/callback` answer 502. The
- * log carries a fixed reason, never the client URL or the fetch error.
+ * The client's metadata document (CIMD) could not be fetched or validated, so both `/authorize`
+ * legs and `/callback` answer 502. Usually that is the client host's fault, not the caller's.
+ * A malformed metadata URL in `client_id` (user info, a fragment, a space, bad percent encoding,
+ * a `..` segment) is the caller's mistake and answers 502 all the same: the provider wraps every
+ * one of these in `CimdFetchError` with no code to tell them apart. The log carries a fixed
+ * reason, never the client URL or the fetch error.
  */
 function clientMetadataUnavailableResponse(headers: Record<string, string> = {}): Response {
   return text("Client metadata unavailable; please restart authorization", 502, headers, "cimd_fetch_failed");
