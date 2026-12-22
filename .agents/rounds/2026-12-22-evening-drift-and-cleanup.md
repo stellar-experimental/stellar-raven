@@ -15,6 +15,10 @@ model-calling runs.
 |---|---|---|---|
 | Author and lead | Claude Fable 5.2 (`claude-fable-5-2`) | Drift absorb, gate re-baseline, `hono` bump, records, cleanup | Complete |
 | Independent review | Claude Opus 5.6 (`claude-opus-5-6`, read-only) | Each PR diff with its own checks | See each entry |
+| Session sweep | Claude Fable 5.2 (read-only agent) | 95 project transcripts, TODO, local leftovers | Complete |
+| Golden maintenance | Claude Fable 5.2 (isolated worktree, `golden-truth` skill) | `q-ti-scaffold-stellar`, then the four members of `cluster-095` | See entry |
+| Golden review | Claude Opus 5.6 (fresh agent, read-only) | The golden commits, checked against live primary sources | See entry |
+| Retrospective records | Claude Fable 5.2 (read-only agent) | 2026-12-08 direct-to-main work | Complete |
 
 ## Ledger
 
@@ -56,5 +60,131 @@ model-calling runs.
 - Source at that commit, `internal/ingest/main.go` line 38: `MaxSupportedProtocolVersion uint32 = 30`.
   Same commit and value as the reading `.agents/TODO.md` already records for 2026-12-22.
 
+- Review and merge: Opus rebuilt the anchors and generated files, checked the public Lumenloop
+  OpenAPI file against the inventory, reran the routing gate and compared all 514 rows by hash:
+  PASS at `369a368a`. One low follow-up (prefer `happenedOn` over a note's `date` for event
+  claims once the field is common) is queued in `.agents/TODO.md`. #722 merged as `807b3475`;
+  `test` and `secrets` passed on that commit.
+- Local `npm test` hit 5-second timeouts in subprocess tests three times while other lanes loaded
+  the machine (27, 2 and 3 failures, different tests each time). The three files from the last
+  run pass alone (113 of 113). CI is the clean full run.
+- Production before the deploy already returns `happenedOn` and `pinned` on
+  `lumenloop.knowledge_search` rows (connector `execute`, 2026-12-22T20:31Z): the row fields pass
+  through. The `pinned` input is rejected until the new catalog deploys.
+
+### Dependency alert (#721)
+
+- Dependabot alert 68 (`hono` below 4.13.26, low, development scope). `npm update hono` moved the
+  lockfile from 4.13.19 to 4.13.28: three lines, `npm audit` 0. `hono` reaches the tree only
+  through the dev dependency `@modelcontextprotocol/sdk`.
+- Opus: PASS at `529a5679`, no findings. It built the Worker from the base and the head; the
+  bundle is byte-identical, so no deploy was needed. Merged as `835ee2bc`.
+
+### Session sweep
+
+- A read-only agent covered 95 transcripts (37 in detail, 58 one-shot judge calls or pings) and
+  checked about 45 findings against `main`. The lead verified each item below before acting.
+- Corrected in `.agents/TODO.md`: the execute timeout (55 s since `367ac237`, not 60 s); the
+  stale description lengths under "Re-verify each external client limit"; the Mac path of the
+  sealed FAM files (checksums of both recorded hashes confirmed at the new path); the closed lane
+  the `enterprise-fund/apply` check pointed at; the stale `src/executor/run.ts` comment about
+  executor limits.
+- Queued with triggers: executor `limits`; the routing gate's re-baseline pointer (the file feeds
+  `qaImplementationSha256`, so it waits for a hash-moving change); `happenedOn`. New owner
+  decisions 6 (cold-boot PR 2 first-use gap; the logs begin to expire 2026-12-24 19:20 UTC) and 7
+  (`sd-081` wider scope upstream).
+- Checked and closed without a change:
+  - Lumenloop note with a `sourceUrl` on the retired `lumenloop.dev` host (reported 2026-12-11):
+    three `knowledge_search` queries returned 74 distinct notes, none on that host; self-hosted
+    links use `lumenloop.com`. Does not reproduce; nothing filed.
+  - agentpc leftovers from the failed 2.2c launch: `git worktree list` shows one worktree, only
+    `main`, no stash, no `raven` timer, and `hc ls` has no terminal `t2tq`. The clone is at
+    `12250df1` (behind `main`, expected). `/home/tyler/code/raven-wt/orch` holds notes from the
+    2026-11-16 round and is not a worktree; left in place.
+- Not checked, the owner's: two personal follow-ups outside this repo, reported by a 2026-12-08
+  session.
+
+### Work of 2026-12-08 with no ledger
+
+- Twelve commits reached `main` that day with no pull request and no ledger. A records lane wrote
+  [the retrospective ledger](2026-12-08-runtime-hardening-and-oauth.md) from git history and the
+  local audit reports; the lead spot-checked its code locations, the twelve empty pull-request
+  lookups, and the recorded reason for the truncation deviation.
+- Its open items are in `.agents/TODO.md`: structural truncation, the public `search` maximum, the
+  small contract gaps, the claude.ai `grant_not_found` confirmation, the description overlap, the
+  2026-12-08 client-limit re-check, the reused `p11` name, and the artifact-store decision.
+  `docs/operations.md` now says to wait for the required checks on the exact commit before a
+  deploy.
+
+- Retrospective review. Four of the twelve commits had no review on file: `ac1b791c`,
+  `d8807ca6`, `55930d86`, `b6f95c62`. Opus reviewed each as it stands at `807b3475`, in its own
+  clone: 20 targeted test files (512 and 292 tests) and `npm run test:smoke` (185) pass, typecheck
+  exits 0, and it ran throwaway reproductions, including a full CIMD sign-in against the real
+  provider library with the client document changed between consent and callback. Verdict for
+  each: PASS WITH FINDINGS, no high or medium finding, nothing to revert. No server fault becomes
+  a redirect and no error body leaks internals. Ten low findings are queued in
+  `.agents/TODO.md` ("Fix the low findings from the retrospective review of four 2026-12-08
+  commits"). Not checked by the reviewer: production, the full `npm test`, real Tail Worker
+  truncation, and `/token` and `/register` beyond the existing tests.
+
+### Golden maintenance (#723)
+
+- Trigger: the retired finding `sd-074` cited `q-ti-scaffold-stellar`, and the Docs rewrote and
+  moved the Scaffold page on 2026-12-18 (`stellar/stellar-docs` `00853f54`, #2708). A
+  golden-maintenance lane in its own worktree found one judge-facing clause and one source URL no
+  longer true, and stopped before editing because the edit would reopen register entry
+  `cluster-095`, whose other members it could not read.
+- The lead widened the lane to the four members of `cluster-095` (reopened-entry trigger), and
+  later to the second member of `cluster-103`, read-only, so the lane could fix a dated CLI
+  version note in `q-soroban-cli-bindings` that stellar-cli v30.1.0 (2026-12-15) had outdated.
+  Five case files were opened in total; no result, verdict or compiled case file.
+- Edits, by field: `q-ti-scaffold-stellar` `golden.answer`, `golden.notes` and `truth`;
+  `q-soroban-cli-bindings` `golden.notes` and `truth`; `q-sor-build-target-wasm32v1` `truth`
+  only (dated soroban-sdk 30.x evidence). No key fact or avoid item changed. Each root cause is
+  a release or a Docs commit.
+- Register: each edit reopened only `cluster-095` or `cluster-095` and `cluster-103`. All members
+  were read; both are recorded `consistent` on 2026-12-22. 0 of 96 entries open, counted apart
+  from `npm run eval:qa:register -- --check` (exit 0).
+- Gates, each bare, exit 0: `eval:qa:compile`, `eval:qa:lint -- --stale --enforce-floors` (0
+  errors), both `lint-corpus.mjs --since` forms, `docs:lint`, the QA and routing builders with no
+  further diff, the secrets scan, three QA tooling test files (106 passed).
+- Independent review: Claude Opus 5.6 in a fresh read-only context, checking each evidence line
+  against live sources. PASS on `b7297ccb`, on `46e6926e` and on the head `aa1b1f60`; seven low
+  findings across the rounds, all fixed in `a6e98f0a` and `aa1b1f60`.
+
+### Cleanup
+
+- Branches: `chore/hono-lockfile` (`529a5679`) and `chore/drift-2026-12-22-evening` (`369a368a`)
+  each equal their squash merge for every file they changed. Bundled as
+  `~/backups/raven-next-phase/raven-branches-2026-12-22-evening.bundle`, verified, then deleted.
+  `chore/golden-scaffold-cluster-095` (`aa1b1f60`): its files equal `ee31be89`; bundled as
+  `raven-branch-golden-2026-12-22.bundle` in the same folder, verified, worktree removed, branch
+  deleted. The earlier `raven-branch-followup-record-2026-12-22.bundle` there holds
+  `chore/followup-prs-record` (`b5f30fdb`, merged as #717) and had no ledger entry until now.
+  The branch of this ledger's own PR is bundled the same way after merge, as
+  `raven-branch-evening-records-2026-12-22.bundle`.
+- GitHub: `main` is the only branch. No stash, one worktree. Dependabot, code-scanning and
+  secret-scanning alerts: 0 open after #721.
+- Local scratch (gitignored `tmp/`): the folders no tracked file cites (`audit-2026-12-08`,
+  `cold-boot-2026-12-08`, `audit-dec16`, `2026-11-09-upstream-handoffs`, `lumenloop-ng-archive`,
+  `dec22-briefs`, and `dec22-handoff` at round close) moved to
+  `~/backups/raven-next-phase/tmp-archive-2026-12-22/` (owner only), with three stray review
+  scratch files from `/tmp`. Nothing was deleted. Folders that tracked files cite stay in `tmp/`.
+- Left alone, not this round's: `~/Desktop/raven-next-20261218/` (a Dec 18 scratch folder of
+  unknown origin) and the private evidence folder beside the repo.
+
 ## Outcome
-Open until the PRs of this round merge; each merge and the cleanup are appended here.
+
+- **Merged:** #721 (`835ee2bc`, `hono` 4.13.28), #722 (`807b3475`, drift), #723 (`ee31be89`,
+  goldens), and this ledger's PR. Each had an independent Opus review and green `test` and
+  `secrets` checks before merge.
+- **Not deployed.** Production still runs Worker version `6d9a8ba9` (`b9f4f40c`). The deploy of
+  the drift catalog needs the owner's go-ahead, so `#718`, `#719` and `#720` stay open; the
+  steps are in `.agents/TODO.md` ("Manual follow-ups"). Until then the model-visible catalog
+  lacks the `pinned` input and the two new row fields in its schema; rows already carry them.
+- **Remaining risk:** the ten low findings from the retrospective review and the open items of
+  the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
+  CI passed on every merged head.
+- **Retained evidence:** the three bundles and the archive folder named above. The
+  [retrospective ledger](2026-12-08-runtime-hardening-and-oauth.md) needs the archived audit
+  reports until its open items are dispositioned.

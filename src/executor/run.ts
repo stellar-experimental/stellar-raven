@@ -7,7 +7,8 @@
  * Each execute call gets a fresh Dynamic Worker through LOADER.
  * globalOutbound: null blocks model-code network access; the timeout is 55s
  * (leaving 5s margin under Claude Code's 60s HTTP timer and Codex's 60s tool timeout).
- * The executor interface does not expose cpuMs or subRequests limits.
+ * The executor accepts optional `limits` (`cpuMs`, `subRequests`); Raven sets none, so Cloudflare's
+ * defaults apply.
  * Console output and the returned value cross separate redacted boundaries.
  *
  * The final result receives truncation and reserved-marker escaping.
