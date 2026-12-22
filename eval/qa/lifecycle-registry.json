@@ -3943,7 +3943,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-sor-build-target-wasm32v1.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "240ce7c76da51ffd0274dbff1c776f74993c6f0b8ccf28f1d32e7a52b0e35482"
+      "caseContentSha256": "004fc50173a03d4efa5ed26e925143f25321a1a37d4d3ea8422641084821a699"
     },
     {
       "id": "q-sor-classic-dex-from-contract",
@@ -4683,7 +4683,7 @@
       "path": "eval/qa/corpus/battery/tooling-infra/q-ti-scaffold-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "e40d8ebcf2a29fd732f93bd39cac6a3e2e34919d5f72b998377bafc7df49f337"
+      "caseContentSha256": "0e13638355c6c3f0de78c1c1bcac3e8638baced04160aad878877b422ad8533d"
     },
     {
       "id": "q-ti-scout-changelog-contract-check",
