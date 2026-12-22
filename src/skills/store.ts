@@ -4,7 +4,7 @@
  * companions, refuses uncataloged headings on section reads, and fails whole reads on heading/catalog drift.
  */
 import type { Catalog, CatalogEntry } from "../catalog/types.ts";
-import { routingName } from "../catalog/id.ts";
+import { lastIdSegment } from "../catalog/id.ts";
 import { DEFAULT_MAX_TOKENS, CHARS_PER_TOKEN } from "../policy/truncate.ts";
 import { SKILL_READ_DEADLINE_MS, type SkillPin, type SkillSource } from "./source.ts";
 
@@ -119,9 +119,11 @@ function nearestSkillId(catalog: Catalog, name: string): string | undefined {
   const candidates = catalog.entries.filter(
     (e) => e.kind === "skill" && e.transport?.type === "file"
   );
-  // Compare routing names, so a pre-v2.0.0 id such as `skills.stellar-dev.assets` still gets a suggestion.
-  const wanted = routingName(name);
-  const terminal = candidates.filter((e) => routingName(e.id) === wanted);
+  // Compare names without the `stellar-` prefix, so a pre-v2.0.0 id such as
+  // `skills.stellar-dev.assets` and a bare `stellar-assets` both get a suggestion.
+  const bareName = (id: string) => lastIdSegment(id).replace(/^stellar-/, "");
+  const wanted = bareName(name);
+  const terminal = candidates.filter((e) => bareName(e.id) === wanted);
   if (terminal.length === 1 && terminal[0]) return terminal[0].id;
   let best: CatalogEntry | undefined;
   let bestD = Infinity;

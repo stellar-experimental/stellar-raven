@@ -55,7 +55,7 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 | Source | Pinned commit | Selection | Reviewed |
 | --- | --- | --- | --- |
-| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); the upstream maintainer (Kaan Kacar) approved the re-pin; independent cross-model review of the PR diff found no blocker |
+| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author (Claude Opus 5.5, `claude-opus-5-5`) read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); independent review by Claude Sonnet 5.5 (`claude-sonnet-5-5`) on the PR diff found no blocker; Claude Fable 5.2 (`claude-fable-5-2`) read the body diff again and agrees with this entry; the upstream maintainer (Kaan Kacar) approved the re-pin; human read of the body diff outstanding (it runs on the PR before merge) |
 
 Upstream v2.0.0 ([stellar-dev-skill#215](https://github.com/stellar/stellar-dev-skill/pull/215))
 renames each skill directory to `stellar-<name>`. `diff-pins.mjs` prints the 24 renamed files as
@@ -69,7 +69,7 @@ REMOVED and NEW, because it keys on the path. With renames detected, the source 
   one pointer line each to it.
 - A TroqPay entry in `stellar-standards/ecosystem.md`
   ([stellar-dev-skill#208](https://github.com/stellar/stellar-dev-skill/pull/208)), with links to
-  troqpay.com, its docs, GitHub and npm.
+  troqpay.com, its docs, GitHub, npm and X.
 
 The catalog keeps every non-skill entry. All 95 old skill entries map one-to-one to
 `skills.stellar-dev.stellar-<name>` entries, and post-quantum adds 13. There is no alias for the

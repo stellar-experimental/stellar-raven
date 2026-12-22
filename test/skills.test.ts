@@ -248,6 +248,15 @@ describe("readSkill", () => {
     expect(r.error.message).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
   });
 
+  it("suggests the full id for a bare skill name, with or without the stellar- prefix", async () => {
+    for (const name of ["stellar-assets", "assets"]) {
+      const r = await readSkill(catalog, source, name);
+      expect(r.ok, name).toBe(false);
+      if (r.ok) return;
+      expect(r.error.message, name).toContain('Did you mean "skills.stellar-dev.stellar-assets"?');
+    }
+  });
+
   it("unpinned skills simply do not exist (no entry, plain unknown-id error)", async () => {
     // Only the official SDF skills are pinned (ADR-0012); a Lumenloop onboarding
     // skill or any other unpinned skill is never emitted, so its id is just unknown.
