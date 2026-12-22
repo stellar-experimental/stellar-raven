@@ -369,9 +369,12 @@ const EXECUTE_TIMEOUT_MS = 55_000;
  * Normalize user code once and run it through an isolated outer wrapper so
  * user code never closes over wrapper bindings, accessor-backed errors (such
  * as mutating or throwing `.message` getters) cannot flip a failure into a
- * successful `undefined`, and non-Error / empty-message throws (`cs-013`)
+ * successful `undefined`, and non-Error / empty-message throws
  * always surface as a fresh immutable `Error` while keeping genuine
  * `return undefined`, `console.log`, syntax errors, and hints intact.
+ * `@cloudflare/codemode` 0.5.11 reports empty-message throws itself, but it
+ * still rejects `execute()` and drops the logs when a thrown value cannot be
+ * converted to a string, so this wrapper stays after that bump.
  */
 function wrapExecuteCodeForThrowSafety(code: string): string {
   const normalized = normalizeCode(code);

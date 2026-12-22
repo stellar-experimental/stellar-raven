@@ -135,7 +135,7 @@ those lanes. Opus reran routing on five trees and agreed with the lead on every 
   and 50 ms, with the gap changing direction between days. The rule Opus proposed without sight of
   the result reopens PR 2 only on CPU-limit errors or invocations near the CPU limit. Neither
   appeared: no outcome other than `ok` or `canceled`, and no invocation above 10 s of CPU. The
-  owner's sign-off to merge this round covers the closure. The [Dec 18 ledger](2026-12-18-startup-and-qa.md)
+  owner approved merging the round but was not asked about PR 2 by name. The [Dec 18 ledger](2026-12-18-startup-and-qa.md)
   holds the method and limits. Opus's final review blocked the lead's first wording, which
   overstated the result.
 - **PR `#709`:** both reviewers found no blocker. Opus confirmed 0 grade changes in the legacy,
@@ -174,6 +174,19 @@ All bare verification commands rerun on `chore/dec22-round-sync` after the `#704
   `.agents/rounds/2026-12-18-startup-and-qa.md`.
 - Owner sign-off, 2026-12-22: absorb `#704`, merge and deploy this round after the adjudicator
   passes it, post both upstream verification comments, adopt PR `#709` on model reviews, and
-  prepare the `cs-014` filing for a separate approval. For the remaining items the owner said to
-  proceed with what the lead and adjudicator recommended, which includes closing PR 2 with
-  first-use cost unmeasured in production.
+  prepare the `cs-014` filing for a separate approval. The owner was not asked about PR 2 by name;
+  the lead and adjudicator closed it.
+
+## After the merge
+
+- PR `#710` merged as `31debec1` and deployed as Worker version `eb73e5e0`. Live checks passed:
+  `/`, `/health` and `/health/skills` return 200, unauthenticated `POST /mcp` returns the 401
+  OAuth challenge, and one connector `execute` read the new `funding_search` sentence, the
+  `514f18d04a01` skill URL with the TroqPay entry, and a live `funding_search` row.
+- Verification comments posted with the source permalink:
+  [`cs-013`](https://github.com/cloudflare/agents/pull/4092#issuecomment-7961296778) and
+  [`sd-074`](https://github.com/stellar/stellar-docs/pull/2708#issuecomment-7961297556).
+- `npm run improvements:resolve` retired both findings on `main` (source commit `31debec1`).
+  References reconciled: the `src/executor/run.ts` wrapper comment, the `.agents/TODO.md` codemode
+  item, and `improvements/intake.json`. `.agents/TODO.md` queues a golden-maintenance check of
+  `q-ti-scaffold-stellar`.

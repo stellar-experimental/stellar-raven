@@ -229,6 +229,15 @@ labels or event text in WARN/REOPEN output with entry indexes.
 Done when: all affected entries are reviewed or explicitly accepted by the owner and the
 diagnostic fallback is safe.
 
+### Check `q-ti-scaffold-stellar` against the rewritten Scaffold docs
+
+The retired finding `sd-074` cited this case. On 2026-12-18 the Docs dropped `environments.toml`,
+moved the page to `/docs/tools/stellar-scaffold`, and now name `scaffold.yml`. The case has not
+been reviewed against the new pages.
+
+Trigger: the next golden-maintenance lane (`golden-truth` skill). Done when: that lane confirms the
+case accepts the current pages, or edits it with provenance.
+
 ### Golden follow-ups from the sls-024 and sls-029 cap review
 
 From [review-caps-fable.md](../research/audits/2026-11-12-truth-maintenance/review-caps-fable.md):
@@ -493,15 +502,13 @@ unverified or ask for context, with no abstention/absence regression.
 - **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)) still reproduces
   on 0.5.9, 0.5.10, and 0.5.11 (checked 2026-12-22). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
-- **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
-  error messages. [#4092](https://github.com/cloudflare/agents/pull/4092) shipped in
-  `@cloudflare/codemode@0.5.11` and was independently verified fixed live on 2026-12-22. The finding
-  is `fixed-upstream`; after the owner-approved verification comment, run
-  `npm run improvements:resolve` on `main` and delete this bullet. Raven still pins 0.5.9; bump to
-  0.5.11 in its own PR and rerun `npm run test:smoke` in a configured checkout. Keep
-  `wrapExecuteCodeForThrowSafety` after the bump: unstringifiable throws (`Object.create(null)`,
-  throwing `toString`/`message` getters) still reject `execute()` and drop logs. That defect is not
-  filed yet (next ID `cs-014`; exact expression at `packages/codemode/src/executor.ts:538`).
+- **Execute throw safety.** Upstream fixed empty error messages in `@cloudflare/codemode@0.5.11`
+  (`cs-013`, retired 2026-12-22). Raven still pins 0.5.9. Bump to 0.5.11 in its own PR and rerun
+  `npm run test:smoke` in a configured checkout. Keep `wrapExecuteCodeForThrowSafety` after the
+  bump: a thrown value that cannot be converted to a string (`Object.create(null)`, a throwing
+  `toString` or `message` getter) still makes `execute()` reject and drop the logs. That defect
+  is not filed yet (next ID `cs-014`; exact expression at `packages/codemode/src/executor.ts:538`;
+  the owner approved preparing the filing on 2026-12-22 and approves the issue text separately).
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -768,7 +775,8 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      CPU effect stays inconclusive (cold-start share unmeasured). A per-invocation CPU-time read of
      `POST /mcp` on 2026-12-22 was inconclusive for first-use cost, which remains unmeasured in
      production. It found no outcomes other than `ok` or `canceled` and no invocation near the CPU
-     limit, so PR 2 closes on its decision rule (merged under the owner's 2026-12-22 sign-off for the round).
+     limit, so the lead and adjudicator closed PR 2 on its decision rule. The owner approved merging the
+     round but was not asked about PR 2 by name.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
      missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
