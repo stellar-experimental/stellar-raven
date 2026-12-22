@@ -45,7 +45,7 @@ The first call returns `error: "x"` and `logs: ["seen"]`. The other three calls 
 The generated sandbox catch block builds the error text with
 `err instanceof Error ? err.message || String(err) : String(err)`
 ([`executor.ts` line 538](https://github.com/cloudflare/agents/blob/e2cd0175c917f2e04c4ea6f626fa733bfece6673/packages/codemode/src/executor.ts#L538)).
-That expression runs code from the thrown value. When it throws, the exception leaves the catch block.
+That expression can throw. When it does, the exception leaves the catch block.
 
 A host that needs the logs must wrap the user code itself. Raven does that today.
 
