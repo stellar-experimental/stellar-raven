@@ -5,6 +5,7 @@ This guide holds operator-only release, retention, and account-deletion procedur
 
 ## Deploy & verify
 - Release via `npm run deploy` from the intended Cloudflare account on a clean `origin/main` checkout (reserve `DEPLOY_ALLOW_UNCLEAN=1` for explicit off-main releases).
+- Wait for the required checks (`test`, `secrets`) to pass on the exact commit before deploying.
 - After deploy, verify canonical `/`, `/health`, `/health/skills` (confirm post-deploy `checkedAt`), and unauthenticated `/mcp` challenge.
 - Named API keys (`scripts/mcp-key.mjs`) authorize MCP tool calls and carry no user artifact identity. Allow KV propagation time when planning key rotations or emergency revocations.
 

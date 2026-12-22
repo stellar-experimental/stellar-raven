@@ -36,6 +36,12 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
+- [ ] **Next, with the owner's go-ahead** — Deploy `main` for the drift merged in #722
+  ([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Wait for `test` and `secrets` on the
+  exact commit, run `npm run deploy`, verify `/`, `/health`, `/health/skills` (a `checkedAt` after
+  the deploy), the `/mcp` 401, and one connector `execute` that calls
+  `lumenloop.knowledge_search({ query, pinned: true })`. Then close #718, #719 and #720 and add the
+  new Worker version to the Dec 26 item.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
   Three deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7` and
@@ -82,8 +88,10 @@ State and rules:
 Source: [caps audit](../research/audits/2026-11-14-caps-audit.md) and round items
 [3.1](rounds/2026-11-16-next-phase/items/3.1/EXEC.md) /
 [3.2](rounds/2026-11-16-next-phase/items/3.2/REPORT.md). Standing limits live in
-`src/executor/run.ts` (`EXECUTE_TIMEOUT_MS` stays 60s on rate grounds per
-the [2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md)).
+`src/executor/run.ts`. `EXECUTE_TIMEOUT_MS` is 55s since `367ac237` (2026-12-08), 5s under the 60s
+client timers ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)); the
+[2026-11-30 Workers Logs read](rounds/2026-11-30-observability-and-sdf-followups.md) had kept it at
+60s on rate grounds.
 
 ### Re-verify each external client limit before changing model-facing text
 
@@ -92,12 +100,25 @@ measured on 2026-11-14 in [`research/audits/2026-11-14-client-text-limits.md`](.
 (Claude Code 4,096 up front / 16,384 tool search / 25k-token output / 50k spill; Grok 2,033 cut
 plus marker and 20k-byte result clip; Codex ~230-char catalogue line + full instructions appended;
 OpenCode 120-char listing; claude.ai/Desktop drops server instructions per `anthropics/claude-ai-mcp#93`).
-`test/mcp-instructions.test.ts` pins instructions and both tool descriptions under Grok's 2,033 cut
-(1,813, 2,021, and 2,028 chars at `6d58f047`, with self-contained first lines — leaving 12 chars of
-headroom on `SEARCH_DESCRIPTION` and 5 chars on `EXECUTE_DESCRIPTION`).
+`test/mcp-instructions.test.ts` pins instructions and both tool descriptions under Grok's 2,033 cut,
+with self-contained first lines. Read the current lengths from `src/mcp/tools.ts`; both descriptions
+sit within about a dozen characters of the cut.
 
 State on 2026-11-18: agentpc runs newer client versions (Claude Code 2.1.327, Codex 0.169.0, Grok
 1.0.88), but re-verification waits on the trigger below.
+
+State on 2026-12-22: `src/mcp/tools.ts` changed in 10 commits after `6d58f047`; the instructions and
+`EXECUTE_DESCRIPTION` changed, `SEARCH_DESCRIPTION` did not. One re-check ran, on 2026-12-08, and is recorded only in an untracked stress-lane
+report ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)): Grok 1.0.106 still cut
+instructions and tool descriptions at 2,033 and clipped results at 20,000 bytes, Claude Code
+2.1.339 still cut at 4,096, Codex 0.174.0 was unchanged, and OpenCode 2.4.4 kept the whole first
+line where 2.2.7 had shortened it. The audit table still describes the 2026-11-14 versions. The
+length test held throughout. Run the check before the next edit to these texts.
+
+The same audit day found that `SEARCH_DESCRIPTION` and `EXECUTE_DESCRIPTION` repeat the one-script
+rule, the exact-id rule and the `codemode.describe` pointer. A stress lane agreed that overlap is
+safe to remove, and that text shared with the server instructions must stay for clients that drop
+them. Bundle the removal with the next deliberate change to these texts, behind the routing gate.
 
 Trigger: before changing server instructions or tool descriptions, or when a client's release notes
 name an MCP text limit (a version bump alone does not fire it). Check Grok's 2,033-char cut first
@@ -156,7 +177,7 @@ only on that read.
 unspent ([record](../research/audits/2026-11-14-family-decider.md);
 [decision](rounds/2026-11-16-next-phase/DECISIONS.md), "Follow-up answers (2026-11-17)"). SHA-256:
 `07587dc04e2c993a92736d18610e4fc8fa78e04e77541863df4cfa83c85244ec` (held by the orchestrator; second
-copy of `~/backups/fd-2026-11-14/split/` on the Mac).
+copy in `~/backups/stellar-raven/fd-2026-11-14-split/` on the Mac, checksum confirmed 2026-12-22).
 
 Single-use rule: spend them once, only on an answer-outcome test (not routing reach) with a
 pre-registered pass rule and named decision. No test is planned.
@@ -411,7 +432,8 @@ Held by this item:
 - **Optional no-loss lane (64 FAM dev rows; [audit](../research/audits/2026-11-14-family-decider.md)):**
   archived in agentpc bundle `~/backups/raven-next-phase/raven-branches-2026-11-16.bundle`
   (`refs/heads/exp/family-decider`, archived `fam.development.discovery.json`, not tracked on
-  `main`) and `~/backups/fd-2026-11-14/split/` (Mac copy held by orchestrator), SHA-256
+  `main`) and `~/backups/stellar-raven/fd-2026-11-14-split/` (Mac copy, checksum confirmed
+  2026-12-22), SHA-256
   `0246ad022163f1d67247671b8ed640d7bb61f1aec6cad65a937ffa33b56cf89c`. Move into `eval/discovery/`
   only as part of that attempt.
 
@@ -506,6 +528,12 @@ unverified or ask for context, with no abstention/absence regression.
   fix passes a live `cs-014` recheck, decide whether to give up the wrapper's clearer error text
   (an empty string, a plain object, an unprintable value); removing the wrapper means changing
   the smoke cases in `test/smoke/executor.test.ts` that assert that text.
+- **Executor `limits`.** `DynamicWorkerExecutor` accepts `limits: { cpuMs, subRequests }`, and Raven
+  sets none (`src/executor/run.ts`). Per the package's own types, `timeout` does not stop code
+  that never yields to the event loop (`while (true) {}`) and `cpuMs` does. Not measured: what
+  Cloudflare's default CPU limit is for a loaded Worker, and how such a run ends today. Trigger:
+  an `execute` invocation ends at the platform CPU limit in Workers Logs, or before raising
+  `EXECUTE_TIMEOUT_MS`. Measure the default in workerd first; set a limit only with that number.
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -604,6 +632,94 @@ and `npm run eval:routing -- --gate`.
 
 Done when: for both questions, the top-ranked operation can return the canonical page.
 
+### Decide on structural truncation at the `execute` boundary
+
+`runExecute` cuts an oversized result at a character offset (`truncateForModel`, then a slice back
+to the cap in `src/executor/run.ts`); upstream codemode's `truncateResult` shortens the structure
+and keeps valid JSON. The reason for the deviation is written only in round working files
+([item 6.1 PLAN](rounds/2026-11-16-next-phase/items/6.1/PLAN.md),
+[REPORT](rounds/2026-11-16-next-phase/items/6.1/REPORT.md)). A 2026-12-08 stress lane kept the
+structural output valid on a synthetic set and named five integration risks (Node import
+boundary, long strings, a false loss detail, marker collision, top-ranked row bodies shrinking);
+it advised a paired QA with a TypeScript port before any change
+([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)). The same slice removes the
+`--- TRUNCATED ---` result footer that `src/policy/truncate.ts` builds, so on this path only the
+loss detail reaches the model.
+
+Trigger: the next authorized QA run that includes truncating cases, or a parse failure on a
+truncated result in a judged answer. Done when: structural truncation ships with a measured
+win, or an ADR or `ARCHITECTURE.md` states why Raven keeps the character cut.
+
+### Decide the public `search` maximum
+
+`SEARCH_MAX_LIMIT` (`src/mcp/tools.ts`) is 50. [Item 3.1](rounds/2026-11-16-next-phase/items/3.1/EXEC.md)
+kept 50 after testing a drop to 10 only. The three 2026-12-08 audit lanes proposed 20, 15 and 10;
+a stress lane said a drop to 20 for the public tool (keeping 50 for `codemode.search`) needs a
+live `requestedLimit` read first and changes schema prose.
+
+Trigger: the Dec 26 Workers Logs read. Apply item 3.1's 5% rule to requests above 20, then lower
+the public maximum or record "keep 50".
+
+### Small contract gaps from the 2026-12-08 audit
+
+Still true on `main` on 2026-12-22 ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)):
+
+- `codemode.search` ignores a non-number `limit` and defaults to 10 (`src/executor/providers.ts`),
+  while public `search` validates and defaults to 7. Fix when that file next changes.
+- `WiderCandidate` rows still carry `signature` and output keys (`src/catalog/search.ts`); the audit
+  asked to slim them. Measure the token cost before changing a model-facing shape.
+- OAuth provider follow-ups for the next `@cloudflare/workers-oauth-provider` bump: tests and
+  `docs/operations.md` pin the provider's `cimd:v2` key prefix under a caret range; no test covers
+  refusal of a redirecting CIMD document or the wider `/register` grant-type handling; provider
+  `console.warn` lines log the raw client-id URL outside the `logEvent` allowlist.
+
+Done when: each ships in a reviewed change or is retired with a reason.
+
+### Fix the low findings from the retrospective review of four 2026-12-08 commits
+
+`ac1b791c`, `d8807ca6`, `55930d86` and `b6f95c62` reached `main` with no review on file. Claude Opus 5.6
+reviewed them as they stand at `807b3475` on 2026-12-22
+([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)): all four pass, nothing needs a revert,
+and each finding below is low. The reviewer reproduced every one except where noted. Suggested
+order: C1 and A2 first, then B1, D1 and A3.
+
+- **C1, `src/policy/source-basis.ts` (notice escape):** anchoring the escape to the line end lets a
+  near-copy of the truncation notice through when it has a trailing space, tab, full stop or
+  zero-width character; block markers have the same limit (double spaces, lower case, a
+  non-breaking space). Allow trailing whitespace before the line end and test it.
+- **A2, `src/auth/workos.ts` (`/authorize`):** a KV read failure or a client host returning 503
+  answers 400 as if the caller were wrong, while `/callback` answers 502 for the same host
+  fault. Answer 502 for `CimdFetchError` and rethrow anything that is not an
+  `AuthorizationError`.
+- **B1, `src/executor/providers.ts` (detail-log cap):** the cap is first come, first served, so a
+  late error after 40 successful calls leaves no `op` line naming the operation or reason
+  (totals in the `execute` event stay right). Keep a small separate allowance for errors. The
+  comment beside the cap still says "Per-execute"; the counter is per HTTP invocation.
+- **D1, `eval/qa/execute-result.mjs`:** the shared eval parser strips terminal colour codes after
+  the Worker has escaped markers, so a string result holding a marker split by a colour code is
+  cut there, marked truncated, and can carry a forged artifact id into the evidence pack. The file
+  feeds `qaImplementationSha256`; batch with another hash-moving change.
+- **D2, same file:** the parser also ends the body at the plain guidance sentence that begins
+  "Audit, incident, governance and standards-authorship claims", which the Worker does not
+  escape, so a result quoting that sentence loses the text after it.
+- **A3, `src/auth/workos.ts`:** the invalid-redirect check matches the provider's message text, and
+  the repo test copies that text into a stub. Add one test through the real library so a reworded
+  message fails a test instead of becoming an uncaught error. Found by reading, not reproduced.
+- **A1, provider `console.warn`:** an unauthenticated `/authorize` with a CIMD `client_id` URL puts
+  that URL and the fetch error into Workers Logs outside `logEvent` (the same gap as the OAuth
+  follow-up in "Small contract gaps from the 2026-12-08 audit"). Check for a provider option
+  before patching around it.
+- **B2, `src/mcp/tools.ts` (batches):** only detail lines are capped; a batch of 100 `execute`
+  messages could pass the Tail Worker size limit and lose the last events. Needs an authenticated
+  caller; worst case not measured.
+- **D3, `src/adapters/stellar-docs.ts`:** a failed anchor load turns a good Docs search into an
+  error; falling back to the page URL would be safer. Found by reading, not reproduced.
+- **Outside those commits, `src/executor/runner.ts`:** a failed import of the runner module is kept
+  for the life of the isolate, so the retry the code sets up cannot work. Not reproduced.
+
+Trigger: the next change to each file, or one small hardening PR for C1 and A2. Done when: each
+ships in a reviewed change with a test, or is retired with a reason.
+
 ### Clarify the model-facing `codemode.describe` response shape
 
 `codemode.describe` returns `{ ok: true, signature, inputSchema, ... }` at top level, while service
@@ -633,7 +749,10 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
   successful (`ok = true`) `execute` calls (`conditional-alternatives` dominating, plus
   `detail-only` and `narrow-only`; zero on `ok = false` or zero-`ok`-op runs). Next: decide
   whether to test limiting `recoveryHint` to empty, thin, or conflicting results (model-facing
-  change — requires measured verification before shipping) or record "no change".
+  change — requires measured verification before shipping) or record "no change". A 2026-12-08
+  stress lane read the tuning-loop verdicts and advised keeping the checkpoint's detail sentence
+  and the corroboration guard, and deferring the other modes to a paired QA
+  ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)).
 - **Client loops (2026-11-30 user-agent read; Copilot CLI 404 closed — zero observed):**
   - **Grok CLI 401 loop:** `grok-cli` logged low-volume `POST /mcp` `401`s with zero `200`s (no
     flood in this window, and low-volume `401`s alone cannot separate a retry loop from an
@@ -649,6 +768,13 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
     Next: if elevated retries persist, join `/token` `400`s by `$metadata.rayId` to check whether
     `Hermes-Agent` changed client-ID form across the 1.x deploy, or record "no change" (server
     rejects stale credentials correctly).
+  - **claude.ai `grant_not_found` after a second sign-in:** traced on 2026-12-08 to the OAuth
+    provider revoking existing grants whenever a CIMD client completed another authorization, so
+    a second claude.ai account or device revoked the first. Provider 1.4.1 (`51095065`) stops
+    that ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)). Not recorded:
+    that two claude.ai accounts coexist and refresh in production since. Next: on the Dec 26
+    telemetry read, add one read-only `/token` query by client since the 1.4.1 deploy, and ask
+    the owner whether the revoked account was reconnected.
 - **Codex / Grok ergonomics ([item 4.1 RECORD.md](rounds/2026-11-16-next-phase/items/4.1/RECORD.md)):**
   Codex often relied on the catalogue line alone and sent `execute` without `code` in 3/24 rows.
   Test a stronger first instruction line or catalogue argument hint only as a measured
@@ -701,11 +827,19 @@ cleared the NG launch; the 2026-12-08 follow-ups (bounded untrusted `didYouMean`
 slice) were closed on 2026-12-08 (only the `p11` retirement is recorded in that ledger). Remaining
 queued items:
 
-- **`p11` evidence-pack cleanup:** drop dead `match.passage.startOffset` on the next A/V-bearing QA
+- **Prefer `happenedOn` for event claims:** since 2026-12-22 `knowledge_get` and `knowledge_search`
+  rows carry `happenedOn` (the day the event took place; null when unknown) beside the note's
+  `date`. The catalog note in `scripts/description-notes.mjs` tells models to cite the note's
+  date. The field was rare when it shipped (independent review of #722). Trigger: the field is
+  common in `knowledge_search` rows, or an answer misdates an event from a note's `date`. The
+  edit moves scored routing text, so compare the routing gate per row before accepting it.
+- **Evidence-pack cleanup (next pack number; `3001c332` used `p11` for the notice and footer
+  parser):** drop dead `match.passage.startOffset` on the next A/V-bearing QA
   run (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
-  contact/application form (2026-12-04). It joins the post-2.2c maintenance lane as a named trigger
-  only if a qualifying stale golden claim is identified (`golden-truth` skill).
+  contact/application form (2026-12-04). The post-2.2c maintenance lane closed in #696 without
+  naming it. It joins the next golden-maintenance lane as a named trigger only if a qualifying
+  stale golden claim is identified (`golden-truth` skill).
 
 Done when: each item ships in its own reviewed change, is filed, or is retired with a recorded
 reason.
@@ -781,7 +915,10 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
    - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
      `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
      produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
-     separate miss-rate/expired evidence).
+     separate miss-rate/expired evidence). Record keep or retire for the artifact store beside
+     the TTL decision: the three 2026-12-08 audit lanes disagreed (keep and prove the benefit;
+     conditional retire; keep with fixes and defer expansion, since current use could not support
+     retirement) and nothing tracked decides it.
    - Decide `codemode.spec()` disposition from `codemodeHelpers.spec` (retire via ADR-0001 amendment
      only on near-zero organic use across MCP + Playground), or Playground preamble steering if
      `codemodeHelpers.catalogFull` paired with `resultOriginalChars` / `resultTruncated` confirms
@@ -962,6 +1099,17 @@ Testnet, Futurenet, and local Quickstart). Single-case repeats do not fire this 
 Trigger & done when: the same defect recurs in a second unrelated case (different question family
 and primary service), a contract mismatch appears, or traces show the prompt asks for it. Record
 recurrences with case ID, stamp, and transcript.
+
+### Fix the re-baseline pointer in the routing gate's failure text
+
+`eval/lib/gate-evidence.mjs` (`REBASELINE_POINTER`) sends a failed fingerprint check to "run-evals
+skill, section 6". That skill has five workflow steps and none covers re-baselining; the
+procedure in use is the routing step of the `live-drift-resolution` skill. Every `.mjs` file in
+`eval/lib/` feeds `qaImplementationSha256` (`eval/qa/run-qa.mjs`), so a one-line fix there moves
+the QA implementation hash.
+
+Trigger: the next change that already moves that hash. Done when: the pointer names a section
+that exists and describes the per-row comparison.
 
 ### Move the compiled case files into `eval/qa/compiled/`
 
@@ -1194,6 +1342,16 @@ delete it here.
    and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
    deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
    and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
+6. **Accept the unmeasured first-use cost of cold-boot PR 2, or measure it.** The lead and the
+   adjudicator closed PR 2 on its decision rule on 2026-12-22 ("Reduce cold-boot startup CPU,
+   eager data evaluation, and discovery blind spots"); the owner was not asked about it by name.
+   Workers Logs from before #694 are already expiring day by day; the 24-hour comparison window
+   before that deploy begins to expire on 2026-12-24 at 19:20 UTC. Safe default: PR 2 stays closed and the gap stays unmeasured.
+7. **Tell `stellar/stellar-docs#2562` about the wider `sd-081` scope.** The finding file records
+   duplicate `Transaction` and `xdr` imports beside the duplicate `Api` (recurrences of
+   2026-12-18 and 2026-12-22); the last Raven comment upstream (2026-11-17) names only `Api`. A
+   follow-up comment is an external post. Safe default: no comment; the finding file carries the
+   full scope and the next recheck repeats the type-check.
 
 Owner-blocked actions that already have an item (no decision needed here):
 
