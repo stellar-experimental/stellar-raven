@@ -37,7 +37,7 @@ Total findings: 48
 | sd-050 | The JavaScript SDK section calls the package stellar-sdk. The official SDK repository installs @stellar/stellar-sdk                         | reported-upstream | 2026-09-04 | 2           |
 | sd-059 | The Mintlify Discovery search API (POST /discovery/v1/search/<domain>) ranks Horizon result-code pages low for the codes those pages…       | reported-upstream | 2026-11-02 | 4           |
 | sd-061 | The claimable-balances guide says that RPC getLedgerEntries gets the Balance ID. The sample that follows needs the Balance ID as its input  | reported-upstream | 2026-11-02 | 2           |
-| sd-074 | The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…   | reported-upstream | 2026-11-02 | 5           |
+| sd-074 | The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…   | fixed-upstream    | 2026-11-02 | 5           |
 | sd-077 | Two stellar.org pages describe Marketing Grants eligibility differently for a project that has not launched                                 | reported-upstream | 2026-11-02 | 2           |
 | sd-081 | The data-restoration guide tells readers to reuse submitTx from the polling guide. That guide imports Api from @stellar/stellar-sdk/rpc.…   | reported-upstream | 2026-11-02 | 6           |
 | sd-096 | Three invented source paths redirect to pages that do not exist. The original old-page premise was incorrect; the maintainer confirmed…     | declined-upstream | 2026-11-03 | 1           |
@@ -80,4 +80,4 @@ Total findings: 48
 | cs-007 | The trionlabs/stellar-8004 README expands MPP as "Managed Payment Protocol". The repository's own registration UI and mppx client use…      | reported-upstream | 2026-11-02 | 3           |
 | cs-008 | CAP-0046-06 (Stellar Asset Contract, Status Final) says a SAC deployment uses a ContractExecutable of type CONTRACT_EXECUTABLE_TOKEN. The…  | declined-upstream | 2026-11-02 | 1           |
 | cs-010 | createAI from agents/models/ai-sdk drops Anthropic provider options for string catalog models. A call to ai("anthropic/claude-fable-5")…    | reported-upstream | 2026-11-03 | 4           |
-| cs-013 | DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…          | reported-upstream | 2026-12-16 | 2           |
+| cs-013 | DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…          | fixed-upstream    | 2026-12-16 | 2           |

@@ -22,15 +22,17 @@ unapproved external GitHub posts/PRs, and protected QA case files under `eval/qa
 
 | Lane | Role | Agent (resolved model, effort) | Write set | Status |
 |---|---|---|---|---|
-| Lane A | Author | Rex Claude Opus (`claude-opus-5-6`, high) | Worktree `wt-raven-drift-20261222` (`#704`–`#708` + Horizon) | Complete; stopped at routing gate on `#704` |
+| Lane A | Author | Rex Claude Opus (`claude-opus-5-6`, high) | Worktree `wt-raven-drift-20261222` (`#704`–`#708` + Horizon) | Complete; stopped at routing gate on `#704` (absorbed after the handoff, see below) |
 | Lane B | Author | Rex Claude Opus (`claude-opus-5-6`, high) | Worktree `wt-raven-impr-20261222` (`improvements/`, commit `95d5b4f6`) | Complete |
 | Lane C | Author | Lead Gemini Neon (`gemini-4-neon`, high; replaced stalled Rex Neon pane) | Private `~/backups/raven-startup-20261218/`, `~/backups/raven-pr1-windows/`, sanitized `tmp/dec22-reports/lane-c.md` | Complete |
 | Review A/B | Adjudicator | Rex Gemini Neon (`gemini-4-neon`, high) | Read-only review of Lanes A & B + independent live repros for `cs-013`, `sd-074`, `#708` | Complete (`PIN-REVIEW` **APPROVE**; `#704` **HOLD FOR OWNER** Option B; Lane B **PASS WITH FINDINGS**; `cs-013` & `sd-074` **CONFIRMED FIXED LIVE**) |
 | Review C | Adjudicator | Rex Claude Opus (`claude-opus-5-6`, high) | Read-only audit of private snapshots + sanitized report | Complete (**PASS WITH FINDINGS**; S1–S6 & L1–L5 reconciled; raw transcript deleted) |
+| Handoff lead | Lead and executor | Rex Claude Fable (`claude-fable-5-2`, high) | `#704` absorb, gate re-baseline, PR 2 CPU read, ledger and TODO updates, ship | Complete |
+| Handoff review | Adjudicator | Rex Claude Opus (`claude-opus-5-6`, high) | Read-only review of every open decision, own five-tree routing rerun, PR `#709` audit, final diff review | Complete (see "Handoff adjudication") |
 
 ## Ledger
 
-### Lane A — Live drift (`#705`, `#706`, `#707`, `#708`) & Horizon monitor; `#704` held
+### Lane A — Live drift (`#704`–`#708`) & Horizon monitor
 
 - **Integrated zero-regression drift (`#705`–`#708`):**
   - `inventory/stellar-docs.json` & `inventory/stellar-docs-titles.json` (`#705`, `#707`): `991 -> 993`
@@ -50,19 +52,28 @@ unapproved external GitHub posts/PRs, and protected QA case files under `eval/qa
     `holdout` (`624820e6b894`), `protocolHistory` (`f3e55d58ad36`), and `overlay` (`a3ef089da6a1`)
     are bit-for-bit identical. Updated `eval/gates.json` fingerprint (`a14020cfdd65` → `65c6b82e7f78`)
     with thresholds and `acceptedTotals` unchanged.
-- **Held pending owner decision (`#704` Lumenloop):**
+- **Lumenloop `#704`, absorbed after the handoff (Option A):**
   - Upstream added `"program narrows to one of scf, enterprise_fund, sdf_grant, sdf_treasury."` to
-    `lumenloop.funding_search` (`breaking: false`, zero schema type/enum changes). Both Opus and
-    Neon isolated `"of"` (entering the 60% unfiltered coverage gate and reverse-prefix matching
-    `"offer"`) as causing 3 routing losses (`legacy` top1 `237 -> 236`, `card@5` `124 -> 123`,
-    `extended` top1 `100 -> 99`; `holdout`/`skills`/`protocolHistory` unchanged; all numeric gate
-    floors still pass). Held `#704` per Option (B) adjudication; `wt-raven-drift-20261222` retains
-    the full `#704` diff if the owner prefers Option (A).
-- **New upstream move noted (separate owner decision):**
+    `lumenloop.funding_search` (`breaking: false`, zero schema type/enum changes). Opus and Neon
+    both isolated `"of"`: it counts toward the 60% coverage gate on the unfiltered query and
+    reverse-prefix-matches `"offer"`. It costs 3 routing hits: `legacy` top1 `237 -> 236`, `card@5`
+    `124 -> 123`, `extended` top1 `100 -> 99`. `holdout`, `skills` and `protocolHistory` are
+    unchanged and every numeric floor passes inside the 1% band.
+  - Neon recommended holding `#704`. The handoff lead (Fable) and adjudicator (Opus) both chose to
+    absorb it, for three reasons. `refresh-inventory.mjs` takes the whole live inventory, so a hold
+    cannot outlast the next Lumenloop drift. The held text misdescribed live `pinned` and `sort`
+    behavior. Opus tried the simplest stopword repair (an entry must also pass the coverage gate
+    with stopwords removed) and it failed five gate checks.
+  - The lead copied the reviewed snapshot from `wt-raven-drift-20261222` and rebuilt. The manifest
+    hash (`39a27da755f5`) and all six lane hashes equal Lane A's, Neon's and Opus's runs.
+    `eval/gates.json` moves `legacy.top1` and the accepted legacy `top1` to 236 and the accepted
+    legacy `cardHit5` to 123. `.agents/TODO.md` records the mechanism and the anchor series on the
+    held scorer item. No scorer change shipped.
+- **New upstream move, handled in PR `#709`:**
   - `stellar/stellar-dev-skill` merged PR `#212` (`a7a2c6b7774a`, adding `skills/post-quantum`) and
     PR `#215` (`19f29c34d61f`, merged `619c764dd587`, plugin `2.0.0`, renaming all 9 skill folders
-    to `skills/stellar-*`). Requires owner decisions on Raven catalog ID strategy and
-    `stellar-post-quantum` exposure before re-pinning past `514f18d04a01`.
+    to `skills/stellar-*`). PR `#709` re-pins Raven to it with literal `skills.stellar-dev.stellar-*`
+    IDs and exposes `stellar-post-quantum`. It is reviewed and merged separately, after this round.
 - **Horizon protocol-ceiling monitor (PASS, 2026-12-22):**
   - Direct `scout.explainRepo` on `stellar/stellar-horizon` returned `MaxSupportedProtocolVersion = 30`,
     `generatedAt` `2026-12-22T14:56:26.598Z`, `scannedRef` `21c946cd565710f45a1f4bf513df8e25d6e5e3ef`,
@@ -85,10 +96,15 @@ unapproved external GitHub posts/PRs, and protected QA case files under `eval/qa
   - `sd-074` (`stellar/stellar-docs` PR `#2708` + `#3330`): `/docs/tools/scaffold-stellar` returns
     308 → `/docs/tools/stellar-scaffold`; both deployed `.md` pages have zero `environments.toml`
     occurrences and `hello-world-frontend.md` references `scaffold.yml`.
-- **Reconciled review findings (`S1`, `L3`):** updated the `sd-074` comment draft to credit `#3330`
-  alongside `#2708`, and noted the exact catch expression (`packages/codemode/src/executor.ts:538`)
-  for optional `cs-014`. Both findings remain `reported-upstream` pending owner approval to post
-  verification comments and run `npm run improvements:resolve`.
+- **Review findings (`S1`, `L3`):** `L3` stands: the optional `cs-014` draft should quote the exact
+  catch expression at `packages/codemode/src/executor.ts:538`. `S1` was withdrawn in the handoff
+  adjudication. Neon asked to credit `#3330` beside `#2708`, but the `#2708` patch itself removed
+  `environments.toml` from the Hello World tutorial and added `scaffold.yml`; `#3330` only reworded
+  that sentence. The comment credits `#2708` alone, which is also the resolving ref.
+- **Retirement order:** this round sets both findings to `fixed-upstream`. After the merge, the
+  resolver dry run on `main` gives the source permalink, the owner approves each comment, the lead
+  posts it, and `npm run improvements:resolve` runs in a follow-up commit. The resolver pins a
+  commit that must be on `main`, so it cannot run on this branch.
 
 ### Lane C — Dec 19 & Dec 22 telemetry follow-ups
 
@@ -100,34 +116,56 @@ unapproved external GitHub posts/PRs, and protected QA case files under `eval/qa
   all findings reconciled — adopted Opus's exact replacement prose in
   `.agents/rounds/2026-12-18-startup-and-qa.md`, removed the exact P90 wording from `lane-c.md`,
   deleted the raw `tmp/dec22-reports/review-c.jsonl` transcript (`S6`), kept the parent PR 2 item
-  open in `.agents/TODO.md` (first-use cost unmeasured), removed the Dec 19 & Dec 22 manual
+  open in `.agents/TODO.md` (first-use cost unmeasured at that point), removed the Dec 19 & Dec 22 manual
   follow-ups from `.agents/TODO.md`, and completed both Todoist tasks.
+
+### Handoff adjudication (Fable lead, Opus adjudicator)
+
+The owner handed the open decisions to Claude Fable 5.2 (lead) and Claude Opus 5.6 (independent
+adjudicator). Opus also wrote Lanes A and B, so Neon's review remains the independent one for
+those lanes. Opus reran routing on five trees and agreed with the lead on every outcome below.
+
+- **`#704`:** absorbed (Option A), as recorded under Lane A.
+- **`cs-013` and `sd-074`:** post both verification comments and retire both, with the `S1`
+  correction and the retirement order above. Filing `cs-014` and bumping `@cloudflare/codemode`
+  to `0.5.11` are separate follow-ups. `cs-006` stays held.
+- **PR 2 first-use gap:** closed by measurement. A free read of per-invocation CPU time for
+  `POST /mcp` found no version with a higher share of invocations above any threshold from 5 ms
+  to 500 ms, no non-`ok` outcomes and no invocation above 10 s of CPU. The
+  [Dec 18 ledger](2026-12-18-startup-and-qa.md) holds the method and limits. Opus had argued for
+  accepting the gap without a read, because parsing moved into the first request by design.
+- **PR `#709`:** both reviewers found no blocker. Opus confirmed 0 grade changes in the legacy,
+  skills and holdout lanes, one confirmation-only extended top-1 loss, ID-only edits in the
+  protected files, and nothing unsafe in the three post-quantum files. Three owner decisions gate
+  its merge: the human read that `PIN-REVIEW.md` attests, the scripted edits to protected files
+  with 10 mechanical register stamps, and who integrates it onto the new `main`.
+- **Follow-ups queued in `.agents/TODO.md`:** the `check-skills-drift.mjs` date comparison and the
+  keyless Docs search endpoint.
 
 ## Verification
 
-All bare verification commands run on `chore/dec22-round-sync`:
+All bare verification commands rerun on `chore/dec22-round-sync` after the `#704` absorb:
 
 | Command | Exit | Result |
 |---|---:|---|
 | `npm run typecheck` | 0 | All 4 tsconfig projects passed |
 | `npm test` | 0 | 4,208 tests in 173 files passed |
 | `npm run test:smoke` | 0 | 185 tests in 10 files passed |
-| `npm run build` | 0 | Wrangler dry-run passed (`3775.51 KiB` / `943.05 KiB` gzip) |
-| `npm run eval:routing -- --gate` | 0 | `GATE PASS`, committed evidence verified (`65c6b82e7f78`) |
+| `npm run build` | 0 | Wrangler dry-run passed (`3776.76 KiB` / `943.35 KiB` gzip) |
+| `npm run eval:routing -- --gate` | 0 | `GATE PASS`, committed evidence verified (`39a27da755f5`) |
 | `npm run eval:selftest` | 0 | All self-test assertions passed |
 | `npm run eval:qa:lint -- --stale --enforce-floors` | 0 | 0 errors, 100 warnings |
 | `npm run improvements:lint` | 0 | `improvements lint ok (48 findings)` |
 | `npm run docs:lint` | 0 | `docs lint ok` |
 | `npm run secrets:scan -- --tree` | 0 | `secret-scan: clean (+ gitleaks)` |
+| `node scripts/check-pin-review.mjs --base main` | 0 | `#708` pin entry recorded |
 
 ## Outcome
 
-- Branch `chore/dec22-round-sync` holds all cross-model-adjudicated zero-regression work:
-  `#705`–`#708` drift absorb, Horizon monitor, `improvements/` 2026-12-22 checks, and Dec 19 &
-  Dec 22 telemetry ledger/TODO updates. Ready for owner review, push/merge, and deploy.
+- Branch `chore/dec22-round-sync` holds the `#704`–`#708` drift absorb with the re-baselined routing
+  anchor, the Horizon monitor, the `improvements/` 2026-12-22 checks with `cs-013` and `sd-074` set
+  to `fixed-upstream`, the Dec 19 and Dec 22 telemetry records, and the PR 2 closure.
 - Retained evidence: this ledger is cited by `eval/gates.json` (`evidence.notes`) and
   `.agents/rounds/2026-12-18-startup-and-qa.md`.
-- Open human-review decisions: `#704` Lumenloop (Option B hold vs Option A accept), upstream
-  `stellar-dev-skill` 2.0.0 rename + `stellar-post-quantum` exposure, approval to post `cs-013` and
-  `sd-074` upstream verification comments (plus optional `cs-014` filing / `cs-006` Paxos email),
-  and PR 2 first-use gap acceptance.
+- Still needs the owner: merge and deploy sign-off, approval of the two upstream comments, and the
+  three PR `#709` decisions listed under "Handoff adjudication".

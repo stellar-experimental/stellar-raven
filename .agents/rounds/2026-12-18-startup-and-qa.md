@@ -226,3 +226,22 @@ organic traffic cannot be isolated.
 Independent adjudication by Claude Opus 5.6 (`claude-opus-5-6`, high effort) cleared both private
 snapshots (`chmod 600` outside the repository) and reconciled all findings before recording here.
 See [2026-12-22 round ledger](2026-12-22-drift-improvements-telemetry.md).
+
+**PR 2 first-use CPU read (2026-12-22, closes PR 2).** Workers Logs keeps per-invocation CPU time,
+so the gap above was measured before the baseline's log window expired. The read covered
+successful `POST /mcp` invocations from Dec 15 18:00 UTC to Dec 22 16:00 UTC in 24-hour slices,
+grouped by script version, with every query unsampled. For each version it compared the share of
+invocations above seven CPU-time thresholds from 5 ms to 500 ms. Both Text-module versions
+(`7d87f532`, `8cb30f52`) had shares similar to or lower than `261247a0` at every threshold. No
+version showed a higher share beyond small variation.
+
+Limits: PR 2 moved parsing from startup into the first request by design, so a small rise would not
+have been a regression. The read cannot separate an isolate's first request from later ones, and
+the request mix (`initialize`, `tools/list`, `search`, `execute`) is uncontrolled. It rules out a
+visible shift in the invocation CPU tail, not a few milliseconds on first use. The local 25-pair
+probe above points the same way.
+
+Decision rule, proposed by Opus 5.6 without sight of the result: only CPU-limit errors or
+invocations near the CPU limit reopen PR 2. Neither appeared. No invocation in the window ended
+with an outcome other than `ok` or `canceled`, and none used more than 10 s of CPU (both unsampled).
+Raw output stays in owner-controlled private storage.

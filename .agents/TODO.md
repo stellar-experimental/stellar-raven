@@ -393,6 +393,14 @@ Held by this item:
   drop from rank 2 to absent).
   Address generally with this repair, never with a per-query patch.
 - **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
+- **Stopwords in the coverage gate (2026-12-22, `#704`):** one new upstream sentence put `of` into
+  `lumenloop.funding_search`. The first scoring pass uses the unfiltered query, so `of` counted
+  toward the 60% coverage gate (`src/catalog/vendor/search-scoring.ts:132`) and matched `offer` by
+  reverse prefix (`cs-001`). It cost legacy top1 and card@5 one row each and was absorbed inside the
+  band ([ledger](rounds/2026-12-22-drift-improvements-telemetry.md)). Requiring an entry to also
+  pass the gate with stopwords removed failed five gate checks on `main` (one variant, tried by the
+  adjudicator). The band follows the anchor, so it does not catch slow loss: the legacy top1
+  anchor went 240 (2026-11-30), 238 (2026-12-04), 237 (2026-12-13), 236 (2026-12-22).
 - **Known test/selector traps from prior rounds:** `test/search.test.ts` (`rfp` case) relies on
   schema-only `scout.getRfps` admission; check 11 is a selector gap in `src/catalog/search.ts`
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious
@@ -487,11 +495,13 @@ unverified or ask for context, with no abstention/absence regression.
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
 - **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
   error messages. [#4092](https://github.com/cloudflare/agents/pull/4092) shipped in
-  `@cloudflare/codemode@0.5.11` and was independently verified fixed live on 2026-12-22 (awaiting
-  owner-approved verification comment before `improvements:resolve`). Keep
-  `wrapExecuteCodeForThrowSafety` even after bumping to 0.5.11: unstringifiable throws
-  (`Object.create(null)`, throwing `toString`/`message` getters) still reject `execute()` and drop
-  logs.
+  `@cloudflare/codemode@0.5.11` and was independently verified fixed live on 2026-12-22. The finding
+  is `fixed-upstream`; after the owner-approved verification comment, run
+  `npm run improvements:resolve` on `main` and delete this bullet. Raven still pins 0.5.9; bump to
+  0.5.11 in its own PR and rerun `npm run test:smoke` in a configured checkout. Keep
+  `wrapExecuteCodeForThrowSafety` after the bump: unstringifiable throws (`Object.create(null)`,
+  throwing `toString`/`message` getters) still reject `execute()` and drop logs. That defect is not
+  filed yet (next ID `cs-014`; exact expression at `packages/codemode/src/executor.ts:538`).
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -753,11 +763,11 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
      `demo-execute`.
 2. **PR 2 — Wrangler Text modules (deployed in #694, see the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
-   - Dec 19 comparison (collected & independently adjudicated 2026-12-22 across `261247a0`,
-     `6650e2d9`, `7d87f532`, and `8cb30f52`) found zero Worker runtime errors and no stop rule
-     triggered, but production startup CPU effect is inconclusive (unmeasured cold-start share) and
-     first-use cost remains unmeasured (`Date.now()` in `search` does not advance during CPU work).
-     Keep open until the owner accepts the first-use gap or a CPU-time measure closes it.
+   - Closed 2026-12-22. The Dec 19 comparison across `261247a0`, `6650e2d9`, `7d87f532`, and
+     `8cb30f52` found zero Worker runtime errors and no stop rule triggered; the production startup
+     CPU effect stays inconclusive (cold-start share unmeasured). A per-invocation CPU-time read of
+     `POST /mcp` on 2026-12-22 found no rise in the invocation CPU tail on either Text-module
+     version, no non-`ok` outcomes and no invocation near the CPU limit.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
      missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
@@ -774,9 +784,8 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
-Done when: PR 2 ships with verified startup/log measurements (or hits an explicit stop rule; PR 1
-post-deploy log check verified 2026-12-18) and each PR 3 sub-item is either shipped or closed with
-telemetry evidence.
+Done when: each PR 3 sub-item is either shipped or closed with telemetry evidence (PR 1 post-deploy
+log check verified 2026-12-18; PR 2 closed 2026-12-22).
 
 ### Keep 30 days of observability data, including queries and responses
 
@@ -992,6 +1001,32 @@ silently drops adaptive thinking). Run the Playground gauntlet (`scripts/run-dem
 primary/fallback.
 
 Done when: no trigger remains open (delete and re-add at next trigger).
+
+### Compare skill-pin drift by ancestry, not commit date
+
+`scripts/check-skills-drift.mjs:119` flags a mirrored file only when its latest upstream commit date
+is later than the pinned commit's date. A commit authored before the pin and merged after it is
+missed: drift issue `#708` reported no mirrored-file change while `skills/standards/ecosystem.md`
+had changed (commits dated 2026-12-11, merged 2026-12-21, pin dated 2026-12-15).
+
+Next step: compare the pinned commit with upstream `main` through the GitHub compare API and flag
+any changed path under a mirrored skill directory. Own small PR with independent review.
+
+Done when: a late-merged change to a mirrored file is reported, with a test that does not depend on
+upstream text.
+
+### Test the keyless Docs search endpoint when Discovery misses recur
+
+Docs pages advertise `https://developers.stellar.org/.well-known/search?q=`, which needs no key and
+is unused by Raven. On 2026-12-22 it returned the expected page in the top 5 for all seven `sd-059`
+queries, ranked SEP-7 ninth for the `sd-112` query, and missed both failing `sd-114` queries. That
+is a small sample with no latency test.
+
+Held: no backend change on this evidence. Trigger: `sd-059` stays unfixed after
+`stellar/stellar-docs#3336` deploys, or the next Docs retrieval review. Then run the free retrieval
+A/B in [`docs/stellar-docs.md`](../docs/stellar-docs.md) with a latency check.
+
+Done when: the A/B is recorded and the endpoint is adopted, rejected, or filed upstream.
 
 ## Dependencies
 
