@@ -509,8 +509,10 @@ unverified or ask for context, with no abstention/absence regression.
   reject and drop the logs. That defect is `cs-014`, reproduced on 0.5.10 and 0.5.11 and filed as
   [Cloudflare #4142](https://github.com/cloudflare/agents/issues/4142) on 2026-12-22 with owner
   approval. Upstream opened a fix in
-  [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143). Remove the wrapper only
-  after a release with that fix passes a live `cs-014` recheck and `npm run test:smoke`.
+  [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143). When a release with that
+  fix passes a live `cs-014` recheck, decide whether to give up the wrapper's clearer error text
+  (an empty string, a plain object, an unprintable value); removing the wrapper means changing
+  the smoke cases in `test/smoke/executor.test.ts` that assert that text.
 
 ### Revisit general directory admission after the rejected D3 experiment
 
