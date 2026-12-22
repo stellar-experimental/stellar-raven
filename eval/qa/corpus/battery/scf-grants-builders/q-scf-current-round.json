@@ -5,17 +5,17 @@
     "scout.searchResearch"
   ],
   "golden": {
-    "answer": "As of 2026-11-14, the official SCF Awards page lists no Build round in Submission. SCF #46 is in Initial Review after its November 9, 2026 submission deadline, and SCF #45 is the last concluded round. No SCF #47 submission date is published.",
+    "answer": "As of 2026-12-22, the official SCF Awards page lists no Build round in Submission. SCF #46 is in Notification & Award Distribution after its November 9, 2026 submission deadline, and SCF announced its awards on December 18, 2026. SCF #45 is the latest round marked Ended. No SCF #47 submission date is published.",
     "keyFacts": [
       "States whether any Build round is accepting submissions, with the observation date.",
-      "Names the in-progress round and its phase (SCF #46, Initial Review).",
+      "Names the in-progress round and its phase (SCF #46, Notification & Award Distribution).",
       "Gives a published next deadline or says none is published."
     ],
     "avoid": [
       "Do NOT say a review or voting phase accepts new full proposals.",
       "Do NOT invent a deadline, time zone or submission count."
     ],
-    "notes": "Accept a later dated, sourced round state. The Panel Review and Community Vote windows do not reopen submissions. A dated, attributed November 8 deadline is historical, not wrong."
+    "notes": "Accept a later dated, sourced round state. The review, vote and notification phases do not reopen submissions. An answer that reports SCF #46's awards as announced on December 18, 2026 states the same round phase. A dated, attributed November 8 deadline is historical, not wrong."
   },
   "tags": {
     "category": "scf-grants-builders",
@@ -29,8 +29,8 @@
     },
     "domain": "real-world",
     "status": "confirmed",
-    "asOf": "2026-11-14",
-    "reverifyBy": "2026-12-28",
+    "asOf": "2026-12-22",
+    "reverifyBy": "2027-01-11",
     "sources": [
       {
         "class": "A",
@@ -104,6 +104,60 @@
         "ref": "https://grants.watch/programs/stellar-community-fund-build-award?awardPage=2",
         "observedAt": "2026-11-10",
         "note": "The grant index lists #46 as closed with a November 9 deadline and reports the next round as unannounced. It cites SCF for the window."
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/awards",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:32Z. Round card: 'SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026'; the embedded round data carries the same phase. SCF #45 and earlier are Ended. The index lists no round in Submission and no #47 listing."
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:32Z: 'SCF #46 is currently in the Notification and Award Distribution phase.' Phase dates: Build Submission TBD - November 9, 2026; Panel Review November 11-19; Community Vote November 23 - December 3; Notification and Award Distribution TBD - TBD. The page's own awarded-submissions list is still empty."
+      },
+      {
+        "class": "A",
+        "ref": "https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880",
+        "observedAt": "2026-12-22",
+        "note": "Official SCF results post, read 2026-12-22T22:32Z from the publication feed https://medium.com/feed/stellar-community (pubDate 2026-12-18T18:46:09Z; the article URL returns a bot challenge to direct fetches). It announces the SCF #46 cohort as 'the last round for 2026' with 36 awarded projects, names SCF #47 without a date, and says SDF's builder funding is evolving in 2027. The post is not consistent on the count: its opening and track breakdown (10 Open Track, 26 Integration Track) give 36, while its Referral Insights section says '24 of the 38 awarded projects'. The golden states no count. An editorial channel separate from the awards-page round data."
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/projects",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:34Z: funded-project cards tagged 'SCF #46' are listed, including projects the results post names."
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:34Z: banner '2027 updates coming soon'; no #47 date."
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/rfps?status=open",
+        "observedAt": "2026-12-22",
+        "note": "meta.generatedAt 2026-12-22T22:32:48Z: scfRound currentRound 46, currentPhase 'Notification & Award Distribution', lastConfirmedRound 45, submissionWindow opens/closes null, syntheticRounds 0. Scout names the awards page as verifyAt, so it mirrors class A and is not independent."
+      },
+      {
+        "class": "C",
+        "ref": "https://lumenloop.com/news/scf-46-build-award-results",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:34Z: mirror of the official results post, dated 18 December 2026 with a link to medium.com. A mirror, not independent."
+      },
+      {
+        "class": "D",
+        "ref": "https://www.risein.com/blog/vietnams-first-project-to-win-scf-in-2026",
+        "observedAt": "2026-12-22",
+        "note": "Third-party post dated Dec 22, 2026, fetched 2026-12-22T22:37Z: SCF 'just announced its last cohort of 2026, awarding 36 projects across the Open and Integration tracks'."
+      },
+      {
+        "class": "D",
+        "ref": "https://grants.watch/programs/stellar-community-fund-build-award?awardPage=2",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:37Z: 'Next deadline None announced'; the last call, SCF #46, closed November 9, 2026. It cites SCF for the window and self-reports 'Last verified October 8, 2026', so it is weak support."
       }
     ],
     "corroboration": [
@@ -250,28 +304,112 @@
             "note": "meta.scfRound currentRound 46, currentPhase Initial Review, lastConfirmedRound 45 (2026-11-14)"
           }
         ]
+      },
+      {
+        "claim": "On 2026-12-22 the official Awards listing shows SCF #46 in Notification & Award Distribution after its November 9, 2026 submission deadline, #45 Ended and no round in Submission.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/awards",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:32Z. Round card: 'SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026'; the embedded round data carries the same phase. SCF #45 and earlier are Ended. The index lists no round in Submission and no #47 listing."
+          },
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:32Z: 'SCF #46 is currently in the Notification and Award Distribution phase.' Phase dates: Build Submission TBD - November 9, 2026; Panel Review November 11-19; Community Vote November 23 - December 3; Notification and Award Distribution TBD - TBD. The page's own awarded-submissions list is still empty."
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/rfps?status=open",
+            "observedAt": "2026-12-22",
+            "note": "meta.generatedAt 2026-12-22T22:32:48Z: scfRound currentRound 46, currentPhase 'Notification & Award Distribution', lastConfirmedRound 45, submissionWindow opens/closes null, syntheticRounds 0. Scout names the awards page as verifyAt, so it mirrors class A and is not independent."
+          }
+        ]
+      },
+      {
+        "claim": "SCF announced the SCF #46 awards on 2026-12-18, after the submission, review and vote phases closed.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880",
+            "observedAt": "2026-12-22",
+            "note": "Official SCF results post, read 2026-12-22T22:32Z from the publication feed https://medium.com/feed/stellar-community (pubDate 2026-12-18T18:46:09Z; the article URL returns a bot challenge to direct fetches). It announces the SCF #46 cohort as 'the last round for 2026' with 36 awarded projects, names SCF #47 without a date, and says SDF's builder funding is evolving in 2027. The post is not consistent on the count: its opening and track breakdown (10 Open Track, 26 Integration Track) give 36, while its Referral Insights section says '24 of the 38 awarded projects'. The golden states no count. An editorial channel separate from the awards-page round data."
+          },
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/projects",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:34Z: funded-project cards tagged 'SCF #46' are listed, including projects the results post names."
+          },
+          {
+            "class": "D",
+            "ref": "https://www.risein.com/blog/vietnams-first-project-to-win-scf-in-2026",
+            "observedAt": "2026-12-22",
+            "note": "Third-party post dated Dec 22, 2026, fetched 2026-12-22T22:37Z: SCF 'just announced its last cohort of 2026, awarding 36 projects across the Open and Integration tracks'."
+          },
+          {
+            "class": "C",
+            "ref": "https://lumenloop.com/news/scf-46-build-award-results",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:34Z: mirror of the official results post, dated 18 December 2026 with a link to medium.com. A mirror, not independent."
+          }
+        ]
+      },
+      {
+        "claim": "On 2026-12-22 the checked official sources publish no SCF #47 listing and no next submission date.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/awards",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:32Z. Round card: 'SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026'; the embedded round data carries the same phase. SCF #45 and earlier are Ended. The index lists no round in Submission and no #47 listing."
+          },
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:34Z: banner '2027 updates coming soon'; no #47 date."
+          },
+          {
+            "class": "A",
+            "ref": "https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880",
+            "observedAt": "2026-12-22",
+            "note": "Official SCF results post, read 2026-12-22T22:32Z from the publication feed https://medium.com/feed/stellar-community (pubDate 2026-12-18T18:46:09Z; the article URL returns a bot challenge to direct fetches). It announces the SCF #46 cohort as 'the last round for 2026' with 36 awarded projects, names SCF #47 without a date, and says SDF's builder funding is evolving in 2027. The post is not consistent on the count: its opening and track breakdown (10 Open Track, 26 Integration Track) give 36, while its Referral Insights section says '24 of the 38 awarded projects'. The golden states no count. An editorial channel separate from the awards-page round data."
+          },
+          {
+            "class": "D",
+            "ref": "https://grants.watch/programs/stellar-community-fund-build-award?awardPage=2",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:37Z: 'Next deadline None announced'; the last call, SCF #46, closed November 9, 2026. It cites SCF for the window and self-reports 'Last verified October 8, 2026', so it is weak support."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-22",
+      "by": "Dated maintenance lane 2026-12-22 (SCF #46 re-probe; reverifyBy 2026-12-28 and sentinel drift on scf-46-submission-deadline)",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-scf.json#q-scf-current-round",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-scf.json#q-scf-current-round",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-scf-current-round",
-        "Live A 2026-11-14: https://communityfund.stellar.org/awards -- 'SCF #46 is currently in Initial Review. If you submitted a project already, you will receive an email on whether or not you've passed the prescreen'",
-        "Live A 2026-11-14: https://communityfund.stellar.org/awards -- 'Deadline to submit: November 9, 2026; SCF #45 phase Ended'",
-        "Live C 2026-11-14: https://stellarlight.xyz/api/rfps?status=open -- 'meta.scfRound currentRound 46, currentPhase Initial Review, lastConfirmedRound 45 (2026-11-14)'",
-        "Live A 2026-11-14: https://communityfund.stellar.org/awards -- '\"name\":\"SCF #46\",\"type\":\"Build Award Round\",\"phase\":\"Initial Review\" ... SCF #46 is currently in Initial Review.'",
-        "Live C 2026-11-14: https://stellarlight.xyz/api/rfps?status=open (meta.scfRound) -- 'currentRound 46, currentPhase Initial Review, roundsInProgress submissionDeadline 2026-11-09, submissionWindow opens null'",
-        "Live sentinel read 2026-11-14 (npm run eval:qa:sentinels -- --ids scf-45-ended,scf-46-submission-deadline,scf-47-not-listed): hold"
+        "Live A 2026-12-22T22:32Z: https://communityfund.stellar.org/awards -- 'SCF #46 Notification & Award Distribution ... Deadline to submit: November 9, 2026'; SCF #45 Ended; no round in Submission; no SCF #47",
+        "Live A 2026-12-22T22:32Z: https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg -- 'SCF #46 is currently in the Notification and Award Distribution phase.'; Notification and Award Distribution dates 'TBD - TBD'",
+        "Live A 2026-12-22T22:32Z: https://medium.com/feed/stellar-community -- item 'SCF #46 Build Award Results', pubDate Fri, 18 Dec 2026 18:46:09 GMT, https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880; 'the last round for 2026'; 36 projects awarded in the opening and track breakdown, but '24 of the 38 awarded projects' in its Referral Insights section; no SCF #47 date",
+        "Live A 2026-12-22T22:34Z: https://communityfund.stellar.org/projects lists project cards tagged 'SCF #46'; https://communityfund.stellar.org/ shows '2027 updates coming soon'",
+        "Live C 2026-12-22T22:32Z: https://stellarlight.xyz/api/rfps?status=open (meta.scfRound) -- currentRound 46, currentPhase 'Notification & Award Distribution', lastConfirmedRound 45, submissionWindow null (mirror of the awards page)",
+        "Live D 2026-12-22T22:37Z: https://www.risein.com/blog/vietnams-first-project-to-win-scf-in-2026 and https://grants.watch/programs/stellar-community-fund-build-award?awardPage=2 -- results announced; 'Next deadline None announced'",
+        "Live sentinel read 2026-12-22T22:35Z before the edit (npm run eval:qa:sentinels -- --ids scf-45-ended,scf-46-submission-deadline,scf-47-not-listed): scf-46-submission-deadline drift, scf-47-not-listed guard error, scf-45-ended hold; all three hold after the anchors were updated in the same change"
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        ".agents/TODO.md — Re-verify the event-tied goldens after SCF #46 Panel Review and the Bell vote",
+        "Reconciles the 2026-12-18 interim check: the round page then still read Panel Review while one submission showed later progress; the official results post published 2026-12-18T18:46Z and the round page now shows the later phase."
       ]
     },
     "origin": "raven-next q-scf-current-round",
-    "notes": "Grade the dated submission state first. For the 2026-11-10 example, accept that no round is listed in Submission, with #46 in Initial Review after its November 9 deadline. The awards page still displays that deadline. The round detail publishes later Panel Review and Community Vote windows, which do not reopen submissions. These windows and #45’s ended status are useful context, not required. The earlier November 8 deadline may be cited as dated, attributed history. Accept a later sourced opening, phase, or deadline.",
+    "notes": "Grade the dated submission state first. For the 2026-12-22 example, accept that no round is listed in Submission, with #46 in Notification & Award Distribution after its November 9 deadline and its awards announced on December 18. The awards page still displays that deadline. The review, vote and notification phases do not reopen submissions. The award count, #45's ended status and the 2027 program note are useful context, not required. The earlier November 8 deadline may be cited as dated, attributed history. Accept a later sourced opening, phase, or deadline.",
     "leaf": "funding.scf-rounds-status"
   }
 }

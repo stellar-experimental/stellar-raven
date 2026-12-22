@@ -3427,7 +3427,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-current-round.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "b1242f038350df1910f2533ec1db1d8a3fac14c94f13169f20771562003a95c3"
+      "caseContentSha256": "f8e542c4df1938648ad28471b56902662c011e68dabd1b2fe52d9d01b691ffe1"
     },
     {
       "id": "q-scf-ecosystem-listing-partner-jobs",
@@ -3525,7 +3525,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-open-rfps.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "8225b7113bca8435165a6b308fe48299c261dee2c0c650c047eaad01c187fa19"
+      "caseContentSha256": "54af29f2c7a445eb1ae12dca35fe9a7add8662683e68025a051a7ad77680bd9e"
     },
     {
       "id": "q-scf-open-rfps-live",
