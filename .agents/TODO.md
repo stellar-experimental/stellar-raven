@@ -231,15 +231,6 @@ labels or event text in WARN/REOPEN output with entry indexes.
 Done when: all affected entries are reviewed or explicitly accepted by the owner and the
 diagnostic fallback is safe.
 
-### Check `q-ti-scaffold-stellar` against the rewritten Scaffold docs
-
-The retired finding `sd-074` cited this case. On 2026-12-18 the Docs dropped `environments.toml`,
-moved the page to `/docs/tools/stellar-scaffold`, and now name `scaffold.yml`. The case has not
-been reviewed against the new pages.
-
-Trigger: the next golden-maintenance lane (`golden-truth` skill). Done when: that lane confirms the
-case accepts the current pages, or edits it with provenance.
-
 ### Golden follow-ups from the sls-024 and sls-029 cap review
 
 From [review-caps-fable.md](../research/audits/2026-11-12-truth-maintenance/review-caps-fable.md):

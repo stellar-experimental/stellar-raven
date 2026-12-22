@@ -260,6 +260,42 @@
             "note": "published 2026-10-12"
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-22, soroban-sdk 30.1.0 is the latest stable release (30.0.0 on 2026-11-24, 30.1.0 on 2026-12-18); from 30.0.0 the SDK build script reads `STELLAR_CLI_VERSION` on a Wasm target and exits unless the CLI major version is at least the SDK major version, where 29.0.1 read a different variable and named stellar-cli v25.2.0+. stellar-cli v30.1.0 still targets `wasm32v1-none` and sets both variables.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/rs-soroban-sdk/blob/v30.1.0/soroban-sdk/build.rs",
+            "observedAt": "2026-12-22",
+            "note": "Identical at v30.0.0: 'let env_name = \"STELLAR_CLI_VERSION\";' ... 'if cli_major < Some(sdk_major)' ... 'error: soroban-sdk requires stellar-cli v{sdk_major}.0.0+ to build a contract'. The Rust 1.82+ 'wasm32-unknown-unknown' panic naming 'wasm32v1-none' and Rust 1.84+ is unchanged."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/build.rs",
+            "observedAt": "2026-12-22",
+            "note": "'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'; 'cmd.env(\"SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2\", \"1\");' kept 'for past SDK versions that require it'; 'cmd.env(\"STELLAR_CLI_VERSION\", env!(\"CARGO_PKG_VERSION\"));'."
+          },
+          {
+            "class": "C",
+            "ref": "https://crates.io/api/v1/crates/soroban-sdk",
+            "observedAt": "2026-12-22",
+            "note": "max_stable_version 30.1.0, updated_at 2026-12-18T08:53:01Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
+            "observedAt": "2026-12-22",
+            "note": "v30.1.0 published 2026-12-18T08:48:22Z; v30.0.0 published 2026-11-24T02:45:15Z; v29.0.1 published 2026-10-12T22:19:44Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/releases/tag/v30.1.0",
+            "observedAt": "2026-12-22",
+            "note": "v30.1.0 published 2026-12-15T21:51:09Z; v30.0.1 published 2026-11-03T02:24:38Z."
+          }
+        ]
       }
     ],
     "verified": {
@@ -286,7 +322,7 @@
     },
     "origin": "raven-next q-sor-build-target-wasm32v1",
     "reverifyBy": "2027-01-22",
-    "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so after Rust upgrades the target may need reinstalling.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.",
+    "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so after Rust upgrades the target may need reinstalling.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.\nSDK 30 NOTE 2026-12-22: the rows that quote the SDK build script at v29.0.1 are history, and so is the older row that names soroban-sdk 29.0.1 as the latest release (observed 2026-11-14); the row dated 2026-12-22 supersedes it with 30.1.0. From soroban-sdk 30.0.0 (2026-11-24; 30.1.0 on 2026-12-18) the build script reads `STELLAR_CLI_VERSION` on a Wasm target and requires a stellar-cli major version at least equal to the SDK major version; stellar-cli v30.1.0 (2026-12-15) sets it, keeps the older marker for past SDKs, and still targets `wasm32v1-none`. No judge-facing text changed: the build target, the release profile, the CLI-only Wasm build and the Rust 1.82/1.84 thresholds all still hold in those sources. `truth.asOf` and `truth.verified` keep the 2026-11-14 audit date because only the SDK and CLI sources were re-read.",
     "leaf": "tooling.stellar-cli",
     "secondaryLeaf": "soroban.sdk-dialect-types"
   }

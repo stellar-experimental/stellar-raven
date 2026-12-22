@@ -1,7 +1,7 @@
 {
   "$comment": "Deterministic stratified sample (N=30, by service) of the owned QA battery.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "ce9abd6fa045da5cc1bd51e56f74fff8b1fda16552dee008915c1d5931cf9eb6",
+  "corpusContentSha256": "290279ba27ef206e6c547375877bb100a1b1885b2159cd47cc26d973f9aaa888",
   "counts": {
     "total": 30,
     "byCategory": {

@@ -17,7 +17,7 @@
       "Do NOT claim that Rust or placeholder languages accept all three TypeScript inputs.",
       "Do NOT claim that bindings update automatically after a contract upgrade."
     ],
-    "notes": "Version-qualify CLI claims; the current CLI is 30.0.1 (2026-11-03)."
+    "notes": "Version-qualify CLI claims; as of 2026-12-22 the latest CLI is 30.1.0 (2026-12-15), and a later version is acceptable if dated."
   },
   "tags": {
     "category": "soroban",
@@ -31,7 +31,7 @@
     },
     "domain": "real-world",
     "status": "confirmed",
-    "asOf": "2026-11-14",
+    "asOf": "2026-12-22",
     "reverifyBy": "2027-06-10",
     "sources": [
       {
@@ -66,6 +66,18 @@
         "ref": "local stellar 28.1.0 (c0f4d0da) `stellar contract bindings <lang>` probes",
         "note": "TypeScript generates with a deprecation warning; Rust takes --wasm only; python/java/flutter/swift/php/kmp exit not implemented.",
         "observedAt": "2026-11-02"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/stellar/stellar-cli/releases/tag/v30.1.0",
+        "note": "Latest release, published 2026-12-15T21:51:09Z; the previous release v30.0.1 was published 2026-11-03T02:24:38Z.",
+        "observedAt": "2026-12-22"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/stellar/js-stellar-sdk/blob/6608b21b42d2f50839068af999e2c329facc2bff/README.md",
+        "note": "Default branch main at HEAD 6608b21b (2026-12-11): \"npx @stellar/stellar-sdk generate [options]\" from `--wasm`, `--wasm-hash`, or `--contract-id`. The github.com master URL cited above now redirects to a branch named master-bk.",
+        "observedAt": "2026-12-22"
       }
     ],
     "corroboration": [
@@ -152,15 +164,77 @@
             "note": "npx @stellar/stellar-sdk generate --wasm ... --wasm-hash <hex-encoded-hash>"
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-22, stellar-cli v30.1.0 (2026-12-15) is the latest release, and its bindings behaviour is unchanged from v30.0.1: TypeScript is deprecated toward the JS SDK generator and takes Wasm, Wasm hash, or contract ID; Rust takes a local Wasm only; Python/Java/Flutter/Swift/PHP/KMP require an external plugin.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/releases/tag/v30.1.0",
+            "observedAt": "2026-12-22",
+            "note": "Latest release, published 2026-12-15T21:51:09Z."
+          },
+          {
+            "class": "C",
+            "ref": "https://crates.io/api/v1/crates/stellar-cli",
+            "observedAt": "2026-12-22",
+            "note": "max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/bindings.rs",
+            "observedAt": "2026-12-22",
+            "note": "'Deprecated, use the JavaScript Stellar SDK instead (https://github.com/stellar/js-stellar-sdk#cli)'; 'Generate Python bindings (requires external plugin)', and the same for Java, Flutter, Swift, PHP and Kotlin Multiplatform; 'const IMPLEMENTED: &[&str] = &[\"rust\", \"typescript\"];'."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/bindings/rust.rs",
+            "observedAt": "2026-12-22",
+            "note": "'wasm: wasm::Args,' is the only input; 'soroban_spec_rust::generate_from_file(&wasm_path_str, None)'."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/bindings/typescript.rs",
+            "observedAt": "2026-12-22",
+            "note": "'pub wasm_or_hash_or_contract_id: contract_spec::Args,'; '`stellar contract bindings typescript` is deprecated. Use the JavaScript Stellar SDK instead: https://github.com/stellar/js-stellar-sdk#cli'."
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/tools/cli/stellar-cli",
+            "observedAt": "2026-12-22",
+            "note": "'**Usage:** `stellar contract bindings typescript [OPTIONS] --output-dir <OUTPUT_DIR> <--wasm <WASM>|--wasm-hash <WASM_HASH>|--contract-id <CONTRACT_ID>>`'; '**Usage:** `stellar contract bindings rust --wasm <WASM>`'; '`kmp` — Generate Kotlin Multiplatform bindings (requires external plugin)'."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/js-stellar-sdk/blob/6608b21b42d2f50839068af999e2c329facc2bff/README.md",
+            "observedAt": "2026-12-22",
+            "note": "'npx @stellar/stellar-sdk generate [options]'; 'the Stellar CLI currently ships its own native `stellar contract bindings typescript` command (now deprecated)'."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/rs-soroban-sdk/blob/v30.1.0/soroban-sdk/src/lib.rs",
+            "observedAt": "2026-12-22",
+            "note": "'pub use soroban_sdk_macros::contractimport;'."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-12-05",
-      "by": "Maintenance exception M3 (golden-truth lane 5, Claude Opus 5.5); trigger: primary-source fix for sd-110 deployed",
+      "date": "2026-12-22",
+      "by": "Golden-maintenance lane 2026-12-22 (primary-source change: stellar-cli v30.1.0; cluster-095 and cluster-103 re-sweep)",
       "rootCause": [
-        "Upstream primary-source fix: stellar/stellar-docs#3153 (merged 2026-12-01) corrected the Lab Contract Explorer bindings language list, so the sd-110 partial cap is obsolete; improvements/resolved.json (sd-110)"
+        "freshness-drift",
+        "Primary-source change: stellar-cli v30.1.0 was released on 2026-12-15, after the dated current-CLI version statement in golden.notes was written against v30.0.1 (2026-11-03)"
       ],
       "evidence": [
+        "Live B 2026-12-22: https://github.com/stellar/stellar-cli/releases/tag/v30.1.0 -- latest release, published 2026-12-15T21:51:09Z",
+        "Live C 2026-12-22: https://crates.io/api/v1/crates/stellar-cli -- 'max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z'",
+        "Live B 2026-12-22: https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/bindings.rs -- 'Deprecated, use the JavaScript Stellar SDK instead'; 'Generate Python bindings (requires external plugin)'",
+        "Live B 2026-12-22: https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/bindings/rust.rs -- 'wasm: wasm::Args,'",
+        "Live A 2026-12-22: https://developers.stellar.org/docs/tools/cli/stellar-cli -- '**Usage:** `stellar contract bindings rust --wasm <WASM>`'",
+        "Live B 2026-12-22: https://github.com/stellar/js-stellar-sdk/blob/6608b21b42d2f50839068af999e2c329facc2bff/README.md -- 'npx @stellar/stellar-sdk generate [options]'",
+        "Prior verification 2026-12-05: Maintenance exception M3 (golden-truth lane 5, Claude Opus 5.5); trigger: primary-source fix for sd-110 deployed. Its root cause, verbatim: 'Upstream primary-source fix: stellar/stellar-docs#3153 (merged 2026-12-01) corrected the Lab Contract Explorer bindings language list, so the sd-110 partial cap is obsolete; improvements/resolved.json (sd-110)'. Its evidence lines follow.",
         "Live A 2026-12-05: https://developers.stellar.org/docs/tools/lab/smart-contracts/contract-explorer.md (HTTP 200), Bindings section: the Stellar CLI generates Rust bindings; TypeScript uses the JavaScript Stellar SDK generator because the CLI TypeScript command is deprecated; Python, Java, and other languages need an external plugin.",
         "Live A 2026-12-05: https://developers.stellar.org/docs/learn/fundamentals/contract-development/overview.md (HTTP 200) uses `stellar contract info interface` with `--output json` for the contract spec.",
         "Upstream state 2026-12-05: https://github.com/stellar/stellar-docs/pull/3153 MERGED 2026-12-01T16:47:43Z; https://github.com/stellar/laboratory/pull/2279 MERGED 2026-12-02T21:44:17Z.",
@@ -168,7 +242,7 @@
       ]
     },
     "origin": "raven-next q-soroban-cli-bindings",
-    "notes": "Command + targets (--wasm / --wasm-hash / --contract-id) and language list verified against the Stellar CLI manual. 2026-06-29 differentiation: this file is the simple CLI bindings how-to (deployed contract OR local Wasm); the no-address→discover-functions/constructor→deploy-with-constructor-args JS-SDK flow is owned by q-sor-bindings-from-wasm-no-address. Fixed q to name the local-Wasm target.\nAlso good if the answer: You can target a deployed contract id or a local .wasm to produce the bindings. | In Rust, the `contractimport!` macro is the in-code equivalent for typed cross-contract clients.\nGolden cites: The developers.stellar.org Stellar CLI bindings documentation.\nGT-44 empirical capability matrix from stellar 27.0.0. Re-run 2026-11-02 on stellar 28.1.0: TypeScript bindings work but are deprecated toward the JS SDK generator; a KMP placeholder was added. Version-qualify future changes.",
+    "notes": "Command + targets (--wasm / --wasm-hash / --contract-id) and language list verified against the Stellar CLI manual. 2026-06-29 differentiation: this file is the simple CLI bindings how-to (deployed contract OR local Wasm); the no-address→discover-functions/constructor→deploy-with-constructor-args JS-SDK flow is owned by q-sor-bindings-from-wasm-no-address. Fixed q to name the local-Wasm target.\nAlso good if the answer: You can target a deployed contract id or a local .wasm to produce the bindings. | In Rust, the `contractimport!` macro is the in-code equivalent for typed cross-contract clients.\nGolden cites: The developers.stellar.org Stellar CLI bindings documentation.\nGT-44 empirical capability matrix from stellar 27.0.0. Re-run 2026-11-02 on stellar 28.1.0: TypeScript bindings work but are deprecated toward the JS SDK generator; a KMP placeholder was added. Version-qualify future changes.\nCLI 30.1 NOTE 2026-12-22: stellar-cli v30.1.0 (2026-12-15) superseded v30.0.1 (2026-11-03) as the latest release, so the dated version statement in golden.notes was updated and now accepts a later dated version. Bindings behaviour was re-read at the v30.1.0 tag and in the live CLI manual and is unchanged: every key fact and avoid item still holds. The js-stellar-sdk default branch is main; the github.com master URL cited in older rows redirects to a branch named master-bk, so new evidence pins the README at 6608b21b.",
     "leaf": "tooling.scaffold-bindings"
   }
 }
