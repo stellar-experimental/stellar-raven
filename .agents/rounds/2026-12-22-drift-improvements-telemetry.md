@@ -201,3 +201,10 @@ All bare verification commands rerun on `chore/dec22-round-sync` after the `#704
   read by an independent reviewer, person or model, and for the owner's acceptance when no person
   reads a diff that adds a skill or a source. The owner chose the option that reworded the old
   "a human read" sentence; the acceptance clause is the adjudicator's addition.
+- Cleanup: the three temporary worktrees are removed. Each added line of the deleted branches, or
+  its successor, is on `main`; the three merged PR tips have the same trees as their squash
+  commits. Deleted local refs, archived in `raven-branches-2026-12-22.bundle` under the owner's
+  `raven-next-phase` backup directory (`git bundle verify` passed): `chore/drift-2026-12-22`
+  `6299c845` (its uncommitted diff is saved beside the bundle), `chore/improvements-2026-12-22`
+  `95d5b4f6`, `chore/dec22-round-sync` `978571aa`, `chore/retire-cs-013-sd-074` `62ef7e4f` and
+  `chore/repin-stellar-dev-v2` `437cf474`.
