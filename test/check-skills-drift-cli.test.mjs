@@ -6,9 +6,26 @@ import { describe, expect, it } from "vitest";
 
 const REPO = resolve(import.meta.dirname, "..");
 const definition = { id: "picked", owner: "o", repo: "r", path: "skills", ref: "release", mode: "pick", picks: ["one"] };
-const source = { ...definition, type: "github", commit: "a".repeat(40), skills: [{ name: "one" }] };
+const source = {
+  ...definition,
+  type: "github",
+  commit: "a".repeat(40),
+  commit_date: "2026-01-15T00:00:00Z",
+  skills: [{ name: "one" }]
+};
+const NEWER_SHA = "b".repeat(40);
+const changed = (...filenames) => ({ behind_by: 0, files: filenames.map((filename) => ({ filename })) });
 
-async function check({ mode = "pick", path = "skills", exclusions = {}, malformed = false, latestSha = source.commit } = {}) {
+async function check({
+  mode = "pick",
+  path = "skills",
+  exclusions = {},
+  malformed = false,
+  latestSha = source.commit,
+  // Earlier than the pin's commit_date: a commit authored before the pin and merged after it.
+  latestDate = "2026-01-11T00:00:00Z",
+  comparison = changed()
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), "skills-drift-"));
   try {
     mkdirSync(join(root, "scripts", "lib"), { recursive: true });
@@ -26,8 +43,12 @@ async function check({ mode = "pick", path = "skills", exclusions = {}, malforme
       globalThis.fetch = async (url) => {
         const parsed = new URL(url);
         let body;
-        if (parsed.pathname.endsWith('/commits')) body = [{ sha: '${latestSha}' }];
-        else if (parsed.pathname.includes('/contents')) {
+        if (parsed.pathname.endsWith('/commits')) {
+          body = [{ sha: '${latestSha}', commit: { committer: { date: '${latestDate}' } } }];
+        } else if (parsed.pathname.includes('/compare/')) {
+          if (!parsed.pathname.endsWith('/compare/${source.commit}...release')) throw new Error('compare ignored pin or ref');
+          body = ${JSON.stringify(comparison)};
+        } else if (parsed.pathname.includes('/contents')) {
           if (parsed.searchParams.get('ref') !== 'release') throw new Error('contents ignored source ref');
           body = ${malformed ? "{}" : JSON.stringify([{ type: "dir", name: "one" }, { type: "dir", name: "new-sibling" }, { type: "file", name: "README.md" }])};
         } else throw new Error('unexpected URL ' + url);
@@ -84,8 +105,45 @@ describe("skills drift real CLI", () => {
     expect(result.stdout).toContain("contents response has no directory array");
   });
 
+  const driftNote = async (options) => {
+    const result = await check({ mode: "all", latestSha: NEWER_SHA, ...options });
+    expect(result.status, result.stderr).toBe(1);
+    return JSON.parse(result.stdout).results.find((entry) => entry.id === "picked").note;
+  };
+
+  it.concurrent.each([
+    ["skills", "skills/one/reference.md"],
+    [".", "one/reference.md"]
+  ])("names a mirrored skill changed by a commit dated before the pin (path %s)", async (path, filename) => {
+    expect(await driftNote({ path, comparison: changed("site/data.ts", filename) })).toContain("mirrored skills touched: one");
+  });
+
+  it.concurrent("names a mirrored skill that lost a file to a rename", async () => {
+    const comparison = { behind_by: 0, files: [{ filename: "archive/reference.md", previous_filename: "skills/one/reference.md" }] };
+    expect(await driftNote({ comparison })).toContain("mirrored skills touched: one");
+  });
+
+  it.concurrent("does not name a skill for changes in a sibling dir that shares its prefix", async () => {
+    const note = await driftNote({ comparison: changed("skills/one-more/SKILL.md", "skills/README.md") });
+    expect(note).toContain("no mirrored skill dir changed since pin");
+    expect(note).not.toContain("touched");
+  });
+
+  it.concurrent.each([
+    ["the pin is not an ancestor of the ref", { behind_by: 1, files: [] }],
+    ["GitHub caps the file list", changed(...Array.from({ length: 300 }, (_, index) => `docs/${index}.md`))]
+  ])("asks for a full review when %s", async (_label, comparison) => {
+    const note = await driftNote({ comparison });
+    expect(note).toContain("review every mirrored skill");
+    expect(note).not.toContain("no mirrored skill dir changed");
+  });
+
+  it.concurrent("keeps the drift verdict when the comparison is unusable", async () => {
+    expect(await driftNote({ comparison: {} })).toContain("annotation unavailable");
+  });
+
   it.concurrent("reports commit drift on a mode:all source with source remediation", async () => {
-    const result = await check({ mode: "all", latestSha: "b".repeat(40) });
+    const result = await check({ mode: "all", latestSha: NEWER_SHA });
     expect(result.status, result.stderr).toBe(1);
     expect(JSON.parse(result.stdout).results.find((entry) => entry.id === "picked")).toMatchObject({
       status: "DRIFT",
