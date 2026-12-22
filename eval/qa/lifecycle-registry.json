@@ -4228,7 +4228,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-soroban-cli-bindings.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "cdabe3ff36425c11da2ca6e4b592f0102af1bb77fb9dc03d247963148355a8cf"
+      "caseContentSha256": "e8b3d15c9317a3794f96dc5575a5d146d8d460b928c90a8e5077c1b78e41ddee"
     },
     {
       "id": "q-soroban-constructor-lifecycle",
