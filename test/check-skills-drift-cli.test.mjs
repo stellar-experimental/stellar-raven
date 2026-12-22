@@ -125,7 +125,7 @@ describe("skills drift real CLI", () => {
 
   it.concurrent("does not name a skill for changes in a sibling dir that shares its prefix", async () => {
     const note = await driftNote({ comparison: changed("skills/one-more/SKILL.md", "skills/README.md") });
-    expect(note).toContain("no mirrored skill dir changed since pin");
+    expect(note).toContain("no mirrored skill dir differs from the pin");
     expect(note).not.toContain("touched");
   });
 
@@ -135,7 +135,7 @@ describe("skills drift real CLI", () => {
   ])("asks for a full review when %s", async (_label, comparison) => {
     const note = await driftNote({ comparison });
     expect(note).toContain("review every mirrored skill");
-    expect(note).not.toContain("no mirrored skill dir changed");
+    expect(note).not.toContain("no mirrored skill dir differs");
   });
 
   it.concurrent("keeps the drift verdict when the comparison is unusable", async () => {

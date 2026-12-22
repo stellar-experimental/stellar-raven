@@ -147,7 +147,7 @@ async function checkGithubSource(source, unpinnedUpstream, definition) {
       } else {
         note += affected.length
           ? `; mirrored skills touched: ${affected.join(", ")}`
-          : `; no mirrored skill dir changed since pin (change is elsewhere under ${source.path}/ — re-pin still required)`;
+          : `; no mirrored skill dir differs from the pin (re-pin still required)`;
       }
     } catch (err) {
       // the drift verdict above stands on its own
