@@ -1,6 +1,6 @@
 {
   "source": "https://developers.stellar.org/sitemap.xml",
-  "capturedAt": "2026-12-22T14:55:38.420Z",
+  "capturedAt": "2026-12-22T20:22:53.953Z",
   "pages": {
     "/docs/build": {
       "Applications": [
@@ -12414,6 +12414,9 @@
       ],
       "Scout: Bug Fighter": [
         "scout-bug-fighter"
+      ],
+      "Soroban Verifier": [
+        "soroban-verifier"
       ],
       "The Stellar Security Portal": [
         "the-stellar-security-portal"
