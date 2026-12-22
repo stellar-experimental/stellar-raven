@@ -202,7 +202,7 @@ const FILLER = `[^\\p{L}\\p{N}${LINE_END}]`;
  */
 function nearCopy(text: string): string {
   return [...text.replaceAll(" ", "")]
-    .map((char) => (char === "-" ? "\\p{Dash}" : char.replace(/[\\^$.*+?()[\]{}|]/, "\\$&")))
+    .map((char) => (char === "-" ? "\\p{Dash}" : char.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")))
     .join(GAP);
 }
 
