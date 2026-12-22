@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-19T13:03:48.274Z",
+  "fetchedAt": "2026-12-22T14:55:18.145Z",
   "service": "stellar-docs",
   "source": {
     "auth": "none (keyless)",
@@ -3970,7 +3970,15 @@
     {
       "path": "/meetings/2026/11/19",
       "title": "2026-11-19"
+    },
+    {
+      "path": "/meetings/2026/12/17",
+      "title": "2026-12-17"
+    },
+    {
+      "path": "/meetings/2026/12/17/varial",
+      "title": "2026-12-17 Varial AMA"
     }
   ],
-  "total": 991
+  "total": 993
 }

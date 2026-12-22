@@ -51,6 +51,27 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-22 — stellar-dev adds TroqPay to the ecosystem catalog (#708)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `514f18d04a010129c3e9ca2b550360717f0f060d` | `sel:604323e776c0` | author (Claude Opus 5.6) read the complete raw and served diff of `standards/ecosystem.md`; independent review (Gemini Neon, high effort, 2026-12-22): APPROVE |
+
+One selected file changed: `standards/ecosystem.md` (blob `0defe7ebdce2` -> `dc5ff5a9fa8f`, 9 added
+lines, none removed). The other 23 selected files keep their blob hashes, and no selected skill or
+file was added or removed. The drift report in #708 said that no mirrored skill directory was
+touched. That was wrong: the two TroqPay commits are dated 2026-12-11, before the old pin's date, and
+the checker compares dates. They reached `main` through a merge on 2026-12-21.
+
+The diff adds an ecosystem entry and a team-table row for TroqPay, a third-party USDC account and
+payout service. It adds external links (website, docs, GitHub, X) and an `npm install` command for its
+SDK, in the same form as neighboring entries. This is a vendor description, not a Raven endorsement.
+No instruction overrides, credential requests, Raven capability claims, non-exposed operations or
+retired-skill references appear, and `update.sh` reported no scrub failures.
+
+This pin stops at the commit named in #708. Later commits on upstream `main` rename every skill to
+`stellar-*` and add a post-quantum skill. That changes exposed skill IDs and needs its own decision.
+
 ### 2026-12-16 — stellar-dev updates SDK 30 guidance and transaction handling
 
 | Source | Pinned commit | Selection | Reviewed |

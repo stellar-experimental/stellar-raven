@@ -36,11 +36,6 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
-- [ ] **Dec 19, 20:00** — Compare startup CPU P90/P99 for the 24 hours before and after
-  the Dec 18 19:20:26 deployment. Separate all three versions and check coverage, errors
-  and first-use effects.
-- [ ] **Dec 22, 13:00** — Collect private aggregates for Dec 18–21 before they expire.
-  Check the boundary with Dec 12–17, sampling and missing counters.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
 - [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
@@ -327,7 +322,9 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`; passed 2026-12-18 at value 30,
 `scannedRef` `21c946cd`, `generatedAt` `2026-12-18T16:47:55.229Z`, `answerSource`
 `stellarlight-code-scan`; passed 2026-12-19 at value 30, `scannedRef` `21c946cd`,
-`generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`).
+`generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`; passed
+2026-12-22 at value 30, `scannedRef` `21c946cd`, `generatedAt` `2026-12-22T14:56:26.598Z`,
+`answerSource` `stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -396,6 +393,14 @@ Held by this item:
   drop from rank 2 to absent).
   Address generally with this repair, never with a per-query patch.
 - **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
+- **Stopwords in the coverage gate (2026-12-22, `#704`):** one new upstream sentence put `of` into
+  `lumenloop.funding_search`. The first scoring pass uses the unfiltered query, so `of` counted
+  toward the 60% coverage gate (`src/catalog/vendor/search-scoring.ts:132`) and matched `offer` by
+  reverse prefix (`cs-001`). It cost legacy top1 and card@5 one row each and was absorbed inside the
+  band ([ledger](rounds/2026-12-22-drift-improvements-telemetry.md)). Requiring an entry to also
+  pass the gate with stopwords removed failed five gate checks on `main` (one variant, tried by the
+  adjudicator). The band follows the anchor, so it does not catch slow loss: the legacy top1
+  anchor went 240 (2026-11-30), 238 (2026-12-04), 237 (2026-12-13), 236 (2026-12-22).
 - **Known test/selector traps from prior rounds:** `test/search.test.ts` (`rfp` case) relies on
   schema-only `scout.getRfps` admission; check 11 is a selector gap in `src/catalog/search.ts`
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious
@@ -486,14 +491,17 @@ unverified or ask for context, with no abstention/absence regression.
 ### Recheck codemode search and error handling on a matching release
 
 - **`cs-001`** ([Cloudflare #2296](https://github.com/cloudflare/agents/issues/2296)) still reproduces
-  on 0.5.9 and 0.5.10 (checked 2026-12-18). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
+  on 0.5.9, 0.5.10, and 0.5.11 (checked 2026-12-22). Rerun the ten short-token controls when upstream changes prefix scoring. Check routing
   before mirroring any fix. Removing reverse prefixes and stemming both lost coverage.
 - **`cs-013`** ([Cloudflare #4089](https://github.com/cloudflare/agents/issues/4089)) covers empty
-  error messages. Recheck when [#4092](https://github.com/cloudflare/agents/pull/4092) or an
-  equivalent fix ships. Run the raw package controls and the executor smoke tests. Keep
-  `wrapExecuteCodeForThrowSafety` until removing it preserves failure status, useful messages
-  and logs for empty throws, objects and throwing accessors, plus success for genuine `undefined`.
-  Versions 0.5.9 and 0.5.10 still drop empty errors and can lose logs when error conversion itself throws.
+  error messages. [#4092](https://github.com/cloudflare/agents/pull/4092) shipped in
+  `@cloudflare/codemode@0.5.11` and was independently verified fixed live on 2026-12-22. The finding
+  is `fixed-upstream`; after the owner-approved verification comment, run
+  `npm run improvements:resolve` on `main` and delete this bullet. Raven still pins 0.5.9; bump to
+  0.5.11 in its own PR and rerun `npm run test:smoke` in a configured checkout. Keep
+  `wrapExecuteCodeForThrowSafety` after the bump: unstringifiable throws (`Object.create(null)`,
+  throwing `toString`/`message` getters) still reject `execute()` and drop logs. That defect is not
+  filed yet (next ID `cs-014`; exact expression at `packages/codemode/src/executor.ts:538`).
 
 ### Revisit general directory admission after the rejected D3 experiment
 
@@ -559,7 +567,7 @@ arm 1 shipped the `stellarDocs.get_doc_page` pointer (#446,
 [ARM-1.md](rounds/2026-11-14-baseline-tuning/ARM-1.md)).
 
 Trigger: upstream action on `stellar/stellar-docs#2995` (open; PR `#3336` opened 2026-12-17,
-not yet deployed; raw Discovery rechecked 2026-12-18). Re-run the `op_bad_signer` (`pageSize: 50`)
+not yet deployed; raw Discovery rechecked 2026-12-22). Re-run the `op_bad_signer` (`pageSize: 50`)
 and 190-token checks in
 [`improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md`](../improvements/stellar-docs/sd-059-responsefield-text-unsearchable.md)
 after `#3336` deploys.
@@ -755,14 +763,16 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
      `demo-execute`.
 2. **PR 2 — Wrangler Text modules (deployed in #694, see the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
-   - Confirm production `startupCpuTimeUs` P90/P99 by script version in comparable 24-hour
-     windows after deployment. Version `7d87f532` went live Dec 18 at 19:20 UTC. Its immediate
-     predecessor ran for only 92 minutes. Separate the baseline by version and flag that
-     limitation. Check first-use behavior, errors and coverage before closure.
+   - Closed 2026-12-22. The Dec 19 comparison across `261247a0`, `6650e2d9`, `7d87f532`, and
+     `8cb30f52` found zero Worker runtime errors and no stop rule triggered; the production startup
+     CPU effect stays inconclusive (cold-start share unmeasured). A per-invocation CPU-time read of
+     `POST /mcp` on 2026-12-22 was inconclusive for first-use cost, which remains unmeasured in
+     production. It found no outcomes other than `ok` or `canceled` and no invocation near the CPU
+     limit, so PR 2 closes on its decision rule (merged under the owner's 2026-12-22 sign-off for the round).
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
-   - Private aggregate coverage starts Dec 12 UTC. Collect the next interval from Dec 18
-     before it expires, then continue through at least Dec 26 UTC. Check interval boundaries,
-     sampling and missing data before treating the evidence as 14 complete days.
+   - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
+     missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
+     days.
    - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
      `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
      produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
@@ -775,9 +785,8 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
-Done when: PR 2 ships with verified startup/log measurements (or hits an explicit stop rule; PR 1
-post-deploy log check verified 2026-12-18) and each PR 3 sub-item is either shipped or closed with
-telemetry evidence.
+Done when: each PR 3 sub-item is either shipped or closed with telemetry evidence (PR 1 post-deploy
+log check verified 2026-12-18; PR 2 closed 2026-12-22).
 
 ### Keep 30 days of observability data, including queries and responses
 
@@ -994,6 +1003,32 @@ primary/fallback.
 
 Done when: no trigger remains open (delete and re-add at next trigger).
 
+### Compare skill-pin drift by ancestry, not commit date
+
+`scripts/check-skills-drift.mjs:119` flags a mirrored file only when its latest upstream commit date
+is later than the pinned commit's date. A commit authored before the pin and merged after it is
+missed: drift issue `#708` reported no mirrored-file change while `skills/standards/ecosystem.md`
+had changed (commits dated 2026-12-11, merged 2026-12-21, pin dated 2026-12-15).
+
+Next step: compare the pinned commit with upstream `main` through the GitHub compare API and flag
+any changed path under a mirrored skill directory. Own small PR with independent review.
+
+Done when: a late-merged change to a mirrored file is reported, with a test that does not depend on
+upstream text.
+
+### Test the keyless Docs search endpoint when Discovery misses recur
+
+Docs pages advertise `https://developers.stellar.org/.well-known/search?q=`, which needs no key and
+is unused by Raven. On 2026-12-22 it returned the expected page in the top 5 for all seven `sd-059`
+queries, ranked SEP-7 ninth for the `sd-112` query, and missed both failing `sd-114` queries. That
+is a small sample with no latency test.
+
+Held: no backend change on this evidence. Trigger: `sd-059` stays unfixed after
+`stellar/stellar-docs#3336` deploys, or the next Docs retrieval review. Then run the free retrieval
+A/B in [`docs/stellar-docs.md`](../docs/stellar-docs.md) with a latency check.
+
+Done when: the A/B is recorded and the endpoint is adopted, rejected, or filed upstream.
+
 ## Dependencies
 
 ### Move `wrangler`, `miniflare`, and `@cloudflare/vitest-plugin` together
@@ -1015,7 +1050,7 @@ Done when: `wrangler` and the plugin stop pinning `miniflare` exactly. Delete th
 needs `agents >= 0.32.0` (met at `0.33.0`) but is blocked on `cs-010`
 ([cloudflare/agents#2809](https://github.com/cloudflare/agents/issues/2809)): string catalog models
 drop `providerOptions.anthropic` (adaptive `thinking`/`effort`) on the binding `/run` path (repro in
-`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0` and `0.37.1` on 2026-12-18). Owner decided (2026-11-03) not
+`rounds/2026-11-03-demo-createai/repro/`, reproduced on `0.33.0`, `0.37.1`, and `0.38.0` on 2026-12-22). Owner decided (2026-11-03) not
 to change transport. `createAI` also has no stream-resume opt-out (`cloudflare/agents#2790` closed
 not-planned), so migration needs a reviewed decision covering stream resume.
 

@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-16T15:48:01Z",
+  "synced_at": "2026-12-22T14:56:13Z",
   "status": "complete",
   "skill_count": 8,
   "sources": [
@@ -10,9 +10,9 @@
       "repo": "stellar-dev-skill",
       "path": "skills",
       "ref": "main",
-      "commit": "5ced167888cc0dc67d4d881a82b7bcd006a92494",
-      "commit_date": "2026-12-15T16:34:36Z",
-      "url": "https://github.com/stellar/stellar-dev-skill/tree/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills",
+      "commit": "514f18d04a010129c3e9ca2b550360717f0f060d",
+      "commit_date": "2026-12-21T11:46:52Z",
+      "url": "https://github.com/stellar/stellar-dev-skill/tree/514f18d04a010129c3e9ca2b550360717f0f060d/skills",
       "license_files": [
         "LICENSE"
       ],
@@ -157,8 +157,8 @@
             },
             {
               "path": "ecosystem.md",
-              "size": 40279,
-              "sha": "0defe7ebdce20dbecd59b38408c2c40331a2376e"
+              "size": 41370,
+              "sha": "dc5ff5a9fa8f1b9db73a2505a68ca300b66c2274"
             },
             {
               "path": "resources.md",
