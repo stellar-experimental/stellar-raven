@@ -4683,7 +4683,7 @@
       "path": "eval/qa/corpus/battery/tooling-infra/q-ti-scaffold-stellar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "c255f94fa6205e1a8a7ad5fe644b99b916d33b1a0adcb8ba7b89d2542351a2c9"
+      "caseContentSha256": "e40d8ebcf2a29fd732f93bd39cac6a3e2e34919d5f72b998377bafc7df49f337"
     },
     {
       "id": "q-ti-scout-changelog-contract-check",

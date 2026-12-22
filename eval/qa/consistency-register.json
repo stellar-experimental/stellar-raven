@@ -1413,18 +1413,18 @@
           "q-ti-scaffold-stellar"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-22",
         "reSwept": {
-          "date": "2026-12-18",
+          "date": "2026-12-22",
           "verdict": "consistent",
-          "reason": "All four members distinguish building the Wasm, generating a client, deploying and invoking. The plugin and JavaScript flows agree with the CLI artifact and spec boundaries."
+          "reason": "Reopened by the 2026-12-22 edit to q-ti-scaffold-stellar after the 2026-12-18 Stellar Docs Scaffold rewrite (stellar/stellar-docs 00853f54). Read all four members. The edit changes only that case's statement about the Docs page, its moved source URL and its provenance; the plugin boundary it asserts is unchanged. Rechecked the shared claim at stellar-cli v30.1.0, soroban-sdk 30.1.0 and @stellar/stellar-sdk 17.5.0: the target is still wasm32v1-none, a Wasm build still needs the CLI, binding inputs and helper return types still hold, and no member conflates the plugin with the core CLI. Outside the shared claim and left for a later lane: q-soroban-cli-bindings carries a current-CLI version note that predates v30.1.0 (2026-12-15), and stellar-sdk 17.5.0 lets a generated deploy take an external executable reference as well as an installed wasmHash."
         },
         "note": "Current target is wasm32v1-none. Local Wasm supplies the spec for bindings; generated deploy requires installed wasmHash; SDK helper return types are version-sensitive. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Added 2026-07-28 (todo 1253 Lane B): q-ti-scaffold-stellar joins because it asserts where this flow's boundary lies — Scaffold Stellar is a separately installed plugin (cargo install stellar-scaffold-cli, stellar scaffold init) that generates contracts, TypeScript clients/bindings, frontend, and environment config, and is NOT bundled with a core Stellar CLI install nor equivalent to 'stellar contract init'. Verified 2026-07-28 against q-soroban-cli-bindings, q-sor-build-target-wasm32v1, and q-soroban-deploy-cli: no case conflates the plugin with the core CLI, and no case claims the plugin replaces 'stellar contract bindings'. Alternative considered and rejected: a standalone scaffold-versus-core-CLI cluster, which would duplicate this one's membership without adding a distinct claim.",
         "memberContentSha256": {
           "q-sor-build-target-wasm32v1": "db97b55e4c3c7248ba176972b9be50c4274fc7a47e59dc12411b33f2bbe07ec0",
           "q-sor-deploy-invoke-from-js-sdk": "6e836adae846cbcb7a1ef69b870cdf6662094975d43dd7b224c2b8c3293f5a7b",
           "q-soroban-cli-bindings": "6bc364b487b2dd7a7f0efb56700f7a1e3a286cd2c23d368c22a6170508fd3c81",
-          "q-ti-scaffold-stellar": "33da387ed56e880c1ce8d50c66402752b91c2259cf14be00fed9a797bc669a90"
+          "q-ti-scaffold-stellar": "0f72dfc9c1f2879c3a557fc982b33d2fad612da8b4816aab6729af2a2ea8b342"
         }
       },
       {

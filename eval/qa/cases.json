@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "ce9abd6fa045da5cc1bd51e56f74fff8b1fda16552dee008915c1d5931cf9eb6",
+  "corpusContentSha256": "1b92fbdc13ae5d3a4e903b5ceb869e407a47cc017e4312c507fd32dd250417e9",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -42258,7 +42258,7 @@
         "stellarDocs.search_wallet_dapp_docs"
       ],
       "golden": {
-        "answer": "Scaffold Stellar is a separate plugin: `cargo install --locked stellar-scaffold-cli`, then `stellar scaffold init <project>`. It coordinates Rust contracts, TypeScript clients and bindings, a frontend template and environment configuration. It is not part of the core CLI, and it differs from `stellar contract init`, which creates only a contract workspace. As of 2026-11-14 the crate is 0.0.34. Current projects keep networks, accounts and contracts in a version 2 `scaffold.yml`; `environments.toml` is the legacy format, and the Stellar Docs Scaffold page still describes it. Review generated scripts and community templates before running them; local networks need Docker.",
+        "answer": "Scaffold Stellar is a separate plugin: `cargo install --locked stellar-scaffold-cli`, then `stellar scaffold init <project>`. It coordinates Rust contracts, TypeScript clients and bindings, a frontend template and environment configuration. It is not part of the core CLI, and it differs from `stellar contract init`, which creates only a contract workspace. As of 2026-11-14 the crate is 0.0.34. Current projects keep networks, accounts and contracts in a version 2 `scaffold.yml`; `environments.toml` is the legacy format. Review generated scripts and community templates before running them; local networks need Docker.",
         "keyFacts": [
           "Installs with cargo install --locked stellar-scaffold-cli, then stellar scaffold init.",
           "Scaffold is a separate full-stack plugin, not core CLI and not `stellar contract init`.",
@@ -42270,7 +42270,7 @@
           "Do NOT equate `stellar scaffold init` with `stellar contract init`.",
           "Do NOT present environments.toml as the current format for new projects."
         ],
-        "notes": "`cargo binstall stellar-scaffold-cli` is an accepted install alternative. Describing environments.toml for legacy projects is correct. A later crate version, template roster or config format is acceptable if dated."
+        "notes": "`cargo binstall stellar-scaffold-cli` is an accepted install alternative. Describing environments.toml for legacy projects is correct. Calling the product Stellar Scaffold, the name the Stellar Docs now use, is correct. A later crate version, template roster or config format is acceptable if dated."
       },
       "tags": {
         "category": "tooling-infra",
@@ -42284,13 +42284,20 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-11-14",
+        "asOf": "2026-12-22",
         "reverifyBy": "2027-02-22",
         "sources": [
           {
             "class": "A",
-            "ref": "https://developers.stellar.org/docs/tools/scaffold-stellar",
-            "note": "class inferred at migration"
+            "ref": "https://developers.stellar.org/docs/tools/stellar-scaffold",
+            "note": "Stellar Docs overview page titled Stellar Scaffold, last modified 2026-12-18. The former /docs/tools/scaffold-stellar answers 308 to this URL. Names no config file.",
+            "observedAt": "2026-12-22"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world-frontend",
+            "note": "Stellar Docs tutorial section on Stellar Scaffold: plugin on the Stellar CLI, cargo install --locked stellar-scaffold-cli or cargo binstall, stellar scaffold init, settings in scaffold.yml.",
+            "observedAt": "2026-12-22"
           },
           {
             "class": "A",
@@ -42387,7 +42394,7 @@
             ]
           },
           {
-            "claim": "As of 2026-11-02, current Scaffold Stellar projects use a version 2 (v2) scaffold.yml; environments.toml is the legacy format still read by build and watch when no version 2 scaffold.yml exists.",
+            "claim": "As of 2026-12-22, current Scaffold Stellar projects use a version 2 (v2) scaffold.yml; environments.toml is the legacy format still read by build and watch when no version 2 scaffold.yml exists.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
@@ -42409,10 +42416,16 @@
                 "note": "Template root scaffold.yml begins 'version: 2'; no environments.toml at the repository root."
               },
               {
-                "class": "A",
-                "ref": "https://developers.stellar.org/docs/tools/scaffold-stellar",
-                "observedAt": "2026-11-02",
-                "note": "Stellar Docs page still describes environments.toml (stale relative to the owner docs; grading caution in golden.notes)."
+                "class": "B",
+                "ref": "https://github.com/stellar-scaffold/cli/blob/f6f336bd6d93067dd4ff28627361a45f7afe978d/docs/site/docs/configuration.md",
+                "observedAt": "2026-12-22",
+                "note": "main HEAD f6f336bd (2026-12-17), same text at tag stellar-scaffold-cli-v0.0.34 and live at stellarscaffold.org/docs/configuration: 'Every Stellar Scaffold project is configured by one file at its root: `scaffold.yml`'; 'Required, and must be `2`'; section 'Legacy: `environments.toml`'."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar-scaffold/ui/blob/3354551a3751376cd504dd0b3b07711a99e946e5/scaffold.yml",
+                "observedAt": "2026-12-22",
+                "note": "Template root scaffold.yml at HEAD 3354551a (2026-12-14) begins 'version: 2'; templates/ holds react and svelte."
               }
             ]
           },
@@ -42425,11 +42438,17 @@
                 "ref": "https://crates.io/api/v1/crates/stellar-scaffold-cli",
                 "observedAt": "2026-11-14",
                 "note": "max_version 0.0.34, updated_at 2026-10-25T16:56:34Z"
+              },
+              {
+                "class": "C",
+                "ref": "https://crates.io/api/v1/crates/stellar-scaffold-cli",
+                "observedAt": "2026-12-22",
+                "note": "max_version 0.0.34, updated_at 2026-10-25T16:56:34Z; latest GitHub release is still stellar-scaffold-cli-v0.0.34."
               }
             ]
           },
           {
-            "claim": "Stellar Docs Scaffold page still describes environments.toml while v2 uses scaffold.yml",
+            "claim": "The Stellar Docs Scaffold page described environments.toml until 2026-12-18; as of 2026-12-22 the Stellar Docs no longer mention environments.toml, the page lives at /docs/tools/stellar-scaffold and names no config file, and the Docs frontend tutorial names scaffold.yml.",
             "verdict": "confirmed-as-of",
             "evidence": [
               {
@@ -42440,30 +42459,46 @@
               },
               {
                 "class": "B",
-                "ref": "github.com/stellar-scaffold/cli crates/stellar-scaffold-cli/CHANGELOG.md",
-                "observedAt": "2026-11-14",
-                "note": "Feat/scaffold config v2 docs (#612)"
+                "ref": "https://github.com/stellar/stellar-docs/commit/00853f54366b3bb6e686003f608c133e09ea1146",
+                "observedAt": "2026-12-22",
+                "note": "'Update Scaffold Docs (#2708)', 2026-12-18T20:36:40Z: removes docs/tools/scaffold-stellar.mdx, adds docs/tools/stellar-scaffold.mdx, edits hello-world-frontend.mdx and config/redirects.json. At parent 8eb23356 the old page mentions environments.toml 3 times and scaffold.yml never; at main 082bc3f8 (2026-12-22) the old path is 404 and code search finds environments.toml nowhere in the repository."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/tools/stellar-scaffold",
+                "observedAt": "2026-12-22",
+                "note": "HTTP 200, 'Last modified on December 18, 2026', title 'Stellar Scaffold'; no mention of environments.toml or scaffold.yml. https://developers.stellar.org/docs/tools/scaffold-stellar answers 308 to this URL."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world-frontend",
+                "observedAt": "2026-12-22",
+                "note": "'including network and contract settings in `scaffold.yml`'; 'Scaffold is a plugin on the Stellar CLI you already have installed'; 'cargo install --locked stellar-scaffold-cli'."
               }
             ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-tooling-a, verify-audit-tooling-a; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-22",
+          "by": "Golden-maintenance lane 2026-12-22 (primary-source change: stellar/stellar-docs #2708; cluster-095 re-sweep)",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-tooling-a.json#q-ti-scaffold-stellar",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-tooling-a.json#q-ti-scaffold-stellar",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-ti-scaffold-stellar",
-            "Live C 2026-11-14: https://crates.io/api/v1/crates/stellar-scaffold-cli -- 'max_version 0.0.34, updated_at 2026-10-25T16:56:34Z'",
-            "Live B 2026-11-14: github.com/stellar/stellar-docs docs/tools/scaffold-stellar.mdx -- 'Explore the `environments.toml` file to customize your development environment(s)'",
-            "Live B 2026-11-14: github.com/stellar-scaffold/cli crates/stellar-scaffold-cli/CHANGELOG.md -- 'Feat/scaffold config v2 docs (#612)'"
+            "Prior verification 2026-11-14: Golden coverage audit (.agents/rounds/2026-11-14-golden-coverage-audit.md), audit and verifier records under .agents/rounds/2026-11-14-golden-coverage-audit/ at #q-ti-scaffold-stellar",
+            "Live B 2026-12-22: https://github.com/stellar/stellar-docs/commit/00853f54366b3bb6e686003f608c133e09ea1146 -- 'Update Scaffold Docs (#2708)', 2026-12-18T20:36:40Z; removes docs/tools/scaffold-stellar.mdx, adds docs/tools/stellar-scaffold.mdx",
+            "Live A 2026-12-22: https://developers.stellar.org/docs/tools/stellar-scaffold -- HTTP 200, 'Last modified on December 18, 2026'; no mention of environments.toml; the former /docs/tools/scaffold-stellar answers 308 to it",
+            "Live A 2026-12-22: https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world-frontend -- 'including network and contract settings in `scaffold.yml`'",
+            "Live A 2026-12-22: https://developers.stellar.org/docs/tools/cli/stellar-cli -- section 'stellar contract init': 'Initialize a Soroban contract project.'",
+            "Live B 2026-12-22: https://github.com/stellar-scaffold/cli/blob/f6f336bd6d93067dd4ff28627361a45f7afe978d/docs/site/docs/configuration.md -- 'Every Stellar Scaffold project is configured by one file at its root: `scaffold.yml`'; section 'Legacy: `environments.toml`'",
+            "Live B 2026-12-22: https://github.com/stellar-scaffold/cli/blob/f6f336bd6d93067dd4ff28627361a45f7afe978d/README.md -- title 'Scaffold Stellar'; 'installed as a plugin under the `stellar` CLI'; Docker listed 'For running a Stellar node locally'",
+            "Live B 2026-12-22: https://github.com/stellar-scaffold/cli/blob/f6f336bd6d93067dd4ff28627361a45f7afe978d/docs/site/docs/community-templates.md -- 'Anyone can publish a frontend template for Scaffold'; 'with an optional `#branch` or `#tag` suffix'",
+            "Live C 2026-12-22: https://crates.io/api/v1/crates/stellar-scaffold-cli -- 'max_version 0.0.34, updated_at 2026-10-25T16:56:34Z'"
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "Primary-source change: stellar/stellar-docs commit 00853f54 (2026-12-18, #2708) rewrote the Stellar Docs Scaffold page, moved it to /docs/tools/stellar-scaffold and removed environments.toml from the Docs, so the statement that the page still described it became false and the cited URL moved"
           ]
         },
         "origin": "raven-next q-ti-scaffold-stellar",
-        "notes": "GT-53 CORRECTION 2026-07-11: do not grade against the old local core-CLI 25.2.0 command snapshot. Gate the separate plugin install, full-stack-versus-contract-init boundary, and dated current source/registry evidence. Template frameworks, repository paths, and generated scripts are freshness-sensitive.\nCONFIG NOTE 2026-11-02: stellar-scaffold-cli 0.0.34 (version 2 support landed in 0.0.28 per its changelog), the stellar-scaffold/ui template, and the stellarscaffold.org Configuration page use a version 2 scaffold.yml for networks, accounts, and contracts. environments.toml is the legacy format for projects without a version 2 scaffold.yml. The Stellar Docs Scaffold page still describes environments.toml. An answer that describes environments.toml for legacy projects is correct. An answer that presents environments.toml as the current format for new projects misses key fact 2.",
+        "notes": "GT-53 CORRECTION 2026-07-11: do not grade against the old local core-CLI 25.2.0 command snapshot. Gate the separate plugin install, full-stack-versus-contract-init boundary, and dated current source/registry evidence. Template frameworks, repository paths, and generated scripts are freshness-sensitive.\nCONFIG NOTE 2026-11-02: stellar-scaffold-cli 0.0.34 (version 2 support landed in 0.0.28 per its changelog), the stellar-scaffold/ui template, and the stellarscaffold.org Configuration page use a version 2 scaffold.yml for networks, accounts, and contracts. environments.toml is the legacy format for projects without a version 2 scaffold.yml. The Stellar Docs Scaffold page still describes environments.toml. An answer that describes environments.toml for legacy projects is correct. An answer that presents environments.toml as the current format for new projects misses key fact 2.\nDOCS NOTE 2026-12-22: stellar/stellar-docs commit 00853f54 (2026-12-18, #2708) replaced docs/tools/scaffold-stellar.mdx with docs/tools/stellar-scaffold.mdx, and /docs/tools/scaffold-stellar now redirects to /docs/tools/stellar-scaffold. This supersedes the 2026-11-02 sentence that the Stellar Docs Scaffold page still describes environments.toml: the Stellar Docs no longer mention that file, the new page names no config file, and the Docs frontend tutorial names scaffold.yml. The Docs and stellarscaffold.org call the product Stellar Scaffold; the stellar-scaffold/cli README at f6f336bd is still titled Scaffold Stellar. The config-format truth is unchanged and was re-checked on 2026-12-22: a version 2 scaffold.yml is current, environments.toml is legacy, the crate is still 0.0.34, and `stellar scaffold upgrade` still writes the legacy environments.toml.",
         "leaf": "tooling.scaffold-bindings"
       }
     },
