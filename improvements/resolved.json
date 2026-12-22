@@ -95,6 +95,25 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/5279f46a950068cd900f9a224f13b52178e6f275/improvements/canonical-source/cs-012-codemode-dynamic-worker-non-error-throw.md"
     },
     {
+      "id": "cs-013",
+      "title": "DynamicWorkerExecutor drops the error when sandbox code throws an empty string or an Error with an empty message. A caller cannot…",
+      "service": "canonical-source",
+      "discovered": "2026-12-16",
+      "resolved": "2026-12-22",
+      "repo": "cloudflare/agents",
+      "upstreamRefs": [
+        "https://github.com/cloudflare/agents/issues/4089",
+        "https://github.com/cloudflare/agents/pull/4092"
+      ],
+      "resolvingRefs": [
+        "https://github.com/cloudflare/agents/pull/4092"
+      ],
+      "liveRecheck": "2026-12-22 direct DynamicWorkerExecutor runs in workerd (Miniflare 4, LOADER binding) on @cloudflare/codemode 0.5.10 and 0.5.11 (released 2026-12-22T11:14:42Z; PR #4092 merged 2026-12-21 as 810e04ab5377b4ae30e773ebdb654d7fc5dac389). On 0.5.11, throw \"\" returns error \"\" and throw new Error(\"\") returns error \"Error\", both with logs; return undefined still reports no error; throw \"x\" returns \"x\". On 0.5.10 both empty throws dropped the error. Outside this finding: values that cannot be converted to a string (Object.create(null), throwing toString or message getters) still make execute() reject on both versions, so Raven keeps wrapExecuteCodeForThrowSafety.",
+      "reviewEvidence": "Distinct review by Gemini 4 Neon (high effort) on 2026-12-22: independently repeated the paired 0.5.10 and 0.5.11 runs in a fresh directory; verdict CONFIRMED FIXED LIVE. Claude Opus 5.6 adjudicated the retirement order. Record: .agents/rounds/2026-12-22-drift-improvements-telemetry.md. Upstream comment: https://github.com/cloudflare/agents/pull/4092#issuecomment-7961296778",
+      "sourceCommit": "31debec1c0a8039e50decd97a3b4a73fa53b7e96",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/31debec1c0a8039e50decd97a3b4a73fa53b7e96/improvements/canonical-source/cs-013-codemode-empty-error.md"
+    },
+    {
       "id": "ll-001",
       "title": "Weekly-roundup canonical slugs mismatch their content dates. The research doc for \"week of May 29, 2026\" lives at slug…",
       "service": "lumenloop",
@@ -1861,6 +1880,26 @@
       "reviewEvidence": "Distinct Astra high reviewer t2dx freshly re-derived the deployed original trigger and adjacent behavior; approved in .agents/rounds/2026-11-05-truth-maintenance/docs-independent.md. Coordinator reconciled active references and scoped golden changes; historical evidence remains dated. Posted and read back: https://github.com/stellar/stellar-docs/issues/3008#issuecomment-6674838181",
       "sourceCommit": "ea544f5f190552cb7616c80407aa24fb550e75c9",
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/ea544f5f190552cb7616c80407aa24fb550e75c9/improvements/stellar-docs/sd-073-indexers-goldsky-mirror-stellar.md"
+    },
+    {
+      "id": "sd-074",
+      "title": "The Scaffold Stellar page tells readers to configure projects with environments.toml. The current Scaffold CLI uses scaffold.yml (schema…",
+      "service": "stellar-docs",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-22",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar/stellar-docs/issues/3314",
+        "https://github.com/stellar/stellar-docs/pull/2708",
+        "https://github.com/stellar/stellar-docs/pull/3330"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar/stellar-docs/pull/2708"
+      ],
+      "liveRecheck": "2026-12-22 live docs: GET /docs/tools/scaffold-stellar returns HTTP 308 to /docs/tools/stellar-scaffold. /docs/tools/stellar-scaffold.md and /docs/build/smart-contracts/getting-started/hello-world-frontend.md return HTTP 200 with zero occurrences of environments.toml, and the tutorial names scaffold.yml. stellar-docs main has no environments.toml. PR #2708 (merged 2026-12-18T20:36:41Z) removed the legacy file name from both pages; PR #3330 later reworded the tutorial sentence. The rewritten pages delegate configuration to the Stellar Scaffold quick start, so the recommended CLI-version note no longer applies.",
+      "reviewEvidence": "Distinct review by Gemini 4 Neon (high effort) on 2026-12-22: independently repeated the redirect and page checks; verdict CONFIRMED FIXED LIVE, no residual defect. Claude Opus 5.6 corrected the resolving ref to #2708 alone. Record: .agents/rounds/2026-12-22-drift-improvements-telemetry.md. Upstream comment: https://github.com/stellar/stellar-docs/pull/2708#issuecomment-7961297556",
+      "sourceCommit": "31debec1c0a8039e50decd97a3b4a73fa53b7e96",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/31debec1c0a8039e50decd97a3b4a73fa53b7e96/improvements/stellar-docs/sd-074-scaffold-stellar-environments-toml-legacy.md"
     },
     {
       "id": "sd-075",

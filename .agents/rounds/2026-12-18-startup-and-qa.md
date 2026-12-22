@@ -242,7 +242,7 @@ faster first search.
 PR 2 closes on the decision rule Opus 5.6 proposed without sight of the result: only CPU-limit
 errors or invocations near the CPU limit reopen it. Neither appeared. No Worker invocation in the
 window ended with an outcome other than `ok` or `canceled`, and none used more than 10 s of CPU.
-The owner signed off on merging this round, which closes PR 2 with first-use cost unmeasured, under
-a general instruction to proceed with what the lead and adjudicator recommended.
+The lead and adjudicator closed PR 2 with first-use cost unmeasured. The owner approved merging the
+round but was not asked about PR 2 by name.
 Raw output stays in owner-controlled private storage. The lead's first draft of this record
 overstated the result; Opus's final review corrected it.
