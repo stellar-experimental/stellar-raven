@@ -19,6 +19,9 @@ model-calling runs.
 | Golden maintenance | Claude Fable 5.2 (isolated worktree, `golden-truth` skill) | `q-ti-scaffold-stellar`, then the four members of `cluster-095` | See entry |
 | Golden review | Claude Opus 5.6 (fresh agent, read-only) | The golden commits, checked against live primary sources | See entry |
 | Retrospective records | Claude Fable 5.2 (read-only agent) | 2026-12-08 direct-to-main work | Complete |
+| SCF golden maintenance | Claude Fable 5.2 (isolated worktree, `golden-truth` skill) | `q-scf-current-round`, then the members of the entries it reopened | See entry |
+| SCF golden review | Claude Opus 5.6 (fresh agent, read-only, own live probe) | #727 | See entry |
+| Hardening | Claude Fable 5.2 (isolated worktree) | #726: C1, A2, B1 | See entry |
 
 ## Ledger
 
@@ -152,6 +155,72 @@ model-calling runs.
   against live sources. PASS on `b7297ccb`, on `46e6926e` and on the head `aa1b1f60`; seven low
   findings across the rounds, all fixed in `a6e98f0a` and `aa1b1f60`.
 
+### Late close-out under the owner's delegation
+
+After the deploy record (#725) the owner told the lead to finish what remained on its own
+judgment and to leave only clear items. What followed:
+
+- **Owner decision 7, the wider `sd-081` scope: posted.** One follow-up comment on
+  `stellar/stellar-docs#2562`
+  ([comment](https://github.com/stellar/stellar-docs/issues/2562#issuecomment-7970187986), read
+  back). The lead and Opus each type-checked the two live examples with `@stellar/stellar-sdk`
+  17.5.0 and TypeScript 5.9.3: 5 errors combined, 4 with only the 2026-11-17 fix, 0 with the new
+  one. Opus vetted the draft and supplied the posted text. The finding file carries the receipt.
+  No further comment there until a maintainer replies or the page changes.
+- **Owner decision 6, the first-use cost of cold-boot PR 2: accepted unmeasured.** Stored logs
+  cannot separate an isolate's first request from later ones, so the expiring pre-deploy window
+  could not have settled it. PR 2 reopens only on a CPU-limit error or an invocation near the
+  limit.
+
+### SCF #46 golden (#727)
+
+The Dec 27 follow-up ran early. On 2026-12-22 at about 22:32Z the official awards index and the
+SCF #46 round page showed a new phase, and the official results post of 2026-12-18 on a separate
+channel announced the awards. The Dec 18 conflict was the round page lagging that post.
+
+- The lane updated truth and provenance of `q-scf-current-round`, made one stale clause of
+  `q-scf-open-rfps` phase-neutral, re-pinned the three sentinels that were drifting on `main`, and
+  reviewed and closed the seven register entries that reopened. The lead widened its scope to
+  those entries under the reopened-entry trigger. 0 of 96 open.
+- Independent review, with its own probe at 22:47Z: PASS at `ca8a5ca8` with four low findings, all
+  applied in `8365cb63` (the 36-versus-38 count in the results post recorded in provenance; a TODO
+  sentence corrected; a new sentinel on the home page's 2027 notice; `q-scf-open-rfps` set to
+  reverify with its sibling). PASS on the delta. One optional note stays open: a register
+  disposition still ends "No deadline change" though both recheck dates moved. Fixing it would
+  reopen seven entries again, and the January re-probe rewrites that entry.
+- Both cases reverify by 2027-01-11; the follow-up is dated Jan 10 in `.agents/TODO.md`. No
+  battery case has a `reverifyBy` before 2027-01-01. Merged as `7eb1799d` with `test` and `secrets`
+  green. No deploy.
+
+### Hardening (#726)
+
+Three of the ten low findings, each reproduced by the lane before the fix: C1, A2 and B1.
+
+- **Review, first head (`a725ae15`): BLOCK.** The lane's escape folded the whole text into two
+  arrays. The lead had checked that results are cut before the escape and missed that error text
+  is not. Opus showed one 30,000,000-character error raising peak memory from 480 MB to 1,184 MB
+  in the local Workers runtime. A2 and B1 passed: 94 odd unauthenticated requests reached no
+  uncaught error.
+- **Second head (`e5b65067`): not sent for review.** The lane found that the reviewer's smaller
+  prototype overflows the regex stack on long runs of zero-width characters, and replaced the
+  Unicode classes with listed ranges. The lead rejected that and asked for the root fix.
+- **Final design (`bd55feeb`):** the error branch escapes only the head the later cut can keep,
+  `truncateAtom` cuts before it escapes, and the escape is one Unicode-aware pattern per marker.
+  The largest input is now 128,000 characters. Opus: PASS. No caller passes unbounded text, cost
+  is linear (10.6 ms at the largest input), exact host forms are byte-identical to `main` on
+  90,569 random mixes, and the 30,000,000-character error measures as on `main`. Its one
+  condition, a CodeQL alert on a `replace` without the `g` flag, is fixed in `b0eb4815`.
+- **A2 as shipped:** `/authorize` answers 502 when client metadata cannot be fetched or validated,
+  including a malformed metadata URL, keeps a caller's mistake and an over-long `client_id` at
+  400, and rethrows anything else. The lane added the over-long guard after the literal fix turned
+  that request into an uncaught error in the local runtime.
+- **Left queued in `.agents/TODO.md`:** the other seven lows, and three points from this work (a
+  notice that the cut leaves alone on its line, present before #726; the escape window's
+  assumption about error caps, found by the lane and confirmed by the reviewer afterwards;
+  excluding `cimd_fetch_failed` from any 5xx alert).
+- Merged as `d1cd946d` with `test`, `secrets` and CodeQL green. **Not deployed:** production still
+  runs `f9be4b3b`. The deploy needs the owner's go-ahead; the steps are in `.agents/TODO.md`.
+
 ### Cleanup
 
 - Branches: `chore/hono-lockfile` (`529a5679`) and `chore/drift-2026-12-22-evening` (`369a368a`)
@@ -163,6 +232,13 @@ model-calling runs.
   `chore/followup-prs-record` (`b5f30fdb`, merged as #717) and had no ledger entry until now.
   The branch of this ledger's own PR is bundled the same way after merge, as
   `raven-branch-evening-records-2026-12-22.bundle`.
+- Late close-out branches, each bundled in the same folder, verified, then deleted with its
+  worktree: `chore/evening-deploy-record` (`96f30506`, merged as #725) in
+  `raven-branch-evening-deploy-record-2026-12-22.bundle`; `chore/golden-scf46-reprobe`
+  (`8365cb63`, #727) in `raven-branch-golden-scf46-2026-12-22.bundle`; `fix/retro-low-findings`
+  (`b0eb4815`, #726) in `raven-branch-retro-low-findings-2026-12-22.bundle`. The branch of the
+  late close-out record is bundled as `raven-branch-close-out-decisions-2026-12-22.bundle` after
+  merge. Lane briefs and review findings are in the archive folder under `dec22-handoff/`.
 - GitHub: `main` is the only branch. No stash, one worktree. Dependabot, code-scanning and
   secret-scanning alerts: 0 open after #721.
 - Local scratch (gitignored `tmp/`): the folders no tracked file cites (`audit-2026-12-08`,
@@ -189,9 +265,11 @@ model-calling runs.
 - **Skills canary:** the 21:07:40Z run passed on the previous version `6d9a8ba9` (the follow-up
   ledger of the afternoon left that open). The first run on `f9be4b3b` passed at
   2026-12-22T22:07:47Z (`ok: true`, 27 skills checked), read from `/health/skills` at 22:08Z.
-- **Remaining risk:** the ten low findings from the retrospective review and the open items of
-  the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
+- **Late close-out:** #727 (`7eb1799d`, SCF golden) and #726 (`d1cd946d`, hardening) merged after
+  independent review; #726 awaits its deploy. Owner decisions 6 and 7 are answered.
+- **Remaining risk:** seven low findings from the retrospective review, three points from the
+  #726 work and the open items of the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
   CI passed on every merged head.
-- **Retained evidence:** the three bundles and the archive folder named above. The
+- **Retained evidence:** the bundles and the archive folder named above. The
   [retrospective ledger](2026-12-08-runtime-hardening-and-oauth.md) needs the archived audit
   reports until its open items are dispositioned.

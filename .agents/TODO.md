@@ -36,10 +36,22 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
+- [ ] **Next, with the owner's go-ahead** — Deploy `main` for #726 (`d1cd946d`;
+  [ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Wait for `test` and `secrets` on the
+  exact commit you deploy. Run `npm run deploy`, then verify `/`, `/health`, `/health/skills` (a
+  `checkedAt` after the deploy), the `/mcp` 401, one connector `execute`, and
+  `GET /authorize?client_id=https://example.com/c%23x`: 502 on the new code, 400 before it (the
+  provider refuses a metadata URL with a fragment before it fetches anything). Add the new
+  Worker version to the Dec 26 item.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
   Four deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
-  `6d9a8ba9` and `f9be4b3b`); split by version before comparing with earlier days.
+  `6d9a8ba9` and `f9be4b3b`); split by version before comparing with earlier days. The
+  version that carries #726 changes the logs: `/authorize` metadata failures use the reason
+  `cimd_fetch_failed` (502) where they used `unredirectable:CimdFetchError`; an over-long
+  `client_id` logs `unredirectable:invalid_request` where it logged `unredirectable:Error`; a
+  storage fault at `/authorize` is an uncaught exception with no `auth_reject` line; and
+  `execute_detail_logs_capped.emitted` can exceed `cap` by up to 8.
 
 ## Manual follow-ups for January 2027
 
@@ -676,7 +688,9 @@ the public maximum or record "keep 50".
 Still true on `main` on 2026-12-22 ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)):
 
 - `codemode.search` ignores a non-number `limit` and defaults to 10 (`src/executor/providers.ts`),
-  while public `search` validates and defaults to 7. Fix when that file next changes.
+  while public `search` validates and defaults to 7. #726 changed that file for logging only and
+  left this out, because it changes what model-written code sees. Fix it with the next
+  model-facing change there.
 - `WiderCandidate` rows still carry `signature` and output keys (`src/catalog/search.ts`); the audit
   asked to slim them. Measure the token cost before changing a model-facing shape.
 - OAuth provider follow-ups for the next `@cloudflare/workers-oauth-provider` bump: tests and
@@ -686,26 +700,14 @@ Still true on `main` on 2026-12-22 ([retrospective ledger](rounds/2026-12-08-run
 
 Done when: each ships in a reviewed change or is retired with a reason.
 
-### Fix the low findings from the retrospective review of four 2026-12-08 commits
+### Fix the remaining low findings from the retrospective review of four 2026-12-08 commits
 
 `ac1b791c`, `d8807ca6`, `55930d86` and `b6f95c62` reached `main` with no review on file. Claude Opus 5.6
-reviewed them as they stand at `807b3475` on 2026-12-22
+reviewed them as they stood at `807b3475` on 2026-12-22
 ([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)): all four pass, nothing needs a revert,
-and each finding below is low. The reviewer reproduced every one except where noted. Suggested
-order: C1 and A2 first, then B1, D1 and A3.
+and each finding is low. #726 fixed C1 (notice escape), A2 (`/authorize` status) and B1
+(detail-log cap). The reviewer reproduced each finding below except where noted.
 
-- **C1, `src/policy/source-basis.ts` (notice escape):** anchoring the escape to the line end lets a
-  near-copy of the truncation notice through when it has a trailing space, tab, full stop or
-  zero-width character; block markers have the same limit (double spaces, lower case, a
-  non-breaking space). Allow trailing whitespace before the line end and test it.
-- **A2, `src/auth/workos.ts` (`/authorize`):** a KV read failure or a client host returning 503
-  answers 400 as if the caller were wrong, while `/callback` answers 502 for the same host
-  fault. Answer 502 for `CimdFetchError` and rethrow anything that is not an
-  `AuthorizationError`.
-- **B1, `src/executor/providers.ts` (detail-log cap):** the cap is first come, first served, so a
-  late error after 40 successful calls leaves no `op` line naming the operation or reason
-  (totals in the `execute` event stay right). Keep a small separate allowance for errors. The
-  comment beside the cap still says "Per-execute"; the counter is per HTTP invocation.
 - **D1, `eval/qa/execute-result.mjs`:** the shared eval parser strips terminal colour codes after
   the Worker has escaped markers, so a string result holding a marker split by a colour code is
   cut there, marked truncated, and can carry a forged artifact id into the evidence pack. The file
@@ -716,6 +718,8 @@ order: C1 and A2 first, then B1, D1 and A3.
 - **A3, `src/auth/workos.ts`:** the invalid-redirect check matches the provider's message text, and
   the repo test copies that text into a stub. Add one test through the real library so a reworded
   message fails a test instead of becoming an uncaught error. Found by reading, not reproduced.
+  Checked for #726: provider 1.4.1 throws a plain `Error` there with no class or code, so the
+  text match stays. Look again at the next provider bump.
 - **A1, provider `console.warn`:** an unauthenticated `/authorize` with a CIMD `client_id` URL puts
   that URL and the fetch error into Workers Logs outside `logEvent` (the same gap as the OAuth
   follow-up in "Small contract gaps from the 2026-12-08 audit"). Check for a provider option
@@ -727,8 +731,20 @@ order: C1 and A2 first, then B1, D1 and A3.
   error; falling back to the page URL would be safer. Found by reading, not reproduced.
 - **Outside those commits, `src/executor/runner.ts`:** a failed import of the runner module is kept
   for the life of the isolate, so the retry the code sets up cannot work. Not reproduced.
+- **From the #726 review, `src/mcp/tools.ts` and `src/demo/tools.ts` (lone notice after the cut):**
+  the truncation notice is labelled only when it stands alone on its line, and the error cut can
+  make it stand alone. A notice placed just before the cut with prose after it on the same line
+  reaches the model unlabelled. Present before #726; lane and reviewer both reproduced it. Escape
+  the shown text again after the cut.
+- **From the #726 lane, `src/policy/truncate.ts` (escape window):** `EXECUTE_ERROR_ESCAPE_CHARS`
+  assumes callers cut errors at `EXECUTE_ERROR_MAX_TOKENS` or less. `truncateErrorForModel` falls
+  back to 6,000 tokens when given a cap below 1,000, which would show text past the escaped
+  head. No production path passes one. Found by the lane; the reviewer confirmed it afterwards
+  (a cap of 999 cuts at 24,000 characters). Clamp it when that function next changes.
+- **From the #726 review, alerts:** anyone can now cause a 502 at `/authorize` with a `client_id`
+  URL that cannot be fetched. An alert on 5xx responses should exclude `cimd_fetch_failed`.
 
-Trigger: the next change to each file, or one small hardening PR for C1 and A2. Done when: each
+Trigger: the next change to each file. Done when: each
 ships in a reviewed change with a test, or is retired with a reason.
 
 ### Clarify the model-facing `codemode.describe` response shape
@@ -919,6 +935,10 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      production. It found no outcomes other than `ok` or `canceled` and no invocation near the CPU
      limit, so the lead and adjudicator closed PR 2 on its decision rule. The owner approved merging the
      round but was not asked about PR 2 by name.
+   - Accepted 2026-12-22 with first-use cost unmeasured: the owner delegated the decision to the
+     lead ([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Stored logs cannot separate
+     an isolate's first request from later ones, so the expiring pre-deploy window could not
+     have settled it. Reopen only on a CPU-limit error or an invocation near the CPU limit.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
      missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
@@ -1353,16 +1373,6 @@ delete it here.
    and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
    deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
    and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
-6. **Accept the unmeasured first-use cost of cold-boot PR 2, or measure it.** The lead and the
-   adjudicator closed PR 2 on its decision rule on 2026-12-22 ("Reduce cold-boot startup CPU,
-   eager data evaluation, and discovery blind spots"); the owner was not asked about it by name.
-   Workers Logs from before #694 are already expiring day by day; the 24-hour comparison window
-   before that deploy begins to expire on 2026-12-24 at 19:20 UTC. Safe default: PR 2 stays closed and the gap stays unmeasured.
-7. **Tell `stellar/stellar-docs#2562` about the wider `sd-081` scope.** The finding file records
-   duplicate `Transaction` and `xdr` imports beside the duplicate `Api` (recurrences of
-   2026-12-18 and 2026-12-22); the last Raven comment upstream (2026-11-17) names only `Api`. A
-   follow-up comment is an external post. Safe default: no comment; the finding file carries the
-   full scope and the next recheck repeats the type-check.
 
 Owner-blocked actions that already have an item (no decision needed here):
 
