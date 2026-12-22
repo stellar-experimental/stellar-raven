@@ -68,3 +68,10 @@ diff: no blocker; its three nits are fixed. No person read the skill body diff; 
 model reviews for this pin on 2026-12-22. Remaining risks: the one extended-lane top-1 loss, and
 the post-quantum code samples, which no reviewer ran. Old skill IDs stop resolving at deploy with
 no alias; `nearestSkillId` suggests the new ID.
+
+## After the merge
+Merged as `d141b302` and deployed as Worker version `d81424d7` on 2026-12-22. Live:
+`skills.stellar-dev.stellar-post-quantum` and `skills.stellar-dev.stellar-standards` read from the
+`19f29c34d61f` pin, `skills.stellar-dev.standards` returns an error with the "Did you mean"
+suggestion, a post-quantum search ranks the new skill first, and the 18:07 UTC canary checked 27
+files with `ok: true`. Drift issue `#708` is closed.
