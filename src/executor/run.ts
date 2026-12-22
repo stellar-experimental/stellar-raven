@@ -374,7 +374,7 @@ const EXECUTE_TIMEOUT_MS = 55_000;
  * `return undefined`, `console.log`, syntax errors, and hints intact.
  * `@cloudflare/codemode` 0.5.11 reports empty-message throws itself, but it
  * still rejects `execute()` and drops the logs when a thrown value cannot be
- * converted to a string, so this wrapper stays after that bump.
+ * converted to a string (`cs-014`), so this wrapper stays.
  */
 function wrapExecuteCodeForThrowSafety(code: string): string {
   const normalized = normalizeCode(code);
