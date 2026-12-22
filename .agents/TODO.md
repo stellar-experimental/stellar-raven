@@ -36,16 +36,10 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
-- [ ] **Next, with the owner's go-ahead** — Deploy `main` for the drift merged in #722
-  ([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Wait for `test` and `secrets` on the
-  exact commit, run `npm run deploy`, verify `/`, `/health`, `/health/skills` (a `checkedAt` after
-  the deploy), the `/mcp` 401, and one connector `execute` that calls
-  `lumenloop.knowledge_search({ query, pinned: true })`. Then close #718, #719 and #720 and add the
-  new Worker version to the Dec 26 item.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
-  Three deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7` and
-  `6d9a8ba9`); split by version before comparing with earlier days.
+  Four deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
+  `6d9a8ba9` and `f9be4b3b`); split by version before comparing with earlier days.
 - [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
   Reconcile conflicting sources and complete dated maintenance and independent review
   before the Dec 28 deadline.

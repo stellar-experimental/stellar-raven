@@ -178,10 +178,17 @@ model-calling runs.
 - **Merged:** #721 (`835ee2bc`, `hono` 4.13.28), #722 (`807b3475`, drift), #723 (`ee31be89`,
   goldens), and this ledger's PR. Each had an independent Opus review and green `test` and
   `secrets` checks before merge.
-- **Not deployed.** Production still runs Worker version `6d9a8ba9` (`b9f4f40c`). The deploy of
-  the drift catalog needs the owner's go-ahead, so `#718`, `#719` and `#720` stay open; the
-  steps are in `.agents/TODO.md` ("Manual follow-ups"). Until then the model-visible catalog
-  lacks the `pinned` input and the two new row fields in its schema; rows already carry them.
+- **Deployed.** The owner approved the deploy in the lead's terminal. `test` and `secrets` were
+  green on `eef9f0b2`; `npm run deploy` exited 0 at 2026-12-22T21:11:52Z, Worker version
+  `f9be4b3b`. A first attempt minutes earlier failed on an expired Cloudflare token before any
+  upload. Live checks: `/`, `/health` and `/health/skills` 200, `POST /mcp` 401; connector
+  `execute` at 21:12Z: `lumenloop.knowledge_search` with `pinned: true` returned only pinned rows
+  and with `pinned: false` only unpinned rows, `codemode.describe` shows the new input and row
+  fields, and `stellarDocs.search_docs` returned the `security-tools#soroban-verifier` anchor.
+  `#718`, `#719` and `#720` are closed with a resolution note each.
+- **Skills canary:** the 21:07:40Z run passed on the previous version `6d9a8ba9` (the follow-up
+  ledger of the afternoon left that open). The first run on `f9be4b3b` passed at
+  2026-12-22T22:07:47Z (`ok: true`, 27 skills checked), read from `/health/skills` at 22:08Z.
 - **Remaining risk:** the ten low findings from the retrospective review and the open items of
   the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
   CI passed on every merged head.
