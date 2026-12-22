@@ -1,6 +1,6 @@
 import { UNTRUSTED_DATA_GUIDANCE } from "./evidence-checkpoint.ts";
 import type { ResultCaveat } from "../adapters/types.ts";
-import { CHARS_PER_TOKEN, type Truncated } from "./truncate.ts";
+import { CHARS_PER_TOKEN, MARKER_ESCAPE_MARGIN_CHARS, type Truncated } from "./truncate.ts";
 
 export const SOURCE_BASIS_MANIFEST_MAX_CHARS = 1600;
 export const SOURCE_BASIS_REASON_MAX_CHARS = 64;
@@ -181,12 +181,6 @@ const HOST_BLOCK_NAMES = [
   "host evidence summary"
 ];
 
-/*
- * Character classes for matching near-copies of host markers. They list UTF-16 ranges (from
- * Unicode 17) and the patterns below run without the `u` flag on purpose: error text reaches
- * the escape uncut, and on text with characters past Latin-1 a `u` pattern spends regex stack
- * on every character of a long run until it overflows. A repeated plain class does not.
- */
 /** A marker or notice never spans one of these. */
 const LINE_BREAK = "\\n\\r\\u2028\\u2029";
 /**
@@ -194,26 +188,12 @@ const LINE_BREAK = "\\n\\r\\u2028\\u2029";
  * feed and U+0085 count too, so text before one cannot hide a notice after it.
  */
 const LINE_END = `${LINE_BREAK}\\u000b\\u000c\\u0085`;
-/** The dashes of the Basic Multilingual Plane (Unicode `Dash`). */
-const DASH =
-  "\\u002d\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2053\\u207b\\u208b\\u2212\\u2e17\\u2e1a\\u2e3a-\\u2e3b" +
-  "\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31-\\ufe32\\ufe58\\ufe63\\uff0d";
-/**
- * The spacing, control and invisible characters of the Basic Multilingual Plane (Unicode
- * `White_Space`, `Cc`, `Cf` and `Default_Ignorable_Code_Point`), without the line breaks. The
- * last two ranges are the UTF-16 halves of U+E0000 to U+E0FFF, the invisible tag characters
- * and variation selectors.
- */
-const IGNORABLE =
-  "\\u0000-\\u0009\\u000b\\u000c\\u000e-\\u0020\\u007f-\\u00a0\\u00ad\\u034f\\u0600-\\u0605\\u061c\\u06dd\\u070f" +
-  "\\u0890-\\u0891\\u08e2\\u115f-\\u1160\\u1680\\u17b4-\\u17b5\\u180b-\\u180f\\u2000-\\u200f\\u202a-\\u202f" +
-  "\\u205f-\\u206f\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufffb\\udb40-\\udb43\\udc00-\\udfff";
-
-const GAP = `[${IGNORABLE}]*`;
+/** Any run of spacing, control and invisible characters inside a line. */
+const GAP = `(?:(?![${LINE_BREAK}])[\\s\\p{Cc}\\p{Cf}\\p{Default_Ignorable_Code_Point}])*`;
 /** Digits with GAPs between and after them. */
-const DIGITS = `\\d[\\d${IGNORABLE}]*`;
-/** What may share a line with a notice without making the line prose: no ASCII letter or digit. */
-const FILLER = `[^0-9A-Za-z${LINE_END}]`;
+const DIGITS = `(?:\\d${GAP})+`;
+/** What may share a line with a notice without making the line prose: no letter or digit. */
+const FILLER = `[^\\p{L}\\p{N}${LINE_END}]`;
 
 /**
  * Pattern source for `text` and its near-copies: the spaces in `text` are optional, a GAP may
@@ -222,7 +202,7 @@ const FILLER = `[^0-9A-Za-z${LINE_END}]`;
  */
 function nearCopy(text: string): string {
   return [...text.replaceAll(" ", "")]
-    .map((char) => (char === "-" ? `[${DASH}]` : char.replace(/[\\^$.*+?()[\]{}|]/, "\\$&")))
+    .map((char) => (char === "-" ? "\\p{Dash}" : char.replace(/[\\^$.*+?()[\]{}|]/, "\\$&")))
     .join(GAP);
 }
 
@@ -235,11 +215,11 @@ const HOST_BLOCK_MARKER = new RegExp(
     ...HOST_BLOCK_NAMES.map(nearCopy),
     `${nearCopy("console (")}${GAP}${DIGITS}(?:${nearCopy("lines")}${GAP})?\\)`
   ].join("|")}))(?=${GAP}${nearCopy("---")})`,
-  "gi"
+  "giu"
 );
 
 const ARTIFACT_STATE =
-  `(?:(?:[0-9a-f${DASH}]${GAP}){36}|${nearCopy("absent")}${GAP}|${nearCopy("skipped")}${GAP})`;
+  `(?:(?:[0-9a-f\\p{Dash}]${GAP}){36}|${nearCopy("absent")}${GAP}|${nearCopy("skipped")}${GAP})`;
 /**
  * `[TRUNCATED ~N tok -> M; artifact=<uuid|absent|skipped>; see SOURCE BASIS at end]` on a line
  * that holds nothing else but FILLER. A line that quotes the notice inside a sentence is prose.
@@ -249,7 +229,7 @@ const TRUNCATION_NOTICE = new RegExp(
     `${nearCopy("[TRUNCATED ~")}${GAP}${DIGITS}${nearCopy("tok ->")}${GAP}${DIGITS}` +
     `${nearCopy("; artifact=")}${GAP}${ARTIFACT_STATE}${nearCopy("; see SOURCE BASIS at end]")}` +
     `)(?=${FILLER}*(?![^${LINE_END}]))`,
-  "gi"
+  "giu"
 );
 
 /**
@@ -258,11 +238,17 @@ const TRUNCATION_NOTICE = new RegExp(
  * marker is escaped so host-emitted blocks remain authoritative.
  *
  * A near-copy is escaped too: one that differs from the host form only in letter case, in the
- * dash used, or by spacing, control or invisible characters in or around it. The notice is
- * escaped whenever its line holds no ASCII letter or digit besides it. Text that only looks
- * alike is not caught: full-width letters and other compatibility (NFKC) forms, letters from
- * other scripts, or different wording. The text itself is never changed; it only gains the
- * label, after the block name or before the notice.
+ * dash used, or by spacing, control or invisible characters in or around it (and, for the
+ * notice, by punctuation or symbols beside it). Text that only looks alike is not caught:
+ * full-width letters and other compatibility (NFKC) forms, letters from other scripts, or
+ * different wording. The text itself is never changed; it only gains the label, after the
+ * block name or before the notice.
+ *
+ * Pass only text already cut to what the model can be shown (plus MARKER_ESCAPE_MARGIN_CHARS
+ * where the cut comes later), as every caller does: a result, a log line, the head of an error,
+ * a manifest atom. The patterns need the `u` flag for their Unicode classes, and a `u` pattern
+ * spends regex stack on every character of a long run: several million characters overflow it
+ * and the escape throws.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
   return text
@@ -558,7 +544,9 @@ function callTotals(calls: SourceBasisCall[]): string {
 }
 
 function truncateAtom(value: string, maxChars: number): string {
-  const cleaned = escapeSourceManifestMarkerCollisions(value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim());
+  // An atom has no size limit (a URL from the result, an upstream field); escape only what can be shown.
+  const shown = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, maxChars + MARKER_ESCAPE_MARGIN_CHARS);
+  const cleaned = escapeSourceManifestMarkerCollisions(shown);
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, Math.max(0, maxChars - 3))}...`;
 }

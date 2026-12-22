@@ -33,7 +33,11 @@ import {
 } from "./providers.ts";
 import { createSkillSource } from "../skills/source.ts";
 import { redactSecrets, secretsFromEnv } from "../policy/redact.ts";
-import { truncateForModel, modelBoundaryMaxTokensFromEnv } from "../policy/truncate.ts";
+import {
+  EXECUTE_ERROR_ESCAPE_CHARS,
+  truncateForModel,
+  modelBoundaryMaxTokensFromEnv
+} from "../policy/truncate.ts";
 import {
   buildSourceBasisManifest,
   escapeSourceManifestMarkerCollisions,
@@ -610,9 +614,15 @@ export function createExecuteRunner(env: Env, options: ExecuteRunnerOptions = {}
       // Hinting runs before redaction and truncation so those still run last.
       const hinted = withScriptHint(outcome.error, providers.map((provider) => provider.name));
       const untrustedData = opLedger.some((call) => call.untrustedData);
+      // An error has no size limit here, and the tools cut it later. Escape only the head that
+      // cut can keep: the escape must not see unbounded text, and the rest keeps its length.
+      const redacted = redactSecrets(hinted, secrets);
+      const head = redacted.slice(0, EXECUTE_ERROR_ESCAPE_CHARS);
+      const escapedHead = escapeSourceManifestMarkerCollisions(head);
       return {
         ok: false,
-        error: escapeSourceManifestMarkerCollisions(redactSecrets(hinted, secrets)),
+        // An unchanged head returns the error itself: joining the two parts would copy a long one.
+        error: escapedHead === head ? redacted : escapedHead + redacted.slice(EXECUTE_ERROR_ESCAPE_CHARS),
         errorName,
         logs,
         operationSummary,
