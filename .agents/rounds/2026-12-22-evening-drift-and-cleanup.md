@@ -187,8 +187,8 @@ model-calling runs.
   fields, and `stellarDocs.search_docs` returned the `security-tools#soroban-verifier` anchor.
   `#718`, `#719` and `#720` are closed with a resolution note each.
 - **Skills canary:** the 21:07:40Z run passed on the previous version `6d9a8ba9` (the follow-up
-  ledger of the afternoon left that open). The first run on `f9be4b3b` is due at 22:07 UTC and had
-  not happened when this was written.
+  ledger of the afternoon left that open). The first run on `f9be4b3b` passed at
+  2026-12-22T22:07:47Z (`ok: true`, 27 skills checked), read from `/health/skills` at 22:08Z.
 - **Remaining risk:** the ten low findings from the retrospective review and the open items of
   the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
   CI passed on every merged head.
