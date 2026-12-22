@@ -5,11 +5,11 @@
   },
   "changelogCursor": {
     "breaking": false,
-    "date": "2026-12-21",
-    "title": "An account webhook receives every event unless you filter"
+    "date": "2026-12-22",
+    "title": "documents_import: answer field `skipped[].detail` is new"
   },
-  "changelogEntryCount": 857,
-  "fetchedAt": "2026-12-22T14:55:14.788Z",
+  "changelogEntryCount": 866,
+  "fetchedAt": "2026-12-22T20:22:32.345Z",
   "openapi": {
     "components": {
       "headers": {
@@ -25731,6 +25731,19 @@
                                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                     "type": "string"
                                   },
+                                  "happenedOn": {
+                                    "anyOf": [
+                                      {
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                                  },
                                   "id": {
                                     "description": "The note’s id: the same for every revision of it.",
                                     "format": "uuid",
@@ -25865,6 +25878,10 @@
                                       "canConfirmAs"
                                     ],
                                     "type": "object"
+                                  },
+                                  "pinned": {
+                                    "description": "True for a note Lumen Loop’s Home feed shows.",
+                                    "type": "boolean"
                                   },
                                   "projects": {
                                     "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -26078,6 +26095,8 @@
                                   "url",
                                   "sourceUrl",
                                   "date",
+                                  "happenedOn",
+                                  "pinned",
                                   "changedAt",
                                   "terms",
                                   "aspect",
@@ -27063,6 +27082,19 @@
                                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                     "type": "string"
                                   },
+                                  "happenedOn": {
+                                    "anyOf": [
+                                      {
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                                  },
                                   "id": {
                                     "description": "The note’s id: the same for every revision of it.",
                                     "format": "uuid",
@@ -27197,6 +27229,10 @@
                                       "canConfirmAs"
                                     ],
                                     "type": "object"
+                                  },
+                                  "pinned": {
+                                    "description": "True for a note Lumen Loop’s Home feed shows.",
+                                    "type": "boolean"
                                   },
                                   "projects": {
                                     "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -27410,6 +27446,8 @@
                                   "url",
                                   "sourceUrl",
                                   "date",
+                                  "happenedOn",
+                                  "pinned",
                                   "changedAt",
                                   "terms",
                                   "aspect",
@@ -29530,6 +29568,19 @@
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "type": "string"
                                     },
+                                    "happenedOn": {
+                                      "anyOf": [
+                                        {
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                                    },
                                     "id": {
                                       "description": "The note’s id: the same for every revision of it.",
                                       "format": "uuid",
@@ -29685,6 +29736,10 @@
                                         "canConfirmAs"
                                       ],
                                       "type": "object"
+                                    },
+                                    "pinned": {
+                                      "description": "True for a note Lumen Loop’s Home feed shows.",
+                                      "type": "boolean"
                                     },
                                     "projects": {
                                       "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -29898,6 +29953,8 @@
                                     "url",
                                     "sourceUrl",
                                     "date",
+                                    "happenedOn",
+                                    "pinned",
                                     "changedAt",
                                     "terms",
                                     "aspect",
@@ -30001,6 +30058,19 @@
                                         "format": "date-time",
                                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                         "type": "string"
+                                      },
+                                      "happenedOn": {
+                                        "anyOf": [
+                                          {
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
                                       },
                                       "id": {
                                         "description": "The note’s id: the same for every revision of it.",
@@ -30157,6 +30227,10 @@
                                           "canConfirmAs"
                                         ],
                                         "type": "object"
+                                      },
+                                      "pinned": {
+                                        "description": "True for a note Lumen Loop’s Home feed shows.",
+                                        "type": "boolean"
                                       },
                                       "projects": {
                                         "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -30370,6 +30444,8 @@
                                       "url",
                                       "sourceUrl",
                                       "date",
+                                      "happenedOn",
+                                      "pinned",
                                       "changedAt",
                                       "terms",
                                       "aspect",
@@ -31525,7 +31601,7 @@
           "x-required-tier": "guest"
         },
         "post": {
-          "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\n**When to use:** The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\n**Cost:** Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
+          "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\n**When to use:** The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\n**Cost:** Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
           "operationId": "knowledge_search",
           "requestBody": {
             "content": {
@@ -31591,6 +31667,9 @@
                         "meaning"
                       ],
                       "type": "string"
+                    },
+                    "pinned": {
+                      "type": "boolean"
                     },
                     "project": {
                       "maxLength": 200,
@@ -31809,6 +31888,19 @@
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "type": "string"
                                     },
+                                    "happenedOn": {
+                                      "anyOf": [
+                                        {
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                                    },
                                     "id": {
                                       "description": "The note’s id: the same for every revision of it.",
                                       "format": "uuid",
@@ -31964,6 +32056,10 @@
                                         "canConfirmAs"
                                       ],
                                       "type": "object"
+                                    },
+                                    "pinned": {
+                                      "description": "True for a note Lumen Loop’s Home feed shows.",
+                                      "type": "boolean"
                                     },
                                     "projects": {
                                       "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -32177,6 +32273,8 @@
                                     "url",
                                     "sourceUrl",
                                     "date",
+                                    "happenedOn",
+                                    "pinned",
                                     "changedAt",
                                     "terms",
                                     "aspect",
@@ -32280,6 +32378,19 @@
                                         "format": "date-time",
                                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                         "type": "string"
+                                      },
+                                      "happenedOn": {
+                                        "anyOf": [
+                                          {
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
                                       },
                                       "id": {
                                         "description": "The note’s id: the same for every revision of it.",
@@ -32436,6 +32547,10 @@
                                           "canConfirmAs"
                                         ],
                                         "type": "object"
+                                      },
+                                      "pinned": {
+                                        "description": "True for a note Lumen Loop’s Home feed shows.",
+                                        "type": "boolean"
                                       },
                                       "projects": {
                                         "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -32649,6 +32764,8 @@
                                       "url",
                                       "sourceUrl",
                                       "date",
+                                      "happenedOn",
+                                      "pinned",
                                       "changedAt",
                                       "terms",
                                       "aspect",
@@ -80181,6 +80298,19 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                     "type": "string"
                   },
+                  "happenedOn": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                  },
                   "id": {
                     "description": "The note’s id: the same for every revision of it.",
                     "format": "uuid",
@@ -80315,6 +80445,10 @@
                       "canConfirmAs"
                     ],
                     "type": "object"
+                  },
+                  "pinned": {
+                    "description": "True for a note Lumen Loop’s Home feed shows.",
+                    "type": "boolean"
                   },
                   "projects": {
                     "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -80528,6 +80662,8 @@
                   "url",
                   "sourceUrl",
                   "date",
+                  "happenedOn",
+                  "pinned",
                   "changedAt",
                   "terms",
                   "aspect",
@@ -80567,7 +80703,7 @@
       },
       "category": "query",
       "cost": "Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
-      "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values; with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.",
+      "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.",
       "detail": "/api/v1/tools/knowledge_search",
       "example_args": {
         "limit": 10,
@@ -80630,6 +80766,9 @@
               "meaning"
             ],
             "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
           },
           "project": {
             "maxLength": 200,
@@ -80840,6 +80979,19 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                       "type": "string"
                     },
+                    "happenedOn": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
+                    },
                     "id": {
                       "description": "The note’s id: the same for every revision of it.",
                       "format": "uuid",
@@ -80995,6 +81147,10 @@
                         "canConfirmAs"
                       ],
                       "type": "object"
+                    },
+                    "pinned": {
+                      "description": "True for a note Lumen Loop’s Home feed shows.",
+                      "type": "boolean"
                     },
                     "projects": {
                       "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -81208,6 +81364,8 @@
                     "url",
                     "sourceUrl",
                     "date",
+                    "happenedOn",
+                    "pinned",
                     "changedAt",
                     "terms",
                     "aspect",
@@ -81311,6 +81469,19 @@
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "type": "string"
+                      },
+                      "happenedOn": {
+                        "anyOf": [
+                          {
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The day what it notes took place, as YYYY-MM-DD; null when not known."
                       },
                       "id": {
                         "description": "The note’s id: the same for every revision of it.",
@@ -81467,6 +81638,10 @@
                           "canConfirmAs"
                         ],
                         "type": "object"
+                      },
+                      "pinned": {
+                        "description": "True for a note Lumen Loop’s Home feed shows.",
+                        "type": "boolean"
                       },
                       "projects": {
                         "description": "The public projects it names, each with how: about it, or derived from it.",
@@ -81680,6 +81855,8 @@
                       "url",
                       "sourceUrl",
                       "date",
+                      "happenedOn",
+                      "pinned",
                       "changedAt",
                       "terms",
                       "aspect",
