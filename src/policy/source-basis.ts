@@ -166,20 +166,121 @@ export function sourceBasisShapeFromTruncation(value: unknown, truncated: Trunca
   return { ...base, kind: "string", stringChars: truncated.originalChars };
 }
 
-const HOST_BLOCK_MARKER_PATTERN =
-  /--- (SOURCE BASIS|SOURCE METADATA|CANDIDATE EVIDENCE|EVIDENCE CHECKPOINT|EVIDENCE RECOVERY|SERVICE ERRORS|INCONCLUSIVE SERVICE OUTCOMES|PRIOR-ART CANDIDATES|TRUNCATED|console \(\d+(?: lines)?\)|demo advisory|host evidence summary) ---/g;
-const LEADING_TRUNCATION_NOTICE_PATTERN =
-  /^(\[TRUNCATED ~\d+ tok -> \d+; artifact=(?:[0-9a-f-]{36}|absent|skipped); see SOURCE BASIS at end\])$/gm;
+/** Reserved block names, written as the host emits them between `--- ` and ` ---`. */
+const HOST_BLOCK_NAMES = [
+  "SOURCE BASIS",
+  "SOURCE METADATA",
+  "CANDIDATE EVIDENCE",
+  "EVIDENCE CHECKPOINT",
+  "EVIDENCE RECOVERY",
+  "SERVICE ERRORS",
+  "INCONCLUSIVE SERVICE OUTCOMES",
+  "PRIOR-ART CANDIDATES",
+  "TRUNCATED",
+  "demo advisory",
+  "host evidence summary"
+];
+
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+const IGNORED_WHEN_MATCHING = /[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
+const DASH = /\p{Dash}/u;
+
+type FoldedText = {
+  text: string;
+  /** For each UTF-16 unit of `text`, the offset in the original of the character it came from. */
+  starts: number[];
+};
+
+/**
+ * The view of a text that marker matching runs on: compatibility forms unified (NFKC), lower
+ * case, every dash a hyphen, and spacing, control and invisible characters removed. Line breaks
+ * stay, as `\n`. Text that differs from a host marker only in those ways folds to the same
+ * string, so one pattern per marker covers every such near-copy.
+ */
+function foldForMarkerMatching(original: string): FoldedText {
+  const units: number[] = [];
+  const starts: number[] = [];
+  const keep = (unit: number, start: number) => {
+    units.push(unit);
+    starts.push(start);
+  };
+  for (let start = 0; start < original.length; ) {
+    const code = original.codePointAt(start)!;
+    if (code < 0x80) {
+      // ASCII, the bulk of every result: same rules as below without the Unicode lookups.
+      if (code === 0x0a || code === 0x0d) keep(0x0a, start);
+      else if (code > 0x20 && code !== 0x7f) keep(code >= 0x41 && code <= 0x5a ? code + 0x20 : code, start);
+      start += 1;
+      continue;
+    }
+    const char = String.fromCodePoint(code);
+    if (LINE_BREAK.test(char)) {
+      keep(0x0a, start);
+    } else {
+      for (const part of char.normalize("NFKC").toLowerCase()) {
+        if (IGNORED_WHEN_MATCHING.test(part)) continue;
+        const kept = DASH.test(part) ? "-" : part;
+        for (let unit = 0; unit < kept.length; unit += 1) keep(kept.charCodeAt(unit), start);
+      }
+    }
+    start += char.length;
+  }
+  let text = "";
+  for (let from = 0; from < units.length; from += 8192) {
+    text += String.fromCharCode(...units.slice(from, from + 8192));
+  }
+  return { text, starts };
+}
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** `--- NAME ---` for any reserved name, or `--- console (N) ---` / `--- console (N lines) ---`. */
+const FOLDED_HOST_BLOCK_MARKER = new RegExp(
+  `---(${[
+    ...HOST_BLOCK_NAMES.map((name) => escapeRegExp(foldForMarkerMatching(name).text)),
+    "console\\(\\d+(?:lines)?\\)"
+  ].join("|")})---`,
+  "g"
+);
+/**
+ * `[TRUNCATED ~N tok -> M; artifact=<uuid|absent|skipped>; see SOURCE BASIS at end]` on a line
+ * that holds no other letter or digit. A line that quotes the notice inside a sentence is prose.
+ */
+const FOLDED_TRUNCATION_NOTICE =
+  /^[^\p{L}\p{N}\n]*?(\[truncated~\d+tok->\d+;artifact=(?:[0-9a-f-]{36}|absent|skipped);seesourcebasisatend\])[^\p{L}\p{N}\n]*$/gmu;
+
+const RESULT_TEXT_LABEL = "(result text)";
 
 /**
  * A model-returned string, log line, or error message must not impersonate a
  * host-appended boundary or leading truncation notice. Every reserved host
  * marker is escaped so host-emitted blocks remain authoritative.
+ *
+ * Matching runs on the folded view (see `foldForMarkerMatching`); the original text is kept
+ * and only gains the label, after the block name or before the notice's opening bracket.
  */
 export function escapeSourceManifestMarkerCollisions(text: string): string {
-  return text
-    .replace(HOST_BLOCK_MARKER_PATTERN, "--- $1 (result text) ---")
-    .replace(LEADING_TRUNCATION_NOTICE_PATTERN, "(result text) $1");
+  const folded = foldForMarkerMatching(text);
+  const labels: Array<{ at: number; label: string }> = [];
+  for (const match of folded.text.matchAll(FOLDED_HOST_BLOCK_MARKER)) {
+    const lastNameUnit = folded.starts[match.index + "---".length + match[1]!.length - 1]!;
+    const lastNameChar = String.fromCodePoint(text.codePointAt(lastNameUnit)!);
+    labels.push({ at: lastNameUnit + lastNameChar.length, label: ` ${RESULT_TEXT_LABEL}` });
+  }
+  for (const match of folded.text.matchAll(FOLDED_TRUNCATION_NOTICE)) {
+    const bracket = match.index + match[0].indexOf(match[1]!);
+    labels.push({ at: folded.starts[bracket]!, label: `${RESULT_TEXT_LABEL} ` });
+  }
+  if (labels.length === 0) return text;
+
+  labels.sort((a, b) => a.at - b.at);
+  let escaped = "";
+  let cursor = 0;
+  for (const { at, label } of labels) {
+    escaped += text.slice(cursor, at) + label;
+    cursor = at;
+  }
+  return escaped + text.slice(cursor);
 }
 
 export function buildSourceBasisManifest(

@@ -60,8 +60,9 @@ export const ARTIFACT_INFO_CAP = 8;
 export const ARTIFACT_READ_CAP = 4;
 
 /**
- * Per-execute cap on per-call diagnostic `console.log` lines (`op`, `codemode.search`,
- * `skill_read`, `artifact_read`). Cloudflare truncates an invocation's Tail Worker
+ * Cap on per-call diagnostic `console.log` lines (`op`, `codemode.search`, `skill_read`,
+ * `artifact_read`) for one HTTP invocation: a `/mcp` request, including every `execute` in a
+ * batch, or one `/playground/chat` turn. Cloudflare truncates an invocation's Tail Worker
  * trace at 256 KB (`trace.truncated = true`) and drops subsequent logs — including
  * the trailing `execute`/`demo-execute` event counted by `stellar-raven-usage`.
  * 40 detail lines keeps even 3 worst-case executes in one `/playground/chat` turn
@@ -69,22 +70,38 @@ export const ARTIFACT_READ_CAP = 4;
  */
 export const SANDBOX_DETAIL_LOG_CAP = 40;
 
+/**
+ * Extra lines kept for failed calls once the cap is spent, so a failure that follows many
+ * successes still names its operation or skill. These lines are small and bounded, so the
+ * trace stays well below the limit above.
+ */
+export const SANDBOX_DETAIL_LOG_ERROR_ALLOWANCE = 8;
+
 export type DetailLogBudget = {
   readonly cap: number;
+  /** Lines written so far, including failed-call lines written past the cap. */
   emitted: number;
   omitted: number;
-  tryConsume(): boolean;
+  /** `failed` marks the line of a call that ended in an error; only such a line may pass the cap. */
+  tryConsume(line?: { failed: boolean }): boolean;
 };
 
-export function createDetailLogBudget(cap = SANDBOX_DETAIL_LOG_CAP): DetailLogBudget {
+export function createDetailLogBudget(
+  cap = SANDBOX_DETAIL_LOG_CAP,
+  errorAllowance = SANDBOX_DETAIL_LOG_ERROR_ALLOWANCE
+): DetailLogBudget {
+  let errorAllowanceLeft = errorAllowance;
   return {
     cap,
     emitted: 0,
     omitted: 0,
-    tryConsume() {
+    tryConsume(line) {
       if (this.emitted >= this.cap) {
-        this.omitted += 1;
-        return false;
+        if (!line?.failed || errorAllowanceLeft <= 0) {
+          this.omitted += 1;
+          return false;
+        }
+        errorAllowanceLeft -= 1;
       }
       this.emitted += 1;
       return true;
@@ -599,7 +616,7 @@ export function buildOpsFns(
       if (refused) {
         const ms = Date.now() - t0;
         const reason = failedCallReason(entry, refused, true);
-        if (detailLogBudget.tryConsume()) {
+        if (detailLogBudget.tryConsume({ failed: refused.error.kind === "error" })) {
           logEvent("op", {
             id: entry.id,
             outcome: refused.error.kind,
@@ -675,7 +692,7 @@ export function buildOpsFns(
           observation?.metaUntrusted === true ||
           (observation?.untrustedData === true &&
             (Boolean(errorEnvelope.error.didYouMean?.length) || Boolean(errorEnvelope.error.next?.length)));
-        if (detailLogBudget.tryConsume()) {
+        if (detailLogBudget.tryConsume({ failed: errorEnvelope.error.kind === "error" })) {
           logEvent("op", { id: entry.id, outcome: errorEnvelope.error.kind, attempts, finalStatus, ms });
         }
         deps?.onOpCall?.({
@@ -948,7 +965,7 @@ export function buildCodemodeProvider(
      * Fires on every host dispatch before argument validation (including filtered/rejected calls).
      */
     onHelperCall?: (helper: keyof CodemodeHelperCounts) => void;
-    /** Shared per-execute detail log budget to keep Tail Worker traces under 256 KB. */
+    /** Detail log budget shared across one HTTP invocation to keep Tail Worker traces under 256 KB. */
     detailLogBudget?: DetailLogBudget;
   },
   artifact?: ArtifactSandboxDeps
@@ -1241,7 +1258,7 @@ export function buildCodemodeProvider(
         : undefined;
       if (r.ok && parentEntry) hooks?.onSkillRead?.(parentEntry.id, parentEntry.buildAuthorityRoles ?? []);
       const requestedKeys = requestedSectionKeys(name, opts);
-      if (detailLogBudget.tryConsume()) {
+      if (detailLogBudget.tryConsume({ failed: !r.ok && r.error.kind === "error" })) {
         logSkillRead({
           id: requestedEntry?.id ?? null,
           shape: readShape(requestedKeys),

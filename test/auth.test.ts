@@ -424,6 +424,58 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
     expect(client?.redirectUris).toEqual([redirectUri]);
   });
 
+  it("GET /authorize answers 502 when the client's host is down, rethrows a storage fault, and keeps a caller's mistake at 400", async () => {
+    vi.stubGlobal("Cloudflare", { compatibilityFlags: { global_fetch_strictly_public: true } });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const authorize = (env: Env, clientId: string) => {
+      (env as unknown as { OAUTH_PROVIDER: OAuthHelpers }).OAUTH_PROVIDER = getOAuthApi(options as never, env as never);
+      return WorkOSAuthHandler.fetch(
+        new Request(
+          `https://mcp.test/authorize?${new URLSearchParams({
+            response_type: "code",
+            client_id: clientId,
+            redirect_uri: "https://client.example/cb",
+            code_challenge: "a".repeat(43),
+            code_challenge_method: "S256"
+          })}`
+        ),
+        env
+      );
+    };
+    try {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response("down", { status: 503 })));
+      const hostDown = await authorize(testEnv(), "https://client.example/oauth/client.json");
+      expect(hostDown.status).toBe(502);
+      expect(hostDown.headers.get("location")).toBeNull();
+      expect(hostDown.headers.get("set-cookie")).toBeNull();
+
+      const storageDown = testEnv();
+      storageDown.OAUTH_KV.get = (async () => {
+        throw new Error("KV unavailable");
+      }) as never;
+      await expect(authorize(storageDown, "client-abc")).rejects.toThrow("KV unavailable");
+
+      const unknownClient = await authorize(testEnv(), "no-such-client");
+      expect(unknownClient.status).toBe(400);
+      expect(unknownClient.headers.get("location")).toBeNull();
+
+      // Workers KV refuses a key over 512 bytes with a plain error; memoryKv does not enforce that.
+      const strictKeys = testEnv();
+      const get = strictKeys.OAUTH_KV.get.bind(strictKeys.OAUTH_KV) as (...args: unknown[]) => Promise<unknown>;
+      strictKeys.OAUTH_KV.get = (async (key: string, ...rest: unknown[]) => {
+        if (new TextEncoder().encode(key).byteLength > 512) throw new Error("KV GET failed: 414");
+        return get(key, ...rest);
+      }) as never;
+      const overlongClient = await authorize(strictKeys, "a".repeat(600));
+      expect(overlongClient.status).toBe(400);
+      expect(overlongClient.headers.get("location")).toBeNull();
+    } finally {
+      warn.mockRestore();
+      log.mockRestore();
+    }
+  });
+
   it("garbage bearer token on /mcp → 401 naming invalid_token, handler untouched", async () => {
     mcpFetch.mockClear();
     const response = await provider.fetch(
@@ -1114,7 +1166,7 @@ describe("WorkOSAuthHandler", () => {
     expect(helpers.completeAuthorization).not.toHaveBeenCalled();
   });
 
-  it("GET /authorize handles CimdFetchError from lookupClient as a local 400 without setting CSRF", async () => {
+  it("GET /authorize handles CimdFetchError from lookupClient as a local 502 without setting CSRF", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
       const helpers = stubHelpers({
@@ -1126,14 +1178,14 @@ describe("WorkOSAuthHandler", () => {
         new Request("https://mcp.test/authorize?client_id=https://client.example/meta.json"),
         testEnv({ OAUTH_PROVIDER: helpers })
       );
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(502);
       expect(response.headers.get("location")).toBeNull();
       expect(response.headers.get("set-cookie")).toBeNull();
       const events = logSpy.mock.calls.map(([line]) => JSON.parse(String(line)));
       expect(events).toContainEqual({
         evt: "auth_reject",
-        status: 400,
-        reason: "unredirectable:CimdFetchError"
+        status: 502,
+        reason: "cimd_fetch_failed"
       });
     } finally {
       logSpy.mockRestore();
