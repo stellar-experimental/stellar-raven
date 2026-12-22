@@ -38,6 +38,8 @@ Keep production data private. Record the verdict and any gaps in the
 
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
+  Three deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7` and
+  `6d9a8ba9`); split by version before comparing with earlier days.
 - [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
   Reconcile conflicting sources and complete dated maintenance and independent review
   before the Dec 28 deadline.
