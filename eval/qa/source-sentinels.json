@@ -4,28 +4,28 @@
     {
       "id": "scf-46-submission-deadline",
       "caseId": "q-scf-current-round",
-      "caseAsOf": "2026-11-14",
+      "caseAsOf": "2026-12-22",
       "url": "https://communityfund.stellar.org/awards",
       "check": {
         "kind": "present",
-        "pattern": "SCF #46 (?!Submission\\b)[A-Z][A-Za-z ]+ Deadline to submit: November 9, 2026"
+        "pattern": "SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026"
       }
     },
     {
       "id": "scf-47-not-listed",
       "caseId": "q-scf-current-round",
-      "caseAsOf": "2026-11-14",
+      "caseAsOf": "2026-12-22",
       "url": "https://communityfund.stellar.org/awards",
       "check": {
         "kind": "absent",
         "pattern": "SCF #47\\b",
-        "guard": "SCF #46 [A-Za-z ]+ Deadline to submit: November 9, 2026"
+        "guard": "SCF #46 [A-Za-z& ]+ Deadline to submit: November 9, 2026"
       }
     },
     {
       "id": "scf-45-ended",
       "caseId": "q-scf-current-round",
-      "caseAsOf": "2026-11-14",
+      "caseAsOf": "2026-12-22",
       "url": "https://communityfund.stellar.org/awards",
       "check": {
         "kind": "present",

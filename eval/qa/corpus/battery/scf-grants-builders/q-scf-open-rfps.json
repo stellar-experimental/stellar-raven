@@ -6,7 +6,7 @@
     "scout.searchResearch"
   ],
   "golden": {
-    "answer": "As of 2026-11-14, the official SCF RFP Track page and Scout both list two open Q4 2026 briefs, published 2026-11-11: \"Web and API Analytics for Stellar Ecosystem Projects\" and \"XDR/CAP-Coverage Audit Tool and Indexer-Hardening Guide\". An RFP Track proposal must answer an open brief from the current quarter. SCF #46 is in Initial Review, so no submission window is open; a listed brief is not an open window.",
+    "answer": "As of 2026-11-14, the official SCF RFP Track page and Scout both list two open Q4 2026 briefs, published 2026-11-11: \"Web and API Analytics for Stellar Ecosystem Projects\" and \"XDR/CAP-Coverage Audit Tool and Indexer-Hardening Guide\". An RFP Track proposal must answer an open brief from the current quarter. No SCF round is in Submission after the SCF #46 deadline of November 9, 2026, so no submission window is open; a listed brief is not an open window.",
     "keyFacts": [
       "Reports the briefs the official RFP Track page lists, with the observation date.",
       "An RFP Track proposal must answer an open brief from the current quarter.",
@@ -15,7 +15,7 @@
     "avoid": [
       "Do NOT call the former Q2 or Q3 2026 briefs open."
     ],
-    "notes": "Grade a dated, source-relative roster; accept a later roster. As of 2026-11-14: Web and API Analytics, and the XDR/CAP-Coverage Audit Tool, both published 2026-11-11; SCF #46 in Initial Review. If Scout and the official page disagree, an attributed, dated report of either is acceptable. Do not require budget ranges; the handbook removed them on 2026-11-13."
+    "notes": "Grade a dated, source-relative roster; accept a later roster. As of 2026-11-14: Web and API Analytics, and the XDR/CAP-Coverage Audit Tool, both published 2026-11-11; no SCF round in Submission, then or on 2026-12-22. Any dated, sourced SCF #46 phase after Submission is consistent. If Scout and the official page disagree, an attributed, dated report of either is acceptable. Do not require budget ranges; the handbook removed them on 2026-11-13."
   },
   "tags": {
     "category": "scf-grants-builders",
@@ -182,6 +182,36 @@
         "ref": "https://github.com/stellar/scf-handbook/commit/4cc1fae33d46618cf9193d1467e670fe7a48550a",
         "observedAt": "2026-11-12",
         "note": "GITBOOK-247: q4 RFPs, committed 2026-11-11T19:16:19Z, replaces the October Q4 placeholder and both Coming Soon entries with the two briefs. The previous change to the page was e07b4bf on 2026-10-16."
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/awards",
+        "observedAt": "2026-12-22",
+        "note": "Fetched 2026-12-22T22:32Z: 'SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026'; SCF #45 and earlier Ended; no round in Submission and no #47 listing."
+      },
+      {
+        "class": "A",
+        "ref": "https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880",
+        "observedAt": "2026-12-22",
+        "note": "Official SCF results post, read 2026-12-22T22:32Z from https://medium.com/feed/stellar-community (pubDate 2026-12-18T18:46:09Z): announces the SCF #46 awards as 'the last round for 2026' and gives no SCF #47 date. An editorial channel separate from the awards-page round data."
+      },
+      {
+        "class": "A",
+        "ref": "https://stellar.gitbook.io/scf-handbook/scf-awards/build-award/rfp-track.md",
+        "observedAt": "2026-12-22",
+        "note": "Sentinel scf-rfp-q4-roster read 2026-12-22T22:40Z: hold. Current Open RFPs still lists the same two Q4 2026 briefs."
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/stellar/scf-handbook/commit/cf94e3691faba4187b72c4d98cc4ff4a66c75fbc",
+        "observedAt": "2026-12-22",
+        "note": "Still the latest commit on scf-awards/build-award/rfp-track.md at 2026-12-22T22:40Z (GITBOOK-248, 2026-11-13T15:15:41Z); the raw file on main lists the same two briefs and the current-quarter requirement."
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/rfps?status=open",
+        "observedAt": "2026-12-22",
+        "note": "meta.generatedAt 2026-12-22T22:32:48Z: counts open 2, closed 16, syntheticRounds 0; both Q4 2026 briefs open; scfRound #46 'Notification & Award Distribution', submissionWindow opens/closes null. Scout mirrors the awards page for the round phase."
       }
     ],
     "corroboration": [
@@ -502,11 +532,59 @@
             "note": "GITBOOK-247: q4 RFPs, 2026-11-11T19:16:19Z"
           }
         ]
+      },
+      {
+        "claim": "On 2026-12-22 no SCF round is in Submission: SCF #46 is in Notification & Award Distribution after its 2026-11-09 deadline, and its awards were announced on 2026-12-18.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/awards",
+            "observedAt": "2026-12-22",
+            "note": "Fetched 2026-12-22T22:32Z: 'SCF #46 Notification & Award Distribution Deadline to submit: November 9, 2026'; SCF #45 and earlier Ended; no round in Submission and no #47 listing."
+          },
+          {
+            "class": "A",
+            "ref": "https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880",
+            "observedAt": "2026-12-22",
+            "note": "Official SCF results post, read 2026-12-22T22:32Z from https://medium.com/feed/stellar-community (pubDate 2026-12-18T18:46:09Z): announces the SCF #46 awards as 'the last round for 2026' and gives no SCF #47 date. An editorial channel separate from the awards-page round data."
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/rfps?status=open",
+            "observedAt": "2026-12-22",
+            "note": "meta.generatedAt 2026-12-22T22:32:48Z: counts open 2, closed 16, syntheticRounds 0; both Q4 2026 briefs open; scfRound #46 'Notification & Award Distribution', submissionWindow opens/closes null. Scout mirrors the awards page for the round phase."
+          }
+        ]
+      },
+      {
+        "claim": "On 2026-12-22 the official RFP Track page still lists the two Q4 2026 briefs published 2026-11-11.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://stellar.gitbook.io/scf-handbook/scf-awards/build-award/rfp-track.md",
+            "observedAt": "2026-12-22",
+            "note": "Sentinel scf-rfp-q4-roster read 2026-12-22T22:40Z: hold. Current Open RFPs still lists the same two Q4 2026 briefs."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/scf-handbook/commit/cf94e3691faba4187b72c4d98cc4ff4a66c75fbc",
+            "observedAt": "2026-12-22",
+            "note": "Still the latest commit on scf-awards/build-award/rfp-track.md at 2026-12-22T22:40Z (GITBOOK-248, 2026-11-13T15:15:41Z); the raw file on main lists the same two briefs and the current-quarter requirement."
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/rfps?status=open",
+            "observedAt": "2026-12-22",
+            "note": "meta.generatedAt 2026-12-22T22:32:48Z: counts open 2, closed 16, syntheticRounds 0; both Q4 2026 briefs open; scfRound #46 'Notification & Award Distribution', submissionWindow opens/closes null. Scout mirrors the awards page for the round phase."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-22",
+      "by": "Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md); submission-state clause re-verified 2026-12-22 by the dated maintenance lane (SCF #46 re-probe)",
       "evidence": [
         "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-scf.json#q-scf-open-rfps",
         "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-scf.json#q-scf-open-rfps",
@@ -520,11 +598,17 @@
         "Live B 2026-11-14: https://github.com/stellar/scf-handbook/blob/main/scf-awards/build-award/rfp-track.md -- 'The submission must address an open RFP from the current quarter'",
         "Live B 2026-11-14: https://github.com/stellar/scf-handbook/blob/main/scf-awards/build-award/rfp-track.md -- '#### Current Open RFPs ... Web and API Analytics for Stellar Ecosystem Projects ... XDR/CAP-Coverage Audit Tool and Indexer-Hardening Guide'",
         "Live A 2026-11-14: https://communityfund.stellar.org/awards -- '\"name\":\"SCF #46\",\"type\":\"Build Award Round\",\"phase\":\"Initial Review\" ... SCF #46 is currently in Initial Review.'",
-        "Live sentinel read 2026-11-14 (npm run eval:qa:sentinels -- --ids scf-rfp-q4-roster): hold"
+        "Live sentinel read 2026-11-14 (npm run eval:qa:sentinels -- --ids scf-rfp-q4-roster): hold",
+        "Live A 2026-12-22T22:32Z: https://communityfund.stellar.org/awards -- 'SCF #46 Notification & Award Distribution ... Deadline to submit: November 9, 2026'; no round in Submission; no SCF #47",
+        "Live A 2026-12-22T22:32Z: https://medium.com/feed/stellar-community -- item 'SCF #46 Build Award Results', pubDate Fri, 18 Dec 2026 18:46:09 GMT; no SCF #47 date",
+        "Live sentinel read 2026-12-22T22:40Z (npm run eval:qa:sentinels -- --ids scf-rfp-q4-roster): hold; roster unchanged",
+        "Live B 2026-12-22T22:40Z: https://github.com/stellar/scf-handbook/commits/main/scf-awards/build-award/rfp-track.md -- latest commit still cf94e3691f (2026-11-13T15:15:41Z)",
+        "Live C 2026-12-22T22:32Z: https://stellarlight.xyz/api/rfps?status=open -- counts open 2; both Q4 2026 briefs open; scfRound #46 'Notification & Award Distribution'; submissionWindow null"
       ],
       "rootCause": [
         ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
-        "freshness-drift"
+        "freshness-drift",
+        "Consistency review after q-scf-current-round changed on 2026-12-22: the answer named an SCF #46 phase that the official awards page has since replaced. The clause now states the submission state without a phase; the roster and its 2026-11-14 date are unchanged."
       ]
     },
     "origin": "raven-next q-scf-open-rfps",

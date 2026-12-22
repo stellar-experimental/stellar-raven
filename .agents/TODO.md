@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. The [post-2.2c maintenance round](rounds/2026-12-18-startup-and-qa.md) covers the register, five retired findings, split check and guide audit. The separate SCF re-probe remains due by 2026-12-28.
+1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. The [post-2.2c maintenance round](rounds/2026-12-18-startup-and-qa.md) covers the register, five retired findings, split check and guide audit. The 2026-12-22 SCF re-probe (outcome A, branch `chore/golden-scf46-reprobe`) updated `q-scf-current-round` to the round's published results state and moved its `reverifyBy` to 2027-01-11; no battery case is now due before 2027-01-01.
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -40,9 +40,6 @@ Keep production data private. Record the verdict and any gaps in the
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
   Four deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
   `6d9a8ba9` and `f9be4b3b`); split by version before comparing with earlier days.
-- [ ] **Dec 27, 12:00** — Recheck SCF #46 against official round-level evidence.
-  Reconcile conflicting sources and complete dated maintenance and independent review
-  before the Dec 28 deadline.
 
 ## Held-out status
 
@@ -210,8 +207,13 @@ date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protoc
   closed 2026-12-03, notification TBD, no awarded submissions, no SCF #47 listing); Scout mirrors
   it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
   The [Dec 18 interim check](rounds/2026-12-18-startup-and-qa.md) found conflicting evidence.
-  The orchestrator or owner should re-probe by Dec 27 UTC before the Dec 28 deadline and review
-  any newly reopened entries in an isolated maintenance session.
+  The dated re-probe of 2026-12-22T22:32Z (outcome A) resolved it: the awards index and SCF #46
+  detail page now read "Notification & Award Distribution" (no round in Submission, no SCF #47
+  listing, notification dates TBD), the official results post of 2026-12-18 announces the awards
+  and gives no next date, and Scout mirrors the index. `q-scf-current-round` now carries that
+  state with `reverifyBy` 2027-01-11 (no next date is published) and its three sentinels pin the
+  new phase; `q-scf-open-rfps` received the matching consistency edit; all seven reopened
+  register entries were read and closed. Re-probe by 2027-01-10 UTC, or sooner on sentinel drift.
   (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
 - **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
 
@@ -223,7 +225,8 @@ event extends the dates and schedules its own follow-up. Each run updates its ow
 Use the `golden-truth` skill, then `npm run eval:qa:register`.
 [Ledger](rounds/2026-11-12-truth-maintenance.md).
 
-Done when: no battery case has a `reverifyBy` date before 2027-01-01.
+Done when: no battery case has a `reverifyBy` date before 2027-01-01. This holds after the
+2026-12-22 run (earliest date 2027-01-11); remove this section once that run has merged.
 
 ### Recheck consistency after the next dated edit
 
@@ -231,10 +234,11 @@ The [Dec 18 round](rounds/2026-12-18-startup-and-qa.md) covered all 31 affected 
 and five retired findings. PR #696 merged with zero open entries. Split v12 stands.
 The maintenance hold is lifted. A headline run still requires a named decision.
 
-The SCF #46 verdict covers dated consistency only. Re-probe by 2026-12-27 UTC before
-the 2026-12-28 freshness deadline. Check for a changed phase, awards, a notification or a
-new round. Record conflicting evidence explicitly. A one-time public capture cannot
-replace independent review.
+The 2026-12-22 SCF edit reopened seven entries. The maintenance lane read every member and
+closed all seven, leaving zero of 96 open. Re-probe SCF by 2027-01-10 UTC before the 2027-01-11
+freshness date. Check for #46 moving to Ended, a #47 listing, a new submission window or the
+announced 2027 program update. Record conflicting evidence explicitly. A one-time public
+capture cannot replace independent review.
 
 Trigger: a dated edit reopens entries. Under the maintenance exception read every member of
 each affected entry before recording a supported verdict and matching review stamp. Confirm

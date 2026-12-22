@@ -83,6 +83,12 @@ after deployment.
   cannot date a round transition, and mirrored award data is not independent corroboration.
   Empty lists carry no weight. Fable concurred with keeping the Dec 28 date. Re-probe by
   Dec 27 UTC and recheck any entries reopened by that edit.
+- The dated re-probe ran at 2026-12-22T22:32Z (outcome A). The index and round detail now say
+  Notification & Award Distribution, and the official
+  [results post](https://medium.com/stellar-community/scf-46-build-award-results-c5d6d5c42880)
+  of Dec 18 announces the awards, which resolves the conflict above. No round is in Submission
+  and no SCF #47 is listed. Scout mirrors the index. The case moved to 2027-01-11 because no
+  next date is published. Seven reopened entries were read in full and closed; zero are open.
 - The Nov 23 18:16 UTC mtime matches Run 2.1. A blind dry run on agentpc returned no-op.
   No successor was created. The original v12 digest on both hosts remains
   `6a032d098ea9f8e4dadcfdd4599d610d1d2eca9d704d6bb1a30c7f71c144c85f`
