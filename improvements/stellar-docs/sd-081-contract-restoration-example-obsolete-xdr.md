@@ -5,6 +5,7 @@ status: reported-upstream
 discovered: 2026-11-02
 upstreamTitle: "Data restoration example redeclares Api when combined with the polling helper"
 evidence:
+  - "Raven follow-up on the three duplicate declarations (Transaction, xdr, Api) and the fix that replaces the 2026-11-17 one posted and read back 2026-12-22 (author kalepail): https://github.com/stellar/stellar-docs/issues/2562#issuecomment-7970187986"
   - "2026-11-09 sweep (still-repro): Known partial fix in merged PR2977 persists: both copies setTimeout(30). Both live contract-restoration fences still fail TypeScript parsing TS1131/TS1128 at the empty return type; both still pass instance LedgerKey as entry and response as footprint key. Combined polling/data-restoration fences with SDK17.4.0 reproduce TS2440 Api redeclaration. Recheck: https://developers.stellar.org/docs/build/guides/archival/restore-contract-js.md; https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival.md; https://developers.stellar.org/docs/build/guides/archival/restore-data-js.md; https://developers.stellar.org/docs/build/guides/transactions/submit-transaction-wait-js.md"
   - "Raven verification of the PR 3083 fix and the remaining Api defect posted and read back 2026-11-17 (author kalepail): https://github.com/stellar/stellar-docs/issues/2562#issuecomment-6933906845"
   - "Raven partial-fix verification posted and read back 2026-11-06 (author kalepail): https://github.com/stellar/stellar-docs/issues/2562#issuecomment-6686867459"
@@ -68,6 +69,17 @@ const { Api, assembleTransaction } = StellarRpc;
 Combining both blocks in one module produces `TS2440` for `Api` and `TS2300` for `Transaction`
 and `xdr` (checked on 2026-12-18 against TypeScript 5.9.3 name binding with minimal ambient
 declarations; the earlier SDK 17.4.0 check reported `TS2440` for `Api`).
+
+On 2026-12-22 the combined blocks were type-checked with `@stellar/stellar-sdk` 17.5.0 and
+TypeScript 5.9.3: 5 errors (`TS2300` at both imports of `Transaction` and of `xdr`, `TS2440` for
+`Api`), 4 with only the 2026-11-17 fix, and 0 with all three names removed from the restore-data
+block. The duplicates arrived separately: PR #3194 added `xdr` to the `submitTx` helper and PR
+#3315 added `Transaction` to `restore-data.md`. The follow-up comment of 2026-12-22 on issue
+#2562 reports this.
+
+Not raised upstream: the restore-contract block combined with the helper reports 8 errors on
+four names (`xdr`, `Api`, `Server`, `server`). That block creates its own server and reads as a
+standalone example.
 
 ## Recommendation
 
