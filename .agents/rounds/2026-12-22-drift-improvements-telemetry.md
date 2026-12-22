@@ -190,3 +190,21 @@ All bare verification commands rerun on `chore/dec22-round-sync` after the `#704
   References reconciled: the `src/executor/run.ts` wrapper comment, the `.agents/TODO.md` codemode
   item, and `improvements/intake.json`. `.agents/TODO.md` queues a golden-maintenance check of
   `q-ti-scaffold-stellar`.
+- PR `#711` merged as `282e83f4`. PR `#709` merged as `d141b302` after the adjudicator passed the
+  integrated head, and deployed as Worker version `d81424d7`. Live checks passed: the three health
+  paths return 200, `POST /mcp` returns the 401 challenge, `skills.stellar-dev.stellar-post-quantum`
+  and a renamed skill read from the `19f29c34d61f` pin, an old skill ID returns the "Did you mean"
+  suggestion, and the 18:07 UTC canary checked 27 files with `ok: true`. Drift issues `#704`–`#708`
+  are closed. The [re-pin ledger](2026-12-22-stellar-dev-v2-repin.md) holds the detail.
+- `cs-014` is recorded as `verified` and not filed. The owner approves the rendered issue first.
+- One standing rule changed with `#709`: `ecosystem-skills/PIN-REVIEW.md` now asks for one complete
+  read by an independent reviewer, person or model, and for the owner's acceptance when no person
+  reads a diff that adds a skill or a source. The owner chose the option that reworded the old
+  "a human read" sentence; the acceptance clause is the adjudicator's addition.
+- Cleanup: the three temporary worktrees are removed. Each added line of the deleted branches, or
+  its successor, is on `main`; the three merged PR tips have the same trees as their squash
+  commits. Deleted local refs, archived in `raven-branches-2026-12-22.bundle` under the owner's
+  `raven-next-phase` backup directory (`git bundle verify` passed): `chore/drift-2026-12-22`
+  `6299c845` (its uncommitted diff is saved beside the bundle), `chore/improvements-2026-12-22`
+  `95d5b4f6`, `chore/dec22-round-sync` `978571aa`, `chore/retire-cs-013-sd-074` `62ef7e4f` and
+  `chore/repin-stellar-dev-v2` `437cf474`.
