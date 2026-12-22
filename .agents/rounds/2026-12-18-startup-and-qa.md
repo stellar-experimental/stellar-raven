@@ -227,21 +227,22 @@ Independent adjudication by Claude Opus 5.6 (`claude-opus-5-6`, high effort) cle
 snapshots (`chmod 600` outside the repository) and reconciled all findings before recording here.
 See [2026-12-22 round ledger](2026-12-22-drift-improvements-telemetry.md).
 
-**PR 2 first-use CPU read (2026-12-22, closes PR 2).** Workers Logs keeps per-invocation CPU time,
-so the gap above was measured before the baseline's log window expired. The read covered
-successful `POST /mcp` invocations from Dec 15 18:00 UTC to Dec 22 16:00 UTC in 24-hour slices,
-grouped by script version, with every query unsampled. For each version it compared the share of
-invocations above seven CPU-time thresholds from 5 ms to 500 ms. Both Text-module versions
-(`7d87f532`, `8cb30f52`) had shares similar to or lower than `261247a0` at every threshold. No
-version showed a higher share beyond small variation.
+**PR 2 invocation CPU read (2026-12-22, closes PR 2).** Workers Logs keeps per-invocation CPU time.
+The read covered successful `POST /mcp` invocations from Dec 15 18:00 UTC to Dec 22 16:00 UTC,
+grouped by script version, at `abr_level = 1`. It compared the share of invocations above seven
+CPU-time thresholds from 5 ms to 500 ms. Against `261247a0`, `7d87f532` had lower shares at every
+threshold. `8cb30f52` had modestly higher shares at 25 ms and 50 ms and no clear increase at the
+others. Its gap changed direction between days.
 
-Limits: PR 2 moved parsing from startup into the first request by design, so a small rise would not
-have been a regression. The read cannot separate an isolate's first request from later ones, and
-the request mix (`initialize`, `tools/list`, `search`, `execute`) is uncontrolled. It rules out a
-visible shift in the invocation CPU tail, not a few milliseconds on first use. The local 25-pair
-probe above points the same way.
+The result is inconclusive for first use. The read cannot separate an isolate's first request from
+later ones, the request mix is uncontrolled, and PR 2 moved parsing into the first request by
+design. First-use cost in production remains unmeasured. The local 25-pair probe above found a
+faster first search.
 
-Decision rule, proposed by Opus 5.6 without sight of the result: only CPU-limit errors or
-invocations near the CPU limit reopen PR 2. Neither appeared. No invocation in the window ended
-with an outcome other than `ok` or `canceled`, and none used more than 10 s of CPU (both unsampled).
-Raw output stays in owner-controlled private storage.
+PR 2 closes on the decision rule Opus 5.6 proposed without sight of the result: only CPU-limit
+errors or invocations near the CPU limit reopen it. Neither appeared. No Worker invocation in the
+window ended with an outcome other than `ok` or `canceled`, and none used more than 10 s of CPU.
+The owner signed off on merging this round, which closes PR 2 with first-use cost unmeasured, under
+a general instruction to proceed with what the lead and adjudicator recommended.
+Raw output stays in owner-controlled private storage. The lead's first draft of this record
+overstated the result; Opus's final review corrected it.

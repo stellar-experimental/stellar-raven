@@ -766,8 +766,9 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
    - Closed 2026-12-22. The Dec 19 comparison across `261247a0`, `6650e2d9`, `7d87f532`, and
      `8cb30f52` found zero Worker runtime errors and no stop rule triggered; the production startup
      CPU effect stays inconclusive (cold-start share unmeasured). A per-invocation CPU-time read of
-     `POST /mcp` on 2026-12-22 found no rise in the invocation CPU tail on either Text-module
-     version, no non-`ok` outcomes and no invocation near the CPU limit.
+     `POST /mcp` on 2026-12-22 was inconclusive for first-use cost, which remains unmeasured in
+     production. It found no outcomes other than `ok` or `canceled` and no invocation near the CPU
+     limit, so PR 2 closes on its decision rule (merged under the owner's 2026-12-22 sign-off for the round).
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
      missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete

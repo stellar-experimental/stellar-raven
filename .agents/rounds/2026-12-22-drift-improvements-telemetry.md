@@ -27,8 +27,8 @@ unapproved external GitHub posts/PRs, and protected QA case files under `eval/qa
 | Lane C | Author | Lead Gemini Neon (`gemini-4-neon`, high; replaced stalled Rex Neon pane) | Private `~/backups/raven-startup-20261218/`, `~/backups/raven-pr1-windows/`, sanitized `tmp/dec22-reports/lane-c.md` | Complete |
 | Review A/B | Adjudicator | Rex Gemini Neon (`gemini-4-neon`, high) | Read-only review of Lanes A & B + independent live repros for `cs-013`, `sd-074`, `#708` | Complete (`PIN-REVIEW` **APPROVE**; `#704` **HOLD FOR OWNER** Option B; Lane B **PASS WITH FINDINGS**; `cs-013` & `sd-074` **CONFIRMED FIXED LIVE**) |
 | Review C | Adjudicator | Rex Claude Opus (`claude-opus-5-6`, high) | Read-only audit of private snapshots + sanitized report | Complete (**PASS WITH FINDINGS**; S1–S6 & L1–L5 reconciled; raw transcript deleted) |
-| Handoff lead | Lead and executor | Rex Claude Fable (`claude-fable-5-2`, high) | `#704` absorb, gate re-baseline, PR 2 CPU read, ledger and TODO updates, ship | Complete |
-| Handoff review | Adjudicator | Rex Claude Opus (`claude-opus-5-6`, high) | Read-only review of every open decision, own five-tree routing rerun, PR `#709` audit, final diff review | Complete (see "Handoff adjudication") |
+| Handoff lead | Lead and executor | Rex Claude Fable (`claude-fable-5-2`, high) | `#704` absorb, gate re-baseline, PR 2 CPU read, ledger and TODO updates | Complete; merge and deploy follow owner sign-off |
+| Handoff review | Adjudicator | Rex Claude Opus (`claude-opus-5-6`, high) | Read-only review of every open decision, own five-tree routing rerun, PR `#709` audit, final diff review | Decisions adjudicated; final review blocked `972da6d1` on record wording (4 findings, all fixed) |
 
 ## Ledger
 
@@ -129,16 +129,21 @@ those lanes. Opus reran routing on five trees and agreed with the lead on every 
 - **`cs-013` and `sd-074`:** post both verification comments and retire both, with the `S1`
   correction and the retirement order above. Filing `cs-014` and bumping `@cloudflare/codemode`
   to `0.5.11` are separate follow-ups. `cs-006` stays held.
-- **PR 2 first-use gap:** closed by measurement. A free read of per-invocation CPU time for
-  `POST /mcp` found no version with a higher share of invocations above any threshold from 5 ms
-  to 500 ms, no non-`ok` outcomes and no invocation above 10 s of CPU. The
-  [Dec 18 ledger](2026-12-18-startup-and-qa.md) holds the method and limits. Opus had argued for
-  accepting the gap without a read, because parsing moved into the first request by design.
+- **PR 2 first-use gap:** closed on a decision rule, with first-use cost still unmeasured in
+  production. A free read of per-invocation CPU time for `POST /mcp` was inconclusive: against
+  `261247a0`, `7d87f532` was lower at every threshold and `8cb30f52` was modestly higher at 25 ms
+  and 50 ms, with the gap changing direction between days. The rule Opus proposed without sight of
+  the result reopens PR 2 only on CPU-limit errors or invocations near the CPU limit. Neither
+  appeared: no outcome other than `ok` or `canceled`, and no invocation above 10 s of CPU. The
+  owner's sign-off to merge this round covers the closure. The [Dec 18 ledger](2026-12-18-startup-and-qa.md)
+  holds the method and limits. Opus's final review blocked the lead's first wording, which
+  overstated the result.
 - **PR `#709`:** both reviewers found no blocker. Opus confirmed 0 grade changes in the legacy,
   skills and holdout lanes, one confirmation-only extended top-1 loss, ID-only edits in the
-  protected files, and nothing unsafe in the three post-quantum files. Three owner decisions gate
-  its merge: the human read that `PIN-REVIEW.md` attests, the scripted edits to protected files
-  with 10 mechanical register stamps, and who integrates it onto the new `main`.
+  protected files, and nothing unsafe in the three post-quantum files. The owner decided to adopt
+  it on model reviews, accepted the scripted edits to protected files with their 10 mechanical
+  register stamps, and had the lead integrate it onto the new `main`. Its own ledger records the
+  rest.
 - **Follow-ups queued in `.agents/TODO.md`:** the `check-skills-drift.mjs` date comparison and the
   keyless Docs search endpoint.
 
@@ -167,5 +172,8 @@ All bare verification commands rerun on `chore/dec22-round-sync` after the `#704
   to `fixed-upstream`, the Dec 19 and Dec 22 telemetry records, and the PR 2 closure.
 - Retained evidence: this ledger is cited by `eval/gates.json` (`evidence.notes`) and
   `.agents/rounds/2026-12-18-startup-and-qa.md`.
-- Still needs the owner: merge and deploy sign-off, approval of the two upstream comments, and the
-  three PR `#709` decisions listed under "Handoff adjudication".
+- Owner sign-off, 2026-12-22: absorb `#704`, merge and deploy this round after the adjudicator
+  passes it, post both upstream verification comments, adopt PR `#709` on model reviews, and
+  prepare the `cs-014` filing for a separate approval. For the remaining items the owner said to
+  proceed with what the lead and adjudicator recommended, which includes closing PR 2 with
+  first-use cost unmeasured in production.
