@@ -9,7 +9,7 @@
  * Operations keep the vendor semantics. Exact-id describe/read do not use
  * this helper.
  */
-import { lastIdSegment } from "./id.ts";
+import { routingName } from "./id.ts";
 import { prepareAliasQuery, queryContainsAliasTrigger } from "./known-aliases.ts";
 import { STOPWORDS } from "./scoring.ts";
 import { normalizeSearchText, tokenize } from "./vendor/search-scoring.ts";
@@ -73,7 +73,7 @@ export function admitsWholeSkill(
   const queryTokens = preparedQueryTokens ?? tokenize(query);
   if (queryTokens.length === 0) return false;
 
-  const name = lastIdSegment(entry.id);
+  const name = routingName(entry.id);
   const normalizedQuery = normalizeSearchText(query);
   if (
     normalizedQuery === normalizeSearchText(entry.id) ||

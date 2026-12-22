@@ -66,10 +66,10 @@ const OPERATION_CALLS = new Map([
  * `test/partner-docs-eval.test.mjs` checks every id against the catalog.
  */
 export const SKILL_READ_IDS = new Set([
-  "skills.stellar-dev.assets#file:regulated-assets.md",
-  "skills.stellar-dev.dapp#file:smart-accounts.md",
-  "skills.stellar-dev.smart-contracts",
-  "skills.stellar-dev.standards#file:ecosystem.md"
+  "skills.stellar-dev.stellar-assets#file:regulated-assets.md",
+  "skills.stellar-dev.stellar-dapp#file:smart-accounts.md",
+  "skills.stellar-dev.stellar-smart-contracts",
+  "skills.stellar-dev.stellar-standards#file:ecosystem.md"
 ]);
 
 const PROMPT_SIGNAL_PATTERNS = [

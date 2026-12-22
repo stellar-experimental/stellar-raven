@@ -3,8 +3,8 @@
   "question": "How do passkey smart wallets work on Stellar: what does __check_auth do, what does native secp256r1 provide, and what is shared versus per user?",
   "surface": [
     "stellarDocs.search_wallet_dapp_docs",
-    "skills.stellar-dev.dapp",
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-dapp",
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "A Stellar smart wallet is a contract account whose reserved `__check_auth` validates credentials and policy for each authorization. CAP-0051 added native secp256r1 (P-256) verification in Protocol 21, but a valid P-256 signature alone is not complete WebAuthn validation: the contract must bind the WebAuthn challenge to the Soroban authorization payload and check client data and authenticator flags. The contract stores public keys and policy or recovery state; the private key stays in the authenticator. WebAuthn also permits algorithms other than P-256, and a separate G account submits the transaction and pays its fee; the C account only authorizes.",

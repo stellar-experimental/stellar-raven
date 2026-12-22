@@ -6,9 +6,10 @@
     {
       "id": "soroban-contracts",
       "title": "Soroban & smart contracts",
-      "description": "Writing, testing, securing, and upgrading Stellar smart contracts (the SDF smart-contracts skill, formerly branded Soroban).",
+      "description": "Writing, testing, securing, and upgrading Stellar smart contracts (the SDF smart-contracts skill, formerly branded Soroban), plus post-quantum (ML-DSA) signers on contract accounts.",
       "members": [
-        "stellar-dev/smart-contracts"
+        "stellar-dev/stellar-smart-contracts",
+        "stellar-dev/stellar-post-quantum"
       ]
     },
     {
@@ -16,13 +17,13 @@
       "title": "Stellar app dev & data",
       "description": "SDF's developer skills for building on Stellar off-chain: dapps/wallets, chain data via RPC/Horizon, classic assets + SAC, agentic payments, cross-chain rails, SEP/standards, and ZK.",
       "members": [
-        "stellar-dev/dapp",
-        "stellar-dev/data",
-        "stellar-dev/assets",
-        "stellar-dev/agentic-payments",
-        "stellar-dev/cross-chain",
-        "stellar-dev/standards",
-        "stellar-dev/zk-proofs"
+        "stellar-dev/stellar-dapp",
+        "stellar-dev/stellar-data",
+        "stellar-dev/stellar-assets",
+        "stellar-dev/stellar-agentic-payments",
+        "stellar-dev/stellar-cross-chain",
+        "stellar-dev/stellar-standards",
+        "stellar-dev/stellar-zk-proofs"
       ]
     }
   ]

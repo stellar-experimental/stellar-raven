@@ -220,7 +220,7 @@
     "description": "One spec covering every operation this MCP server can execute, across five services: lumenloop, scout (Stellar Light), stellarDocs (Mintlify-backed docs search), stellarOrg (the stellar.org website), and skills (pinned agent playbooks). Paths are keyed '/{service}/{operation}' and each operationId is the exact callable name: an operation with operationId 'lumenloop.projects_search' is invoked inside the execute tool's sandbox as `await lumenloop.projects_search(args)` — args is ONE object matching the operation's requestBody schema (POST ops) or its parameter names (GET ops). The exact call line is on each operation as x-execute. Every call resolves (never throws) to { ok: true, data, asOf, asOfBasis, caveat? } or { ok: false, error: { service, kind, message } }; the 200 response schema documents `data`. `asOf` is the upstream data date (dataAsOf or asOf) when the payload states one, else the host observation time, and `asOfBasis` names which; `caveat` is \"no-rows\" or \"unverified-match\" when the host can show it. Every path in this spec is callable — exposure is filtered at build time, so nothing uncallable is described. Auth is handled host-side — code never sees keys.",
     "title": "stellar-raven-codemode — unified super spec",
     "version": "1.0.0",
-    "x-generatedAt": "2026-12-19T13:03:48.274Z"
+    "x-generatedAt": "2026-12-22T14:44:54Z"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5540,14 +5540,14 @@
     },
     "/skills/list_skills": {
       "get": {
-        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 8 skills across 1 pinned upstream source (stellar-dev), 87 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
+        "description": "The full skill index is embedded RIGHT HERE in this operation's x-skill-index: 9 skills across 1 pinned upstream source (stellar-dev), 99 addressable sections total. Each index entry: { id, source, description, sections } where sections lists '##' headings of SKILL.md plus 'file:<relpath>' keys for extra reference files. No separate call is needed — read x-skill-index from this spec.",
         "operationId": "skills.list_skills",
         "responses": {
           "200": {
             "description": "The x-skill-index array on this operation."
           }
         },
-        "summary": "List all 8 pinned skills (agent playbooks) with descriptions and section headings.",
+        "summary": "List all 9 pinned skills (agent playbooks) with descriptions and section headings.",
         "tags": [
           "skills"
         ],
@@ -5556,7 +5556,7 @@
         "x-skill-index": [
           {
             "description": "Agentic and machine-to-machine payments on Stellar. Covers x402 (HTTP 402 paid APIs through a facilitator, fee-sponsored clients; the guide configures OZ Channels) and MPP (Machine Payments Protocol) in both Charge mode (per-request SAC) and Session mode (channel-backed off-chain commits, high-frequency; formerly called Channel mode). Defaults to USDC (SEP-41 SAC) on `stellar:testnet`/`stellar:pubnet` (CAIP-2). Use when selling a paid API to AI agents, building an x402 client, or designing a payment-channel architecture for high-frequency agent traffic.",
-            "id": "skills.stellar-dev.agentic-payments",
+            "id": "skills.stellar-dev.stellar-agentic-payments",
             "sections": [
               "Quick decision",
               "Read the file that matches the task",
@@ -5570,7 +5570,7 @@
           },
           {
             "description": "Stellar Assets (classic) + trustlines + Stellar Asset Contract (SAC) bridge to smart contracts. Covers asset issuance, distribution, authorization flags, clawback, regulated assets, trustline management, and the SAC interop layer that exposes classic assets as SEP-41 contract tokens. Use when tokenizing real-world assets, issuing stablecoins, managing trustlines, or bridging classic assets to smart contracts.",
-            "id": "skills.stellar-dev.assets",
+            "id": "skills.stellar-dev.stellar-assets",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5590,7 +5590,7 @@
           },
           {
             "description": "Cross-chain interoperability for Stellar. Entry point with a rail-selection decision table and shared pitfalls, routing to three companion files — cctp.md (Circle CCTP V2, native USDC burn-and-mint between Stellar and EVM/Solana chains, domain 27, the CctpForwarder requirement for Stellar recipients), axelar.md (Axelar GMP for Soroban contracts calling contracts on other chains, and the Interchain Token Service for multichain tokens), and layerzero.md (LayerZero V2 OApp messaging with configurable DVN security, OFT omnichain tokens, and USDT0 — native USDT on Stellar). Also covers NEAR Intents (intent-based cross-chain swaps into XLM or Stellar USDC) at the routing level. Use when bridging USDC or USDT to or from Stellar, sending messages between a Stellar contract and another blockchain, making a token exist on multiple chains, or adding cross-chain swaps to an app.",
-            "id": "skills.stellar-dev.cross-chain",
+            "id": "skills.stellar-dev.stellar-cross-chain",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5604,7 +5604,7 @@
           },
           {
             "description": "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Varial (formerly Freighter) wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts.",
-            "id": "skills.stellar-dev.dapp",
+            "id": "skills.stellar-dev.stellar-dapp",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5625,7 +5625,7 @@
           },
           {
             "description": "Querying Stellar chain data via Stellar RPC (preferred) and Horizon (legacy). Covers RPC JSON-RPC methods, Horizon REST endpoints, streaming, pagination, historical queries, Hubble/Galexie for deep history, and the RPC/Horizon migration story. Use when reading balances, transactions, operations, ledgers, contract events, or building any indexer/analytics workflow.",
-            "id": "skills.stellar-dev.data",
+            "id": "skills.stellar-dev.stellar-data",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5641,8 +5641,27 @@
             "source": "stellar-dev"
           },
           {
+            "description": "Post-quantum (quantum-resistant) signatures on Stellar: ML-DSA (FIPS 204, Dilithium) signers through the CAP-87 host functions (ml_dsa_65_verify, verify_sig_ml_dsa_*) in Protocol 30, on OpenZeppelin smart accounts or in a custom __check_auth, plus ML-DSA key generation and signing on the client. Covers which accounts are quantum safe today and the Stage 2 plan for classic G accounts.",
+            "id": "skills.stellar-dev.stellar-post-quantum",
+            "sections": [
+              "Where things stand",
+              "What works today: C... versus G...",
+              "Read the file that matches the task",
+              "The CAP-87 host functions",
+              "What an ML-DSA signer protects, and what it doesn't",
+              "Pitfalls shared by every setup",
+              "Classic G... accounts: planning for Stage 2",
+              "When to use this skill",
+              "Related skills",
+              "Sources",
+              "file:client-signing.md",
+              "file:contract-accounts.md"
+            ],
+            "source": "stellar-dev"
+          },
+          {
             "description": "Stellar smart contract development (Rust, soroban-sdk). Entry point with project setup, contract anatomy, and build/deploy workflow, routing to three companion files in this directory — development.md (storage/TTL, authorization, cross-contract calls, tokens, events, errors, upgrades, fees, troubleshooting), testing.md (unit, fuzz, property, fork, mutation, integration), and security.md (vulnerability classes, checklists, tooling, audits). Use when writing, testing, reviewing, securing, debugging, or shipping Stellar smart contracts, including anything the user calls \"Soroban\" — Soroban contracts, soroban-sdk, Soroban auth/storage/TTL errors, SEP-41 tokens, or SAC integration from contract code.",
-            "id": "skills.stellar-dev.smart-contracts",
+            "id": "skills.stellar-dev.stellar-smart-contracts",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5663,7 +5682,7 @@
           },
           {
             "description": "Stellar standards, ecosystem, and reference. Covers SEPs (Stellar Ecosystem Proposals), CAPs (Core Advancement Proposals), and a quick map for picking the right standard for wallets, anchors, payments, deposits/withdrawals, federation, deep links, and KYC. Also bundles ecosystem references (DeFi protocols, dev tools, wallets, infra, community projects), curated documentation links, and MCP servers (live tools such as Raven). Use when you need to know which SEP applies, or want a starting point for ecosystem integrations, official docs, or live MCP tooling.",
-            "id": "skills.stellar-dev.standards",
+            "id": "skills.stellar-dev.stellar-standards",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5681,7 +5700,7 @@
           },
           {
             "description": "Zero-knowledge proofs and privacy patterns on Stellar. Covers Groth16 verification in smart contracts via BLS12-381 host functions (CAP-59), the BN254 + Poseidon host functions (CAP-74/75), and concrete toolchain walkthroughs for Circom, Noir, and RISC Zero. Use when building privacy-preserving applications, ZK-verifier contracts, or wiring a proving toolchain to Stellar.",
-            "id": "skills.stellar-dev.zk-proofs",
+            "id": "skills.stellar-dev.stellar-zk-proofs",
             "sections": [
               "When to use this skill",
               "Related skills",
@@ -5713,14 +5732,15 @@
                   "name": {
                     "description": "Exact skill id.",
                     "enum": [
-                      "skills.stellar-dev.agentic-payments",
-                      "skills.stellar-dev.assets",
-                      "skills.stellar-dev.cross-chain",
-                      "skills.stellar-dev.dapp",
-                      "skills.stellar-dev.data",
-                      "skills.stellar-dev.smart-contracts",
-                      "skills.stellar-dev.standards",
-                      "skills.stellar-dev.zk-proofs"
+                      "skills.stellar-dev.stellar-agentic-payments",
+                      "skills.stellar-dev.stellar-assets",
+                      "skills.stellar-dev.stellar-cross-chain",
+                      "skills.stellar-dev.stellar-dapp",
+                      "skills.stellar-dev.stellar-data",
+                      "skills.stellar-dev.stellar-post-quantum",
+                      "skills.stellar-dev.stellar-smart-contracts",
+                      "skills.stellar-dev.stellar-standards",
+                      "skills.stellar-dev.stellar-zk-proofs"
                     ],
                     "type": "string"
                   },
@@ -7487,8 +7507,8 @@
   ],
   "x-generated": {
     "builder": "scripts/build-super-spec.mjs",
-    "catalogEntries": 148,
-    "generatedAt": "2026-12-19T13:03:48.274Z"
+    "catalogEntries": 161,
+    "generatedAt": "2026-12-22T14:44:54Z"
   },
   "x-services": {
     "lumenloop": {
@@ -7506,14 +7526,14 @@
     "skills": {
       "note": "Deliberately 3 operations, not one path per skill/section — the index lives in /skills/list_skills x-skill-index.",
       "pins": "ecosystem-skills/MANIFEST.json",
-      "skillCount": 8,
+      "skillCount": 9,
       "sources": [
         {
           "id": "stellar-dev",
-          "skills": 8
+          "skills": 9
         }
       ],
-      "syncedAt": "2026-12-16T15:48:01Z"
+      "syncedAt": "2026-12-22T14:44:54Z"
     },
     "stellarDocs": {
       "authoredAt": "2026-11-02T00:00:00Z",

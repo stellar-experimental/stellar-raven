@@ -51,6 +51,35 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-22: stellar-dev renames every skill with a `stellar-` prefix and adds post-quantum
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `19f29c34d61fd1f0b3d2485e6a1dc74331c26774` | `sel:7e53661075e1` | author read the full source diff (`git diff -M 5ced167 19f29c3 -- skills/`); the upstream maintainer (Kaan Kacar) approved the re-pin; independent cross-model review of the PR diff found no blocker |
+
+Upstream v2.0.0 ([stellar-dev-skill#215](https://github.com/stellar/stellar-dev-skill/pull/215))
+renames each skill directory to `stellar-<name>`. `diff-pins.mjs` prints the 24 renamed files as
+REMOVED and NEW, because it keys on the path. With renames detected, the source diff has three parts:
+
+- The rename itself. Cross-skill links and link texts change from `../<name>/` to
+  `../stellar-<name>/`. Frontmatter `name:` fields gain the prefix.
+- `stellar-post-quantum`, a new skill from
+  [stellar-dev-skill#212](https://github.com/stellar/stellar-dev-skill/pull/212) (3 files): ML-DSA
+  signers on contract accounts (CAP-87, Protocol 30) and client-side signing. Three other skills add
+  one pointer line each to it.
+- A TroqPay entry in `stellar-standards/ecosystem.md`
+  ([stellar-dev-skill#208](https://github.com/stellar/stellar-dev-skill/pull/208)), with links to
+  troqpay.com, its docs, GitHub and npm.
+
+The catalog keeps every non-skill entry. All 95 old skill entries map one-to-one to
+`skills.stellar-dev.stellar-<name>` entries, and post-quantum adds 13. There is no alias for the
+old IDs: code, tests, eval configs and the protected eval corpus move to the new IDs. In the
+protected files, a script changed only the ID strings and checked that undoing the rename restores
+each file byte for byte. No case text was read.
+
+No conflicting instructions, credential requests, gateway claims or excluded operations appeared,
+and `diff-pins.mjs` reported no scrub block. All 27 files passed `node scripts/check-mirrors.mjs --fetch`.
+
 ### 2026-12-16 — stellar-dev updates SDK 30 guidance and transaction handling
 
 | Source | Pinned commit | Selection | Reviewed |

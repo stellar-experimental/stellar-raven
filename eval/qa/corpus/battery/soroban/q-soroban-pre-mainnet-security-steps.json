@@ -3,7 +3,7 @@
   "question": "We are about to deploy a Soroban contract that will hold user funds to Mainnet. What security steps and tools does SDF recommend first?",
   "surface": [
     "stellarDocs.search_docs",
-    "skills.stellar-dev.smart-contracts",
+    "skills.stellar-dev.stellar-smart-contracts",
     "scout.searchResearch"
   ],
   "golden": {

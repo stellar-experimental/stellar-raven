@@ -2,7 +2,7 @@
   "id": "q-defi-agentic-payment-standards-compare",
   "question": "How do x402, MPP, AP2, and ACP compare for agent payments, and which are Stellar-specific vs general?",
   "surface": [
-    "skills.stellar-dev.agentic-payments"
+    "skills.stellar-dev.stellar-agentic-payments"
   ],
   "golden": {
     "answer": "None of x402, MPP, AP2 or ACP is a Stellar standard. x402 and MPP are general payment protocols; Stellar docs define methods for them that settle SEP-41 token transfers through Soroban authorization, and, as of November 2026, none for AP2 or ACP. MPP covers one-time charge plus session and channel payments. AP2 is an emerging mandate-based authorization protocol that can use x402 but does not require it. ACP is a checkout protocol that delegates payment to PSPs.",

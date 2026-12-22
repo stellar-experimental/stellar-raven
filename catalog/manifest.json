@@ -39769,21 +39769,21 @@
     },
     {
       "description": "Agentic and machine-to-machine payments on Stellar. Covers x402 (HTTP 402 paid APIs through a facilitator, fee-sponsored clients; the guide configures OZ Channels) and MPP (Machine Payments Protocol) in both Charge mode (per-request SAC) and Session mode (channel-backed off-chain commits, high-frequency; formerly called Channel mode). Defaults to USDC (SEP-41 SAC) on `stellar:testnet`/`stellar:pubnet` (CAIP-2). Use when selling a paid API to AI agents, building an x402 client, or designing a payment-channel architecture for high-frequency agent traffic.",
-      "id": "skills.stellar-dev.agentic-payments",
+      "id": "skills.stellar-dev.stellar-agentic-payments",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "MPP — Machine Payments Protocol (Charge + Session)",
-      "id": "skills.stellar-dev.agentic-payments#file:mpp.md",
+      "id": "skills.stellar-dev.stellar-agentic-payments#file:mpp.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -39793,12 +39793,12 @@
         "sha": "7fb2c00dc078e41a46462c509c4110205697f96e",
         "sha256": "10278dd0153e2e70ca883e6a67b16c96192c6d3ef4e1e818b0d6c38083bbee11",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/mpp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/mpp.md"
       }
     },
     {
       "description": "x402 — Paid APIs + Agent Buyer Clients",
-      "id": "skills.stellar-dev.agentic-payments#file:x402.md",
+      "id": "skills.stellar-dev.stellar-agentic-payments#file:x402.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -39808,310 +39808,310 @@
         "sha": "682570bd4051100c39918ef8c9c73ba6d3aa93bb",
         "sha256": "e6239c3dbcfb6d3173a83d6f656ff1508f2e2e03953ccca604e340590d289cd9",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/x402.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/x402.md"
       }
     },
     {
       "description": "Quick decision",
-      "id": "skills.stellar-dev.agentic-payments#quick-decision",
+      "id": "skills.stellar-dev.stellar-agentic-payments#quick-decision",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "Read the file that matches the task",
-      "id": "skills.stellar-dev.agentic-payments#read-the-file-that-matches-the-task",
+      "id": "skills.stellar-dev.stellar-agentic-payments#read-the-file-that-matches-the-task",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.agentic-payments#related-skills",
+      "id": "skills.stellar-dev.stellar-agentic-payments#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "Testnet setup (shared)",
-      "id": "skills.stellar-dev.agentic-payments#testnet-setup-shared",
+      "id": "skills.stellar-dev.stellar-agentic-payments#testnet-setup-shared",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "Two USDC addresses (don't confuse them)",
-      "id": "skills.stellar-dev.agentic-payments#two-usdc-addresses-don-t-confuse-them",
+      "id": "skills.stellar-dev.stellar-agentic-payments#two-usdc-addresses-don-t-confuse-them",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "ab6ea05b678e20be97ef701f0578b5a645ec2527",
-        "sha256": "56ee9da71ea09ff58ba319fc5b34cf358713347274ecfa70357bf43ec1b5423d",
+        "sha": "d8802f0314c0ec8736ad87ccdd412ee28bce2cf9",
+        "sha256": "dc4a9f8733783a7c64c73335413297d6f8067024536d35426b932e18a676c65c",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/agentic-payments/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-agentic-payments/SKILL.md"
       }
     },
     {
       "description": "Stellar Assets (classic) + trustlines + Stellar Asset Contract (SAC) bridge to smart contracts. Covers asset issuance, distribution, authorization flags, clawback, regulated assets, trustline management, and the SAC interop layer that exposes classic assets as SEP-41 contract tokens. Use when tokenizing real-world assets, issuing stablecoins, managing trustlines, or bridging classic assets to smart contracts.",
-      "id": "skills.stellar-dev.assets",
+      "id": "skills.stellar-dev.stellar-assets",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Asset Flags",
-      "id": "skills.stellar-dev.assets#asset-flags",
+      "id": "skills.stellar-dev.stellar-assets#asset-flags",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Best Practices",
-      "id": "skills.stellar-dev.assets#best-practices",
+      "id": "skills.stellar-dev.stellar-assets#best-practices",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Regulated Assets (SEP-0008)",
-      "id": "skills.stellar-dev.assets#file:regulated-assets.md",
+      "id": "skills.stellar-dev.stellar-assets#file:regulated-assets.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "3c2d4d5eea1e21df8b66b68bd04d0b6a8292a09f",
-        "sha256": "db38238c113adfdecf7260f31b47ff91cb0bcf3ae160fd2f14118174d9776650",
+        "sha": "9823e593675f53056213c1ec4d11e0410ca3f9f9",
+        "sha256": "e058fa13188c9dd564202ccf7a18adee46b0df83f403b28e403390c08423c7b7",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/regulated-assets.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/regulated-assets.md"
       }
     },
     {
       "description": "Issuing Assets",
-      "id": "skills.stellar-dev.assets#issuing-assets",
+      "id": "skills.stellar-dev.stellar-assets#issuing-assets",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Overview",
-      "id": "skills.stellar-dev.assets#overview",
+      "id": "skills.stellar-dev.stellar-assets#overview",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Querying Assets",
-      "id": "skills.stellar-dev.assets#querying-assets",
+      "id": "skills.stellar-dev.stellar-assets#querying-assets",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.assets#related-skills",
+      "id": "skills.stellar-dev.stellar-assets#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "SEP Standards for Assets",
-      "id": "skills.stellar-dev.assets#sep-standards-for-assets",
+      "id": "skills.stellar-dev.stellar-assets#sep-standards-for-assets",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Stellar Asset Contract (SAC)",
-      "id": "skills.stellar-dev.assets#stellar-asset-contract-sac",
+      "id": "skills.stellar-dev.stellar-assets#stellar-asset-contract-sac",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Stellar Assets (Classic)",
-      "id": "skills.stellar-dev.assets#stellar-assets-classic",
+      "id": "skills.stellar-dev.stellar-assets#stellar-assets-classic",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Trustlines",
-      "id": "skills.stellar-dev.assets#trustlines",
+      "id": "skills.stellar-dev.stellar-assets#trustlines",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.assets#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-assets#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "When to Use What",
-      "id": "skills.stellar-dev.assets#when-to-use-what",
+      "id": "skills.stellar-dev.stellar-assets#when-to-use-what",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "48568566ee3e00f181037a318f5ad625c72cca3b",
-        "sha256": "0212c21805d5fa50f6a59660f69c59e410dca6fac94124117f1725b234f9ddf6",
+        "sha": "f16f8481420f0e2106305ddb01750e1cefc082aa",
+        "sha256": "92f5528d3c90000dd6fe5dd17764149a34bbf0749dc12c760c6511e218796968",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/assets/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-assets/SKILL.md"
       }
     },
     {
       "description": "Cross-chain interoperability for Stellar. Entry point with a rail-selection decision table and shared pitfalls, routing to three companion files — cctp.md (Circle CCTP V2, native USDC burn-and-mint between Stellar and EVM/Solana chains, domain 27, the CctpForwarder requirement for Stellar recipients), axelar.md (Axelar GMP for Soroban contracts calling contracts on other chains, and the Interchain Token Service for multichain tokens), and layerzero.md (LayerZero V2 OApp messaging with configurable DVN security, OFT omnichain tokens, and USDT0 — native USDT on Stellar). Also covers NEAR Intents (intent-based cross-chain swaps into XLM or Stellar USDC) at the routing level. Use when bridging USDC or USDT to or from Stellar, sending messages between a Stellar contract and another blockchain, making a token exist on multiple chains, or adding cross-chain swaps to an app.",
-      "id": "skills.stellar-dev.cross-chain",
+      "id": "skills.stellar-dev.stellar-cross-chain",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "c90d9501001f70338d2e777f300eda59128d8378",
-        "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
+        "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5",
+        "sha256": "3f7690c5ce67cdaf5bfc6e47658ab34585bdde81117454df759f9ac7d5b87001",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/SKILL.md"
       }
     },
     {
       "description": "Axelar on Stellar — GMP and Interchain Tokens",
-      "id": "skills.stellar-dev.cross-chain#file:axelar.md",
+      "id": "skills.stellar-dev.stellar-cross-chain#file:axelar.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40121,97 +40121,97 @@
         "sha": "d166c48d41081eee0a0da6925cf7fc199e76bde6",
         "sha256": "71fc3d0cc217fa7218798f9d3bace35698ae3dda8f21e50ea9379ded3425d9b5",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/axelar.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/axelar.md"
       }
     },
     {
       "description": "CCTP V2 on Stellar — native USDC between chains",
-      "id": "skills.stellar-dev.cross-chain#file:cctp.md",
+      "id": "skills.stellar-dev.stellar-cross-chain#file:cctp.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "f22d1fd0591e2c18797a61fe390889818cf46101",
-        "sha256": "f1521be116749c5e11f6b228d6db2215783e3bfb64eebd8d84daa693a2b7acc2",
+        "sha": "1f1ea6d6226cf2797c83db02a45b338693f46161",
+        "sha256": "3e7e60a889e184303f9731bb72d18ffe67a2811e88b8b21fb3659a490c15e4af",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/cctp.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/cctp.md"
       }
     },
     {
       "description": "LayerZero V2 on Stellar — omnichain messaging, OFT, and USDT0",
-      "id": "skills.stellar-dev.cross-chain#file:layerzero.md",
+      "id": "skills.stellar-dev.stellar-cross-chain#file:layerzero.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "a7905630f4ae3ebfb6e49bb3ace822a1d7bfdd19",
-        "sha256": "47fb851f9df9c10cd816d4ced5127fbd3c4b4d8225977e4164b93acdcc3a5526",
+        "sha": "1b3a2c63970d732ac5596bdf9df15cdf1dd7af2c",
+        "sha256": "5c1fc8e6b069e7e636f1e4cb40d7c3ff45ec9acf1b48a38e2027c3c082ee29ac",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/layerzero.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/layerzero.md"
       }
     },
     {
       "description": "NEAR Intents (intent-based swaps)",
-      "id": "skills.stellar-dev.cross-chain#near-intents-intent-based-swaps",
+      "id": "skills.stellar-dev.stellar-cross-chain#near-intents-intent-based-swaps",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "c90d9501001f70338d2e777f300eda59128d8378",
-        "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
+        "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5",
+        "sha256": "3f7690c5ce67cdaf5bfc6e47658ab34585bdde81117454df759f9ac7d5b87001",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/SKILL.md"
       }
     },
     {
       "description": "Pitfalls shared by every rail",
-      "id": "skills.stellar-dev.cross-chain#pitfalls-shared-by-every-rail",
+      "id": "skills.stellar-dev.stellar-cross-chain#pitfalls-shared-by-every-rail",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "c90d9501001f70338d2e777f300eda59128d8378",
-        "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
+        "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5",
+        "sha256": "3f7690c5ce67cdaf5bfc6e47658ab34585bdde81117454df759f9ac7d5b87001",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.cross-chain#related-skills",
+      "id": "skills.stellar-dev.stellar-cross-chain#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "c90d9501001f70338d2e777f300eda59128d8378",
-        "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
+        "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5",
+        "sha256": "3f7690c5ce67cdaf5bfc6e47658ab34585bdde81117454df759f9ac7d5b87001",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.cross-chain#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-cross-chain#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "c90d9501001f70338d2e777f300eda59128d8378",
-        "sha256": "aed0d0106d490d694aeef638a0a6c79def507454b4afcff38ef79b1e8ef46391",
+        "sha": "c0ffd7baa036316d71b2f16482a1eee2d5ee28f5",
+        "sha256": "3f7690c5ce67cdaf5bfc6e47658ab34585bdde81117454df759f9ac7d5b87001",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/cross-chain/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-cross-chain/SKILL.md"
       }
     },
     {
@@ -40220,21 +40220,21 @@
         "sdk-integration"
       ],
       "description": "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Varial (formerly Freighter) wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts.",
-      "id": "skills.stellar-dev.dapp",
+      "id": "skills.stellar-dev.stellar-dapp",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Client-Side Data Fetching",
-      "id": "skills.stellar-dev.dapp#file:data-fetching.md",
+      "id": "skills.stellar-dev.stellar-dapp#file:data-fetching.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40244,12 +40244,12 @@
         "sha": "90bf855d8e4b312054e0267a700a8b57456d8981",
         "sha256": "7f9d4752d1a30f31b1a24763d4c29e08077da8c0d68448a05ef212f5ed28cdca",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/data-fetching.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/data-fetching.md"
       }
     },
     {
       "description": "React & Next.js Patterns",
-      "id": "skills.stellar-dev.dapp#file:react.md",
+      "id": "skills.stellar-dev.stellar-dapp#file:react.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40259,12 +40259,12 @@
         "sha": "98c3423a8477dd38a7d088a89291ccabb39e1b32",
         "sha256": "36728540402ee94baa5e0418928db75fcb49c66bf5e80791f23d548a772f2fc6",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/react.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/react.md"
       }
     },
     {
       "description": "Smart Accounts (Passkeys) & Fee Sponsorship",
-      "id": "skills.stellar-dev.dapp#file:smart-accounts.md",
+      "id": "skills.stellar-dev.stellar-dapp#file:smart-accounts.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40274,12 +40274,12 @@
         "sha": "d3e815f8d0be06d76948568d336e8c4f55413b8c",
         "sha256": "12dbeea25786a7d16b48c40560dcfa148e01786bf89b8f9927f60780c7cd0047",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/smart-accounts.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/smart-accounts.md"
       }
     },
     {
       "description": "WalletConnect on Stellar",
-      "id": "skills.stellar-dev.dapp#file:walletconnect.md",
+      "id": "skills.stellar-dev.stellar-dapp#file:walletconnect.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40289,157 +40289,157 @@
         "sha": "51495be50e77220f95896189d5bd55af0db72285",
         "sha256": "29fd13d17bc084a59f14337855cac4c324c58aa133123a5bb9365ae25aaa7322",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/walletconnect.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/walletconnect.md"
       }
     },
     {
       "description": "Goals",
-      "id": "skills.stellar-dev.dapp#goals",
+      "id": "skills.stellar-dev.stellar-dapp#goals",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Read the file that matches the task",
-      "id": "skills.stellar-dev.dapp#read-the-file-that-matches-the-task",
+      "id": "skills.stellar-dev.stellar-dapp#read-the-file-that-matches-the-task",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Recommended Dependencies",
-      "id": "skills.stellar-dev.dapp#recommended-dependencies",
+      "id": "skills.stellar-dev.stellar-dapp#recommended-dependencies",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.dapp#related-skills",
+      "id": "skills.stellar-dev.stellar-dapp#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "SDK Initialization",
-      "id": "skills.stellar-dev.dapp#sdk-initialization",
+      "id": "skills.stellar-dev.stellar-dapp#sdk-initialization",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Transaction Building",
-      "id": "skills.stellar-dev.dapp#transaction-building",
+      "id": "skills.stellar-dev.stellar-dapp#transaction-building",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Transaction Submission",
-      "id": "skills.stellar-dev.dapp#transaction-submission",
+      "id": "skills.stellar-dev.stellar-dapp#transaction-submission",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Transaction UX Checklist",
-      "id": "skills.stellar-dev.dapp#transaction-ux-checklist",
+      "id": "skills.stellar-dev.stellar-dapp#transaction-ux-checklist",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "Wallet Integration",
-      "id": "skills.stellar-dev.dapp#wallet-integration",
+      "id": "skills.stellar-dev.stellar-dapp#wallet-integration",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.dapp#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-dapp#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "9628f42516d92b96ed8adbaadce869959b208720",
-        "sha256": "575121bb1fe525e1837c287f96fb515f9f1f028cad654d8c553bc4127c57adaf",
+        "sha": "8fc7f118ba615d70cc40bda903dd0070b92b4e87",
+        "sha256": "9f740401ccaab0b0c8212dde698a10bf676e3e50d539663c3558739c33a20312",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/dapp/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-dapp/SKILL.md"
       }
     },
     {
@@ -40447,36 +40447,36 @@
         "infrastructure"
       ],
       "description": "Querying Stellar chain data via Stellar RPC (preferred) and Horizon (legacy). Covers RPC JSON-RPC methods, Horizon REST endpoints, streaming, pagination, historical queries, Hubble/Galexie for deep history, and the RPC/Horizon migration story. Use when reading balances, transactions, operations, ledgers, contract events, or building any indexer/analytics workflow.",
-      "id": "skills.stellar-dev.data",
+      "id": "skills.stellar-dev.stellar-data",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Best Practices",
-      "id": "skills.stellar-dev.data#best-practices",
+      "id": "skills.stellar-dev.stellar-data#best-practices",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Horizon API (Legacy)",
-      "id": "skills.stellar-dev.data#file:horizon.md",
+      "id": "skills.stellar-dev.stellar-data#file:horizon.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40486,127 +40486,321 @@
         "sha": "b991365d3acccd4e3a1f309249f2786cb6f8c3ae",
         "sha256": "448dcc6dd9752c28a879b06cdbfcae12f8224c11c5f7f2459a43516cf91b6deb",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/horizon.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/horizon.md"
       }
     },
     {
       "description": "Historical Data Access",
-      "id": "skills.stellar-dev.data#historical-data-access",
+      "id": "skills.stellar-dev.stellar-data#historical-data-access",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Migration: Horizon to RPC",
-      "id": "skills.stellar-dev.data#migration-horizon-to-rpc",
+      "id": "skills.stellar-dev.stellar-data#migration-horizon-to-rpc",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Network Configuration",
-      "id": "skills.stellar-dev.data#network-configuration",
+      "id": "skills.stellar-dev.stellar-data#network-configuration",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Overview",
-      "id": "skills.stellar-dev.data#overview",
+      "id": "skills.stellar-dev.stellar-data#overview",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Read the file that matches the task",
-      "id": "skills.stellar-dev.data#read-the-file-that-matches-the-task",
+      "id": "skills.stellar-dev.stellar-data#read-the-file-that-matches-the-task",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.data#related-skills",
+      "id": "skills.stellar-dev.stellar-data#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "Stellar RPC",
-      "id": "skills.stellar-dev.data#stellar-rpc",
+      "id": "skills.stellar-dev.stellar-data#stellar-rpc",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.data#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-data#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "8c8f998c7bd80c900dd7d2eedd2420ec21646e8b",
-        "sha256": "e86af1fe7f14d06b72752c90d77b830c27e0dc116c172df5383296788042e04d",
+        "sha": "b1f05288cd5adbfe671caff7093d29eb860f0308",
+        "sha256": "681fdddc25aabd36edaf864dc6c9488bd01af45e7613f179b78bc85cc8c4c734",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/data/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-data/SKILL.md"
+      }
+    },
+    {
+      "description": "Post-quantum (quantum-resistant) signatures on Stellar: ML-DSA (FIPS 204, Dilithium) signers through the CAP-87 host functions (ml_dsa_65_verify, verify_sig_ml_dsa_*) in Protocol 30, on OpenZeppelin smart accounts or in a custom __check_auth, plus ML-DSA key generation and signing on the client. Covers which accounts are quantum safe today and the Stage 2 plan for classic G accounts.",
+      "id": "skills.stellar-dev.stellar-post-quantum",
+      "inputSchema": null,
+      "kind": "skill",
+      "outputSchema": null,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Classic G... accounts: planning for Stage 2",
+      "id": "skills.stellar-dev.stellar-post-quantum#classic-g-accounts-planning-for-stage-2",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Signing with ML-DSA from a Client",
+      "id": "skills.stellar-dev.stellar-post-quantum#file:client-signing.md",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "8f198e61a36fb456d53134e01fd649027ae8db50",
+        "sha256": "4d955d3e83c2b5dfea354740430c91c2c9647fa4f8f2ae64c878e195059d71f7",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/client-signing.md"
+      }
+    },
+    {
+      "description": "ML-DSA Signers on Contract Accounts",
+      "id": "skills.stellar-dev.stellar-post-quantum#file:contract-accounts.md",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "6d656f9a9dfbec5e6e1a14b216d848bbd40156a4",
+        "sha256": "5d6860317bdb5cf081749b76bd7c8832170a6e0ad830fcdb72c21e1cbce9ea1d",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/contract-accounts.md"
+      }
+    },
+    {
+      "description": "Pitfalls shared by every setup",
+      "id": "skills.stellar-dev.stellar-post-quantum#pitfalls-shared-by-every-setup",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Read the file that matches the task",
+      "id": "skills.stellar-dev.stellar-post-quantum#read-the-file-that-matches-the-task",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Related skills",
+      "id": "skills.stellar-dev.stellar-post-quantum#related-skills",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Sources",
+      "id": "skills.stellar-dev.stellar-post-quantum#sources",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "The CAP-87 host functions",
+      "id": "skills.stellar-dev.stellar-post-quantum#the-cap-87-host-functions",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "What an ML-DSA signer protects, and what it doesn't",
+      "id": "skills.stellar-dev.stellar-post-quantum#what-an-ml-dsa-signer-protects-and-what-it-doesn-t",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "What works today: C... versus G...",
+      "id": "skills.stellar-dev.stellar-post-quantum#what-works-today-c-versus-g",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "When to use this skill",
+      "id": "skills.stellar-dev.stellar-post-quantum#when-to-use-this-skill",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
+      }
+    },
+    {
+      "description": "Where things stand",
+      "id": "skills.stellar-dev.stellar-post-quantum#where-things-stand",
+      "inputSchema": null,
+      "kind": "skill-section",
+      "outputSchema": null,
+      "searchable": false,
+      "service": "skills",
+      "transport": {
+        "sha": "e9eb9d56183ee41a32487df61c63c2cb0b1dd017",
+        "sha256": "4205835389b884bc3baf68ac44ba3ab6317b8732e6e7f4dcc84d4d46e023112b",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-post-quantum/SKILL.md"
       }
     },
     {
@@ -40614,96 +40808,96 @@
         "contract"
       ],
       "description": "Stellar smart contract development (Rust, soroban-sdk). Entry point with project setup, contract anatomy, and build/deploy workflow, routing to three companion files in this directory — development.md (storage/TTL, authorization, cross-contract calls, tokens, events, errors, upgrades, fees, troubleshooting), testing.md (unit, fuzz, property, fork, mutation, integration), and security.md (vulnerability classes, checklists, tooling, audits). Use when writing, testing, reviewing, securing, debugging, or shipping Stellar smart contracts, including anything the user calls \"Soroban\" — Soroban contracts, soroban-sdk, Soroban auth/storage/TTL errors, SEP-41 tokens, or SAC integration from contract code.",
-      "id": "skills.stellar-dev.smart-contracts",
+      "id": "skills.stellar-dev.stellar-smart-contracts",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Before mainnet",
-      "id": "skills.stellar-dev.smart-contracts#before-mainnet",
+      "id": "skills.stellar-dev.stellar-smart-contracts#before-mainnet",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Build, deploy, invoke",
-      "id": "skills.stellar-dev.smart-contracts#build-deploy-invoke",
+      "id": "skills.stellar-dev.stellar-smart-contracts#build-deploy-invoke",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Contract anatomy",
-      "id": "skills.stellar-dev.smart-contracts#contract-anatomy",
+      "id": "skills.stellar-dev.stellar-smart-contracts#contract-anatomy",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Documentation",
-      "id": "skills.stellar-dev.smart-contracts#documentation",
+      "id": "skills.stellar-dev.stellar-smart-contracts#documentation",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Development Patterns",
-      "id": "skills.stellar-dev.smart-contracts#file:development.md",
+      "id": "skills.stellar-dev.stellar-smart-contracts#file:development.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "6614c224a1a6500390b63f3a8f3044442abe3067",
-        "sha256": "f25a6826037019d7b8363028daa9047ff23aa3c287e06549cb9db904d6b13790",
+        "sha": "bd11c19ce5abf41edc58a19f1b3729578f89713a",
+        "sha256": "3b8e9e78b4586421192e251a3156e86553281f6c525c2025a084c4343f0ca19f",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/development.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/development.md"
       }
     },
     {
       "description": "Security",
-      "id": "skills.stellar-dev.smart-contracts#file:security.md",
+      "id": "skills.stellar-dev.stellar-smart-contracts#file:security.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40713,12 +40907,12 @@
         "sha": "19163473a87590a303a1a2510490fc60601ade9e",
         "sha256": "42360b9176ba6fa4582d8c0d8ea418492353c88ca6ea3921ce3f6a0515e43974",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/security.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/security.md"
       }
     },
     {
       "description": "Testing",
-      "id": "skills.stellar-dev.smart-contracts#file:testing.md",
+      "id": "skills.stellar-dev.stellar-smart-contracts#file:testing.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
@@ -40728,112 +40922,112 @@
         "sha": "cbb95f9f35f2dbf0942745bd6a08e81f11c3e854",
         "sha256": "72cbb458212092f929ac09a072e1a18c9e76581aedfe4ce66932c33bb7ec8ef3",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/testing.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/testing.md"
       }
     },
     {
       "description": "Minimal test",
-      "id": "skills.stellar-dev.smart-contracts#minimal-test",
+      "id": "skills.stellar-dev.stellar-smart-contracts#minimal-test",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Platform constraints",
-      "id": "skills.stellar-dev.smart-contracts#platform-constraints",
+      "id": "skills.stellar-dev.stellar-smart-contracts#platform-constraints",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Project setup",
-      "id": "skills.stellar-dev.smart-contracts#project-setup",
+      "id": "skills.stellar-dev.stellar-smart-contracts#project-setup",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.smart-contracts#related-skills",
+      "id": "skills.stellar-dev.stellar-smart-contracts#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Verify your build",
-      "id": "skills.stellar-dev.smart-contracts#verify-your-build",
+      "id": "skills.stellar-dev.stellar-smart-contracts#verify-your-build",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "Versions",
-      "id": "skills.stellar-dev.smart-contracts#versions",
+      "id": "skills.stellar-dev.stellar-smart-contracts#versions",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.smart-contracts#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-smart-contracts#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0668a120c07682712a518b27133b899482e8b8d3",
-        "sha256": "647f4e7ee27e0aa012f3f3e916c66afefa740fecb7d3066d0330e208967d67f3",
+        "sha": "4f38631db899a6d58d4f0e78100eaa9f3b2253d8",
+        "sha256": "f771378d9ff86ee2fba74373f71c653603b41a6b322fa0230f0c651c539dbdee",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/smart-contracts/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-smart-contracts/SKILL.md"
       }
     },
     {
@@ -40841,360 +41035,360 @@
         "protocol"
       ],
       "description": "Stellar standards, ecosystem, and reference. Covers SEPs (Stellar Ecosystem Proposals), CAPs (Core Advancement Proposals), and a quick map for picking the right standard for wallets, anchors, payments, deposits/withdrawals, federation, deep links, and KYC. Also bundles ecosystem references (DeFi protocols, dev tools, wallets, infra, community projects), curated documentation links, and MCP servers (live tools such as Raven). Use when you need to know which SEP applies, or want a starting point for ecosystem integrations, official docs, or live MCP tooling.",
-      "id": "skills.stellar-dev.standards",
+      "id": "skills.stellar-dev.stellar-standards",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Stellar Ecosystem",
-      "id": "skills.stellar-dev.standards#file:ecosystem.md",
+      "id": "skills.stellar-dev.stellar-standards#file:ecosystem.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "0defe7ebdce20dbecd59b38408c2c40331a2376e",
-        "sha256": "43fc57840cc805dee2dc44c415a1d3d71e548ec96216a0eb489afa5615083a44",
+        "sha": "776d8b630e0e9ee7aad67f8a593390909c66a9e3",
+        "sha256": "83198f43c75e2d33893c73955af3627a4605f012fcf514e198b3b56d3f2c757f",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/ecosystem.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/ecosystem.md"
       }
     },
     {
       "description": "Curated Resources",
-      "id": "skills.stellar-dev.standards#file:resources.md",
+      "id": "skills.stellar-dev.stellar-standards#file:resources.md",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "5a9b7d262c24306fa9166744d73292edb064e229",
-        "sha256": "9e73a24b9cb320882731da7448f96020dbcf1007876fee0c369814102c476133",
+        "sha": "fa3a2c4aecc2a77eea692b4a1ee777098eb3521d",
+        "sha256": "312ec2480ebaa7098e0a32461aa43eb1ed30e3597c9a0be52dad3f18165237a1",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/resources.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/resources.md"
       }
     },
     {
       "description": "High-value CAPs for smart contract developers",
-      "id": "skills.stellar-dev.standards#high-value-caps-for-smart-contract-developers",
+      "id": "skills.stellar-dev.stellar-standards#high-value-caps-for-smart-contract-developers",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "High-value SEPs for app developers",
-      "id": "skills.stellar-dev.standards#high-value-seps-for-app-developers",
+      "id": "skills.stellar-dev.stellar-standards#high-value-seps-for-app-developers",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Maintenance note",
-      "id": "skills.stellar-dev.standards#maintenance-note",
+      "id": "skills.stellar-dev.stellar-standards#maintenance-note",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Practical workflow for AI agents",
-      "id": "skills.stellar-dev.standards#practical-workflow-for-ai-agents",
+      "id": "skills.stellar-dev.stellar-standards#practical-workflow-for-ai-agents",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Quick mapping by use case",
-      "id": "skills.stellar-dev.standards#quick-mapping-by-use-case",
+      "id": "skills.stellar-dev.stellar-standards#quick-mapping-by-use-case",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Related docs",
-      "id": "skills.stellar-dev.standards#related-docs",
+      "id": "skills.stellar-dev.stellar-standards#related-docs",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.standards#related-skills",
+      "id": "skills.stellar-dev.stellar-standards#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "When to use this guide",
-      "id": "skills.stellar-dev.standards#when-to-use-this-guide",
+      "id": "skills.stellar-dev.stellar-standards#when-to-use-this-guide",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.standards#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-standards#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "627711d1a5544a06be3a78ab3e5910a28873d65b",
-        "sha256": "0d8fef877e309a4342eeab771832fd63830cdf191fc5995f47913a2438c34ab3",
+        "sha": "b92fcbbccb187c0e392c7497d65cbb0ca9789885",
+        "sha256": "9fcab3bc3ce607705a6fffbfd1609902c1e699990a1b545215ee987cfd063905",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/standards/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-standards/SKILL.md"
       }
     },
     {
       "description": "Zero-knowledge proofs and privacy patterns on Stellar. Covers Groth16 verification in smart contracts via BLS12-381 host functions (CAP-59), the BN254 + Poseidon host functions (CAP-74/75), and concrete toolchain walkthroughs for Circom, Noir, and RISC Zero. Use when building privacy-preserving applications, ZK-verifier contracts, or wiring a proving toolchain to Stellar.",
-      "id": "skills.stellar-dev.zk-proofs",
+      "id": "skills.stellar-dev.stellar-zk-proofs",
       "inputSchema": null,
       "kind": "skill",
       "outputSchema": null,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Architecture patterns",
-      "id": "skills.stellar-dev.zk-proofs#architecture-patterns",
+      "id": "skills.stellar-dev.stellar-zk-proofs#architecture-patterns",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Pitfalls",
-      "id": "skills.stellar-dev.zk-proofs#pitfalls",
+      "id": "skills.stellar-dev.stellar-zk-proofs#pitfalls",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "References",
-      "id": "skills.stellar-dev.zk-proofs#references",
+      "id": "skills.stellar-dev.stellar-zk-proofs#references",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Related skills",
-      "id": "skills.stellar-dev.zk-proofs#related-skills",
+      "id": "skills.stellar-dev.stellar-zk-proofs#related-skills",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Testing",
-      "id": "skills.stellar-dev.zk-proofs#testing",
+      "id": "skills.stellar-dev.stellar-zk-proofs#testing",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "The on-chain verifier (Groth16 over BLS12-381)",
-      "id": "skills.stellar-dev.zk-proofs#the-on-chain-verifier-groth16-over-bls12-381",
+      "id": "skills.stellar-dev.stellar-zk-proofs#the-on-chain-verifier-groth16-over-bls12-381",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Walkthrough: Circom → on-chain verification",
-      "id": "skills.stellar-dev.zk-proofs#walkthrough-circom-on-chain-verification",
+      "id": "skills.stellar-dev.stellar-zk-proofs#walkthrough-circom-on-chain-verification",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Walkthrough: Noir (UltraHonk, on-chain verifiable on Protocol 28+)",
-      "id": "skills.stellar-dev.zk-proofs#walkthrough-noir-ultrahonk-on-chain-verifiable-on-protocol-28",
+      "id": "skills.stellar-dev.stellar-zk-proofs#walkthrough-noir-ultrahonk-on-chain-verifiable-on-protocol-28",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "Walkthrough: RISC Zero (Groth16 wrap, on-chain verifiable since Protocol 25)",
-      "id": "skills.stellar-dev.zk-proofs#walkthrough-risc-zero-groth16-wrap-on-chain-verifiable-since-protocol-25",
+      "id": "skills.stellar-dev.stellar-zk-proofs#walkthrough-risc-zero-groth16-wrap-on-chain-verifiable-since-protocol-25",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "What's available — verify before building",
-      "id": "skills.stellar-dev.zk-proofs#what-s-available-verify-before-building",
+      "id": "skills.stellar-dev.stellar-zk-proofs#what-s-available-verify-before-building",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
       "description": "When to use this skill",
-      "id": "skills.stellar-dev.zk-proofs#when-to-use-this-skill",
+      "id": "skills.stellar-dev.stellar-zk-proofs#when-to-use-this-skill",
       "inputSchema": null,
       "kind": "skill-section",
       "outputSchema": null,
       "searchable": false,
       "service": "skills",
       "transport": {
-        "sha": "b1069d2ded9be3885215dcd4876697ac9a499d24",
-        "sha256": "3a52ecf5b399904a84a75ea062ae9849ffe6c72c619ab4c5625ca329402a70f5",
+        "sha": "fe54a9ddda33a4bf5a736b17f9e9bd6d3a4884c8",
+        "sha256": "73fa3d82b18f8aa40a8cde27049f3523ef257e9ed344f33be013dd9f36d447ba",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills/zk-proofs/SKILL.md"
+        "url": "https://raw.githubusercontent.com/stellar/stellar-dev-skill/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills/stellar-zk-proofs/SKILL.md"
       }
     },
     {
@@ -43824,7 +44018,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-19T13:03:48.274Z",
+  "generatedAt": "2026-12-22T14:44:54Z",
   "sources": {
     "lumenloop": {
       "fetchedAt": "2026-12-19T13:03:47.823Z",
@@ -43837,9 +44031,9 @@
       "source": "https://stellarlight.xyz/api/openapi.json"
     },
     "skills.stellar-dev": {
-      "commit": "5ced167888cc0dc67d4d881a82b7bcd006a92494",
-      "fetchedAt": "2026-12-16T15:48:01Z",
-      "source": "https://github.com/stellar/stellar-dev-skill/tree/5ced167888cc0dc67d4d881a82b7bcd006a92494/skills"
+      "commit": "19f29c34d61fd1f0b3d2485e6a1dc74331c26774",
+      "fetchedAt": "2026-12-22T14:44:54Z",
+      "source": "https://github.com/stellar/stellar-dev-skill/tree/19f29c34d61fd1f0b3d2485e6a1dc74331c26774/skills"
     },
     "stellarDocs": {
       "fetchedAt": "2026-11-02T00:00:00Z",

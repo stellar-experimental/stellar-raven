@@ -128,8 +128,12 @@ export function lumenloopContract(tool) {
 export const SKILL_DESCRIPTION_OVERRIDES = Object.freeze({
   // Omits upstream "Blux is also an option.", whose short tokens noisy-match unrelated queries.
   // Remove once short-token routing stops matching alone.
-  "skills.stellar-dev.dapp":
-    "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Varial (formerly Freighter) wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts."
+  "skills.stellar-dev.stellar-dapp":
+    "Stellar dApp / frontend development. Covers the JavaScript stellar-sdk (browser + Node.js), Varial (formerly Freighter) wallet, Stellar Wallets Kit (multi-wallet), Wallet Standard, smart accounts with passkeys, transaction building / signing / submission, smart contract invocation from the client, simulation, and error handling. Use when building a React/Next.js/Node.js app that talks to Stellar — classic operations or smart contracts.",
+  // Upstream lists wallets, exchanges, custodians and issuers as use cases, so its generic words
+  // ranked this skill first for unrelated routing cases. Keeps the ML-DSA, CAP-87 and quantum terms.
+  "skills.stellar-dev.stellar-post-quantum":
+    "Post-quantum (quantum-resistant) signatures on Stellar: ML-DSA (FIPS 204, Dilithium) signers through the CAP-87 host functions (ml_dsa_65_verify, verify_sig_ml_dsa_*) in Protocol 30, on OpenZeppelin smart accounts or in a custom __check_auth, plus ML-DSA key generation and signing on the client. Covers which accounts are quantum safe today and the Stage 2 plan for classic G accounts.",
 });
 
 export function skillDescription(id, upstreamDescription) {

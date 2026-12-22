@@ -4,4 +4,4 @@ export const FAMILY_LINE = "Families: lumenloop=community/editorial: project dir
 
 export const SEARCH_OPENING = "Ranked search over lumenloop, scout, stellarDocs and stellarOrg operations and skills. Hits are cards, not evidence.";
 
-export const CATALOG_COUNTS = {"operations":53,"skills":8,"sections":87} as const;
+export const CATALOG_COUNTS = {"operations":53,"skills":9,"sections":99} as const;

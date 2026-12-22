@@ -357,18 +357,19 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.smart-contracts",
+      "id": "skills.stellar-dev.stellar-smart-contracts",
       "aliases": [
+        "stellar-smart-contracts",
         "smart-contracts"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/smart-contracts; local mirror ecosystem-skills/skills/stellar-dev/smart-contracts",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-smart-contracts; local mirror ecosystem-skills/skills/stellar-dev/stellar-smart-contracts",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
       "acceptedLesson": "Canonical SDF smart-contract skill supersedes old Soroban copies.",
       "rejectedLessons": "Do not resurrect the retired terminal id as a separate exposed skill.",
       "targetSurface": "manifest,bundle,skill.read",
-      "rationale": "Official current SDF skill set has eight skills and uses smart-contracts for Soroban contract development.",
+      "rationale": "Official current SDF skill set has nine skills and uses smart-contracts for Soroban contract development.",
       "evidenceRefs": [
         "todo852:2254",
         "catalog/manifest.json",
@@ -397,11 +398,12 @@
       "localOnlyEvidence": "Legacy soroban skill copy was reviewed from a local sibling tree; it has no committed public source distinct from the current smart-contracts replacement."
     },
     {
-      "id": "skills.stellar-dev.agentic-payments",
+      "id": "skills.stellar-dev.stellar-agentic-payments",
       "aliases": [
+        "stellar-agentic-payments",
         "agentic-payments"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/agentic-payments; local mirror ecosystem-skills/skills/stellar-dev/agentic-payments",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-agentic-payments; local mirror ecosystem-skills/skills/stellar-dev/stellar-agentic-payments",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -415,11 +417,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.assets",
+      "id": "skills.stellar-dev.stellar-assets",
       "aliases": [
+        "stellar-assets",
         "assets"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/assets; local mirror ecosystem-skills/skills/stellar-dev/assets",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-assets; local mirror ecosystem-skills/skills/stellar-dev/stellar-assets",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -433,11 +436,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.cross-chain",
+      "id": "skills.stellar-dev.stellar-cross-chain",
       "aliases": [
+        "stellar-cross-chain",
         "cross-chain"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/cross-chain; local mirror ecosystem-skills/skills/stellar-dev/cross-chain",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-cross-chain; local mirror ecosystem-skills/skills/stellar-dev/stellar-cross-chain",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -451,11 +455,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.dapp",
+      "id": "skills.stellar-dev.stellar-dapp",
       "aliases": [
+        "stellar-dapp",
         "dapp"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/dapp; local mirror ecosystem-skills/skills/stellar-dev/dapp",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-dapp; local mirror ecosystem-skills/skills/stellar-dev/stellar-dapp",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -469,11 +474,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.data",
+      "id": "skills.stellar-dev.stellar-data",
       "aliases": [
+        "stellar-data",
         "data"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/data; local mirror ecosystem-skills/skills/stellar-dev/data",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-data; local mirror ecosystem-skills/skills/stellar-dev/stellar-data",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -487,11 +493,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.standards",
+      "id": "skills.stellar-dev.stellar-standards",
       "aliases": [
+        "stellar-standards",
         "standards"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/standards; local mirror ecosystem-skills/skills/stellar-dev/standards",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-standards; local mirror ecosystem-skills/skills/stellar-dev/stellar-standards",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -505,11 +512,12 @@
       ]
     },
     {
-      "id": "skills.stellar-dev.zk-proofs",
+      "id": "skills.stellar-dev.stellar-zk-proofs",
       "aliases": [
+        "stellar-zk-proofs",
         "zk-proofs"
       ],
-      "canonicalSource": "stellar/stellar-dev-skill skills/zk-proofs; local mirror ecosystem-skills/skills/stellar-dev/zk-proofs",
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-zk-proofs; local mirror ecosystem-skills/skills/stellar-dev/stellar-zk-proofs",
       "sourceFamily": "sdf-official",
       "currentState": "exposed",
       "rawBodyPublic": "yes",
@@ -520,6 +528,26 @@
       "evidenceRefs": [
         "todo852:2254",
         "catalog/manifest.json"
+      ]
+    },
+    {
+      "id": "skills.stellar-dev.stellar-post-quantum",
+      "aliases": [
+        "stellar-post-quantum",
+        "post-quantum"
+      ],
+      "canonicalSource": "stellar/stellar-dev-skill skills/stellar-post-quantum; local mirror ecosystem-skills/skills/stellar-dev/stellar-post-quantum",
+      "sourceFamily": "sdf-official",
+      "currentState": "exposed",
+      "rawBodyPublic": "yes",
+      "acceptedLesson": "Official SDF skill for ML-DSA signers (CAP-87, Protocol 30) on contract accounts and on the client.",
+      "rejectedLessons": "Do not route generic wallet or account questions here; its host discovery description stays narrow.",
+      "targetSurface": "manifest,bundle,skill.read",
+      "rationale": "Added upstream in stellar-dev-skill#212 and pinned with the v2.0.0 stellar- prefix rename (#215).",
+      "evidenceRefs": [
+        "catalog/manifest.json",
+        "ecosystem-skills/MANIFEST.json",
+        "scripts/description-notes.mjs"
       ]
     },
     {

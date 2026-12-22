@@ -91,12 +91,24 @@ export function resolveCardAlias(card) {
   return Object.hasOwn(RETIRED_CARD_ALIASES, t) ? RETIRED_CARD_ALIASES[t] : t;
 }
 
+/**
+ * A skill card names the skill's topic, such as `skills_zk_proofs`. Since stellar-dev-skill v2.0.0
+ * (stellar/stellar-dev-skill#215) every SDF skill name starts with `stellar-`, so the skill
+ * `skills.stellar-dev.stellar-zk-proofs` answers both `skills_zk_proofs` (the label the read-only
+ * `eval/corpus/` keeps) and `skills_stellar_zk_proofs`. Matching stays exact. Only a future skill
+ * named both `X` and `stellar-X` in one source would make a topic label ambiguous.
+ */
+function skillCardNames(hitId) {
+  const name = canonToken(hitId.split("#", 1)[0].split(".").at(-1));
+  return name.startsWith("stellar_") ? [name, name.slice("stellar_".length)] : [name];
+}
+
 /** Exact card-id match after applying the retired-card aliases and the card-prefix mapping. */
 export function cardMatchesExact(expectedCard, hit) {
   const expected = splitCard(resolveCardAlias(expectedCard));
   if (!expected.service || canonToken(expected.service) !== canonToken(hit.service)) return false;
   if (hit.service === "skills") {
-    return expected.op === canonToken(hit.id.split("#", 1)[0].split(".").at(-1));
+    return skillCardNames(hit.id).includes(expected.op);
   }
   const hitCanon = canonToken(hit.id);
   const hitService = canonToken(hit.service);

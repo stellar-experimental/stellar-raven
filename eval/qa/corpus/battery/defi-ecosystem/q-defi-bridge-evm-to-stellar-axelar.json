@@ -3,7 +3,7 @@
   "question": "If I have USDC on Ethereum in MetaMask, what is the safest way to bridge to Stellar, and how does Axelar's security model compare with other Stellar bridges?",
   "surface": [
     "scout.searchResearch",
-    "skills.stellar-dev.cross-chain"
+    "skills.stellar-dev.stellar-cross-chain"
   ],
   "golden": {
     "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core's pool routes were discontinued after a July 2026 exploit. Check the destination issuer or contract, re-quote at execution, and send a small test first.",

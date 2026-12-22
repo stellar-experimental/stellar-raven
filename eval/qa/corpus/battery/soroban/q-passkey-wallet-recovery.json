@@ -3,8 +3,8 @@
   "question": "How should recovery be designed for a Stellar passkey smart wallet before the primary passkey is lost?",
   "surface": [
     "stellarDocs.search_wallet_dapp_docs",
-    "skills.stellar-dev.dapp",
-    "skills.stellar-dev.smart-contracts"
+    "skills.stellar-dev.stellar-dapp",
+    "skills.stellar-dev.stellar-smart-contracts"
   ],
   "golden": {
     "answer": "A passkey has no Stellar seed to recover, so recovery must be pre-authorized in the wallet contract before loss: independent signers, guardians, or admin or upgrade authority, possibly an Ed25519 fallback with a securely held seed. If every authorized path is lost, the account is unrecoverable at protocol level. Good designs add rotation, delays, thresholds, and disclosed guardian power. Platform passkey sync is availability support, not an independent recovery path.",

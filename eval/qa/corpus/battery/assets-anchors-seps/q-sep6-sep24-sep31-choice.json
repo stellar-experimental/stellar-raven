@@ -4,7 +4,7 @@
   "surface": [
     "stellarDocs.search_anchor_sep_docs",
     "scout.searchResearch",
-    "skills.stellar-dev.standards"
+    "skills.stellar-dev.stellar-standards"
   ],
   "golden": {
     "answer": "Use SEP-24 when the anchor hosts the interactive deposit and withdrawal UI. Use SEP-6 for a programmatic API with no hosted UI; only SEP-6's old interactive flow is deprecated in favor of SEP-24. Use SEP-31 for anchor-to-anchor cross-border payments, where a sending anchor pays a receiving anchor with no end-user UI. SEP-38 adds quotes. SEP-6, SEP-24 and SEP-31 are all Active as of 2026-11-14; SEP-38 is Draft.",

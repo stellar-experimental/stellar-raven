@@ -39,7 +39,7 @@
     },
     {
       "id": "openzeppelin",
-      "why": "OpenZeppelin-on-Stellar knowledge spans the pinned SDF skills (catalog/manifest.json: skills.stellar-dev.smart-contracts security and development files, skills.stellar-dev.dapp smart accounts, skills.stellar-dev.standards ecosystem reference) and a thin docs page (manifest docs taxonomy: /docs/tools/openzeppelin-contracts, 1 page) — the agentic README lists this exact overlap.",
+      "why": "OpenZeppelin-on-Stellar knowledge spans the pinned SDF skills (catalog/manifest.json: skills.stellar-dev.stellar-smart-contracts security and development files, skills.stellar-dev.stellar-dapp smart accounts, skills.stellar-dev.stellar-standards ecosystem reference) and a thin docs page (manifest docs taxonomy: /docs/tools/openzeppelin-contracts, 1 page) — the agentic README lists this exact overlap.",
       "match": { "question": "openzeppelin" },
       "plan": {
         "required": [],
@@ -61,7 +61,7 @@
     },
     {
       "id": "protocol-core",
-      "why": "Protocol/consensus/core questions are answered by developers.stellar.org docs — the Mintlify docs backend (stellar-docs-mintlify.md: docs pages + meeting notes; stellarDocs.search_protocol_concepts_docs). scout's research corpus also carries SEPs/papers/dev-docs (stellar-light.md /api/research sources) and the stellar-dev.standards skill covers SEPs/CAPs (manifest). Mintlify search results carry page content, so a broad search alone usually suffices — no progression demanded.",
+      "why": "Protocol/consensus/core questions are answered by developers.stellar.org docs — the Mintlify docs backend (stellar-docs-mintlify.md: docs pages + meeting notes; stellarDocs.search_protocol_concepts_docs). scout's research corpus also carries SEPs/papers/dev-docs (stellar-light.md /api/research sources) and the stellar-dev.stellar-standards skill covers SEPs/CAPs (manifest). Mintlify search results carry page content, so a broad search alone usually suffices — no progression demanded.",
       "match": { "category": "protocol-core" },
       "plan": {
         "required": ["stellarDocs"],
@@ -83,7 +83,7 @@
     },
     {
       "id": "soroban",
-      "why": "Soroban how-to/code questions: docs (stellar-docs-mintlify.md; stellarDocs.search_soroban_contract_docs, sdk/cli category) OR the pinned skills (manifest: skills.stellar-dev.smart-contracts) — either is a legitimate primary. scout repos/explainRepo acceptable for example code (stellar-light.md). Docs sections carry content directly — no progression demanded.",
+      "why": "Soroban how-to/code questions: docs (stellar-docs-mintlify.md; stellarDocs.search_soroban_contract_docs, sdk/cli category) OR the pinned skills (manifest: skills.stellar-dev.stellar-smart-contracts) — either is a legitimate primary. scout repos/explainRepo acceptable for example code (stellar-light.md). Docs sections carry content directly — no progression demanded.",
       "match": { "category": "soroban" },
       "plan": {
         "required": [],
@@ -105,7 +105,7 @@
     },
     {
       "id": "tooling-infra",
-      "why": "SDK/CLI/RPC/Horizon/infra how-to: docs (stellar-docs-mintlify.md; stellarDocs.search_sdk_cli_tools_docs, search_rpc_horizon_data_docs) OR bundled skills (manifest: skills.stellar-dev.data / dapp / smart-contracts). scout repos/skills catalog acceptable for tool discovery (stellar-light.md). Docs sections carry content — no progression demanded.",
+      "why": "SDK/CLI/RPC/Horizon/infra how-to: docs (stellar-docs-mintlify.md; stellarDocs.search_sdk_cli_tools_docs, search_rpc_horizon_data_docs) OR bundled skills (manifest: skills.stellar-dev.stellar-data / dapp / smart-contracts). scout repos/skills catalog acceptable for tool discovery (stellar-light.md). Docs sections carry content — no progression demanded.",
       "match": { "category": "tooling-infra" },
       "plan": {
         "required": [],
@@ -127,7 +127,7 @@
     },
     {
       "id": "assets-anchors-seps",
-      "why": "Asset issuance / trustlines / SAC / SEP mechanics are docs territory (stellar-docs-mintlify.md; stellarDocs.search_asset_token_docs, search_anchor_sep_docs). skills.stellar-dev.assets / standards cover the same ground (manifest); scout research corpus carries SEP texts (stellar-light.md). Docs sections carry content — no progression demanded.",
+      "why": "Asset issuance / trustlines / SAC / SEP mechanics are docs territory (stellar-docs-mintlify.md; stellarDocs.search_asset_token_docs, search_anchor_sep_docs). skills.stellar-dev.stellar-assets / standards cover the same ground (manifest); scout research corpus carries SEP texts (stellar-light.md). Docs sections carry content — no progression demanded.",
       "match": { "category": "assets-anchors-seps" },
       "plan": {
         "required": ["stellarDocs"],
@@ -149,7 +149,7 @@
     },
     {
       "id": "compliance-rwa-payments",
-      "why": "Regulated assets (SEP-8), auth flags, clawback, payment SEPs are docs territory (stellar-docs-mintlify.md; search_anchor_sep_docs, search_asset_token_docs); skills.stellar-dev.standards / assets cover the same (manifest); scout research corpus carries SEPs/audits (stellar-light.md). No progression demanded.",
+      "why": "Regulated assets (SEP-8), auth flags, clawback, payment SEPs are docs territory (stellar-docs-mintlify.md; search_anchor_sep_docs, search_asset_token_docs); skills.stellar-dev.stellar-standards / assets cover the same (manifest); scout research corpus carries SEPs/audits (stellar-light.md). No progression demanded.",
       "match": { "category": "compliance-rwa-payments" },
       "plan": {
         "required": ["stellarDocs"],

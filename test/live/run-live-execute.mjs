@@ -21,7 +21,7 @@ export const CASES = [
         scout.getStatus({}),
         lumenloop.projects_search({ query: "soroban", match: "words", limit: 3 }),
         stellarDocs.search_docs({ query: "soroban storage", hitsPerPage: 3 }),
-        codemode.skill.read("skills.stellar-dev.standards")
+        codemode.skill.read("skills.stellar-dev.stellar-standards")
       ]);
       console.log("discovery top hit:", discovery.hits[0] && discovery.hits[0].id);
       return {
@@ -189,7 +189,7 @@ export const CASES = [
   {
     label: "8. oversized companion-file read returns the FULL body plus an advisory notice",
     code: `async () => {
-      const r = await codemode.skill.read("skills.stellar-dev.standards", { sections: ["file:ecosystem.md"] });
+      const r = await codemode.skill.read("skills.stellar-dev.stellar-standards", { sections: ["file:ecosystem.md"] });
       const content = r.ok ? r.data.sections[0].content : "";
       return {
         pass: r.ok && r.data.sections.length === 1 && content.length > 24000 && typeof r.data.notice === "string" && r.data.availableSections.length > 5,
@@ -203,10 +203,10 @@ export const CASES = [
   {
     label: "9. section-first read of the same skill returns full section content, no notice",
     code: `async () => {
-      const index = await codemode.skill.read("skills.stellar-dev.standards");
+      const index = await codemode.skill.read("skills.stellar-dev.stellar-standards");
       if (!index.ok) return { pass: false, error: index.error };
       const slug = index.data.availableSections.find((s) => !s.startsWith("file:"));
-      const r = await codemode.skill.read("skills.stellar-dev.standards", { sections: [slug] });
+      const r = await codemode.skill.read("skills.stellar-dev.stellar-standards", { sections: [slug] });
       return {
         pass: r.ok && r.data.sections.length === 1 && r.data.sections[0].content.length > 50 && r.data.notice === undefined,
         slug,

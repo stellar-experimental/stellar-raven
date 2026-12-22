@@ -277,7 +277,7 @@ describe("build-catalog.mjs", () => {
     const attached = attachCardCaveats(entries, { "scout.listAudits": "Absent is not unaudited." });
     expect(attached.find((entry) => entry.id === "scout.listAudits")?.cardCaveat).toBe("Absent is not unaudited.");
     expect(() => attachCardCaveats(entries, { "scout.notExposed": "A caveat." })).toThrow(/matched no exposed operation/);
-    expect(() => attachCardCaveats(entries, { "skills.stellar-dev.data": "A caveat." })).toThrow(/not an operation/);
+    expect(() => attachCardCaveats(entries, { "skills.stellar-dev.stellar-data": "A caveat." })).toThrow(/not an operation/);
     for (const bad of [
       "x".repeat(135) + ".",
       "Two\nlines.",
@@ -302,7 +302,7 @@ describe("build-catalog.mjs", () => {
       );
     }
     expect(() => loadManifest(withCaveat("scout.listAudits", "x".repeat(136)))).toThrow();
-    expect(() => loadManifest(withCaveat("skills.stellar-dev.data", "One line."))).toThrow(/is not an operation/);
+    expect(() => loadManifest(withCaveat("skills.stellar-dev.stellar-data", "One line."))).toThrow(/is not an operation/);
   });
 
   it("recovers weak RPC docs results through cited research and source-code explanation", () => {
@@ -414,8 +414,8 @@ describe("build-catalog.mjs", () => {
       expect(op.inputSchema).not.toBeNull();
     }
 
-    // Skills: the 8 official SDF skills from the single pinned source (ADR-0012).
-    expect(count((e) => e.service === "skills" && e.kind === "skill")).toBe(8);
+    // Skills: the 9 official SDF skills from the single pinned source (ADR-0012).
+    expect(count((e) => e.service === "skills" && e.kind === "skill")).toBe(9);
     expect(count((e) => e.service === "skills" && e.kind === "skill-section")).toBeGreaterThan(0);
     expect(count((e) => e.service === "skills" && !e.id.startsWith("skills.stellar-dev."))).toBe(0);
     expect(count((e) => e.id.includes("lumenloop-api-"))).toBe(0);
@@ -449,7 +449,7 @@ describe("build-catalog.mjs", () => {
     // Multi-file skills: extra .md files become #file:<relpath> sections.
     expect(sections.some((e) => e.id.includes("#file:"))).toBe(true);
     expect(
-      sections.some((e) => e.id === "skills.stellar-dev.smart-contracts#file:development.md")
+      sections.some((e) => e.id === "skills.stellar-dev.stellar-smart-contracts#file:development.md")
     ).toBe(true);
   });
 

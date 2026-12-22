@@ -395,7 +395,7 @@ Held by this item:
   a 2026-11-23 post-deploy assurance probe also observed natural-language `Where can I find SDF quarterly reports?`
   drop from rank 2 to absent).
   Address generally with this repair, never with a per-query patch.
-- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.dapp`'s search text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
+- **`SKILL_DESCRIPTION_OVERRIDES`** holds `skills.stellar-dev.stellar-dapp`'s search text and, since the 2026-12-22 v2.0.0 re-pin, a narrower `skills.stellar-dev.stellar-post-quantum` text (pinned `stellar-dev@052e1ccbbfbd`, #611; since 2026-11-27 the upstream description names `dapp/walletconnect.md` and "WalletConnect and WalletConnect Pay"; the override keeps WalletConnect out of discovery text until the next override review).
 - **Known test/selector traps from prior rounds:** `test/search.test.ts` (`rfp` case) relies on
   schema-only `scout.getRfps` admission; check 11 is a selector gap in `src/catalog/search.ts`
   (quota replacement cannot fire above quota). Restore legitimate recall before removing spurious

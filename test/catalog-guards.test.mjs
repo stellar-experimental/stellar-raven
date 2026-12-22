@@ -362,9 +362,9 @@ describe("assertBuildAuthorityIdsResolve — role ids are pinned to skills that 
   });
 
   it("throws when an upstream rename orphans a role id, instead of dropping the role", () => {
-    const entries = MANIFEST_ENTRIES.filter((e) => e.id !== "skills.stellar-dev.dapp");
+    const entries = MANIFEST_ENTRIES.filter((e) => e.id !== "skills.stellar-dev.stellar-dapp");
     expect(() => assertBuildAuthorityIdsResolve(entries)).toThrow(
-      /BUILD_AUTHORITY_SKILL_ROLES names skills that no longer exist: skills\.stellar-dev\.dapp/
+      /BUILD_AUTHORITY_SKILL_ROLES names skills that no longer exist: skills\.stellar-dev\.stellar-dapp/
     );
   });
 });
