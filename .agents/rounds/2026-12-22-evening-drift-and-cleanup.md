@@ -218,8 +218,15 @@ Three of the ten low findings, each reproduced by the lane before the fix: C1, A
   notice that the cut leaves alone on its line, present before #726; the escape window's
   assumption about error caps, found by the lane and confirmed by the reviewer afterwards;
   excluding `cimd_fetch_failed` from any 5xx alert).
-- Merged as `d1cd946d` with `test`, `secrets` and CodeQL green. **Not deployed:** production still
-  runs `f9be4b3b`. The deploy needs the owner's go-ahead; the steps are in `.agents/TODO.md`.
+- Merged as `d1cd946d` with `test`, `secrets` and CodeQL green.
+- **Deployed.** The owner approved the deploy in the lead's terminal. `test` and `secrets` were
+  green on `35cbbbf3`; `npm run deploy` exited 0 at 2026-12-22T23:45:21Z, Worker version
+  `a7322bc3`. Live checks at 23:45Z: `/`, `/health` and `/health/skills` 200, `POST /mcp` 401;
+  `GET /authorize` with a metadata URL that carries a fragment answered 502 (400 on `f9be4b3b`
+  minutes earlier), and with no parameters, an unknown `client_id` or a 600-character
+  `client_id` answered 400; connector `execute` returned a Docs search and labelled a near-copy
+  marker (double spaces, lower case) in a result and in an error, leaving prose untouched.
+  The first skills canary on `a7322bc3` passed at 2026-12-23T00:07:43Z (`ok: true`, 27 checked).
 
 ### Cleanup
 
@@ -237,8 +244,8 @@ Three of the ten low findings, each reproduced by the lane before the fix: C1, A
   `raven-branch-evening-deploy-record-2026-12-22.bundle`; `chore/golden-scf46-reprobe`
   (`8365cb63`, #727) in `raven-branch-golden-scf46-2026-12-22.bundle`; `fix/retro-low-findings`
   (`b0eb4815`, #726) in `raven-branch-retro-low-findings-2026-12-22.bundle`. The branch of the
-  late close-out record is bundled as `raven-branch-close-out-decisions-2026-12-22.bundle` after
-  merge. Lane briefs and review findings are in the archive folder under `dec22-handoff/`.
+  late close-out record (`d5009a22`, #728) is bundled as
+  `raven-branch-close-out-decisions-2026-12-22.bundle`. Lane briefs and review findings are in the archive folder under `dec22-handoff/`.
 - GitHub: `main` is the only branch. No stash, one worktree. Dependabot, code-scanning and
   secret-scanning alerts: 0 open after #721.
 - Local scratch (gitignored `tmp/`): the folders no tracked file cites (`audit-2026-12-08`,
@@ -266,7 +273,8 @@ Three of the ten low findings, each reproduced by the lane before the fix: C1, A
   ledger of the afternoon left that open). The first run on `f9be4b3b` passed at
   2026-12-22T22:07:47Z (`ok: true`, 27 skills checked), read from `/health/skills` at 22:08Z.
 - **Late close-out:** #727 (`7eb1799d`, SCF golden) and #726 (`d1cd946d`, hardening) merged after
-  independent review; #726 awaits its deploy. Owner decisions 6 and 7 are answered.
+  independent review; #726 is live as Worker version `a7322bc3`. Owner decisions 6 and 7 are
+  answered.
 - **Remaining risk:** seven low findings from the retrospective review, three points from the
   #726 work and the open items of the 2026-12-08 work, all in `.agents/TODO.md`. Local full `npm test` runs timed out under load;
   CI passed on every merged head.
