@@ -223,7 +223,7 @@ Three of the ten low findings, each reproduced by the lane before the fix: C1, A
   green on `35cbbbf3`; `npm run deploy` exited 0 at 2026-12-22T23:45:21Z, Worker version
   `a7322bc3`. Live checks at 23:45Z: `/`, `/health` and `/health/skills` 200, `POST /mcp` 401;
   `GET /authorize` with a metadata URL that carries a fragment answered 502 (400 on `f9be4b3b`
-  an hour earlier), and with no parameters, an unknown `client_id` or a 600-character
+  minutes earlier), and with no parameters, an unknown `client_id` or a 600-character
   `client_id` answered 400; connector `execute` returned a Docs search and labelled a near-copy
   marker (double spaces, lower case) in a result and in an error, leaving prose untouched.
   The first skills canary on `a7322bc3` passed at 2026-12-23T00:07:43Z (`ok: true`, 27 checked).
