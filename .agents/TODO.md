@@ -36,18 +36,11 @@ listed dates in full.
 Keep production data private. Record the verdict and any gaps in the
 [Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
 
-- [ ] **Next, with the owner's go-ahead** — Deploy `main` for #726 (`d1cd946d`;
-  [ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Wait for `test` and `secrets` on the
-  exact commit you deploy. Run `npm run deploy`, then verify `/`, `/health`, `/health/skills` (a
-  `checkedAt` after the deploy), the `/mcp` 401, one connector `execute`, and
-  `GET /authorize?client_id=https://example.com/c%23x`: 502 on the new code, 400 before it (the
-  provider refuses a metadata URL with a fragment before it fetches anything). Add the new
-  Worker version to the Dec 26 item.
 - [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
   days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
-  Four deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
-  `6d9a8ba9` and `f9be4b3b`); split by version before comparing with earlier days. The
-  version that carries #726 changes the logs: `/authorize` metadata failures use the reason
+  Five deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
+  `6d9a8ba9`, `f9be4b3b` and `a7322bc3`); split by version before comparing with earlier days.
+  `a7322bc3` (live from 23:45 UTC) carries #726 and changes the logs: `/authorize` metadata failures use the reason
   `cimd_fetch_failed` (502) where they used `unredirectable:CimdFetchError`; an over-long
   `client_id` logs `unredirectable:invalid_request` where it logged `unredirectable:Error`; a
   storage fault at `/authorize` is an uncaught exception with no `auth_reject` line; and
