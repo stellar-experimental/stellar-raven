@@ -37,7 +37,7 @@ does not exist.
 
 ## Evidence
 
-The live guide says: "At this point, the `ClaimableBalanceEntry` exists in the ledger, but we'll
+Before the upstream fix, the live guide said: "At this point, the `ClaimableBalanceEntry` exists in the ledger, but we'll
 need its Balance ID to claim it. You can call the RPC's `getLedgerEntries` endpoint to do this."
 
 The JavaScript sample then sets `BALANCE_ID` to a fixed 72-character hex value with the comment
