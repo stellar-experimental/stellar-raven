@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance ("Manual follow-ups for January 2027"). The first date is Jan 10; the
+1. Dated truth maintenance ("Manual follow-ups"). The first date is Jan 10; the
    first battery cases fall due 2027-01-11.
 2. Owner decisions (the list at the end).
 3. Unblocked work: Option C Phase B, as its own round. It includes the case-file move.
@@ -29,7 +29,7 @@ held until new mechanism evidence exists. The tool surface stays trimmed `search
 accepted in [decision 5](rounds/2026-11-16-next-phase/DECISIONS.md), reopened by a fix that keeps
 most of the token saving).
 
-## Manual follow-ups for January 2027
+## Manual follow-ups
 
 Run the check manually by the UTC time shown. Record the verdict in the ledger of the round
 that runs it before removing the item.
@@ -202,7 +202,7 @@ and five retired findings. PR #696 merged with zero open entries. Split v12 stan
 The maintenance hold is lifted. A headline run still requires a named decision.
 
 The 2026-12-22 SCF edit reopened seven entries. The maintenance lane read every member and
-closed all seven, leaving zero of 96 open. The [January follow-up](#manual-follow-ups-for-january-2027)
+closed all seven, leaving zero of 96 open. The [January follow-up](#manual-follow-ups)
 carries the next re-probe of both SCF cases. Record conflicting evidence explicitly. A one-time
 public capture cannot replace independent review.
 
