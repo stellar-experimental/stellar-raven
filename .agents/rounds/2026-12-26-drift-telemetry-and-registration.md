@@ -90,6 +90,26 @@ owner-controlled private storage and are not in this file.
 - Not checked live: the 400 for a consent form that does not parse, because reaching that code
   needs a registered client. Unit tests cover it.
 
+### Owner decisions
+
+After the round the owner answered three questions. For the second and third they asked the lead to
+act only if confident, not to harm legitimate use, and to consult Fable and Astra if useful. Claude Fable
+(read-only agent) and Codex Astra (`gpt-6.2-astra`, high) answered one neutral brief separately. They
+disagreed on both.
+
+- **Client registrations from Dec 25:** leave them. They expire by themselves.
+- **Artifact lifetime:** keep 7 days. Astra advised keeping it; Fable advised one day. The evidence is one
+  holiday fortnight, and it cannot show whether people return to a conversation after a weekend.
+  Seven days is also the published figure. The benefit of a shorter lifetime is small, so the lead was
+  not confident enough to change it.
+- **`codemode.spec()`:** retire it with the next model-facing edit. Fable advised retiring it; Astra
+  advised keeping it for upstream route lookups. A live comparison settled it: `codemode.catalog()`
+  returns all 53 operations with input and output schemas and no missing parameter. The spec's three
+  other entries are skill lookups, which `codemode.skill.read` and `codemode.search` cover. What only
+  the spec adds is upstream route detail, which sandboxed code cannot use because it has no network.
+  Promoting it instead was rejected: in ADR-0001's test, searching the spec as data used up the
+  turn limit in 9 of 60 runs.
+
 ## Process notes
 
 - The TODO audit lane read `eval/qa/cases.json` with a script and printed eight case ids with their
