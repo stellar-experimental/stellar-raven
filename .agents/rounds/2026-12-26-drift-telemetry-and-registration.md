@@ -104,11 +104,12 @@ disagreed on both.
   not confident enough to change it.
 - **`codemode.spec()`:** retire it with the next model-facing edit. Fable advised retiring it; Astra
   advised keeping it for upstream route lookups. A live comparison settled it: `codemode.catalog()`
-  returns all 53 operations with input and output schemas and no missing parameter. The spec's three
-  other entries are skill lookups, which `codemode.skill.read` and `codemode.search` cover. What only
-  the spec adds is upstream route detail, which sandboxed code cannot use because it has no network.
-  Promoting it instead was rejected: in ADR-0001's test, searching the spec as data used up the
-  turn limit in 9 of 60 runs.
+  returns all 53 operations, each with an input schema and an output schema (long ones shortened), and
+  no parameter is missing. The spec's three other entries are skill lookups, which
+  `codemode.skill.read` and `codemode.search` cover. What is lost is offline lookup of upstream
+  routes, which sandboxed code cannot call. Promoting the helper was not chosen. ADR-0001 tested
+  spec search only as the top-level tool, where 9 of 60 runs used up the turn limit; nobody has
+  measured promoting the helper inside `execute`.
 
 ## Process notes
 

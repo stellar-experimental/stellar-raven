@@ -625,8 +625,8 @@ maximum or record "keep 50".
 ### Retire `codemode.spec()`
 
 The owner approved this on 2026-12-26 ([decision and evidence](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)).
-`codemode.catalog()` returns every callable operation with its input and output schemas, so no
-callable is lost.
+`codemode.catalog()` returns every callable operation with its input schema and an output schema (long
+ones shortened), so no callable is lost. Offline lookup of upstream routes is lost.
 
 Trigger: the next deliberate model-facing edit. The Playground prompt names the helper, so the change
 needs a model-facing verdict before deploy.
@@ -636,11 +636,16 @@ needs a model-facing verdict before deploy.
 - **Text:** `src/site.ts` (`DOC_CODEMODE_HELPERS`) and `src/demo/prompt.ts`.
 - **Build:** remove `scripts/build-super-spec.mjs`, `scripts/lib/super-spec-compaction.ts`,
   `specs/super-spec.json` and its `worker-text` copy, then the references in
-  `scripts/build-worker-text.mjs`, `package.json`, `.github/workflows/ci.yml` and `wrangler.jsonc`.
+  `scripts/build-worker-text.mjs`, `package.json`, `wrangler.jsonc`, `.github/workflows/ci.yml` and
+  `.github/workflows/refresh.yml` (the rebuild step and its error message).
 - **Tests and eval pins:** remove the spec-only tests, and edit the others that
-  `rg --hidden -g '!.git' 'super-spec|codemode\.spec' src scripts test` lists. The Playground eval
-  fingerprints the spec file in `scripts/run-playground-semantic-eval.mjs`.
-- **Records:** amend ADR-0001, and update the `live-drift-resolution` skill.
+  `rg --hidden -g '!.git' 'super-spec|superSpec|codemode\.spec|codemodeHelpers' src scripts test` lists.
+  Change the Playground fingerprint in one step: `scripts/run-playground-semantic-eval.mjs`,
+  `eval/playground/artifact-contract.mjs` and their fixtures.
+- **Existing callers:** a script that still calls it must get an error that names
+  `codemode.catalog()` and `codemode.describe()`.
+- **Records:** amend ADR-0001, and update the `live-drift-resolution` skill and
+  `ecosystem-skills/README.md`.
 
 Done when: the helper and its generated file are gone, the ADR states why, and the gates pass.
 
