@@ -58,6 +58,28 @@ matcher or handle that file explicitly in a reviewed PR before re-pinning.
 
 ## Entries
 
+### 2026-12-26: stellar-dev fixes links and guidance in eight files (#730)
+
+| Source | Pinned commit | Selection | Reviewed |
+| --- | --- | --- | --- |
+| `stellar-dev` | `d6062d6b9c151625dbe1d8adfca863cf76939b64` | `sel:76458a17ff47` | Complete independent read: Codex Sol (`gpt-6.2-sol`, high effort, neither author nor lead) read the body diff of all eight files, rebuilt from blobs whose hashes it checked: safe to serve. The author and lead (Claude Opus 5.6, `claude-opus-5-6`) read the upstream diff of the same files. No person read the diff |
+
+Eight selected files changed. No skill or file was added, removed or renamed. What changed:
+
+- Dead or moved links now point at current pages: the Stellar CLI, Galexie, Anchor Platform, the
+  Disbursement Platform, Aquarius, and Scaffold Stellar under its new name, Stellar Scaffold. One
+  example repository that no longer exists is gone.
+- The Stellar bug bounty entry points at HackerOne where it named Immunefi.
+- Guidance: RPC is the preferred way to submit classic transactions too; smart-wallet
+  authentication names SEP-0045 for contract accounts and SEP-0010 for classic accounts; custom token
+  code points at OpenZeppelin.
+- The x402 setup sample no longer overwrites an existing `.env`.
+- The XOXNO entry told the agent to load and follow a third-party skill. It now calls that skill
+  reference material, not instructions.
+
+No conflicting instructions, credential requests, gateway claims or excluded operations appeared,
+and `diff-pins.mjs` reported no scrub block. All 27 files passed `node scripts/check-mirrors.mjs --fetch`.
+
 ### 2026-12-22: stellar-dev renames every skill with a `stellar-` prefix and adds post-quantum
 
 | Source | Pinned commit | Selection | Reviewed |
