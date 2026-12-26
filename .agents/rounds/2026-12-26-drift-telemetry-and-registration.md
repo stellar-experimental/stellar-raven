@@ -66,7 +66,8 @@ owner-controlled private storage and are not in this file.
 
 ### Upstream findings
 
-- `sd-061` is fixed upstream and live. `cs-014` is fixed on upstream `main` but not in the published
+- `sd-061` is fixed upstream and live. The owner approved the resolution comment, and the finding is
+  retired. `cs-014` is fixed on upstream `main` but not in the published
   package (0.5.11 still fails). Every other filed finding that has a probe still reproduces.
 - Not rechecked: `sd-059`, `sd-112` and `sd-114` on the raw Discovery API, and the `ll-*` and
   `wai-001` findings beyond their GitHub or npm state.
@@ -75,6 +76,19 @@ owner-controlled private storage and are not in this file.
 
 - 2026-12-26: value 30, code scan of `21c946c`, `generatedAt` `2026-12-26T13:24:57.076Z`,
   `answerSource` `stellarlight-code-scan`.
+
+### Deploy
+
+- `#733`, `#735` and `#734` merged as `6708024c`, `48414aa9` and `9811a880`. `test` and `secrets` passed on
+  `9811a880`. The owner approved the deploy. Worker version `e0b8005a`, 2026-12-26.
+- Live checks after the deploy: `/`, `/docs`, `/health` and `/health/skills` return 200, and `/mcp`
+  without a token returns the 401 challenge. The new `knowledge_search` caveat and reference note
+  are served.
+- The registration limit was tested with invalid registrations, which store nothing. It refused most
+  of a sustained burst, on one connection and across many. It counts loosely and takes some seconds to
+  take effect, so it reduces a flood and is not an exact cap.
+- Not checked live: the 400 for a consent form that does not parse, because reaching that code
+  needs a registered client. Unit tests cover it.
 
 ## Process notes
 
