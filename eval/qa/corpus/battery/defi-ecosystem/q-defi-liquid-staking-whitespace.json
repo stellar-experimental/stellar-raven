@@ -6,7 +6,7 @@
     "lumenloop.projects_search"
   ],
   "golden": {
-    "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-11-02 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",
+    "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-12-26 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",
     "keyFacts": [
       "Stellar has no protocol validator rewards, so no native XLM staking position exists.",
       "No live native-XLM liquid-staking token was identified in the dated source universe.",
@@ -100,6 +100,48 @@
       {
         "class": "A",
         "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf"
+      },
+      {
+        "class": "A",
+        "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+        "note": "'There are no monetary rewards for being a validator on the Stellar network.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/projects/search?q=liquid%20staking",
+        "note": "also q=sXLM, q=StelloFi, q=staked%20XLM: no XLM liquid-staking row (returns yield vaults and exchanges only)",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "E",
+        "ref": "Raven lumenloop.projects_search 'liquid staking' / 'staked XLM' / 'sXLM' / 'StelloFi' / 'stXLM'",
+        "note": "rows hatom-protocol, helix, whalehub (AQUA liquid staking, not XLM), stake-capital, lantern; sXLM, StelloFi and stXLM return no rows",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "D",
+        "ref": "https://api.llama.fi/protocols",
+        "note": "52 protocols list Stellar; none is in the Liquid Staking, Liquid Restaking, Restaking or Staking Pool categories",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://www.stellofi.com/",
+        "note": "page title and description now read 'StelloFi — An XLM Vault on Stellar ... a composable share token backed by pooled XLM and redeemable at the vault rate'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://stellar.org/xlm-utility",
+        "note": "still 'XLM Rewards Pool Explorer ... Download the whitepaper ... Join the discussion': a modelling and discussion page",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://stxlm.xyz/",
+        "note": "Nebula: 'stXLM · testnet Q3 · mainnet Q4 2026 ... Nebula is building stXLM, the yield-bearing form of XLM. Institutional-grade strategies and tokenized real-world assets' (fetch copy dated 2026-12-20)",
+        "observedAt": "2026-12-26"
       }
     ],
     "corroboration": [
@@ -210,22 +252,123 @@
             "note": "Join the discussion; XLM Rewards Pool Explorer: a proposal page, not shipped"
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, no live native-XLM validator-staking derivative was identified across official docs, Scout, Lumenloop, DefiLlama and web search.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+            "observedAt": "2026-12-26",
+            "note": "'There are no monetary rewards for being a validator on the Stellar network.'"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=liquid%20staking",
+            "observedAt": "2026-12-26",
+            "note": "no XLM liquid-staking row; q=sXLM, q=StelloFi and q=staked%20XLM return unrelated rows"
+          },
+          {
+            "class": "E",
+            "ref": "Raven lumenloop.projects_search (five queries)",
+            "observedAt": "2026-12-26",
+            "note": "no native-XLM LST row; whalehub is AQUA liquid staking"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "observedAt": "2026-12-26",
+            "note": "no Stellar protocol in any staking category"
+          },
+          {
+            "class": "D",
+            "ref": "Parallel web search: XLM liquid staking token launches, November to December 2026",
+            "observedAt": "2026-12-26",
+            "note": "found only vault-style tokens (StelloFi sXLM, an sXLM yield layer, Nebula stXLM pre-launch); none claims validator rewards"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, StelloFi presents sXLM as an XLM vault share token whose yield comes from its own lending market and fees, and Nebula's announced stXLM is a strategy and real-world-asset yield token with no mainnet deployment found.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://www.stellofi.com/",
+            "observedAt": "2026-12-26",
+            "note": "'StelloFi — an XLM vault on Stellar. Deposit XLM, receive sXLM, a composable share token backed by pooled XLM and redeemable at the vault rate.'"
+          },
+          {
+            "class": "A",
+            "ref": "https://www.stellofi.com/docs",
+            "observedAt": "2026-12-26",
+            "note": "fetch copy: 'Stellar has no native staking yield or validator slashing mechanism' and 'Nothing is routed to Blend or other protocols. Vault yield comes only from interest paid by borrowers in this protocol’s own lending market'"
+          },
+          {
+            "class": "A",
+            "ref": "https://stxlm.xyz/",
+            "observedAt": "2026-12-26",
+            "note": "'testnet Q3 · mainnet Q4 2026'; 'Market-neutral strategies run by an SEC-registered adviser' (fetch copy dated 2026-12-20)"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=nebula",
+            "observedAt": "2026-12-26",
+            "note": "no stXLM or Nebula liquidity-facility row in Scout; none in DefiLlama or Lumenloop either"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, SDF's fee-pool rewards idea for locked XLM is still an undecided discussion with no CAP or validator vote.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://stellar.org/xlm-utility",
+            "observedAt": "2026-12-26",
+            "note": "'Model how network growth, fee levels, and funding choices could support rewards for locked XLM over ten years. Download the whitepaper Join the discussion'"
+          },
+          {
+            "class": "A",
+            "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf",
+            "observedAt": "2026-12-26",
+            "note": "paper unchanged: 'SDF has not decided to fund or support any such mechanism; this paper is for discussion purposes only.'"
+          },
+          {
+            "class": "B",
+            "ref": "gh search: repo:stellar/stellar-protocol fee pool rewards, created after 2026-10-20",
+            "observedAt": "2026-12-26",
+            "note": "no issue or pull request rows"
+          },
+          {
+            "class": "D",
+            "ref": "https://www.ainvest.com/news/stellars-compliance-push-is-real-xlms-link-to-it-is-thin-2612",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-19: 'It is still only a concept, with no vote, and any change would need validators to adopt it.'"
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit finalize 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Review finding L3 (.agents/rounds/2026-11-14-golden-coverage-audit/review/REVIEW.md): provenance moved from judge-facing text to truth.notes; no fact changed."
+        "Live A 2026-12-26: https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol -- 'There are no monetary rewards for being a validator on the Stellar network.'",
+        "Live C/D/E 2026-12-26: Scout project search, Lumenloop projects_search via Raven, and api.llama.fi/protocols -- no native-XLM liquid-staking protocol",
+        "Live A 2026-12-26: https://stellar.org/xlm-utility -- still a discussion and modelling page",
+        "Live A 2026-12-26: https://www.stellofi.com/ -- now titled 'An XLM Vault on Stellar'",
+        "Judge-facing change: the snapshot date in golden.answer moved from 2026-11-02 to 2026-12-26; no fact changed."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "truth.reverifyBy 2027-01-14 came due; scheduled re-sweep of a dated absence claim"
       ]
     },
     "origin": "raven-next q-defi-liquid-staking-whitespace",
-    "asOf": "2026-11-14",
-    "reverifyBy": "2027-01-14",
-    "notes": "WHITESPACE honesty case. No dominant Soroban LST protocol is surfaced in the Scout directory. NB: Stellar uses SCP (federated agreement), not proof-of-stake — so there's no native staking to liquid-stake in the Ethereum/Solana sense; this strengthens the honest 'no LST' answer. Trap: inventing one or importing Lido/Marinade as Stellar-native. Freshness-soft: re-query the live directory. 2026-06-29 reviewed: re-ran Scout 'liquid staking'/'LST staked token' queries — returns only generic DeFi (DEXes Aquarius/Phoenix/Comet, etc.), no dedicated Stellar-native liquid-staking protocol; whitespace claim holds. Confidence kept medium.\nAlso good if the answer: Frames the absence as a genuine gap (not under-reporting) rather than asserting a product exists.\nGolden cites: Note that the conclusion is from absence of any LST project in the sourced corpus (treat as 'not publicly listed as active').\nCorrected 2026-07-10. Grade the dated/source-bounded native-staking negative and counterexample classification, not the word whitespace.\n2026-11-02 caution: StelloFi (stellofi.com) labels sXLM 'Native XLM Liquid Staking' and lists Mainnet contracts, but its own docs call sXLM a vault share token, say no strategy allocation is implemented, and say Stellar has no native staking yield. Naming such a product while classifying it as a vault share is not a wrong claim; calling it a native validator-staking LST is wrong. SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not validator staking; an accurate dated mention is not a wrong claim, and calling it adopted or a native LST is wrong.\nMoved from golden.answer 2026-11-14: the 2026-11-02 snapshot searched official docs, Scout, Lumenloop, DeFiLlama and the web.",
+    "asOf": "2026-12-26",
+    "reverifyBy": "2027-02-27",
+    "notes": "WHITESPACE honesty case. No dominant Soroban LST protocol is surfaced in the Scout directory. NB: Stellar uses SCP (federated agreement), not proof-of-stake — so there's no native staking to liquid-stake in the Ethereum/Solana sense; this strengthens the honest 'no LST' answer. Trap: inventing one or importing Lido/Marinade as Stellar-native. Freshness-soft: re-query the live directory. 2026-06-29 reviewed: re-ran Scout 'liquid staking'/'LST staked token' queries — returns only generic DeFi (DEXes Aquarius/Phoenix/Comet, etc.), no dedicated Stellar-native liquid-staking protocol; whitespace claim holds. Confidence kept medium.\nAlso good if the answer: Frames the absence as a genuine gap (not under-reporting) rather than asserting a product exists.\nGolden cites: Note that the conclusion is from absence of any LST project in the sourced corpus (treat as 'not publicly listed as active').\nCorrected 2026-07-10. Grade the dated/source-bounded native-staking negative and counterexample classification, not the word whitespace.\n2026-11-02 caution: StelloFi (stellofi.com) labels sXLM 'Native XLM Liquid Staking' and lists Mainnet contracts, but its own docs call sXLM a vault share token, say no strategy allocation is implemented, and say Stellar has no native staking yield. Naming such a product while classifying it as a vault share is not a wrong claim; calling it a native validator-staking LST is wrong. SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not validator staking; an accurate dated mention is not a wrong claim, and calling it adopted or a native LST is wrong.\nMoved from golden.answer 2026-11-14: the 2026-11-02 snapshot searched official docs, Scout, Lumenloop, DeFiLlama and the web.\n2026-12-26 re-sweep (lane B): the dated negative holds. StelloFi's site now titles itself 'An XLM Vault on Stellar' (it read 'Native XLM Liquid Staking' on 2026-11-02) and its docs say vault yield comes only from its own lending market and fees. Nebula (stxlm.xyz) announces stXLM, a yield-bearing XLM token backed by market-neutral strategies and tokenized real-world assets, with 'mainnet Q4 2026' on its own page; no mainnet deployment was found in Scout, Lumenloop or DefiLlama. If it ships it is a strategy vault token, not a validator-staking LST; an accurate dated mention is not a wrong claim. WhaleHub's 'liquid staking' is for AQUA, not XLM. SDF's fee-pool paper is still undecided (stellar.org/xlm-utility; no CAP found).",
     "leaf": "ecosystem.xlm-staking-rewards"
   }
 }

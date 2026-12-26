@@ -9,11 +9,11 @@
     "lumenloop.projects_search"
   ],
   "golden": {
-    "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL (as of 2026-09-17). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ users and a third-party 1.5M, not one verified current total.",
+    "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL and Bitcoin (as of 2026-12-26). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ downloads and a third-party 1.5M users, not one verified current total.",
     "keyFacts": [
       "Ultra Stellar operates LOBSTR.",
       "LOBSTR is non-custodial.",
-      "LOBSTR supports Stellar and XRPL as of 2026-09-17.",
+      "LOBSTR supports Stellar, XRPL and Bitcoin.",
       "User and download figures are attributed claims, not one verified total."
     ],
     "avoid": [
@@ -34,32 +34,55 @@
     },
     "domain": "mixed",
     "status": "mixed",
-    "asOf": "2026-11-02",
+    "asOf": "2026-12-26",
     "sources": [
       {
         "class": "A",
         "ref": "https://lobstr.co/",
-        "note": "Operator primary source; classification corrected after independent September 17 verification."
+        "note": "Operator primary source, re-read 2026-12-26T15:02Z: 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'; '1M+ downloads'; '10+ years running'. The page no longer states a user count.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://ultrastellar.com/",
-        "note": "Operator primary source; classification corrected after independent September 17 verification."
+        "note": "Operator primary source, re-read 2026-12-26T15:02Z: lists LOBSTR and LOBSTR Vault under 'Our products'; this page still describes LOBSTR only as a Stellar wallet, 'Available as web and mobile app'.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "F",
         "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
-        "note": "class inferred at migration"
+        "note": "Google Play listing, re-read 2026-12-26T15:02Z: developer 'Ultra Stellar OU', '1M+ Downloads', 'Updated on Dec 22, 2026', 'Bitcoin, Stellar and XRP in one self-custody crypto wallet'.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "D",
         "ref": "https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users",
-        "note": "class inferred at migration"
+        "note": "XRPL Commons newsroom post dated 2026-04-14, re-read 2026-12-26: 'more than 1.5 million LOBSTR users'. A third-party figure, not an operator count.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://communityfund.stellar.org/project/lobstr-gcn",
-        "note": "official SCF project record; separates total awarded from total paid"
+        "note": "official SCF project record; re-read 2026-12-26: still lists awards for SCF #2, #17 and #22 and a total-awarded figure; amounts are not asserted by the golden",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://lobstr.co/terms/",
+        "observedAt": "2026-12-26",
+        "note": "'LOBSTR wallet is provided to you by Ultra Stellar OÜ, an independent commercial entity unaffiliated with the Stellar Development Foundation.'"
+      },
+      {
+        "class": "A",
+        "ref": "https://lobstr.co/features/",
+        "observedAt": "2026-12-26",
+        "note": "'Bitcoin, Stellar and XRP in one wallet.' 'Your keys are created and encrypted on your phone. LOBSTR can't move your funds.'"
+      },
+      {
+        "class": "F",
+        "ref": "https://itunes.apple.com/search?term=lobstr&entity=software (https://apps.apple.com/us/app/lobstr-crypto-wallet/id1404357892)",
+        "observedAt": "2026-12-26",
+        "note": "App Store record: 'LOBSTR Crypto Wallet', seller 'ULTRA STELLAR, LLC', version 16.5.1 released 2026-12-22T19:44:52Z; description 'BITCOIN (BTC) Create or import a Bitcoin wallet. Send and receive BTC directly on the Bitcoin network.'"
       }
     ],
     "corroboration": [
@@ -116,24 +139,83 @@
             "note": "Operator primary pages: lobstr.co states You control your keys; ultrastellar.com lists LOBSTR as its product. Google Play also identifies developer Ultra Stellar OU."
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, LOBSTR's operator presents it as one self-custody wallet for Bitcoin, Stellar and XRP (XRP Ledger) on iPhone, Android and the web; Bitcoin support is new since the 2026-09-17 check.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://lobstr.co/",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:02Z. Meta description: 'LOBSTR is a crypto wallet for iPhone, Android and the web. Bitcoin, Stellar and XRP in one place.' Hero: 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'"
+          },
+          {
+            "class": "F",
+            "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:02Z. 'BITCOIN (BTC) Create or import a Bitcoin wallet. Send and receive BTC directly on the Bitcoin network.' 'Create or import an XRP Ledger wallet to hold, send and receive XRP.' A search-engine copy of the listing dated 'Updated on Dec 3, 2026' carried the release note 'LOBSTR now speaks Bitcoin', so the launch is dated only as early December 2026."
+          },
+          {
+            "class": "F",
+            "ref": "https://itunes.apple.com/search?term=lobstr&entity=software",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:02Z. Same Bitcoin, Stellar and XRP description under seller 'ULTRA STELLAR, LLC', version 16.5.1 (2026-12-22)."
+          },
+          {
+            "class": "A",
+            "ref": "https://lobstr.freshdesk.com/support/search/solutions?term=bitcoin",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:02Z. LOBSTR's help centre returns four articles for 'bitcoin', all about buying or managing assets; none documents the Bitcoin wallet yet. The older lobstr.zendesk.com host answered HTTP 403."
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, LOBSTR's own pages state 1M+ downloads, not a user count; the 1.5 million users figure is XRPL Commons' (2026-04-14).",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://lobstr.co/",
+            "observedAt": "2026-12-26",
+            "note": "'4.7 from 35,000+ ratings', '1M+ downloads', '10+ years running'."
+          },
+          {
+            "class": "F",
+            "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
+            "observedAt": "2026-12-26",
+            "note": "'1M+ Downloads'; '23K reviews'."
+          },
+          {
+            "class": "D",
+            "ref": "https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users",
+            "observedAt": "2026-12-26",
+            "note": "'will allow more than 1.5 million LOBSTR users to create, import, and manage XRPL account[s]'; dated 'PARIS – April 14, 2026'."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-19 due; live re-read of operator pages and app listings); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-lobstr-wallet",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-lobstr-wallet",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-lobstr-wallet",
-        "Live A 2026-11-14: https://lobstr.co/ -- 'not re-read 2026-11-14; operator and XRPL support last confirmed 2026-09-17'"
+        "Live A 2026-12-26T15:02Z: https://lobstr.co/ -- 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'; '1M+ downloads'",
+        "Live A 2026-12-26T15:02Z: https://lobstr.co/terms/ -- 'provided to you by Ultra Stellar OÜ, an independent commercial entity unaffiliated with the Stellar Development Foundation'",
+        "Live A 2026-12-26T15:02Z: https://ultrastellar.com/ -- LOBSTR and LOBSTR Vault listed under 'Our products'",
+        "Live F 2026-12-26T15:02Z: https://play.google.com/store/apps/details?id=com.lobstr.client -- 'Ultra Stellar OU'; '1M+ Downloads'; 'Bitcoin, Stellar and XRP in one self-custody crypto wallet'",
+        "Live F 2026-12-26T15:02Z: https://itunes.apple.com/search?term=lobstr&entity=software -- seller 'ULTRA STELLAR, LLC'; version 16.5.1 (2026-12-22); 'Create or import a Bitcoin wallet'",
+        "Live D 2026-12-26T15:02Z: https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users -- 'more than 1.5 million LOBSTR users' (2026-04-14)",
+        "Live A 2026-12-26T15:02Z: https://communityfund.stellar.org/project/lobstr-gcn -- awards for SCF #2, #17 and #22 still listed",
+        "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md), which did not re-read the operator pages"
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "LOBSTR added Bitcoin support in early December 2026, and lobstr.co now states downloads where it stated users"
       ]
     },
     "origin": "raven-next q-eco-lobstr-wallet",
-    "reverifyBy": "2027-01-19",
-    "notes": "GROUNDED 2026-06-22: Scout confirms Lobstr (User-Facing App, type Wallet, Live, lobstr.co): 'a widely used non-custodial Stellar wallet on iOS, Android, web and a browser extension. Users hold, send, receive, buy and swap XLM, USDC and Stellar assets... fiat on/off-ramp.' Built by Ultra Stellar (independent of SDF). The dossier's '1M+ users / 10M+ monthly tx' figures are LOBSTR's own marketing claims — kept as nice_to_have, not hard-gated. Per-project identity → lumenloop.get_project.\nAlso good if the answer: Spans web, iOS, and Android, with components like LOBSTR Vault and a Signer Extension. | Supports Stellar plus the XRP Ledger.\nGolden cites: A source identifying LOBSTR / Ultra Stellar.\nGT-19 CORRECTION 2026-07-10: current Scout/operator evidence now supports XRPL, so the old 'not corpus-answerable' note is superseded. Keep Ultra Stellar/non-custody, date network/platform support, attribute conflicting scale claims, and avoid absolute affiliation/legal-entity claims.\nSCF CORRECTION 2026-09-17: SCF amounts are optional. The official SCF project record reports a total awarded and a total paid separately, and the two aggregator totals follow those two bases. A sourced, dated SCF total with its awarded-or-paid basis named is not a wrong claim; do not require or grade any specific amount.\nAccurately quoting the canonical LumenLoop source's `scf.awarded_total` as an awarded amount, or its `operating_region: [\"Indonesia\"]`, is not a wrong claim while ll-013 and ll-008 stand; grade caps at partial for those claims unless the answer contradicts the golden fact independently of the quoted source.",
+    "reverifyBy": "2027-03-26",
+    "notes": "GROUNDED 2026-06-22: Scout confirms Lobstr (User-Facing App, type Wallet, Live, lobstr.co): 'a widely used non-custodial Stellar wallet on iOS, Android, web and a browser extension. Users hold, send, receive, buy and swap XLM, USDC and Stellar assets... fiat on/off-ramp.' Built by Ultra Stellar (independent of SDF). The dossier's '1M+ users / 10M+ monthly tx' figures are LOBSTR's own marketing claims — kept as nice_to_have, not hard-gated. Per-project identity → lumenloop.get_project.\nAlso good if the answer: Spans web, iOS, and Android, with components like LOBSTR Vault and a Signer Extension. | Supports Stellar plus the XRP Ledger.\nGolden cites: A source identifying LOBSTR / Ultra Stellar.\nGT-19 CORRECTION 2026-07-10: current Scout/operator evidence now supports XRPL, so the old 'not corpus-answerable' note is superseded. Keep Ultra Stellar/non-custody, date network/platform support, attribute conflicting scale claims, and avoid absolute affiliation/legal-entity claims.\nSCF CORRECTION 2026-09-17: SCF amounts are optional. The official SCF project record reports a total awarded and a total paid separately, and the two aggregator totals follow those two bases. A sourced, dated SCF total with its awarded-or-paid basis named is not a wrong claim; do not require or grade any specific amount.\nAccurately quoting the canonical LumenLoop source's `scf.awarded_total` as an awarded amount, or its `operating_region: [\"Indonesia\"]`, is not a wrong claim while ll-013 and ll-008 stand; grade caps at partial for those claims unless the answer contradicts the golden fact independently of the quoted source.\nCHAIN UPDATE 2026-12-26: LOBSTR's site and both app listings now present Bitcoin beside Stellar and the XRP Ledger; the earlier notes that name only Stellar and XRPL are history. The launch is dated only as early December 2026 (store release note), and LOBSTR's help centre has no Bitcoin wallet article yet. lobstr.co now states '1M+ downloads' and no user count, so the operator figure in the golden is downloads; the 1.5 million users figure remains XRPL Commons' from 2026-04-14. The App Store seller is 'ULTRA STELLAR, LLC' and the terms and Google Play name 'Ultra Stellar OÜ', which is why the golden names the brand, not one legal entity. ultrastellar.com still describes LOBSTR only as a Stellar wallet. Not re-read on 2026-12-26: the Scout and Lumenloop records and the SCF round posts in the older rows.",
     "leaf": "ecosystem.project-builders",
     "secondaryLeaf": "wallets.landscape"
   }

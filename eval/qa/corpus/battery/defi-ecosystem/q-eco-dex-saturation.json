@@ -6,7 +6,7 @@
     "scout.searchProjects"
   ],
   "golden": {
-    "answer": "There is no stable count until the criterion is stated. Separate native Stellar liquidity (the SDEX orderbook and classic pools), independent Soroban AMM venues such as Aquarius, Soroswap, Phoenix and Sushi, aggregators and routers, and wallet or trading interfaces such as StellarX. Count a product as a venue only with evidence of its own liquidity and mainnet activity, and date the answer.",
+    "answer": "There is no stable count until the criterion is stated. Separate native Stellar liquidity (the SDEX orderbook and classic pools), independent Soroban AMM venues such as Aquarius, Soroswap, Phoenix, Sushi and Curve, aggregators and routers, and wallet or trading interfaces such as StellarX. Count a product as a venue only with evidence of its own liquidity and mainnet activity, and date the answer.",
     "keyFacts": [
       "Defines the counting criterion before counting venues.",
       "Separates native SDEX liquidity, AMM venues, routers and trading interfaces.",
@@ -80,6 +80,48 @@
         "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
         "note": "\"Soroban routes can split one trade across several venues, hop by hop, and execute in a single atomic transaction through Aggregator v3. SDEX is quoted alongside as a separate classic path.\" Live replacement for the dead github.com/soroswap/docs layer-split source.",
         "observedAt": "2026-11-02"
+      },
+      {
+        "class": "A",
+        "ref": "https://news.curve.finance/curve-is-live-on-stellar",
+        "note": "2026-10-29: 'The AMM for assets that should trade at nearly the same price ... now runs on Stellar mainnet. Its interface at stellar.curve.finance is in beta'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://stellar.org/press/curve-brings-onchain-liquidity-infrastructure-to-the-stellar-network-in-its-first-native-non-evm-integration",
+        "note": "'Curve Finance ... has launched on the Stellar mainnet, marking its first native deployment outside the Ethereum Virtual Machine (EVM) ecosystem.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "D",
+        "ref": "https://api.llama.fi/protocol/curve-stellar",
+        "note": "Curve Stellar, category Dexs, Stellar TVL $1,499,297; tracked since 2026-11-25; reserves read from each pool contract",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+        "note": "venue table: soroswap, aqua (Aquarius), sushi (SushiSwap V3), comet, curve (Curve StableSwap) and sdex; Phoenix is not listed",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3.md",
+        "note": "'runs them hop by hop across Soroswap, Aquarius, SushiSwap V3, Comet and Curve'; enum Hop { Soroswap, Aqua, Sushi, Curve, Phoenix, Comet }",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "D",
+        "ref": "https://api.llama.fi/protocols",
+        "note": "Stellar TVL by venue: aquarius-stellar $34.2M, sushi-stellar $15.4M, stellar-dex $10.5M, stellar-amm $4.0M, curve-stellar $1.5M, soroswap-amm $0.44M, phoenix-defi-hub $25k",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/projects/search?q=<name>",
+        "note": "aquarius, soroswap, sushi, phoenix and curve-finance Live on onchain-activity (statusAsOf 2026-12-22); comet Inactive (2026-08-29); stellarx Live (2026-09-04)",
+        "observedAt": "2026-12-26"
       }
     ],
     "corroboration": [
@@ -178,26 +220,111 @@
             "note": "Hop enum: Soroswap, Aqua, Sushi, Phoenix, Comet"
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, Curve StableSwap (on Stellar mainnet since 2026-10-29) is a live Stellar AMM venue.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://news.curve.finance/curve-is-live-on-stellar",
+            "observedAt": "2026-12-26",
+            "note": "2026-10-29: StableSwap 'now runs on Stellar mainnet'; rebuilt for Soroban"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/press/curve-brings-onchain-liquidity-infrastructure-to-the-stellar-network-in-its-first-native-non-evm-integration",
+            "observedAt": "2026-12-26",
+            "note": "SDF press release announcing the mainnet launch"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocol/curve-stellar",
+            "observedAt": "2026-12-26",
+            "note": "Stellar TVL $1,499,297 read from pool contracts; first data point 2026-11-25"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+            "observedAt": "2026-12-26",
+            "note": "'Curve ... StableSwap (pegged assets, e.g. USDC, USDT0, PYUSD) ... Curve is mainnet only.'"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=curve",
+            "observedAt": "2026-12-26",
+            "note": "curve-finance Live, statusAsOf 2026-12-22, onchain-activity"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Soroswap's Aggregator API venue list is Soroswap, Aquarius, SushiSwap V3, Comet, Curve and (quoted separately) SDEX; the Aggregator v3 Hop enum also defines Phoenix, which is absent from the API venue list.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+            "observedAt": "2026-12-26",
+            "note": "venue table with protocols values soroswap, aqua, sushi, comet, curve, sdex"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3.md",
+            "observedAt": "2026-12-26",
+            "note": "enum Hop { Soroswap, Aqua, Sushi, Curve, Phoenix, Comet }; prose names five venues without Phoenix"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Aquarius, Sushi, Soroswap and Phoenix still hold their own pool liquidity on mainnet, with Phoenix down to about $25k.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "observedAt": "2026-12-26",
+            "note": "aquarius-stellar $34.2M; sushi-stellar $15.4M; soroswap-amm $0.44M (peak $9.8M on 2025-07-18); phoenix-defi-hub $25,192 (peak $6.36M on 2025-07-18)"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/DefiLlama/DefiLlama-Adapters/pull/22740",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-16 adapter change counts Phoenix pool reserves on-chain from the factory (13 pools); the step from about $48k to about $25k that day is a recount, not an outflow"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=phoenix",
+            "observedAt": "2026-12-26",
+            "note": "phoenix Live, statusAsOf 2026-12-22, onchain-activity; aquarius, soroswap and sushi likewise"
+          },
+          {
+            "class": "A",
+            "ref": "https://www.phoenix-hub.io/",
+            "observedAt": "2026-12-26",
+            "note": "site up with Launch App and no shutdown notice; Phoenix-Protocol-Group/phoenix-contracts not archived, last push 2026-08-19"
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-dex-saturation",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-dex-saturation",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-dex-saturation",
-        "Live A 2026-11-14: https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3 -- 'Hop enum: Soroswap, Aqua, Sushi, Phoenix, Comet'",
-        "Live C 2026-11-14: scout.searchProjects -- 'Soroswap/Phoenix Live checked 2026-11-14 via Scout; Sushi and Aquarius not re-queried'"
+        "Live A 2026-12-26: https://news.curve.finance/curve-is-live-on-stellar and the SDF press release -- Curve StableSwap on Stellar mainnet since 2026-10-29",
+        "Live D 2026-12-26: https://api.llama.fi/protocol/curve-stellar -- $1.50M in Curve Stellar pools; api.llama.fi/protocols for the other venues",
+        "Live A 2026-12-26: https://docs.soroswap.finance/aggregator/supported-amms.md -- Curve listed as a venue, Phoenix not listed",
+        "Live C 2026-12-26: Scout project search -- aquarius, soroswap, sushi, phoenix, curve-finance Live on onchain-activity",
+        "Judge-facing change: Curve added to the example list of independent Soroban AMM venues in golden.answer. Key facts and avoid items unchanged."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "truth.reverifyBy 2027-01-16 came due; Curve launched on Stellar mainnet on 2026-10-29 and was missing from the example venue list"
       ]
     },
     "origin": "raven-next q-eco-dex-saturation",
-    "asOf": "2026-11-02",
-    "reverifyBy": "2027-01-16",
-    "notes": "Saturation → scout_clusters. Reinforces aggregator-capture + StellarX/Comet caveats. Inherited Scout grounding named Soroswap (aggregator), Aquarius (AQUA AMM), and Phoenix (AMM hub); that three-name list is not a gate, and as of 2026-11-02 Sushi (SushiSwap V3, live on Stellar since 2026-02-10) is also a live Stellar AMM venue. Soroswap's on-chain aggregator routes across its Soroban AMM adapters only. Soroswap's API quotes can also include classic SDEX liquidity. Do not treat those two layers as one. StellarX (Ultra Stellar) = trading UI; Comet = Balancer-style reference impl; WOWMAX = an expanding multi-chain aggregator.\nAlso good if the answer: Notes StellarX is a trading UI (not an aggregator) and Comet is a reference/research implementation, not a high-traffic DEX.\nGolden cites: Sources for the DEX/AMM landscape composition.\nGT-19 CORRECTION 2026-07-10: grade the explicit venue/role/usage criterion, not 'roughly three.' Directory DEX counts mix venues, routers, and UIs.",
+    "asOf": "2026-12-26",
+    "reverifyBy": "2027-02-20",
+    "notes": "Saturation → scout_clusters. Reinforces aggregator-capture + StellarX/Comet caveats. Inherited Scout grounding named Soroswap (aggregator), Aquarius (AQUA AMM), and Phoenix (AMM hub); that three-name list is not a gate, and as of 2026-11-02 Sushi (SushiSwap V3, live on Stellar since 2026-02-10) is also a live Stellar AMM venue. Soroswap's on-chain aggregator routes across its Soroban AMM adapters only. Soroswap's API quotes can also include classic SDEX liquidity. Do not treat those two layers as one. StellarX (Ultra Stellar) = trading UI; Comet = Balancer-style reference impl; WOWMAX = an expanding multi-chain aggregator.\nAlso good if the answer: Notes StellarX is a trading UI (not an aggregator) and Comet is a reference/research implementation, not a high-traffic DEX.\nGolden cites: Sources for the DEX/AMM landscape composition.\nGT-19 CORRECTION 2026-07-10: grade the explicit venue/role/usage criterion, not 'roughly three.' Directory DEX counts mix venues, routers, and UIs.\n2026-12-26 re-verification (lane B): Curve StableSwap has been on Stellar mainnet since 2026-10-29 (about $1.5M in pools) and is a venue in Soroswap's Aggregator API, so it joins the example list. The list stays illustrative, not a gate or a count. Phoenix is still deployed and its site is up, but it holds only about $25k and Soroswap's API venue list no longer includes it (the v3 Hop enum still defines a Phoenix hop); an answer that calls Phoenix a small or fading venue with a dated source is not making a wrong claim, and an answer need not name it. Soroswap's own pools hold about $0.44M; most Soroban AMM liquidity sits in Aquarius (about $34M) and Sushi (about $15M). Soroswap now lists Comet weighted pools as a routable venue while Scout marks Comet Inactive; treat Comet's role as source-relative. The 2026-10-01 three-adapter observation describes the earlier aggregator contract; the current documented contract is Aggregator v3.",
     "leaf": "defi.dex-amm"
   }
 }

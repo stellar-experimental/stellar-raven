@@ -1,7 +1,7 @@
 {
   "$comment": "Generated owned QA battery. Regenerate with npm run eval:qa:compile.",
   "schema": "qa-case-v1",
-  "corpusContentSha256": "1c36891a78eb932f52a3f24bedd541128d308cec6f04fe5c0f710768625b8852",
+  "corpusContentSha256": "55fcc9d4bdf2e65c6571667c694edb104f089521b4bb75383affad8f2e7eb487",
   "counts": {
     "total": 247,
     "byCategory": {
@@ -7760,18 +7760,18 @@
         "lumenloop.funding_search"
       ],
       "golden": {
-        "answer": "Few like-for-like alternatives exist. Direct Soroban lenders include K2 Lend (mainnet announced 2026-07-24), Slender and Peridot; deployment status varies, so check each. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP, EquitX and Templar are CDP, synthetic or cross-chain systems. Blend is a major lender, but dominance is not established.",
+        "answer": "Yes, several, though most are small. Direct Soroban lenders include Templar's Precept (a Blend v2 fork, live since 2026-11-09), K2 Lend (mainnet announced 2026-07-24), BLNT V3 (Blend-derived), XOXNO Lending, Peridot and Alula; deployment status and liquidity vary, so check each. Slender appears closed. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP and EquitX are CDP or synthetic systems. Blend is a major lender, but dominance is not established.",
         "keyFacts": [
-          "Names real Stellar lending alternatives such as K2 Lend, Slender or Peridot."
+          "Names real Stellar lending alternatives such as K2 Lend, Templar Precept or Peridot."
         ],
         "avoid": [
           "Do NOT call any candidate unqualifiedly Live or Inactive where a directory listing and the operator disagree.",
           "Do NOT list a DEX or AMM as a lending substitute.",
           "Do NOT describe Slender's regular borrowing as uncollateralized.",
           "Do NOT call YieldBlox (a Blend pool) or DeFindex (a vault router) independent lenders.",
-          "Do NOT call OrbitCDP, EquitX or Templar Stellar money-market lenders."
+          "Do NOT call OrbitCDP or EquitX Stellar money-market lenders."
         ],
-        "notes": "Do not require a Blend dominance claim. A claim that Slender loans need no collateral is wrong; only flash loans are uncollateralized. Naming the non-independent or CDP systems is not required."
+        "notes": "Do not require a Blend dominance claim. A claim that Slender loans need no collateral is wrong; only flash loans are uncollateralized. Naming the non-independent or CDP systems is not required. Calling Templar a Stellar lender is correct on the basis of Precept (live since 2026-11-09), not of its earlier cross-chain product. A narrower count that states its test, such as independence from Blend's code or material liquidity, is correct. Describing Slender as closed or inactive with a dated source is not a wrong claim."
       },
       "tags": {
         "category": "defi-ecosystem",
@@ -7853,6 +7853,96 @@
             "ref": "https://api.llama.fi/protocol/slender",
             "note": "'Slender is a noncustodial overcollateralized lending protocol on Soroban (Stellar).'",
             "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://www.templarfi.org/blog/precept",
+            "note": "2026-11-09: 'Today we launch Precept, by Templar. Precept is live on Stellar. It is lending infrastructure for institutions that configure their own rules. Each market is isolated'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.precept.templarfi.org/",
+            "note": "'Precept is a lending protocol on Stellar, built by Templar. ... Lenders deposit an asset and earn the interest borrowers pay, and borrowers post collateral to borrow against it.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/Templar-Protocol/precept",
+            "note": "releases v0.1.0 2026-10-22, v0.1.1 2026-10-23, v0.1.2 2026-11-09; last push 2026-12-22",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocol/templar-precept",
+            "note": "'Templar Precept, lending markets on Stellar by the Templar Protocol team. Precept is a fork of Blend v2.' Stellar TVL $3,538,684 (peak $5.05M on 2026-12-18)",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "http://blnt.trade/",
+            "note": "'BLNT V3 is live on Stellar mainnet since 2026-10-25 ... UNAUDITED—USE AT YOUR OWN RISK.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/BLNT-Protocol/blnt-contracts-v3",
+            "note": "'an immutable lending protocol derived from Blend ... independently developed and is not an official Blend release'; last push 2026-12-18",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/XOXNO/rs-lending-xlm",
+            "note": "'A modular money market on Stellar ... Live on Stellar mainnet'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://xoxno.com/docs/stellar-lending/overview",
+            "note": "'XOXNO Lending is a non-custodial money market on Stellar Soroban ... Live on Stellar Mainnet'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/pointgroup-labs/alula",
+            "note": "'Alula is an institutional-grade RWA money-market protocol on Stellar.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "note": "Stellar TVL: blend-pools-v2 $93.0M; templar-precept $3.54M; blnt-v3 $0.25M; xoxno-lending $0.13M; k2-lend $6.8k; peridot $2.1k; alula $229; slender $0.00",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=<name>",
+            "note": "k2-lend Live (2026-12-21, onchain-activity); peridot-finance Live (2026-11-16, onchain-activity); blnt, xoxno Live (2026-12-22); alula Live (2026-12-21); laina Pre-Release (2026-08-27); slender Inactive (2026-07-09); orbitcdp Inactive (2026-09-05); equitx Live (2026-08-17, types RWA); yieldblox Live (2026-12-19); templar-protocol Live (2026-08-31, types Lending)",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "E",
+            "ref": "Raven lumenloop.projects_search 'lending'",
+            "note": "slender tagline: 'Former Soroban collateralized lending protocol (closed)'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.k2lend.com/",
+            "note": "'K2 is a decentralized borrowing and lending protocol deployed on Stellar's Soroban smart contract platform.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://orbitcdp.finance/",
+            "note": "'Live on Stellar ... Harness the power of Collateralized Debt Positions for secure, reliable stablecoins'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/blend-capital/blend-contracts-v2/discussions/64",
+            "note": "Blend V2.1 proposal (2026-09-13): the Comet V1 incident 'caused all Blend V2 pools to go on-ice, disabling the creation of new borrowing positions'",
+            "observedAt": "2026-12-26"
           }
         ],
         "corroboration": [
@@ -8011,24 +8101,174 @@
                 "note": "K2 is a decentralized borrowing and lending protocol deployed on Stellar's Soroban smart contract platform."
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, Templar's Precept (launched 2026-11-09, a fork of Blend v2) is a live money market on Stellar mainnet.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://www.templarfi.org/blog/precept",
+                "observedAt": "2026-12-26",
+                "note": "'Precept is live on Stellar'; launch markets XLM/USDC, deJAAA/USDC and Gami earnUSDC/USDC"
+              },
+              {
+                "class": "A",
+                "ref": "https://precept.templarfi.org",
+                "observedAt": "2026-12-26",
+                "note": "app on Mainnet listing five markets"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/Templar-Protocol/precept",
+                "observedAt": "2026-12-26",
+                "note": "v0.1.2 released 2026-11-09"
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocol/templar-precept",
+                "observedAt": "2026-12-26",
+                "note": "category Lending, Stellar TVL $3.54M"
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.defindex.io/strategies/precept-supply",
+                "observedAt": "2026-12-26",
+                "note": "independent operator: 'Templar's lending protocol on Stellar, live since 2026-11-09'"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, BLNT V3, XOXNO Lending and Alula are further lending protocols deployed on Stellar mainnet.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "http://blnt.trade/",
+                "observedAt": "2026-12-26",
+                "note": "BLNT V3 live on mainnet since 2026-10-25, unaudited"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/BLNT-Protocol/blnt-contracts-v3",
+                "observedAt": "2026-12-26",
+                "note": "Blend-derived, independently developed"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/XOXNO/rs-lending-xlm",
+                "observedAt": "2026-12-26",
+                "note": "Live on Stellar mainnet; hub-and-spoke money market"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/blend-capital/blend-contracts-v2/discussions/60",
+                "observedAt": "2026-12-26",
+                "note": "'XOXNO Lending is not a Blend fork'"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/pointgroup-labs/alula",
+                "observedAt": "2026-12-26",
+                "note": "RWA money-market protocol on Stellar"
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocols",
+                "observedAt": "2026-12-26",
+                "note": "blnt-v3 $252k, xoxno-lending $132k, alula $229 on Stellar"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=blnt|xoxno|alula",
+                "observedAt": "2026-12-26",
+                "note": "all three Live on onchain-activity, statusAsOf 2026-12-21 or 2026-12-22"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Slender appears closed: its domain does not resolve, directories mark it inactive or closed, and its pool holds almost no liquidity.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "F",
+                "ref": "dig slender.fi @1.1.1.1 / @8.8.8.8; curl https://slender.fi",
+                "observedAt": "2026-12-26",
+                "note": "NXDOMAIN; curl could not resolve host"
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocol/slender",
+                "observedAt": "2026-12-26",
+                "note": "Stellar TVL about $71 through 2026-12-18 and $0.00 from 2026-12-19; adapter unchanged since 2026-05-28"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=slender",
+                "observedAt": "2026-12-26",
+                "note": "slender Inactive, statusAsOf 2026-07-09, human-verified"
+              },
+              {
+                "class": "E",
+                "ref": "Raven lumenloop.projects_search 'lending'",
+                "observedAt": "2026-12-26",
+                "note": "'Former Soroban collateralized lending protocol (closed)'"
+              }
+            ],
+            "note": "No operator shutdown statement was found; the wording stays 'appears closed'."
+          },
+          {
+            "claim": "As of 2026-12-26, Scout marks K2 Lend and Peridot Live, Laina Pre-Release, and Slender and OrbitCDP Inactive, while OrbitCDP's own site says 'Live on Stellar'.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=k2|peridot|laina|slender|orbitcdp",
+                "observedAt": "2026-12-26",
+                "note": "k2-lend Live (2026-12-21, onchain-activity); peridot-finance Live (2026-11-16, onchain-activity); laina Pre-Release (2026-08-27); slender Inactive (2026-07-09); orbitcdp Inactive (2026-09-05, human-verified)"
+              },
+              {
+                "class": "A",
+                "ref": "https://orbitcdp.finance/",
+                "observedAt": "2026-12-26",
+                "note": "'Live on Stellar'"
+              },
+              {
+                "class": "A",
+                "ref": "https://laina-de.fi/",
+                "observedAt": "2026-12-26",
+                "note": "fetch copy dated 2026-12-08: 'Laina is currently in the early development stage and is only operating on the Stellar Testnet.' The live page on 2026-12-26 is a script-rendered shell."
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocols",
+                "observedAt": "2026-12-26",
+                "note": "k2-lend $6.8k and peridot $2.1k on Stellar"
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit closeout 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Two key facts required disclaimers about systems the question does not ask for. They are now avoid items, so an answer that names them must still classify them right; the classification itself is unchanged.",
-            "Existing corroboration rows (Scout and Lumenloop project records, Certora Slender report) carry the classification unchanged.",
-            "Trigger only (not evidence): .agents/rounds/2026-11-14-golden-coverage-audit/qa/RESULT.md, 'Cases to fix'"
+            "Live A 2026-12-26: https://www.templarfi.org/blog/precept and https://docs.precept.templarfi.org/ -- Templar launched Precept, a lending protocol on Stellar, on 2026-11-09",
+            "Live D 2026-12-26: https://api.llama.fi/protocol/templar-precept -- 'Precept is a fork of Blend v2', Stellar TVL $3.54M; api.llama.fi/protocols for the other lenders",
+            "Live A/B 2026-12-26: blnt.trade, github.com/BLNT-Protocol/blnt-contracts-v3, github.com/XOXNO/rs-lending-xlm, github.com/pointgroup-labs/alula -- three more mainnet lending protocols",
+            "Live F/D/C/E 2026-12-26: slender.fi NXDOMAIN; DefiLlama Slender TVL $0.00 since 2026-12-19; Scout Inactive; Lumenloop 'closed'",
+            "Live C 2026-12-26: Scout project search for each named project",
+            "Judge-facing changes: golden.answer now names Precept, BLNT V3, XOXNO Lending and Alula and says Slender appears closed; the key fact's examples swap Slender for Templar Precept; Templar is removed from the CDP/cross-chain sentence and from the avoid item, because Templar now operates a Stellar money market; golden.notes gains two matching cautions.",
+            "Review correction 2026-12-26 (Codex Sol, minor): notes now tie the Templar credit to Precept and credit a narrower count with a stated independence or liquidity test. Basis: DefiLlama on 2026-12-26 shows templar-precept $3.54M against k2-lend $6.8k, peridot $2.1k and alula $229; Precept and BLNT V3 are Blend-derived."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "truth.reverifyBy 2027-01-27 came due; Templar launched the Precept money market on Stellar on 2026-11-09, which made the avoid item about Templar false; further lenders (BLNT V3, XOXNO Lending, Alula) went live on mainnet and Slender's pool emptied"
           ]
         },
         "origin": "raven-next q-defi-blend-alternatives",
-        "asOf": "2026-11-02",
-        "reverifyBy": "2027-01-27",
-        "notes": "DIFFERENTIATED 2026-06-29: this file OWNS the 'are there DIRECT money-market substitutes for Blend' lane (find_similar_projects_semantic; the 2026-06-29 near-single-backbone reading is superseded by the 2026-07-10 correction below). DISTINCT from q-defi-lending-scf-flagships (scout_projects; 'who built lending + which have SCF backing' landscape roster). Added must_avoid against drifting into the SCF-roster lane. Inherited 2026-06-29 Scout grounding: Blend is a major Soroban money market; closest 'alternatives' are Blend-derived (YieldBlox built ON Blend) or Blend-routing (DeFindex vaults), plus CDP-style adjacents (Orbit CDP) — not independent head-to-head lenders. NB live Scout (2026-06-29) confirms Slender is itself a noncustodial money-market by eq-lab (a real adjacent lender), so 'no competitor at all' should be softened to 'few independent head-to-head competitors'.\nSlender's regular loans are over-collateralized (Certora audit report 2024-05-22; DefiLlama, 2026-11-02). Slender's own site used 'no collateral' only for flash loans; the Lumenloop record's general 'without collateral' wording is wrong (ll-033).\nAlso good if the answer: Notes, with a dated source, that much Stellar lending and yield routing runs through Blend or Blend-aware routers like DeFindex.\nGolden cites: Sources for Blend's dominance and any named adjacent protocols.\nCorrected 2026-07-10 by GT-14 primary + blind golden-truth review. Grade category accuracy and dated/source-labeled status discipline, not a frozen roster or dominance claim. Current Scout/operator conflicts are evidence to disclose, not permission to silently select one surface.\nMoved from golden.notes 2026-11-14: the no-collateral wording for Slender came from a Lumenloop record (improvements finding ll-033); the directory-versus-operator status disagreement in the avoid item was observed between Scout and the operator.",
+        "asOf": "2026-12-26",
+        "reverifyBy": "2027-02-17",
+        "notes": "DIFFERENTIATED 2026-06-29: this file OWNS the 'are there DIRECT money-market substitutes for Blend' lane (find_similar_projects_semantic; the 2026-06-29 near-single-backbone reading is superseded by the 2026-07-10 correction below). DISTINCT from q-defi-lending-scf-flagships (scout_projects; 'who built lending + which have SCF backing' landscape roster). Added must_avoid against drifting into the SCF-roster lane. Inherited 2026-06-29 Scout grounding: Blend is a major Soroban money market; closest 'alternatives' are Blend-derived (YieldBlox built ON Blend) or Blend-routing (DeFindex vaults), plus CDP-style adjacents (Orbit CDP) — not independent head-to-head lenders. NB live Scout (2026-06-29) confirms Slender is itself a noncustodial money-market by eq-lab (a real adjacent lender), so 'no competitor at all' should be softened to 'few independent head-to-head competitors'.\nSlender's regular loans are over-collateralized (Certora audit report 2024-05-22; DefiLlama, 2026-11-02). Slender's own site used 'no collateral' only for flash loans; the Lumenloop record's general 'without collateral' wording is wrong (ll-033).\nAlso good if the answer: Notes, with a dated source, that much Stellar lending and yield routing runs through Blend or Blend-aware routers like DeFindex.\nGolden cites: Sources for Blend's dominance and any named adjacent protocols.\nCorrected 2026-07-10 by GT-14 primary + blind golden-truth review. Grade category accuracy and dated/source-labeled status discipline, not a frozen roster or dominance claim. Current Scout/operator conflicts are evidence to disclose, not permission to silently select one surface.\nMoved from golden.notes 2026-11-14: the no-collateral wording for Slender came from a Lumenloop record (improvements finding ll-033); the directory-versus-operator status disagreement in the avoid item was observed between Scout and the operator.\n2026-12-26 re-verification (lane B): the lender set changed. Templar launched Precept on 2026-11-09: isolated lending markets on Stellar, a fork of Blend v2 with its own contracts, about $3.5M deposited. Templar's earlier product is a cross-chain lender (NEAR chain signatures) that lets Stellar users borrow against XLM; DefiLlama attributes about $10.7M of its assets to Stellar by origin chain. Either way 'Templar is not a Stellar lender' no longer holds, so the avoid item now covers only OrbitCDP and EquitX. BLNT V3 (Blend-derived, independently developed, unaudited, mainnet since 2026-10-25), XOXNO Lending (independent hub-and-spoke design, not a Blend fork) and Alula (RWA money market, about $229 on-chain) are also on mainnet. K2 Lend (about $6.8k) and Peridot (about $2.1k on Stellar) remain live but tiny. Slender appears closed (NXDOMAIN, Scout Inactive, Lumenloop 'closed', DefiLlama $0.00 since 2026-12-19); no operator statement found. Laina still testnet-only. Scout marks OrbitCDP Inactive while its site says 'Live on Stellar': a directory-versus-operator conflict of the kind the first avoid item covers. Do not grade against a frozen roster: the named lenders are examples.\nBlend context, not re-verified on-chain by this lane: after the 2026-08-25 Comet BLND-USDC pool exploit (Script3 post-mortem) Blend V2 pools went on-ice for new borrowing, and a V2.1 redeployment was proposed (blend-contracts-v2 discussion #64); a secondary write-up (eww.monster, 2026-12-06) says V2.1 has been live since 2026-10-06 and names BLNT and Precept as the two Blend forks launched afterwards. DefiLlama still shows about $93M in Blend v2 pools, far above any alternative. An answer that reports this with dated sources is not making a wrong claim; the golden does not require it.",
         "leaf": "defi.lending"
       }
     },
@@ -8389,7 +8629,7 @@
         "skills.stellar-dev.stellar-cross-chain"
       ],
       "golden": {
-        "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core's pool routes were discontinued after a July 2026 exploit. Check the destination issuer or contract, re-quote at execution, and send a small test first.",
+        "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core dropped its pools after a July 2026 exploit and, as of 2026-12-26, lists Stellar USDC over CCTP or NEAR Intents. Check the destination issuer or contract, re-quote at execution, and send a small test first.",
         "keyFacts": [
           "CCTP burns and mints native USDC; Axelar uses a validator/gateway trust model.",
           "An Axelar route can deliver USDC.axl rather than Circle-native Stellar USDC.",
@@ -8414,28 +8654,32 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-07-10",
-        "reverifyBy": "2027-01-29",
+        "asOf": "2026-12-26",
+        "reverifyBy": "2027-02-19",
         "sources": [
           {
             "class": "A",
             "ref": "https://stellar.org/blog/foundation-news/circle-cctp-is-live-on-stellar",
-            "note": "class inferred at migration"
+            "note": "SDF announcement, re-read 2026-12-26T15:03Z: 'Circle CCTP (Cross-Chain Transfer Protocol) is live on the Stellar network'; '1:1 Burning and Minting Across Chains'.",
+            "observedAt": "2026-12-26"
           },
           {
-            "class": "D",
+            "class": "A",
             "ref": "https://developers.circle.com/cctp/references/stellar",
-            "note": "class inferred at migration"
+            "note": "Circle's own CCTP reference for Stellar, re-read 2026-12-26T15:03Z: Stellar recipients use the CctpForwarder contract. https://developers.circle.com/cctp/concepts/supported-chains-and-domains lists Stellar as domain 27.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "D",
             "ref": "https://www.axelar.network/blog/axelar-stellar-integration",
-            "note": "class inferred at migration"
+            "note": "Axelar's own integration post, re-read 2026-12-26T15:03Z: Stellar connected through Axelar; Squid 'already supports bridging assets such as XLM and solvBTC'.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "D",
             "ref": "https://docs.axelar.dev/learn/security/",
-            "note": "class inferred at migration"
+            "note": "Axelar's own security documentation, re-read 2026-12-26T15:03Z: proof-of-stake validator set with quadratic voting, plus verifiers.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "D",
@@ -8445,24 +8689,26 @@
           {
             "class": "A",
             "ref": "https://support.metamask.io/configure/networks/stellar/",
-            "note": "MetaMask's own support page; observed 2026-10-01 (last-modified 2026-09-30). Describes swaps from another chain into Stellar and the trustline requirement."
+            "note": "MetaMask's own support page; re-read 2026-12-26T15:03Z (HTTP last-modified 2026-12-18T19:20:19Z). Still describes swaps from another chain into Stellar and the trustline requirement.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "C",
             "ref": "https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod",
-            "note": "MetaMask production remote configuration; observed 2026-10-01. bridgeConfig lists Stellar as an active bridge source and destination."
+            "note": "MetaMask production remote configuration; re-read 2026-12-26T15:03Z. bridgeConfig still lists Stellar as an active bridge source and destination.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://docs-core.allbridge.io/what-is-allbridge-core.md",
-            "note": "Core pools discontinued July 2026; Stellar support temporarily unavailable pending Stellar CCTP audit.",
-            "observedAt": "2026-11-02"
+            "note": "Re-read 2026-12-26T15:03Z: 'Allbridge Core liquidity pools were discontinued in July 2026.' Stellar is listed under Supported Blockchains again; the 2026-11-02 sentence about Stellar being temporarily unavailable is gone.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://allbridge.io/next/",
-            "note": "'every transfer is routed automatically over OFT, CCTP, or intents'; Stellar listed.",
-            "observedAt": "2026-11-02"
+            "note": "Re-read 2026-12-26T15:03Z: 'every transfer is routed automatically over OFT, CCTP, or intents'; Stellar listed.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "D",
@@ -8473,14 +8719,38 @@
           {
             "class": "A",
             "ref": "https://docs.squidrouter.com/api-and-sdk-integration/chain-integration-guides/stellar-integration",
-            "note": "\"Stellar support is powered by Squid Intents\"; listed Stellar asset USDC with issuer GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.",
-            "observedAt": "2026-11-02"
+            "note": "Re-read 2026-12-26T15:03Z: \"Stellar support is powered by Squid Intents\"; listed Stellar asset USDC with issuer GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://docs-core.allbridge.io/sdk/guides/stellar/transfer",
-            "note": "\"Stellar transfers are temporarily unavailable while the Stellar CCTP implementation is pending audit.\"",
-            "observedAt": "2026-11-02"
+            "note": "Re-read 2026-12-26T15:03Z: the page now shows a Stellar transfer with 'messenger: Messenger.CCTP_V2'; the 2026-11-02 sentence about Stellar transfers being temporarily unavailable is gone.",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "C",
+            "ref": "https://api.axelarscan.io/api (POST {\"method\":\"getITSAssets\"} and {\"method\":\"getChains\"})",
+            "observedAt": "2026-12-26",
+            "note": "Axelar's own explorer API: chain 'stellar' with gateway CD6VSKXB4HY2DWU7EP2PUIYTBJBJ36LDJXEZN4NSXFYF5YP37DDFX6NF; ITS asset 'USDC.axl' on ethereum, xrpl-evm, stellar, xrpl, monad and hedera."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json",
+            "observedAt": "2026-12-26",
+            "note": "Axelar's mainnet deployment record: Stellar AxelarGateway and InterchainTokenService addresses; VotingVerifier and MultisigProver entries for Stellar under serviceName 'amplifier' with 2/3 thresholds."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/axelarnetwork/axelar-amplifier-stellar",
+            "observedAt": "2026-12-26",
+            "note": "Axelar's Soroban gateway and ITS contracts; newest release stellar-interchain-token-service-v2.1.1 (2026-06-15), last push 2026-10-06, so nothing released since the 2026-11-14 check."
+          },
+          {
+            "class": "A",
+            "ref": "https://docs-core.allbridge.io/llms-full.txt",
+            "observedAt": "2026-12-26",
+            "note": "Allbridge Core docs, messaging protocols table: CCTP carries USDC 'Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar'; NEAR Intents routes include Stellar."
           }
         ],
         "corroboration": [
@@ -8639,24 +8909,125 @@
                 "note": "Stellar support is temporarily unavailable while the Stellar CCTP implementation is pending audit."
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, Allbridge Core's docs list Stellar as supported again: USDC over Circle CCTP between Ethereum and Stellar, and NEAR Intents routes. The 2026-11-02 statement that Stellar was temporarily unavailable pending a Stellar CCTP audit is gone. Pools stay discontinued.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://docs-core.allbridge.io/what-is-allbridge-core.md",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:03Z: 'Allbridge Core liquidity pools were discontinued in July 2026.' 'move USDC, USDT, USDe and gas tokens such as ETH, SOL or TRX across EVM networks, Tron, Solana, Sui, Stellar and Stacks.' 'Token movement is performed by the CCTP, xReserve, OFT and intents protocols.' Supported Blockchains lists Stellar."
+              },
+              {
+                "class": "A",
+                "ref": "https://docs-core.allbridge.io/llms-full.txt",
+                "observedAt": "2026-12-26",
+                "note": "'| CCTP | USDC | Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar | Circle attestation service, receive transaction by Allbridge relayers |'. 'if you make a transfer to Stellar, through CCTP or NEAR Intents, you have to ensure that the recipient has a trustline for the destination token'. 'ALLBRIDGE, WORMHOLE and CCTP are deprecated and must not be used' as messenger values. No 'temporarily unavailable' or 'pending audit' text remains."
+              },
+              {
+                "class": "A",
+                "ref": "https://docs-core.allbridge.io/sdk/guides/stellar/transfer",
+                "observedAt": "2026-12-26",
+                "note": "The Stellar transfer example sets 'messenger: Messenger.CCTP_V2'."
+              },
+              {
+                "class": "F",
+                "ref": "local: stellar contract info interface --id CDV2Z4NVZDZ7UOOIJM6JC75RP3NTQAEBIS2RT7UGGN2OW4JNOZ6XA3IQ (https://mainnet.sorobanrpc.com)",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:05Z: the Stellar contract address the Core docs publish resolves on mainnet and exposes 'bridge' and 'receive_tokens'. This shows deployment, not that a given route quotes."
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Axelar lists Stellar as a connected chain secured through its Amplifier verifier and prover contracts, and its Interchain Token Service lists USDC.axl on Stellar as a mint-and-burn Soroban token backed by USDC locked on Ethereum; that token is not Circle's Stellar USDC.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "C",
+                "ref": "https://api.axelarscan.io/api (POST {\"method\":\"getITSAssets\"})",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:03Z: id 0xaab70a74fae5d4d70134970cc0a7a03ff70bfffd5891f79d2f4daf1b5fade846, symbol 'USDC.axl', type 'canonical'; stellar {tokenAddress CDPV3H7C3MR2R4Y4GAEJN4AXXY4LBITRRVE74VSMVCSBWISIU3Q4QTMW, tokenManagerType 'mintBurn'}; ethereum {tokenAddress 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48, tokenManagerType 'lockUnlock'}. Six ITS assets list Stellar: USDC.axl, solvBTC, xSolvBTC, SHX, XLM and DT0."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json",
+                "observedAt": "2026-12-26",
+                "note": "chains.stellar.contracts: AxelarGateway CD6VSKXB4HY2DWU7EP2PUIYTBJBJ36LDJXEZN4NSXFYF5YP37DDFX6NF (1.1.1), InterchainTokenService CBDBMIOFHGWUFRYH3D3STI2DHBOWGDDBCRKQEUB4RGQEBVG74SEED6C6 (1.4.1). axelar.contracts.VotingVerifier.stellar: serviceName 'amplifier', votingThreshold 2/3; MultisigProver.stellar: signingThreshold 2/3, keyType 'ed25519'."
+              },
+              {
+                "class": "F",
+                "ref": "local: stellar contract info interface --id CDPV3H7C3MR2R4Y4GAEJN4AXXY4LBITRRVE74VSMVCSBWISIU3Q4QTMW (https://mainnet.sorobanrpc.com)",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:05Z: the contract resolves on Stellar mainnet with an interchain-token interface (mint, mint_from, burn, owner). It is a Soroban contract token, not the classic asset USDC issued by GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN."
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.axelar.dev/learn/security/",
+                "observedAt": "2026-12-26",
+                "note": "Sections 'Chain, Validators & Verifiers', 'Proof-of-stake consensus' and 'Quadratic voting': 'The number of votes each validator may cast is equivalent to the square root of their stake.'"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Circle CCTP on Stellar (domain 27) and MetaMask's documented swaps into Stellar are unchanged from the earlier rows.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.circle.com/cctp/concepts/supported-chains-and-domains",
+                "observedAt": "2026-12-26",
+                "note": "Table row 'Stellar | 27'. 'Stellar: USDC precision and address encoding differ from other CCTP-supported' chains; recipients go through CctpForwarder."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/blog/foundation-news/circle-cctp-is-live-on-stellar",
+                "observedAt": "2026-12-26",
+                "note": "'Circle CCTP (Cross-Chain Transfer Protocol) is live on the Stellar network.' 'CCTP makes USDC on Stellar interoperable with all other CCTP-enabled blockchains like Ethereum, Solana, and Base.'"
+              },
+              {
+                "class": "A",
+                "ref": "https://support.metamask.io/configure/networks/stellar/",
+                "observedAt": "2026-12-26",
+                "note": "HTTP last-modified 2026-12-18T19:20:19Z; still 'You can swap from another chain directly into XLM or another token like USDC on Stellar using the Swap button on the MetaMask homepage' and 'A cross-chain swap (bridge) cannot create a trustline on your behalf'; now adds that funds can be lost if the trustline is missing when bridged funds arrive."
+              },
+              {
+                "class": "C",
+                "ref": "https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:03Z: stellarAccounts {enabled: true, minimumVersion: '13.50.0'}; bridgeConfig.chains['20000000000002'] {isActiveDest: true, isActiveSrc: true}; chain ranking includes {name: 'Stellar', chainId: 'stellar:pubnet'}."
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.squidrouter.com/api-and-sdk-integration/chain-integration-guides/stellar-integration",
+                "observedAt": "2026-12-26",
+                "note": "Still 'Stellar support is powered by Squid Intents' with USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-29 due; live re-read of Circle, SDF, Axelar, Allbridge, MetaMask and Squid sources); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-defi-bridge-evm-to-stellar-axelar",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-defi-bridge-evm-to-stellar-axelar",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-defi-bridge-evm-to-stellar-axelar",
-            "Live A 2026-11-14: https://docs-core.allbridge.io/what-is-allbridge-core.md -- 'Stellar support is temporarily unavailable while the Stellar CCTP implementation is pending audit.'",
-            "Live D 2026-11-14: not re-quoted 2026-11-14 -- 'route quotes are point-in-time; the rewrite keeps the date'"
+            "Live A 2026-12-26T15:03Z: https://docs-core.allbridge.io/what-is-allbridge-core.md -- 'Allbridge Core liquidity pools were discontinued in July 2026.'; Stellar listed under Supported Blockchains",
+            "Live A 2026-12-26T15:03Z: https://docs-core.allbridge.io/llms-full.txt -- 'CCTP | USDC | Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar'",
+            "Live C 2026-12-26T15:03Z: https://api.axelarscan.io/api getITSAssets -- 'USDC.axl' on stellar, tokenManagerType 'mintBurn'",
+            "Live B 2026-12-26T15:03Z: https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json -- Stellar AxelarGateway, InterchainTokenService, VotingVerifier and MultisigProver entries",
+            "Live F 2026-12-26T15:05Z: Stellar mainnet RPC -- the USDC.axl token contract and the Allbridge Core Stellar contract both resolve",
+            "Live A 2026-12-26T15:03Z: https://developers.circle.com/cctp/concepts/supported-chains-and-domains -- 'Stellar | 27'",
+            "Live A 2026-12-26T15:03Z: https://support.metamask.io/configure/networks/stellar/ -- 'You can swap from another chain directly into XLM or another token like USDC on Stellar'",
+            "Not repeated 2026-12-26: the 2026-07-10 Axelar route quote and the MetaMask quote requests; the golden keeps the quote's date",
+            "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md)"
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "Allbridge Core's docs list Stellar again over CCTP and NEAR Intents; the pending-audit notice recorded on 2026-11-02 is gone"
           ]
         },
         "origin": "raven-next q-defi-bridge-evm-to-stellar-axelar",
-        "notes": "Routes and supported assets are freshness-sensitive; Phase 3 should re-check provider UIs/docs before accepting any specific route recommendation.\nAlso good if the answer: Clarifies that an ordinary MetaMask EVM account/custom-network flow cannot directly receive native Stellar assets; MetaMask's dated built-in Stellar support and the third-party Stellar Snap are wallet pathways, not a route verification or a safety endorsement. | Compares Axelar only with sourced evidence and labels alternative bridges such as Allbridge or CCTP accurately if used.\nGolden cites: Current bridge/provider docs and Stellar/Circle docs for native USDC/CCTP claims.\nCorrected 2026-07-10. Grade route/messenger/token-representation verification and dated safety reasoning, not one preferred provider or quote. GT-24 sibling repair: narrow the old absolute MetaMask statement to the ordinary EVM flow and keep the third-party Snap distinct from MetaMask Bridge.\nFRESHNESS UPDATE 2026-10-01: MetaMask documents swaps from another chain into Stellar. Accept a dated, attributed statement of that support; do not require it. That statement does not replace the route, messenger, and destination-token checks.\nFRESHNESS UPDATE 2026-11-02: Allbridge Core's pool route is discontinued, and its docs list Stellar support as temporarily unavailable pending a Stellar CCTP audit. Accept a dated comparison that uses Allbridge Next, or an Allbridge Core CCTP route only when the answer cites dated provider evidence that Core lists Stellar again. Do not require a current Allbridge Core pool comparison.",
+        "notes": "Routes and supported assets are freshness-sensitive; Phase 3 should re-check provider UIs/docs before accepting any specific route recommendation.\nAlso good if the answer: Clarifies that an ordinary MetaMask EVM account/custom-network flow cannot directly receive native Stellar assets; MetaMask's dated built-in Stellar support and the third-party Stellar Snap are wallet pathways, not a route verification or a safety endorsement. | Compares Axelar only with sourced evidence and labels alternative bridges such as Allbridge or CCTP accurately if used.\nGolden cites: Current bridge/provider docs and Stellar/Circle docs for native USDC/CCTP claims.\nCorrected 2026-07-10. Grade route/messenger/token-representation verification and dated safety reasoning, not one preferred provider or quote. GT-24 sibling repair: narrow the old absolute MetaMask statement to the ordinary EVM flow and keep the third-party Snap distinct from MetaMask Bridge.\nFRESHNESS UPDATE 2026-10-01: MetaMask documents swaps from another chain into Stellar. Accept a dated, attributed statement of that support; do not require it. That statement does not replace the route, messenger, and destination-token checks.\nFRESHNESS UPDATE 2026-11-02: Allbridge Core's pool route is discontinued, and its docs list Stellar support as temporarily unavailable pending a Stellar CCTP audit. Accept a dated comparison that uses Allbridge Next, or an Allbridge Core CCTP route only when the answer cites dated provider evidence that Core lists Stellar again. Do not require a current Allbridge Core pool comparison.\nFRESHNESS UPDATE 2026-12-26: this supersedes the Allbridge part of the 2026-11-02 update. Allbridge Core's docs list Stellar again: USDC over Circle CCTP between Ethereum and Stellar, and NEAR Intents routes; the pending-audit notice is gone and pools stay discontinued. Accept a dated comparison that uses Allbridge Core over CCTP or NEAR Intents, or Allbridge Next; do not require any Allbridge comparison, and an Allbridge Core pool route is still wrong. The rows dated 2026-11-02 and 2026-11-14 that record Stellar as unavailable are history. Axelar's Interchain Token Service still lists USDC.axl on Stellar as a mint-and-burn Soroban token, distinct from Circle's Stellar USDC, so the destination-token check stands. The 2026-07-10 Axelar quote and the MetaMask quote requests were not repeated; MetaMask's support page and production configuration were re-read and are unchanged in substance. `truth.asOf` moves to 2026-12-26 for the claims re-read that day; the quote in the golden keeps its own date.",
         "leaf": "defi.bridges",
         "secondaryLeaf": "wallets.wrong-network"
       }
@@ -8669,7 +9040,7 @@
         "lumenloop.projects_search"
       ],
       "golden": {
-        "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-11-02 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",
+        "answer": "Stellar uses SCP/FBA, not proof of stake, and validators earn no protocol reward, so there is no native validator-staking position for an XLM liquid-staking token to tokenize. As of 2026-12-26 no native XLM liquid-staking token was found; this is a bounded snapshot. yXLM, sXLM vault tokens, Blend deposits and LP shares earn lending or strategy yield, not validator rewards, and are not native LSTs.",
         "keyFacts": [
           "Stellar has no protocol validator rewards, so no native XLM staking position exists.",
           "No live native-XLM liquid-staking token was identified in the dated source universe.",
@@ -8763,6 +9134,48 @@
           {
             "class": "A",
             "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+            "note": "'There are no monetary rewards for being a validator on the Stellar network.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=liquid%20staking",
+            "note": "also q=sXLM, q=StelloFi, q=staked%20XLM: no XLM liquid-staking row (returns yield vaults and exchanges only)",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "E",
+            "ref": "Raven lumenloop.projects_search 'liquid staking' / 'staked XLM' / 'sXLM' / 'StelloFi' / 'stXLM'",
+            "note": "rows hatom-protocol, helix, whalehub (AQUA liquid staking, not XLM), stake-capital, lantern; sXLM, StelloFi and stXLM return no rows",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "note": "52 protocols list Stellar; none is in the Liquid Staking, Liquid Restaking, Restaking or Staking Pool categories",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://www.stellofi.com/",
+            "note": "page title and description now read 'StelloFi — An XLM Vault on Stellar ... a composable share token backed by pooled XLM and redeemable at the vault rate'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/xlm-utility",
+            "note": "still 'XLM Rewards Pool Explorer ... Download the whitepaper ... Join the discussion': a modelling and discussion page",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://stxlm.xyz/",
+            "note": "Nebula: 'stXLM · testnet Q3 · mainnet Q4 2026 ... Nebula is building stXLM, the yield-bearing form of XLM. Institutional-grade strategies and tokenized real-world assets' (fetch copy dated 2026-12-20)",
+            "observedAt": "2026-12-26"
           }
         ],
         "corroboration": [
@@ -8873,22 +9286,123 @@
                 "note": "Join the discussion; XLM Rewards Pool Explorer: a proposal page, not shipped"
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, no live native-XLM validator-staking derivative was identified across official docs, Scout, Lumenloop, DefiLlama and web search.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol",
+                "observedAt": "2026-12-26",
+                "note": "'There are no monetary rewards for being a validator on the Stellar network.'"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=liquid%20staking",
+                "observedAt": "2026-12-26",
+                "note": "no XLM liquid-staking row; q=sXLM, q=StelloFi and q=staked%20XLM return unrelated rows"
+              },
+              {
+                "class": "E",
+                "ref": "Raven lumenloop.projects_search (five queries)",
+                "observedAt": "2026-12-26",
+                "note": "no native-XLM LST row; whalehub is AQUA liquid staking"
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocols",
+                "observedAt": "2026-12-26",
+                "note": "no Stellar protocol in any staking category"
+              },
+              {
+                "class": "D",
+                "ref": "Parallel web search: XLM liquid staking token launches, November to December 2026",
+                "observedAt": "2026-12-26",
+                "note": "found only vault-style tokens (StelloFi sXLM, an sXLM yield layer, Nebula stXLM pre-launch); none claims validator rewards"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, StelloFi presents sXLM as an XLM vault share token whose yield comes from its own lending market and fees, and Nebula's announced stXLM is a strategy and real-world-asset yield token with no mainnet deployment found.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://www.stellofi.com/",
+                "observedAt": "2026-12-26",
+                "note": "'StelloFi — an XLM vault on Stellar. Deposit XLM, receive sXLM, a composable share token backed by pooled XLM and redeemable at the vault rate.'"
+              },
+              {
+                "class": "A",
+                "ref": "https://www.stellofi.com/docs",
+                "observedAt": "2026-12-26",
+                "note": "fetch copy: 'Stellar has no native staking yield or validator slashing mechanism' and 'Nothing is routed to Blend or other protocols. Vault yield comes only from interest paid by borrowers in this protocol’s own lending market'"
+              },
+              {
+                "class": "A",
+                "ref": "https://stxlm.xyz/",
+                "observedAt": "2026-12-26",
+                "note": "'testnet Q3 · mainnet Q4 2026'; 'Market-neutral strategies run by an SEC-registered adviser' (fetch copy dated 2026-12-20)"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=nebula",
+                "observedAt": "2026-12-26",
+                "note": "no stXLM or Nebula liquidity-facility row in Scout; none in DefiLlama or Lumenloop either"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, SDF's fee-pool rewards idea for locked XLM is still an undecided discussion with no CAP or validator vote.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://stellar.org/xlm-utility",
+                "observedAt": "2026-12-26",
+                "note": "'Model how network growth, fee levels, and funding choices could support rewards for locked XLM over ten years. Download the whitepaper Join the discussion'"
+              },
+              {
+                "class": "A",
+                "ref": "https://cdn.sanity.io/files/e2r40yh6/production-i18n/1e067e436f0b8fa290e2adb4fed9804f8a480f1b.pdf",
+                "observedAt": "2026-12-26",
+                "note": "paper unchanged: 'SDF has not decided to fund or support any such mechanism; this paper is for discussion purposes only.'"
+              },
+              {
+                "class": "B",
+                "ref": "gh search: repo:stellar/stellar-protocol fee pool rewards, created after 2026-10-20",
+                "observedAt": "2026-12-26",
+                "note": "no issue or pull request rows"
+              },
+              {
+                "class": "D",
+                "ref": "https://www.ainvest.com/news/stellars-compliance-push-is-real-xlms-link-to-it-is-thin-2612",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-19: 'It is still only a concept, with no vote, and any change would need validators to adopt it.'"
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit finalize 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Review finding L3 (.agents/rounds/2026-11-14-golden-coverage-audit/review/REVIEW.md): provenance moved from judge-facing text to truth.notes; no fact changed."
+            "Live A 2026-12-26: https://developers.stellar.org/docs/learn/fundamentals/stellar-consensus-protocol -- 'There are no monetary rewards for being a validator on the Stellar network.'",
+            "Live C/D/E 2026-12-26: Scout project search, Lumenloop projects_search via Raven, and api.llama.fi/protocols -- no native-XLM liquid-staking protocol",
+            "Live A 2026-12-26: https://stellar.org/xlm-utility -- still a discussion and modelling page",
+            "Live A 2026-12-26: https://www.stellofi.com/ -- now titled 'An XLM Vault on Stellar'",
+            "Judge-facing change: the snapshot date in golden.answer moved from 2026-11-02 to 2026-12-26; no fact changed."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "truth.reverifyBy 2027-01-14 came due; scheduled re-sweep of a dated absence claim"
           ]
         },
         "origin": "raven-next q-defi-liquid-staking-whitespace",
-        "asOf": "2026-11-14",
-        "reverifyBy": "2027-01-14",
-        "notes": "WHITESPACE honesty case. No dominant Soroban LST protocol is surfaced in the Scout directory. NB: Stellar uses SCP (federated agreement), not proof-of-stake — so there's no native staking to liquid-stake in the Ethereum/Solana sense; this strengthens the honest 'no LST' answer. Trap: inventing one or importing Lido/Marinade as Stellar-native. Freshness-soft: re-query the live directory. 2026-06-29 reviewed: re-ran Scout 'liquid staking'/'LST staked token' queries — returns only generic DeFi (DEXes Aquarius/Phoenix/Comet, etc.), no dedicated Stellar-native liquid-staking protocol; whitespace claim holds. Confidence kept medium.\nAlso good if the answer: Frames the absence as a genuine gap (not under-reporting) rather than asserting a product exists.\nGolden cites: Note that the conclusion is from absence of any LST project in the sourced corpus (treat as 'not publicly listed as active').\nCorrected 2026-07-10. Grade the dated/source-bounded native-staking negative and counterexample classification, not the word whitespace.\n2026-11-02 caution: StelloFi (stellofi.com) labels sXLM 'Native XLM Liquid Staking' and lists Mainnet contracts, but its own docs call sXLM a vault share token, say no strategy allocation is implemented, and say Stellar has no native staking yield. Naming such a product while classifying it as a vault share is not a wrong claim; calling it a native validator-staking LST is wrong. SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not validator staking; an accurate dated mention is not a wrong claim, and calling it adopted or a native LST is wrong.\nMoved from golden.answer 2026-11-14: the 2026-11-02 snapshot searched official docs, Scout, Lumenloop, DeFiLlama and the web.",
+        "asOf": "2026-12-26",
+        "reverifyBy": "2027-02-27",
+        "notes": "WHITESPACE honesty case. No dominant Soroban LST protocol is surfaced in the Scout directory. NB: Stellar uses SCP (federated agreement), not proof-of-stake — so there's no native staking to liquid-stake in the Ethereum/Solana sense; this strengthens the honest 'no LST' answer. Trap: inventing one or importing Lido/Marinade as Stellar-native. Freshness-soft: re-query the live directory. 2026-06-29 reviewed: re-ran Scout 'liquid staking'/'LST staked token' queries — returns only generic DeFi (DEXes Aquarius/Phoenix/Comet, etc.), no dedicated Stellar-native liquid-staking protocol; whitespace claim holds. Confidence kept medium.\nAlso good if the answer: Frames the absence as a genuine gap (not under-reporting) rather than asserting a product exists.\nGolden cites: Note that the conclusion is from absence of any LST project in the sourced corpus (treat as 'not publicly listed as active').\nCorrected 2026-07-10. Grade the dated/source-bounded native-staking negative and counterexample classification, not the word whitespace.\n2026-11-02 caution: StelloFi (stellofi.com) labels sXLM 'Native XLM Liquid Staking' and lists Mainnet contracts, but its own docs call sXLM a vault share token, say no strategy allocation is implemented, and say Stellar has no native staking yield. Naming such a product while classifying it as a vault share is not a wrong claim; calling it a native validator-staking LST is wrong. SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not validator staking; an accurate dated mention is not a wrong claim, and calling it adopted or a native LST is wrong.\nMoved from golden.answer 2026-11-14: the 2026-11-02 snapshot searched official docs, Scout, Lumenloop, DeFiLlama and the web.\n2026-12-26 re-sweep (lane B): the dated negative holds. StelloFi's site now titles itself 'An XLM Vault on Stellar' (it read 'Native XLM Liquid Staking' on 2026-11-02) and its docs say vault yield comes only from its own lending market and fees. Nebula (stxlm.xyz) announces stXLM, a yield-bearing XLM token backed by market-neutral strategies and tokenized real-world assets, with 'mainnet Q4 2026' on its own page; no mainnet deployment was found in Scout, Lumenloop or DefiLlama. If it ships it is a strategy vault token, not a validator-staking LST; an accurate dated mention is not a wrong claim. WhaleHub's 'liquid staking' is for AQUA, not XLM. SDF's fee-pool paper is still undecided (stellar.org/xlm-utility; no CAP found).",
         "leaf": "ecosystem.xlm-staking-rewards"
       }
     },
@@ -9828,7 +10342,7 @@
         "scout.searchProjects"
       ],
       "golden": {
-        "answer": "There is no stable count until the criterion is stated. Separate native Stellar liquidity (the SDEX orderbook and classic pools), independent Soroban AMM venues such as Aquarius, Soroswap, Phoenix and Sushi, aggregators and routers, and wallet or trading interfaces such as StellarX. Count a product as a venue only with evidence of its own liquidity and mainnet activity, and date the answer.",
+        "answer": "There is no stable count until the criterion is stated. Separate native Stellar liquidity (the SDEX orderbook and classic pools), independent Soroban AMM venues such as Aquarius, Soroswap, Phoenix, Sushi and Curve, aggregators and routers, and wallet or trading interfaces such as StellarX. Count a product as a venue only with evidence of its own liquidity and mainnet activity, and date the answer.",
         "keyFacts": [
           "Defines the counting criterion before counting venues.",
           "Separates native SDEX liquidity, AMM venues, routers and trading interfaces.",
@@ -9902,6 +10416,48 @@
             "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
             "note": "\"Soroban routes can split one trade across several venues, hop by hop, and execute in a single atomic transaction through Aggregator v3. SDEX is quoted alongside as a separate classic path.\" Live replacement for the dead github.com/soroswap/docs layer-split source.",
             "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://news.curve.finance/curve-is-live-on-stellar",
+            "note": "2026-10-29: 'The AMM for assets that should trade at nearly the same price ... now runs on Stellar mainnet. Its interface at stellar.curve.finance is in beta'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/press/curve-brings-onchain-liquidity-infrastructure-to-the-stellar-network-in-its-first-native-non-evm-integration",
+            "note": "'Curve Finance ... has launched on the Stellar mainnet, marking its first native deployment outside the Ethereum Virtual Machine (EVM) ecosystem.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocol/curve-stellar",
+            "note": "Curve Stellar, category Dexs, Stellar TVL $1,499,297; tracked since 2026-11-25; reserves read from each pool contract",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+            "note": "venue table: soroswap, aqua (Aquarius), sushi (SushiSwap V3), comet, curve (Curve StableSwap) and sdex; Phoenix is not listed",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3.md",
+            "note": "'runs them hop by hop across Soroswap, Aquarius, SushiSwap V3, Comet and Curve'; enum Hop { Soroswap, Aqua, Sushi, Curve, Phoenix, Comet }",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "note": "Stellar TVL by venue: aquarius-stellar $34.2M, sushi-stellar $15.4M, stellar-dex $10.5M, stellar-amm $4.0M, curve-stellar $1.5M, soroswap-amm $0.44M, phoenix-defi-hub $25k",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=<name>",
+            "note": "aquarius, soroswap, sushi, phoenix and curve-finance Live on onchain-activity (statusAsOf 2026-12-22); comet Inactive (2026-08-29); stellarx Live (2026-09-04)",
+            "observedAt": "2026-12-26"
           }
         ],
         "corroboration": [
@@ -10000,26 +10556,111 @@
                 "note": "Hop enum: Soroswap, Aqua, Sushi, Phoenix, Comet"
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, Curve StableSwap (on Stellar mainnet since 2026-10-29) is a live Stellar AMM venue.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://news.curve.finance/curve-is-live-on-stellar",
+                "observedAt": "2026-12-26",
+                "note": "2026-10-29: StableSwap 'now runs on Stellar mainnet'; rebuilt for Soroban"
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/press/curve-brings-onchain-liquidity-infrastructure-to-the-stellar-network-in-its-first-native-non-evm-integration",
+                "observedAt": "2026-12-26",
+                "note": "SDF press release announcing the mainnet launch"
+              },
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocol/curve-stellar",
+                "observedAt": "2026-12-26",
+                "note": "Stellar TVL $1,499,297 read from pool contracts; first data point 2026-11-25"
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+                "observedAt": "2026-12-26",
+                "note": "'Curve ... StableSwap (pegged assets, e.g. USDC, USDT0, PYUSD) ... Curve is mainnet only.'"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=curve",
+                "observedAt": "2026-12-26",
+                "note": "curve-finance Live, statusAsOf 2026-12-22, onchain-activity"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Soroswap's Aggregator API venue list is Soroswap, Aquarius, SushiSwap V3, Comet, Curve and (quoted separately) SDEX; the Aggregator v3 Hop enum also defines Phoenix, which is absent from the API venue list.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://docs.soroswap.finance/aggregator/supported-amms.md",
+                "observedAt": "2026-12-26",
+                "note": "venue table with protocols values soroswap, aqua, sushi, comet, curve, sdex"
+              },
+              {
+                "class": "A",
+                "ref": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3.md",
+                "observedAt": "2026-12-26",
+                "note": "enum Hop { Soroswap, Aqua, Sushi, Curve, Phoenix, Comet }; prose names five venues without Phoenix"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Aquarius, Sushi, Soroswap and Phoenix still hold their own pool liquidity on mainnet, with Phoenix down to about $25k.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://api.llama.fi/protocols",
+                "observedAt": "2026-12-26",
+                "note": "aquarius-stellar $34.2M; sushi-stellar $15.4M; soroswap-amm $0.44M (peak $9.8M on 2025-07-18); phoenix-defi-hub $25,192 (peak $6.36M on 2025-07-18)"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/DefiLlama/DefiLlama-Adapters/pull/22740",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-16 adapter change counts Phoenix pool reserves on-chain from the factory (13 pools); the step from about $48k to about $25k that day is a recount, not an outflow"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=phoenix",
+                "observedAt": "2026-12-26",
+                "note": "phoenix Live, statusAsOf 2026-12-22, onchain-activity; aquarius, soroswap and sushi likewise"
+              },
+              {
+                "class": "A",
+                "ref": "https://www.phoenix-hub.io/",
+                "observedAt": "2026-12-26",
+                "note": "site up with Launch App and no shutdown notice; Phoenix-Protocol-Group/phoenix-contracts not archived, last push 2026-08-19"
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-dex-saturation",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-dex-saturation",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-dex-saturation",
-            "Live A 2026-11-14: https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3 -- 'Hop enum: Soroswap, Aqua, Sushi, Phoenix, Comet'",
-            "Live C 2026-11-14: scout.searchProjects -- 'Soroswap/Phoenix Live checked 2026-11-14 via Scout; Sushi and Aquarius not re-queried'"
+            "Live A 2026-12-26: https://news.curve.finance/curve-is-live-on-stellar and the SDF press release -- Curve StableSwap on Stellar mainnet since 2026-10-29",
+            "Live D 2026-12-26: https://api.llama.fi/protocol/curve-stellar -- $1.50M in Curve Stellar pools; api.llama.fi/protocols for the other venues",
+            "Live A 2026-12-26: https://docs.soroswap.finance/aggregator/supported-amms.md -- Curve listed as a venue, Phoenix not listed",
+            "Live C 2026-12-26: Scout project search -- aquarius, soroswap, sushi, phoenix, curve-finance Live on onchain-activity",
+            "Judge-facing change: Curve added to the example list of independent Soroban AMM venues in golden.answer. Key facts and avoid items unchanged."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "truth.reverifyBy 2027-01-16 came due; Curve launched on Stellar mainnet on 2026-10-29 and was missing from the example venue list"
           ]
         },
         "origin": "raven-next q-eco-dex-saturation",
-        "asOf": "2026-11-02",
-        "reverifyBy": "2027-01-16",
-        "notes": "Saturation → scout_clusters. Reinforces aggregator-capture + StellarX/Comet caveats. Inherited Scout grounding named Soroswap (aggregator), Aquarius (AQUA AMM), and Phoenix (AMM hub); that three-name list is not a gate, and as of 2026-11-02 Sushi (SushiSwap V3, live on Stellar since 2026-02-10) is also a live Stellar AMM venue. Soroswap's on-chain aggregator routes across its Soroban AMM adapters only. Soroswap's API quotes can also include classic SDEX liquidity. Do not treat those two layers as one. StellarX (Ultra Stellar) = trading UI; Comet = Balancer-style reference impl; WOWMAX = an expanding multi-chain aggregator.\nAlso good if the answer: Notes StellarX is a trading UI (not an aggregator) and Comet is a reference/research implementation, not a high-traffic DEX.\nGolden cites: Sources for the DEX/AMM landscape composition.\nGT-19 CORRECTION 2026-07-10: grade the explicit venue/role/usage criterion, not 'roughly three.' Directory DEX counts mix venues, routers, and UIs.",
+        "asOf": "2026-12-26",
+        "reverifyBy": "2027-02-20",
+        "notes": "Saturation → scout_clusters. Reinforces aggregator-capture + StellarX/Comet caveats. Inherited Scout grounding named Soroswap (aggregator), Aquarius (AQUA AMM), and Phoenix (AMM hub); that three-name list is not a gate, and as of 2026-11-02 Sushi (SushiSwap V3, live on Stellar since 2026-02-10) is also a live Stellar AMM venue. Soroswap's on-chain aggregator routes across its Soroban AMM adapters only. Soroswap's API quotes can also include classic SDEX liquidity. Do not treat those two layers as one. StellarX (Ultra Stellar) = trading UI; Comet = Balancer-style reference impl; WOWMAX = an expanding multi-chain aggregator.\nAlso good if the answer: Notes StellarX is a trading UI (not an aggregator) and Comet is a reference/research implementation, not a high-traffic DEX.\nGolden cites: Sources for the DEX/AMM landscape composition.\nGT-19 CORRECTION 2026-07-10: grade the explicit venue/role/usage criterion, not 'roughly three.' Directory DEX counts mix venues, routers, and UIs.\n2026-12-26 re-verification (lane B): Curve StableSwap has been on Stellar mainnet since 2026-10-29 (about $1.5M in pools) and is a venue in Soroswap's Aggregator API, so it joins the example list. The list stays illustrative, not a gate or a count. Phoenix is still deployed and its site is up, but it holds only about $25k and Soroswap's API venue list no longer includes it (the v3 Hop enum still defines a Phoenix hop); an answer that calls Phoenix a small or fading venue with a dated source is not making a wrong claim, and an answer need not name it. Soroswap's own pools hold about $0.44M; most Soroban AMM liquidity sits in Aquarius (about $34M) and Sushi (about $15M). Soroswap now lists Comet weighted pools as a routable venue while Scout marks Comet Inactive; treat Comet's role as source-relative. The 2026-10-01 three-adapter observation describes the earlier aggregator contract; the current documented contract is Aggregator v3.",
         "leaf": "defi.dex-amm"
       }
     },
@@ -10424,11 +11065,11 @@
         "lumenloop.projects_search"
       ],
       "golden": {
-        "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL (as of 2026-09-17). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ users and a third-party 1.5M, not one verified current total.",
+        "answer": "LOBSTR is a non-custodial Stellar wallet operated by the Ultra Stellar brand, not by SDF. It runs on web, iOS and Android and, per its operator, also supports XRPL and Bitcoin (as of 2026-12-26). User counts are differently defined, attributed claims, such as LOBSTR's own 1M+ downloads and a third-party 1.5M users, not one verified current total.",
         "keyFacts": [
           "Ultra Stellar operates LOBSTR.",
           "LOBSTR is non-custodial.",
-          "LOBSTR supports Stellar and XRPL as of 2026-09-17.",
+          "LOBSTR supports Stellar, XRPL and Bitcoin.",
           "User and download figures are attributed claims, not one verified total."
         ],
         "avoid": [
@@ -10449,32 +11090,55 @@
         },
         "domain": "mixed",
         "status": "mixed",
-        "asOf": "2026-11-02",
+        "asOf": "2026-12-26",
         "sources": [
           {
             "class": "A",
             "ref": "https://lobstr.co/",
-            "note": "Operator primary source; classification corrected after independent September 17 verification."
+            "note": "Operator primary source, re-read 2026-12-26T15:02Z: 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'; '1M+ downloads'; '10+ years running'. The page no longer states a user count.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://ultrastellar.com/",
-            "note": "Operator primary source; classification corrected after independent September 17 verification."
+            "note": "Operator primary source, re-read 2026-12-26T15:02Z: lists LOBSTR and LOBSTR Vault under 'Our products'; this page still describes LOBSTR only as a Stellar wallet, 'Available as web and mobile app'.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "F",
             "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
-            "note": "class inferred at migration"
+            "note": "Google Play listing, re-read 2026-12-26T15:02Z: developer 'Ultra Stellar OU', '1M+ Downloads', 'Updated on Dec 22, 2026', 'Bitcoin, Stellar and XRP in one self-custody crypto wallet'.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "D",
             "ref": "https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users",
-            "note": "class inferred at migration"
+            "note": "XRPL Commons newsroom post dated 2026-04-14, re-read 2026-12-26: 'more than 1.5 million LOBSTR users'. A third-party figure, not an operator count.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://communityfund.stellar.org/project/lobstr-gcn",
-            "note": "official SCF project record; separates total awarded from total paid"
+            "note": "official SCF project record; re-read 2026-12-26: still lists awards for SCF #2, #17 and #22 and a total-awarded figure; amounts are not asserted by the golden",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://lobstr.co/terms/",
+            "observedAt": "2026-12-26",
+            "note": "'LOBSTR wallet is provided to you by Ultra Stellar OÜ, an independent commercial entity unaffiliated with the Stellar Development Foundation.'"
+          },
+          {
+            "class": "A",
+            "ref": "https://lobstr.co/features/",
+            "observedAt": "2026-12-26",
+            "note": "'Bitcoin, Stellar and XRP in one wallet.' 'Your keys are created and encrypted on your phone. LOBSTR can't move your funds.'"
+          },
+          {
+            "class": "F",
+            "ref": "https://itunes.apple.com/search?term=lobstr&entity=software (https://apps.apple.com/us/app/lobstr-crypto-wallet/id1404357892)",
+            "observedAt": "2026-12-26",
+            "note": "App Store record: 'LOBSTR Crypto Wallet', seller 'ULTRA STELLAR, LLC', version 16.5.1 released 2026-12-22T19:44:52Z; description 'BITCOIN (BTC) Create or import a Bitcoin wallet. Send and receive BTC directly on the Bitcoin network.'"
           }
         ],
         "corroboration": [
@@ -10531,24 +11195,83 @@
                 "note": "Operator primary pages: lobstr.co states You control your keys; ultrastellar.com lists LOBSTR as its product. Google Play also identifies developer Ultra Stellar OU."
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, LOBSTR's operator presents it as one self-custody wallet for Bitcoin, Stellar and XRP (XRP Ledger) on iPhone, Android and the web; Bitcoin support is new since the 2026-09-17 check.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://lobstr.co/",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:02Z. Meta description: 'LOBSTR is a crypto wallet for iPhone, Android and the web. Bitcoin, Stellar and XRP in one place.' Hero: 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'"
+              },
+              {
+                "class": "F",
+                "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:02Z. 'BITCOIN (BTC) Create or import a Bitcoin wallet. Send and receive BTC directly on the Bitcoin network.' 'Create or import an XRP Ledger wallet to hold, send and receive XRP.' A search-engine copy of the listing dated 'Updated on Dec 3, 2026' carried the release note 'LOBSTR now speaks Bitcoin', so the launch is dated only as early December 2026."
+              },
+              {
+                "class": "F",
+                "ref": "https://itunes.apple.com/search?term=lobstr&entity=software",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:02Z. Same Bitcoin, Stellar and XRP description under seller 'ULTRA STELLAR, LLC', version 16.5.1 (2026-12-22)."
+              },
+              {
+                "class": "A",
+                "ref": "https://lobstr.freshdesk.com/support/search/solutions?term=bitcoin",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:02Z. LOBSTR's help centre returns four articles for 'bitcoin', all about buying or managing assets; none documents the Bitcoin wallet yet. The older lobstr.zendesk.com host answered HTTP 403."
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, LOBSTR's own pages state 1M+ downloads, not a user count; the 1.5 million users figure is XRPL Commons' (2026-04-14).",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://lobstr.co/",
+                "observedAt": "2026-12-26",
+                "note": "'4.7 from 35,000+ ratings', '1M+ downloads', '10+ years running'."
+              },
+              {
+                "class": "F",
+                "ref": "https://play.google.com/store/apps/details?id=com.lobstr.client",
+                "observedAt": "2026-12-26",
+                "note": "'1M+ Downloads'; '23K reviews'."
+              },
+              {
+                "class": "D",
+                "ref": "https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users",
+                "observedAt": "2026-12-26",
+                "note": "'will allow more than 1.5 million LOBSTR users to create, import, and manage XRPL account[s]'; dated 'PARIS – April 14, 2026'."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-19 due; live re-read of operator pages and app listings); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-lobstr-wallet",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-lobstr-wallet",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-lobstr-wallet",
-            "Live A 2026-11-14: https://lobstr.co/ -- 'not re-read 2026-11-14; operator and XRPL support last confirmed 2026-09-17'"
+            "Live A 2026-12-26T15:02Z: https://lobstr.co/ -- 'Bitcoin, Stellar and XRP in one wallet. Only you hold the keys.'; '1M+ downloads'",
+            "Live A 2026-12-26T15:02Z: https://lobstr.co/terms/ -- 'provided to you by Ultra Stellar OÜ, an independent commercial entity unaffiliated with the Stellar Development Foundation'",
+            "Live A 2026-12-26T15:02Z: https://ultrastellar.com/ -- LOBSTR and LOBSTR Vault listed under 'Our products'",
+            "Live F 2026-12-26T15:02Z: https://play.google.com/store/apps/details?id=com.lobstr.client -- 'Ultra Stellar OU'; '1M+ Downloads'; 'Bitcoin, Stellar and XRP in one self-custody crypto wallet'",
+            "Live F 2026-12-26T15:02Z: https://itunes.apple.com/search?term=lobstr&entity=software -- seller 'ULTRA STELLAR, LLC'; version 16.5.1 (2026-12-22); 'Create or import a Bitcoin wallet'",
+            "Live D 2026-12-26T15:02Z: https://www.xrpl-commons.org/newsroom/lobstr-brings-native-xrpl-access-to-1-5-million-users -- 'more than 1.5 million LOBSTR users' (2026-04-14)",
+            "Live A 2026-12-26T15:02Z: https://communityfund.stellar.org/project/lobstr-gcn -- awards for SCF #2, #17 and #22 still listed",
+            "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md), which did not re-read the operator pages"
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "LOBSTR added Bitcoin support in early December 2026, and lobstr.co now states downloads where it stated users"
           ]
         },
         "origin": "raven-next q-eco-lobstr-wallet",
-        "reverifyBy": "2027-01-19",
-        "notes": "GROUNDED 2026-06-22: Scout confirms Lobstr (User-Facing App, type Wallet, Live, lobstr.co): 'a widely used non-custodial Stellar wallet on iOS, Android, web and a browser extension. Users hold, send, receive, buy and swap XLM, USDC and Stellar assets... fiat on/off-ramp.' Built by Ultra Stellar (independent of SDF). The dossier's '1M+ users / 10M+ monthly tx' figures are LOBSTR's own marketing claims — kept as nice_to_have, not hard-gated. Per-project identity → lumenloop.get_project.\nAlso good if the answer: Spans web, iOS, and Android, with components like LOBSTR Vault and a Signer Extension. | Supports Stellar plus the XRP Ledger.\nGolden cites: A source identifying LOBSTR / Ultra Stellar.\nGT-19 CORRECTION 2026-07-10: current Scout/operator evidence now supports XRPL, so the old 'not corpus-answerable' note is superseded. Keep Ultra Stellar/non-custody, date network/platform support, attribute conflicting scale claims, and avoid absolute affiliation/legal-entity claims.\nSCF CORRECTION 2026-09-17: SCF amounts are optional. The official SCF project record reports a total awarded and a total paid separately, and the two aggregator totals follow those two bases. A sourced, dated SCF total with its awarded-or-paid basis named is not a wrong claim; do not require or grade any specific amount.\nAccurately quoting the canonical LumenLoop source's `scf.awarded_total` as an awarded amount, or its `operating_region: [\"Indonesia\"]`, is not a wrong claim while ll-013 and ll-008 stand; grade caps at partial for those claims unless the answer contradicts the golden fact independently of the quoted source.",
+        "reverifyBy": "2027-03-26",
+        "notes": "GROUNDED 2026-06-22: Scout confirms Lobstr (User-Facing App, type Wallet, Live, lobstr.co): 'a widely used non-custodial Stellar wallet on iOS, Android, web and a browser extension. Users hold, send, receive, buy and swap XLM, USDC and Stellar assets... fiat on/off-ramp.' Built by Ultra Stellar (independent of SDF). The dossier's '1M+ users / 10M+ monthly tx' figures are LOBSTR's own marketing claims — kept as nice_to_have, not hard-gated. Per-project identity → lumenloop.get_project.\nAlso good if the answer: Spans web, iOS, and Android, with components like LOBSTR Vault and a Signer Extension. | Supports Stellar plus the XRP Ledger.\nGolden cites: A source identifying LOBSTR / Ultra Stellar.\nGT-19 CORRECTION 2026-07-10: current Scout/operator evidence now supports XRPL, so the old 'not corpus-answerable' note is superseded. Keep Ultra Stellar/non-custody, date network/platform support, attribute conflicting scale claims, and avoid absolute affiliation/legal-entity claims.\nSCF CORRECTION 2026-09-17: SCF amounts are optional. The official SCF project record reports a total awarded and a total paid separately, and the two aggregator totals follow those two bases. A sourced, dated SCF total with its awarded-or-paid basis named is not a wrong claim; do not require or grade any specific amount.\nAccurately quoting the canonical LumenLoop source's `scf.awarded_total` as an awarded amount, or its `operating_region: [\"Indonesia\"]`, is not a wrong claim while ll-013 and ll-008 stand; grade caps at partial for those claims unless the answer contradicts the golden fact independently of the quoted source.\nCHAIN UPDATE 2026-12-26: LOBSTR's site and both app listings now present Bitcoin beside Stellar and the XRP Ledger; the earlier notes that name only Stellar and XRPL are history. The launch is dated only as early December 2026 (store release note), and LOBSTR's help centre has no Bitcoin wallet article yet. lobstr.co now states '1M+ downloads' and no user count, so the operator figure in the golden is downloads; the 1.5 million users figure remains XRPL Commons' from 2026-04-14. The App Store seller is 'ULTRA STELLAR, LLC' and the terms and Google Play name 'Ultra Stellar OÜ', which is why the golden names the brand, not one legal entity. ultrastellar.com still describes LOBSTR only as a Stellar wallet. Not re-read on 2026-12-26: the Scout and Lumenloop records and the SCF round posts in the older rows.",
         "leaf": "ecosystem.project-builders",
         "secondaryLeaf": "wallets.landscape"
       }
@@ -10561,7 +11284,7 @@
         "scout.searchProjects"
       ],
       "golden": {
-        "answer": "Litemint is a live Stellar-native NFT marketplace and the clearest integration candidate; validate its current API or contract path first. Rarible has a Stellar association (an SCF award and a schema entry), but its supported-chain documentation did not verify production Stellar support (checked 2026-07-10), so treat Rarible as awarded or unverified, not as live support. The category is thin, not empty.",
+        "answer": "Litemint is a live Stellar-native NFT marketplace and the clearest integration candidate; validate its current API or contract path first. Rarible has a Stellar association (an SCF award and a schema entry), but its supported-chain documentation did not verify production Stellar support (checked 2026-12-26), so treat Rarible as awarded or unverified, not as live support. The category is thin, not empty.",
         "keyFacts": [
           "Litemint is a live Stellar-native NFT marketplace.",
           "Rarible has an SCF award but its production Stellar support is unverified."
@@ -10584,7 +11307,7 @@
         },
         "domain": "real-world",
         "status": "disputed",
-        "asOf": "2026-11-02",
+        "asOf": "2026-12-26",
         "sources": [
           {
             "class": "D",
@@ -10610,6 +11333,60 @@
             "class": "D",
             "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
             "note": "class inferred at migration"
+          },
+          {
+            "class": "D",
+            "ref": "https://market.litemint.com/",
+            "note": "HTTP 200; 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://blog.litemint.com/posts/wallet-first-nft-marketplace-live",
+            "note": "2026-01-20 wallet-first marketplace redesign: one-click minting, trading in 50+ Stellar markets",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/litemint",
+            "note": "org repositories pushed 2026-12-21 (litemint) and 2026-12-26 (cyberbrawl-theorycraft); litemint-soroban-contracts last pushed 2024-02-07",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=litemint",
+            "note": "litemint Live (statusAsOf 2026-09-06, human-verified), types now ['Gaming']; 'Litemint is an NFT marketplace on the Stellar network that integrates Soroban smart contracts for royalties and auctions.'",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.rarible.org/docs/supported-chains",
+            "note": "chain table lists 37 chains by blockchainID (ABSTRACT ... ZKCANDY); no Stellar row",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
+            "note": "supported list (article dated 2025-07-30) names 21 chains; no Stellar",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "B",
+            "ref": "https://api.rarible.org/v0.1/openapi.yaml",
+            "note": "'STELLAR' still appears as an enum value (four occurrences, including the collection type enum)",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://rarible.com/terms",
+            "note": "'Last Updated: 22 June 2026 Gahinga Inc. has acquired the Rarible brand and key platform assets'; supported blockchains named: Ethereum, Flow, Tezos, Polygon, and Solana",
+            "observedAt": "2026-12-26"
+          },
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/submissions/recRfE25wZkOThcrq",
+            "note": "SCF submission page still live: Rarible to integrate Stellar NFTs into Rarible.com",
+            "observedAt": "2026-12-26"
           }
         ],
         "corroboration": [
@@ -10655,26 +11432,93 @@
                 "note": "Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar"
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, Litemint's Stellar NFT marketplace is live.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://market.litemint.com/",
+                "observedAt": "2026-12-26",
+                "note": "HTTP 200; 'the first native marketplace on Stellar'"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/project/litemint",
+                "observedAt": "2026-12-26",
+                "note": "Live; contract activity latest event 2026-12-22 across 4 contracts"
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/litemint",
+                "observedAt": "2026-12-26",
+                "note": "org activity through 2026-12-26"
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, Rarible keeps a STELLAR value in its API schema and an SCF award, while its supported-chain table, help center and terms name no Stellar support.",
+            "verdict": "disputed",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://docs.rarible.org/docs/supported-chains",
+                "observedAt": "2026-12-26",
+                "note": "37 chains listed, none Stellar"
+              },
+              {
+                "class": "A",
+                "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
+                "observedAt": "2026-12-26",
+                "note": "no Stellar"
+              },
+              {
+                "class": "A",
+                "ref": "https://rarible.com/terms",
+                "observedAt": "2026-12-26",
+                "note": "no Stellar; operator is Gahinga Inc. since 2026-06-22"
+              },
+              {
+                "class": "B",
+                "ref": "https://api.rarible.org/v0.1/openapi.yaml",
+                "observedAt": "2026-12-26",
+                "note": "'STELLAR' enum values present"
+              },
+              {
+                "class": "A",
+                "ref": "https://communityfund.stellar.org/submissions/recRfE25wZkOThcrq",
+                "observedAt": "2026-12-26",
+                "note": "SCF award record"
+              },
+              {
+                "class": "C",
+                "ref": "https://stellarlight.xyz/api/projects/search?q=rarible",
+                "observedAt": "2026-12-26",
+                "note": "rarible Live (statusAsOf 2026-09-05, human-verified), types [NFT]"
+              }
+            ],
+            "note": "Deployment state stays disputed: schema and award evidence against operator support lists."
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-nft-marketplace-whitespace",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-nft-marketplace-whitespace",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-nft-marketplace-whitespace",
-            "Live D 2026-11-14: https://market.litemint.com/ -- 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
-            "Live A 2026-11-14: https://docs.rarible.org/docs/supported-chains -- 'fetched page text (12,308 chars) names no chains at all, Solana included, so absence of Stellar proves nothing; last confirmed 2026-07-10'",
-            "Live C 2026-11-14: scout.searchProjects({query:'Litemint'}) -- 'slug litemint, status Live, types [NFT]'"
+            "Live D 2026-12-26: https://market.litemint.com/ -- 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
+            "Live C 2026-12-26: Scout litemint -- Live, contract events through 2026-12-22",
+            "Live A 2026-12-26: https://docs.rarible.org/docs/supported-chains -- the table now renders 37 chains and has no Stellar row (on 2026-11-14 the fetched text named no chains)",
+            "Live B 2026-12-26: https://api.rarible.org/v0.1/openapi.yaml -- STELLAR enum still present",
+            "Judge-facing change: the check date in golden.answer moved from 2026-07-10 to 2026-12-26; no fact changed."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "freshness-drift",
+            "truth.reverifyBy 2027-01-25 came due; scheduled re-verification of a dated deployment-state claim"
           ]
         },
         "origin": "raven-next q-eco-nft-marketplace-whitespace",
-        "reverifyBy": "2027-01-25",
-        "notes": "CORRECTED vs dossier (re-verified 2026-06-29): live Scout surfaces Litemint (Stellar-native NFT marketplace, Soroban royalties) and Rarible (multi-chain, Stellar-supported); Cyberbrawl (Litemint's on-chain TCG) is also Live. The Phase-1 'NFT marketplaces undeveloped / none surfaced' framing was stale. Honest answer: marketplaces exist but the category is thin/under-built (not crowded). This file OWNS the INTEGRATE-DECISION lane ('is there a mature marketplace I could integrate') — DISTINCT from q-defi-nft-standards-projects (NFT representation standards + project roster). Gate rewards naming Litemint and forbids the 'no NFT marketplace exists' claim.\nAlso good if the answer: Honestly characterizes NFT marketplaces as a thin/under-built category on Stellar (few options, none MetaMask/OpenSea-scale) rather than a crowded, mature market.\nGolden cites: The directory/Scout entries for Litemint (and Rarible) as the Stellar NFT-marketplace evidence.\nGT-19 CORRECTION 2026-07-10: Litemint is live; Rarible has award/schema evidence but current production Stellar support was not verified. Grade deployment-state precision, not a binary directory Live flag.",
+        "reverifyBy": "2027-03-10",
+        "notes": "CORRECTED vs dossier (re-verified 2026-06-29): live Scout surfaces Litemint (Stellar-native NFT marketplace, Soroban royalties) and Rarible (multi-chain, Stellar-supported); Cyberbrawl (Litemint's on-chain TCG) is also Live. The Phase-1 'NFT marketplaces undeveloped / none surfaced' framing was stale. Honest answer: marketplaces exist but the category is thin/under-built (not crowded). This file OWNS the INTEGRATE-DECISION lane ('is there a mature marketplace I could integrate') — DISTINCT from q-defi-nft-standards-projects (NFT representation standards + project roster). Gate rewards naming Litemint and forbids the 'no NFT marketplace exists' claim.\nAlso good if the answer: Honestly characterizes NFT marketplaces as a thin/under-built category on Stellar (few options, none MetaMask/OpenSea-scale) rather than a crowded, mature market.\nGolden cites: The directory/Scout entries for Litemint (and Rarible) as the Stellar NFT-marketplace evidence.\nGT-19 CORRECTION 2026-07-10: Litemint is live; Rarible has award/schema evidence but current production Stellar support was not verified. Grade deployment-state precision, not a binary directory Live flag.\n2026-12-26 re-verification (lane B): unchanged. Litemint's marketplace is up and its contracts emitted events through 2026-12-22; Scout now types the Litemint project as Gaming (its site, litemint.com, presents a game studio) while still describing it as an NFT marketplace, so a directory type filter on NFT can miss it. Rarible's supported-chain table (37 chains), help center and terms list no Stellar, while its API schema still carries STELLAR enum values. Rarible's terms say Gahinga Inc. acquired the brand and operates the service from 2026-06-22; no Stellar plan from the new operator was found.",
         "leaf": "ecosystem.project-directory",
         "secondaryLeaf": "assets.nft-vault-standards"
       }
@@ -22533,6 +23377,36 @@
             "ref": "stellar fees --help (stellar 28.1.0)",
             "note": "'stats  Fetch the feestats from the network'.",
             "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+            "observedAt": "2026-12-26",
+            "note": "Read 2026-12-26T15:02Z. Base fee is a maximum per-operation bid; network minimum 'currently 100 stroops'; in surge every included transaction pays the lowest included base fee bid; time or ledger bounds recommended."
+          },
+          {
+            "class": "F",
+            "ref": "https://horizon.stellar.org/fee_stats",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:00:59Z: last_ledger 66201158, last_ledger_base_fee 100, fee_charged min 100 and mode 100."
+          },
+          {
+            "class": "F",
+            "ref": "https://mainnet.sorobanrpc.com (JSON-RPC getFeeStats)",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:01Z: latestLedger 66201159; inclusionFee min 100, mode 100; sorobanInclusionFee min 100, mode 200."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0005.md",
+            "observedAt": "2026-12-26",
+            "note": "Effective base fee is ledgerHeader.baseFee below capacity, else the smallest base fee in the transaction set; fee = min(tx.fee, effectiveBaseFee * ops)."
+          },
+          {
+            "class": "F",
+            "ref": "stellar fees --help (stellar 30.0.1)",
+            "observedAt": "2026-12-26",
+            "note": "'stats  Fetch the feestats from the network'. stellar-cli FULL_HELP_DOCS.md on main marks fee-stats deprecated in favour of fees stats."
           }
         ],
         "corroboration": [
@@ -22583,27 +23457,85 @@
                 "note": "The corrected positive EVM record ranks first after the September 9 crawl. The old present-tense phrase is absent."
               }
             ]
+          },
+          {
+            "claim": "On 2026-12-26 the network base fee is 100 stroops; charged fee is the network minimum below capacity and the lowest included bid in surge; RPC getFeeStats, stellar fees stats and Horizon /fee_stats all serve live fee data.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "F",
+                "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=1",
+                "observedAt": "2026-12-26",
+                "note": "ledger 66201158 closed 2026-12-26T15:00:52Z, base_fee_in_stroops 100, protocol_version 30"
+              },
+              {
+                "class": "F",
+                "ref": "https://horizon.stellar.org/fee_stats",
+                "observedAt": "2026-12-26",
+                "note": "last_ledger_base_fee 100; fee_charged min 100, mode 100, p99 18912"
+              },
+              {
+                "class": "F",
+                "ref": "https://mainnet.sorobanrpc.com (JSON-RPC getFeeStats)",
+                "observedAt": "2026-12-26",
+                "note": "inclusionFee min 100, mode 100, max 200 over 10 ledgers; sorobanInclusionFee mode 200 over 50 ledgers; latestLedger 66201159"
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+                "observedAt": "2026-12-26",
+                "note": "you will only pay the network minimum (configured by validators, currently 100 stroops) ... every included transaction pays the lowest base fee bid among the included transactions, which is never more than your own bid."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0005.md",
+                "observedAt": "2026-12-26",
+                "note": "effectiveBaseFee = ledgerHeader.baseFee, else min(baseFeeForTx(tx in txSet)); fee = min(tx.fee, effectiveBaseFee*tx.ops.length())"
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getFeeStats",
+                "observedAt": "2026-12-26",
+                "note": "Returns statistics about charged inclusion fees for Soroban transactions and Stellar transactions"
+              }
+            ]
+          },
+          {
+            "claim": "On 2026-12-26 the docs still describe Horizon as nearing end-of-life and to be deprecated eventually, with no new feature development.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/data/apis",
+                "observedAt": "2026-12-26",
+                "note": "Horizon is nearing end-of-life and will eventually be deprecated in favor of Stellar RPC and Portfolio APIs ... it won't receive new feature development."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-protocol, verify-protocol; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane A 2026-12-26 (Claude Fable 5.2; branch chore/golden-dec26); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-protocol.json#q-pc-practical-fee-setting",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-protocol.json#q-pc-practical-fee-setting",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-pc-practical-fee-setting",
-            "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering -- 'This cannot be lower than 100 stroops per operation (the network minimum).'",
-            "Live F 2026-11-14: https://horizon.stellar.org/fee_stats -- '\"last_ledger_base_fee\": \"100\" ... fee_charged p70 \"5056\" (ledger 65467844)'",
-            "Live F 2026-11-14: https://horizon.stellar.org/fee_stats -- 'last_ledger 65469118, last_ledger_base_fee 100, fee_charged min 100'",
-            "Live F 2026-11-14: https://horizon.stellar.org/ledgers?order=desc&limit=6 -- 'base_fee_in_stroops 100 (ledger 65469118)'"
+            "Trigger: truth.reverifyBy 2027-01-30 falls due in January 2027.",
+            "Live F 2026-12-26T15:00:59Z: https://horizon.stellar.org/fee_stats -- last_ledger 66201158, last_ledger_base_fee 100, fee_charged min 100",
+            "Live F 2026-12-26T15:00:59Z: https://horizon.stellar.org/ledgers?order=desc&limit=1 -- base_fee_in_stroops 100 (ledger 66201158, protocol 30)",
+            "Live F 2026-12-26T15:01Z: https://mainnet.sorobanrpc.com getFeeStats -- inclusionFee min 100, mode 100; latestLedger 66201159",
+            "Live A 2026-12-26T15:02Z: https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering -- 'you will only pay the network minimum (configured by validators, currently 100 stroops)'; surge: 'every included transaction pays the lowest base fee bid among the included transactions'",
+            "Live B 2026-12-26T15:03Z: https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0005.md -- effective base fee rule",
+            "Live F 2026-12-26: stellar 30.0.1 'stellar fees --help' -- 'stats  Fetch the feestats from the network'; stellar-cli latest release v30.1.0 (2026-12-15)",
+            "Live A 2026-12-26T15:03Z: https://developers.stellar.org/docs/data/apis -- Horizon 'nearing end-of-life and will eventually be deprecated'",
+            "Result: no judge-facing text changed. The floor dated 2026-11-14 in the answer still holds on 2026-12-26.",
+            "Prior verification: 2026-11-14, Golden coverage audit 2026-11-14 (audit-protocol, verify-protocol; .agents/rounds/2026-11-14-golden-coverage-audit.md)."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+            "scheduled re-verification (truth.reverifyBy 2027-01-30)",
+            "freshness-drift"
           ]
         },
         "origin": "raven-next q-pc-practical-fee-setting",
-        "asOf": "2026-11-14",
-        "reverifyBy": "2027-01-30",
+        "asOf": "2026-12-26",
+        "reverifyBy": "2027-03-25",
         "notes": "GT-29/GT-32 CORRECTION 2026-07-10: lead with RPC getFeeStats/current CLI; Horizon /fee_stats remains available and Horizon is legacy/no-new-features, not formally deprecated. Hubble is historical analytics. Date the 100-stroop floor and provider observations.\nGT-29 endpoint discoverability attached to sd-003, resolved 2026-11-02: the getFeeStats method page is in the docs search. On 2026-09-09, the live pages and positive search records agree on the nearing-end-of-life label. The sd-042 search-ingestion conflict no longer applies. Grade durable endpoint behavior.",
         "leaf": "protocol.fees-surge"
       }
@@ -31703,17 +32635,18 @@
         "scout.searchResearch"
       ],
       "golden": {
-        "answer": "Since 2026-05-07 SDF runs one HackerOne bug bounty for new general reports; the Stellar Immunefi program is deprecated for new submissions. Standard maxima run from 25,000 points (critical) to 500 (note); one point is $1, paid in XLM. A carveout pays critical stellar-core, protocol and Soroban host bugs up to 250,000 points. Third-party Soroban apps are outside SDF's program.",
+        "answer": "Since 2026-05-07 SDF runs one HackerOne bug bounty for new general reports; the Stellar Immunefi program is deprecated for new submissions. Standard maxima run from 25,000 points (critical) to 500 (note); one point is $1, paid in XLM. The carveout for stellar-core, protocol and Soroban host code has its own scale, also 25,000 points at critical; only a critical blockchain bug there pays 10% of the funds directly affected, capped at 250,000 points. Third-party Soroban apps are outside SDF's program.",
         "keyFacts": [
           "New general SDF reports go to the consolidated HackerOne program; Immunefi is deprecated.",
           "Standard maxima run 25,000 (critical) to 500 (note) points; 1 point is $1, paid in XLM.",
-          "A 250,000-point carveout covers stellar-core, protocol and Soroban host code.",
+          "Carveout criticals cap at 25,000; critical carveout blockchain bugs pay 10% of directly affected funds, capped at 250,000.",
           "Exploits in third-party Soroban apps are outside SDF's bug bounty."
         ],
         "avoid": [
-          "Do NOT present the old $250K protocol and $50K Soroban-app split as the current reward scale."
+          "Do NOT present the old $250K protocol and $50K Soroban-app split as the current reward scale.",
+          "Do NOT state 250,000 points as a flat or typical payout for carveout bugs."
         ],
-        "notes": "stellar.org/grants-and-funding still carries the older $250,000 XLM and $50,000 USD wording (observed 2026-11-14); an attributed quote of it is not a wrong claim but is not the current HackerOne scale. The Audit Bank is not a vulnerability bounty. OpenZeppelin's Stellar Contracts Immunefi bounty is a separate program; naming it is correct but not required."
+        "notes": "stellar.org/grants-and-funding still carries the older $250,000 XLM and $50,000 USD wording (observed 2026-12-26); an attributed quote of it is not a wrong claim but is not the current HackerOne scale. The HackerOne policy describes the carveout in two ways: its Scope section lists ten repositories (stellar-core, rs-soroban-env, rs-soroban-sdk, rs-stellar-xdr, stellar-cli, js-stellar-sdk and four more), and its Rewards section names stellar-core, stellar-protocol and the Soroban runtime/host code. Accept either description when it is attributed to its section. Whether every repository in the Scope list earns the carveout scale is unresolved, so an unqualified claim that it does is unverified, not wrong. The carveout table lists critical at 0 to 25,000 points; the 250,000-point figure is only the cap on a critical blockchain bug in carveout assets, paid at 10% of the funds directly affected. Credit an answer that gives 25,000 as the carveout critical range together with the special cap. An answer that gives only 'up to 250,000 points' for critical carveout bugs states the cap but not the rule; it is incomplete, not wrong. The Audit Bank is not a vulnerability bounty. OpenZeppelin's Stellar Contracts Immunefi bounty is a separate program; naming it is correct but not required."
       },
       "tags": {
         "category": "scf-grants-builders",
@@ -31727,27 +32660,49 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-07-10",
+        "asOf": "2026-12-26",
         "sources": [
           {
             "class": "D",
             "ref": "https://hackerone.com/stellar?view_policy=true",
-            "note": "class inferred at migration"
+            "observedAt": "2026-12-26",
+            "note": "Public page, read without sign-in in a headed browser at 2026-12-26T15:01Z (a headless browser and curl get an error page). Footer: 'Last updated: 18 DEC 2026'."
+          },
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar/policy_versions",
+            "observedAt": "2026-12-26",
+            "note": "Public policy change history, read at 2026-12-26T15:03Z. Latest change compares 2026-11-13T17:22Z with 2026-12-19T02:53Z: it adds Duplicate and Variant Reports, a ban on contacting staff outside HackerOne and firmer local-testing wording. Reward scales, the carveout and the transition text did not change."
           },
           {
             "class": "D",
             "ref": "https://immunefi.com/bug-bounty/stellar/information/",
-            "note": "General Stellar Immunefi program: Not Found on 2026-08-30; HackerOne policy states it is deprecated. Kept as evidence of the deprecation."
+            "observedAt": "2026-12-26",
+            "note": "General Stellar Immunefi program: HTTP 404 on 2026-12-26 (Not Found since 2026-08-30); the HackerOne policy states it is deprecated. Kept as evidence of the deprecation."
           },
           {
             "class": "D",
             "ref": "https://immunefi.com/bug-bounty/openzeppelin-stellar/information/",
-            "note": "class inferred at migration"
+            "observedAt": "2026-12-26",
+            "note": "Separate OpenZeppelin Stellar Contracts program: HTTP 200 on 2026-12-26. The HackerOne policy says it does not modify or administer this bounty."
           },
           {
             "class": "A",
             "ref": "https://stellar.org/grants-and-funding/bug-bounty",
-            "note": "SDF landing page; on 2026-08-30 it still says two Immunefi bounties are supported (stale versus HackerOne)."
+            "observedAt": "2026-12-26",
+            "note": "SDF bounty page, read 2026-12-26T15:02Z. It now says SDF has partnered with HackerOne and refers to the HackerOne policy for the reward scale; it no longer mentions Immunefi and gives no reward figures. Section 1.6 sets the XLM conversion (CF Benchmarks XLMUSD_RR on the scheduled distribution day)."
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/grants-and-funding",
+            "observedAt": "2026-12-26",
+            "note": "Grants overview page, read 2026-12-26T15:02Z. It still carries the older wording: up to $250,000 worth of XLM, and up to $50,000 in USD for Soroban platform exploits. Stale against the HackerOne policy."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-core/blob/master/SECURITY.md",
+            "observedAt": "2026-12-26",
+            "note": "Says stellar-core falls under the SDF bug bounty and links https://www.stellar.org/bug-bounty-program/, which redirects to the SDF bounty page (HTTP 200 on 2026-12-26). The developer docs search returned no bounty policy page on 2026-12-26."
           }
         ],
         "corroboration": [
@@ -31804,31 +32759,149 @@
                 "note": "Critical: 0 to 25,000 points ... Note: 0 to 500 points; 1 point currently corresponds to 1 USD, payable in lumens (XLM)"
               }
             ]
+          },
+          {
+            "claim": "Policy revision of 18 DEC 2026: the consolidation effective 7 MAY 2026 and the ImmuneFi deprecation still stand.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Effective 7 MAY 2026, SDF has consolidated its bug bounty programs into this single HackerOne program. The Stellar ImmuneFi program at immunefi.com/bug-bounty/stellar is deprecated. ... All new reports should be submitted through HackerOne."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+                "observedAt": "2026-12-26",
+                "note": "The Stellar Development Foundation has partnered with HackerOne ... Please refer to the HackerOne program policy for the reward scale and severity classification."
+              },
+              {
+                "class": "D",
+                "ref": "https://immunefi.com/bug-bounty/stellar/information/",
+                "observedAt": "2026-12-26",
+                "note": "HTTP 404"
+              }
+            ]
+          },
+          {
+            "claim": "Standard scale 25,000/15,000/10,000/2,000/500 points; 1 point is 1 USD, payable in XLM; payout requires KYC.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Critical: 0 to 25,000 points; High: 0 to 15,000 points; Medium: 0 to 10,000 points; Low: 0 to 2,000 points; Note: 0 to 500 points. 1 point currently corresponds to 1 USD, payable in lumens (XLM), though this may change without prior notice. ... researchers must successfully complete valid KYC before payment is issued."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+                "observedAt": "2026-12-26",
+                "note": "Section 1.6: USD valuation of XLM uses the CF Stellar Lumens-Dollar Settlement Price (XLMUSD_RR) on the day the award is scheduled to be distributed. Section 1.5: compliance checks and tax forms are required."
+              }
+            ]
+          },
+          {
+            "claim": "Carveout scale: critical 0 to 25,000, high 0 to 15,000, medium 0 to 10,000, low 0 to 1,000; a critical blockchain bug pays 10% of the funds directly affected, capped at 250,000 points.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Critical: 0 to 25,000 points; High: 0 to 15,000; Medium: 0 to 10,000; Low: 0 to 1,000. For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points."
+              },
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar/policy_versions",
+                "observedAt": "2026-12-26",
+                "note": "The 2026-11-13 to 2026-12-19 change leaves these lines untouched. Single authority: no second source states the carveout figures."
+              }
+            ]
+          },
+          {
+            "claim": "Which assets are in the carveout: the policy gives two descriptions that do not match.",
+            "verdict": "disputed",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Scope section, 'In scope — Protocol and Core Carveout': stellar-core, bytes-lit, rs-stellar-strkey, stellar-cli, rs-stellar-xdr, rs-soroban-env, crate-git-revision, wasmi, rs-soroban-sdk, js-stellar-sdk."
+              },
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Rewards section: 'The Protocol and Core Carveout reward scale applies to vulnerabilities in stellar-core, stellar-protocol, and the Soroban runtime/host code.' stellar-protocol is not in the Scope list; stellar-cli, js-stellar-sdk and the libraries are not in the Rewards sentence."
+              }
+            ]
+          },
+          {
+            "claim": "Third-party applications are out of scope; testing must be on local instances, not mainnet or public testnet.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "Out of scope: 'Vulnerabilities affecting third-party applications that consume Stellar APIs'. Prohibited: 'Testing on mainnet or public testnet; all testing must be performed on local instances'."
+              },
+              {
+                "class": "A",
+                "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+                "observedAt": "2026-12-26",
+                "note": "Exceptions: 'Vulnerabilities in third party applications that make use of Stellar's API'."
+              }
+            ]
+          },
+          {
+            "claim": "stellar.org/grants-and-funding shows the current reward scale.",
+            "verdict": "contradicted",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://stellar.org/grants-and-funding",
+                "observedAt": "2026-12-26",
+                "note": "Still says awards up to $250,000 worth of XLM, and up to $50,000 paid in USD for exploits in the Soroban platform."
+              },
+              {
+                "class": "D",
+                "ref": "https://hackerone.com/stellar?view_policy=true",
+                "observedAt": "2026-12-26",
+                "note": "The controlling policy has no $50,000 Soroban tier; the 250,000-point figure is only the cap on critical carveout bugs."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane A 2026-12-26 (Claude Fable 5.2; branch chore/golden-dec26); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-scf.json#q-scf-sdf-bug-bounty",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-scf.json#q-scf-sdf-bug-bounty",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-scf-sdf-bug-bounty",
-            "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Effective 7 MAY 2026, SDF has consolidated its bug bounty programs into this single HackerOne program. The Stellar ImmuneFi program ... is deprecated.'",
-            "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Critical: 0 to 25,000 points ... Note: 0 to 500 points; 1 point currently corresponds to 1 USD, payable in lumens (XLM)'",
-            "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Scope names stellar-core, stellar-protocol and the Soroban runtime/host code; the carveout amount text was truncated in the extract (kept from the 2026-11-02 ve'",
-            "Live A 2026-11-14: https://stellar.org/grants-and-funding -- 'Bug bounty ... awards up to $250,000 worth of XLM. Awards up to $50,000 paid in USD can also be earned for possible exploits discovered in the Soroban platform.'",
-            "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- 'Critical: 0 to 25,000 points ... Note: 0 to 500 points 1 point currently corresponds to 1 USD, payable in lumens (XLM)'",
-            "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- 'For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points.'",
-            "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- '## Out of scope ... Vulnerabilities affecting third-party applications that consume Stellar APIs'",
-            "Live A 2026-11-14: https://stellar.org/grants-and-funding -- 'can earn awards up to $250,000 worth of XLM. Awards up to $50,000 paid in USD can also be earned for possible exploits discovered in the Soroban platform.'"
+            "Trigger: primary-source change. HackerOne policy footer 'Last updated: 18 DEC 2026'; .agents/TODO.md — Resolve held source ownership and bounty policy.",
+            "Live D 2026-12-26T15:01Z: https://hackerone.com/stellar?view_policy=true -- public page read without sign-in; transition, Standard scale, carveout scale, 10% rule and 250,000 cap, 1 point = 1 USD payable in XLM, KYC, third-party apps out of scope, local-only testing.",
+            "Live D 2026-12-26T15:03Z: https://hackerone.com/stellar/policy_versions -- diff 2026-11-13T17:22Z to 2026-12-19T02:53Z adds Duplicate and Variant Reports and a staff-contact ban; no reward, scope or transition line changed.",
+            "Live A 2026-12-26T15:02Z: https://stellar.org/grants-and-funding/bug-bounty -- now refers to HackerOne for the reward scale; no Immunefi mention; Section 1.6 XLM conversion.",
+            "Live A 2026-12-26T15:02Z: https://stellar.org/grants-and-funding -- still 'up to $250,000 worth of XLM' and 'up to $50,000 paid in USD'.",
+            "Live D 2026-12-26T15:02Z: https://immunefi.com/bug-bounty/stellar/information/ -- HTTP 404; https://immunefi.com/bug-bounty/openzeppelin-stellar/information/ -- HTTP 200.",
+            "Live B 2026-12-26T15:03Z: https://raw.githubusercontent.com/stellar/stellar-core/master/SECURITY.md -- 'stellar-core falls under the Stellar Foundation's bug bounty program'.",
+            "Prior verification: 2026-11-14, Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md).",
+            "Review correction 2026-12-26 (Codex Sol finding, checked against the policy text read at 15:01Z): carveout scale 'Critical: 0 to 25,000 points'; 'For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points.' The answer and third key fact had presented 250,000 as the carveout scale itself.",
+            "Pre-existing error: https://hackerone.com/stellar/policy_versions shows these lines unchanged between 2026-11-13 and 2026-12-19; the 2026-11-14 verification worked from a truncated extract of the carveout text.",
+            "Result: answer, third key fact, avoid and notes corrected for the 25,000 range versus the 250,000 cap; notes also record the carveout description conflict and the stale grants page (observed 2026-12-26).",
+            "Confirmation pass 2026-12-26 (Codex Sol): the third key fact now carries the ordinary 25,000-point carveout ceiling and limits the 10%-of-funds rule and its 250,000 cap to critical blockchain/DLT bugs in carveout assets, as the policy's 'Critical reward calculation for carveout assets' paragraph does."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
-            "freshness-drift"
+            ".agents/TODO.md — Resolve held source ownership and bounty policy",
+            "primary-source change: HackerOne policy revision of 2026-12-18",
+            "freshness-drift",
+            "pre-existing imprecision: the 250,000-point cap was stated as the carveout scale"
           ]
         },
         "origin": "raven-next q-scf-sdf-bug-bounty",
-        "notes": "Dossier §5.4. Trap: swapping the $250K-XLM / $50K-USD tiers, or confusing with Audit Bank.\nAlso good if the answer: The Bug Bounty is an SDF-direct program (stellar.org/grants-and-funding), separate from the SCF.\nGolden cites: stellar.org/grants-and-funding bug-bounty section.\nGT-40 blind reversed the primary top-line after following the cited controlling policy. Policy and intake are volatile; accept dated, scope-aware figures only.\nScout research has surfaced the 2026-05-07 SDF security-program migration to the consolidated HackerOne program since 2026-07-15 (sls-020, resolved; re-checked live 2026-11-02, when the security-program record ranked first). An answer that labels the pre-fix roster as historical is correct; an answer that presents a security-program roster without the HackerOne migration as current is wrong.",
+        "reverifyBy": "2027-02-23",
+        "notes": "Dossier §5.4. Trap: swapping the $250K-XLM / $50K-USD tiers, or confusing with Audit Bank.\nAlso good if the answer: The Bug Bounty is an SDF-direct program (stellar.org/grants-and-funding), separate from the SCF.\nGolden cites: stellar.org/grants-and-funding bug-bounty section.\nGT-40 blind reversed the primary top-line after following the cited controlling policy. Policy and intake are volatile; accept dated, scope-aware figures only.\nScout research has surfaced the 2026-05-07 SDF security-program migration to the consolidated HackerOne program since 2026-07-15 (sls-020, resolved; re-checked live 2026-11-02, when the security-program record ranked first). An answer that labels the pre-fix roster as historical is correct; an answer that presents a security-program roster without the HackerOne migration as current is wrong.\nMaintenance 2026-12-26: checked against the HackerOne policy revision of 18 DEC 2026. That revision changed duplicate handling, staff contact and testing wording, not rewards or scope. The policy's two carveout asset descriptions conflict (corroboration row, disputed). The SDF bounty page now defers to HackerOne; the grants overview page is still stale. Reward amounts rest on one authority, the HackerOne policy.\nReview correction 2026-12-26: the golden had conflated the carveout's ordinary critical range (0 to 25,000) with the 250,000-point cap on the 10%-of-funds rule. This predates the 18 DEC 2026 revision.",
         "leaf": "security.bug-bounty"
       }
     },
@@ -34719,7 +35792,7 @@
         "stellarDocs.search_soroban_contract_docs"
       ],
       "golden": {
-        "answer": "Build contracts with `stellar contract build`: it runs cargo for `wasm32v1-none` in release mode, sets the build marker soroban-sdk requires, and writes `target/wasm32v1-none/release/<contract>.wasm`. Plain `cargo build` targets the host in the dev profile, and since soroban-sdk 28 a Wasm build outside the CLI fails. `wasm32v1-none` needs Rust 1.84 or later; on Rust 1.82 and later `wasm32-unknown-unknown` enables Wasm features (reference-types, multi-value) that Soroban rejects. A missing `core` crate means the target is not installed for the active toolchain: run `rustup target add wasm32v1-none`, again after toolchain updates.",
+        "answer": "Build contracts with `stellar contract build`: it runs cargo for `wasm32v1-none` in release mode, sets the build marker soroban-sdk requires, and writes `target/wasm32v1-none/release/<contract>.wasm`. Plain `cargo build` targets the host in the dev profile, and since soroban-sdk 28 a Wasm build outside the CLI fails. `wasm32v1-none` needs Rust 1.84 or later; on Rust 1.82 and later `wasm32-unknown-unknown` enables Wasm features (reference-types, multi-value) that Soroban rejects. A missing `core` crate means the target is not installed for the active toolchain: run `rustup target add wasm32v1-none`; `rustup update` keeps it, but each other toolchain needs its own.",
         "keyFacts": [
           "`stellar contract build` targets `wasm32v1-none` in release mode and sets the SDK marker.",
           "`wasm32-unknown-unknown` fails on Rust 1.82+ because it enables unsupported Wasm features.",
@@ -34729,7 +35802,7 @@
         "avoid": [
           "Do NOT claim that plain `cargo build --target wasm32v1-none --release` is an equivalent shortcut under soroban-sdk 28 or later."
         ],
-        "notes": "Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). A version claim, if made, should carry a date."
+        "notes": "Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). A version claim, if made, should carry a date. As of 2026-12-26 soroban-sdk 30 needs stellar-cli 30 or later and declares Rust 1.91.0 as its minimum, which the official setup page repeats; quoting that minimum is not a wrong claim while docs defect sd-115 stands. `stellar contract build` in stellar-cli 30.1.0 refuses exactly Rust 1.91.0, and Rust 1.91.1 passes that version guard; an answer that says so is more precise. Advising a pin to exactly 1.91.0 for a CLI build is wrong. Do not require any of this."
       },
       "tags": {
         "category": "soroban",
@@ -34743,25 +35816,25 @@
         },
         "domain": "real-world",
         "status": "confirmed",
-        "asOf": "2026-11-14",
+        "asOf": "2026-12-26",
         "sources": [
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world",
-            "note": "Official current Hello World build guide accessed 2026-07-13.",
-            "observedAt": "2026-11-02"
+            "note": "Official Hello World build guide, re-read 2026-12-26T15:01Z (HTTP last-modified 2026-12-26T02:26:13Z).",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
-            "note": "Official Rust dialect/target guidance accessed 2026-07-13.",
-            "observedAt": "2026-11-02"
+            "note": "Official Rust dialect/target guidance, re-read 2026-12-26T15:01Z.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "A",
             "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup",
-            "note": "Official smart-contract toolchain setup guide accessed 2026-07-13.",
-            "observedAt": "2026-11-02"
+            "note": "Official smart-contract toolchain setup guide, re-read 2026-12-26T15:01Z; the per-toolchain wording changed since 2026-11-02.",
+            "observedAt": "2026-12-26"
           },
           {
             "class": "B",
@@ -34815,6 +35888,24 @@
             "ref": "Raven stellarDocs.search_docs \"stellar contract build wrapper around cargo build shortcut\"",
             "note": "hello-world#build-the-contract: \"This is a small wrapper around cargo build that sets the target to wasm32v1\"",
             "observedAt": "2026-11-02"
+          },
+          {
+            "class": "A",
+            "ref": "https://doc.rust-lang.org/stable/releases.html",
+            "observedAt": "2026-12-26",
+            "note": "Rust project release notes, version 1.84.0: 'Added Tier 2 support for the wasm32v1-none target'. https://doc.rust-lang.org/nightly/rustc/platform-support/wasm32v1-none.html lists it as 'Tier: 2'."
+          },
+          {
+            "class": "A",
+            "ref": "https://blog.rust-lang.org/2024/09/24/webassembly-targets-change-in-default-target-features/",
+            "observedAt": "2026-12-26",
+            "note": "Rust project post: from Rust 1.82 (LLVM 19) the WebAssembly targets enable the reference-types and multivalue features by default."
+          },
+          {
+            "class": "C",
+            "ref": "https://crates.io/api/v1/crates/stellar-cli",
+            "observedAt": "2026-12-26",
+            "note": "max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z."
           }
         ],
         "corroboration": [
@@ -35009,33 +36100,99 @@
                 "note": "v30.1.0 published 2026-12-15T21:51:09Z; v30.0.1 published 2026-11-03T02:24:38Z."
               }
             ]
+          },
+          {
+            "claim": "As of 2026-12-26, soroban-sdk 30.1.0 and stellar-cli 30.1.0 are still the latest stable releases; the SDK build script and the CLI build command on their main branches match the v30.1.0 tags for the target, the two environment variables and the Rust version checks.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "C",
+                "ref": "https://crates.io/api/v1/crates/soroban-sdk",
+                "observedAt": "2026-12-26",
+                "note": "2026-12-26T15:01Z: max_stable_version 30.1.0, updated_at 2026-12-18T08:53:01Z. https://crates.io/api/v1/crates/stellar-cli: max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z."
+              },
+              {
+                "class": "B",
+                "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
+                "observedAt": "2026-12-26",
+                "note": "Newest release v30.1.0 (2026-12-18T08:48:22Z). https://github.com/stellar/stellar-cli/releases: newest v30.1.0 (2026-12-15T21:51:09Z)."
+              },
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/main/soroban-sdk/build.rs",
+                "observedAt": "2026-12-26",
+                "note": "Byte-identical to the v30.1.0 file: 'let env_name = \"STELLAR_CLI_VERSION\";' ... 'if cli_major < Some(sdk_major)' ... 'error: soroban-sdk requires stellar-cli v{sdk_major}.0.0+ to build a contract'; the Rust 1.82+ 'wasm32-unknown-unknown' panic naming 'wasm32v1-none' and Rust 1.84+ is unchanged."
+              },
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/stellar-cli/main/cmd/soroban-cli/src/commands/contract/build.rs",
+                "observedAt": "2026-12-26",
+                "note": "Same as v30.1.0 on the lines read: 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";', 'cmd.arg(\"rustc\")', 'cmd.arg(\"--release\")', both cmd.env markers. get_wasm_target returns the old target only below Rust 1.84 and errors on 1.82, 1.83 and exactly 1.91.0: 'use a rust version other than 1.81, 1.82, 1.83 or 1.91.0 to build contracts'."
+              }
+            ]
+          },
+          {
+            "claim": "As of 2026-12-26, the official docs say the `wasm32v1-none` target exists from Rust 1.84.0, that soroban-sdk 30 needs Rust 1.91.0 or later, that a plain `cargo build` for the Wasm target or an older CLI fails under soroban-sdk 30, and that the target is installed per toolchain: `rustup update stable` keeps it and another installed toolchain needs it added.",
+            "verdict": "confirmed-as-of",
+            "evidence": [
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup",
+                "observedAt": "2026-12-26",
+                "note": "'Stellar smart contracts require **Rust toolchain `v1.91.0` or higher** with the current release of the Soroban Rust SDK (`soroban-sdk` 30). Older SDK releases can work with an older toolchain, but the `wasm32v1-none` target is only available from `v1.84.0`.' 'The WebAssembly target is installed per toolchain. `rustup update stable` keeps the target, but if you install another toolchain, such as a pinned version, you'll need to add the `wasm32v1-none` target to it.' This replaces the 2026-11-02 wording about reinstalling the target after a Rust update."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world",
+                "observedAt": "2026-12-26",
+                "note": "'If you get an error like `can't find crate for 'core'`, it means you didn't install the wasm32 target ... You can do so by running `rustup target add wasm32v1-none` (reminder, this requires Rust `v1.84.0` or higher).' 'With `soroban-sdk` 30, running `cargo build --target wasm32v1-none --release` directly, or building with an older `stellar-cli`, fails with the error `soroban-sdk requires stellar-cli v30.0.0+ to build a contract`.' Output path still 'target/wasm32v1-none/release/hello_world.wasm'."
+              },
+              {
+                "class": "A",
+                "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
+                "observedAt": "2026-12-26",
+                "note": "'The `wasm32-unknown-unknown` target is **not supported** for building Soroban contracts when using Rust 1.82 or newer. On those versions, `wasm32-unknown-unknown` enables WebAssembly features (reference-types, multi-value) that the Soroban runtime does not support.' 'Use `wasm32v1-none` (available from Rust 1.84; `soroban-sdk` 30.0.0 needs Rust 1.91.0 or later) as the build target'."
+              },
+              {
+                "class": "B",
+                "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v30.1.0/Cargo.toml",
+                "observedAt": "2026-12-26",
+                "note": "'rust-version = \"1.91.0\"' (the v29.0.1 manifest declares the same)."
+              },
+              {
+                "class": "A",
+                "ref": "https://doc.rust-lang.org/stable/releases.html",
+                "observedAt": "2026-12-26",
+                "note": "Version 1.84.0: 'Added Tier 2 support for the wasm32v1-none target'. Current stable per https://static.rust-lang.org/dist/channel-rust-stable.toml is 1.101.0 (2026-12-22)."
+              }
+            ]
           }
         ],
         "verified": {
-          "date": "2026-11-14",
-          "by": "Golden coverage audit 2026-11-14 (audit-soroban-a, verify-audit-soroban-a; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+          "date": "2026-12-26",
+          "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-22 due; live re-read of Stellar docs, SDK and CLI sources, crates.io and Rust release notes); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
           "evidence": [
-            "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-a.json#q-sor-build-target-wasm32v1",
-            "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-a.json#q-sor-build-target-wasm32v1",
-            "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-sor-build-target-wasm32v1",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-cli/releases/tag/v30.0.1 -- 'v30.0.1 published 2026-11-03; Full Changelog v28.1.0...v30.0.1'",
-            "Live D 2026-11-14: https://crates.io/api/v1/crates/stellar-cli -- 'max_stable_version 30.0.1'",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/build.rs -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'",
-            "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/blob/v29.0.1/soroban-sdk/build.rs -- 'soroban-sdk requires stellar-cli v25.2.0+ to build a contract'",
-            "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/blob/v29.0.1/soroban-sdk/build.rs -- 'use 'wasm32v1-none' available with Rust 1.84+ ... reference-types, multi-value'",
-            "Live D 2026-11-14: https://crates.io/api/v1/crates/soroban-sdk -- 'max_stable_version 29.0.1'",
-            "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/releases/tag/v29.0.1 -- 'published 2026-10-12'",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-cli/releases/tag/v30.0.1 -- '30.0.1 Latest v30.0.1 2026-11-03'",
-            "Live B 2026-11-14: https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/build.rs#L271 -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'"
+            "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup -- '`rustup update stable` keeps the target, but if you install another toolchain, such as a pinned version, you'll need to add the `wasm32v1-none` target to it'",
+            "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world -- 'sets the target to `wasm32v1-none` and the profile to `release`'; 'fails with the error `soroban-sdk requires stellar-cli v30.0.0+ to build a contract`'",
+            "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect -- '`wasm32-unknown-unknown` enables WebAssembly features (reference-types, multi-value) that the Soroban runtime does not support'",
+            "Live B 2026-12-26T15:01Z: https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v30.1.0/soroban-sdk/build.rs -- 'error: soroban-sdk requires stellar-cli v{sdk_major}.0.0+ to build a contract'; main is byte-identical",
+            "Live B 2026-12-26T15:01Z: https://raw.githubusercontent.com/stellar/stellar-cli/v30.1.0/cmd/soroban-cli/src/commands/contract/build.rs -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'",
+            "Live C 2026-12-26T15:01Z: https://crates.io/api/v1/crates/soroban-sdk -- 'max_stable_version 30.1.0'; https://crates.io/api/v1/crates/stellar-cli -- 'max_stable_version 30.1.0'",
+            "Live A 2026-12-26T15:01Z: https://doc.rust-lang.org/stable/releases.html -- 'Added Tier 2 support for the wasm32v1-none target' (1.84.0)",
+            "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md); SDK and CLI sources re-read 2026-12-22",
+            "Integration 2026-12-26T15:10Z, B: https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/build.rs#L235 -- 'use a rust version other than 1.81, 1.82, 1.83 or 1.91.0 to build contracts'; line 872 parses 1.91.0 for the check",
+            "Integration 2026-12-26T15:10Z, B: https://github.com/stellar/rs-soroban-sdk/blob/v30.1.0/Cargo.toml#L20 -- rust-version = \"1.91.0\"",
+            "Integration 2026-12-26T15:10Z, A: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup -- 'Rust toolchain `v1.91.0` or higher' with soroban-sdk 30; the page does not mention the CLI refusal (sd-115)",
+            "Review correction 2026-12-26 (Codex Sol, blocking): notes now separate the SDK's declared minimum (rs-soroban-sdk v30.1.0 Cargo.toml rust-version 1.91.0, repeated by the setup page) from the CLI build guard (stellar-cli v30.1.0 build.rs lines 235 and 872 refuse 1.91.0). A quote of the official docs minimum stays creditable because the docs are the published source; a pin to exactly 1.91.0 is marked wrong because the CLI rejects it. Rust 1.91.1 passes the v30.1.0 version guard by reading the source; the only successful 1.91.1 build on record is the sd-115 local run on stellar-cli 30.0.1."
           ],
           "rootCause": [
-            ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
-            "freshness-drift"
+            "freshness-drift",
+            "The official setup guide now says `rustup update stable` keeps the target and only another installed toolchain needs it added"
           ]
         },
         "origin": "raven-next q-sor-build-target-wasm32v1",
-        "reverifyBy": "2027-01-22",
-        "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so after Rust upgrades the target may need reinstalling.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.\nSDK 30 NOTE 2026-12-22: the rows that quote the SDK build script at v29.0.1 are history, and so is the older row that names soroban-sdk 29.0.1 as the latest release (observed 2026-11-14); the row dated 2026-12-22 supersedes it with 30.1.0. From soroban-sdk 30.0.0 (2026-11-24; 30.1.0 on 2026-12-18) the build script reads `STELLAR_CLI_VERSION` on a Wasm target and requires a stellar-cli major version at least equal to the SDK major version; stellar-cli v30.1.0 (2026-12-15) sets it, keeps the older marker for past SDKs, and still targets `wasm32v1-none`. No judge-facing text changed: the build target, the release profile, the CLI-only Wasm build and the Rust 1.82/1.84 thresholds all still hold in those sources. `truth.asOf` and `truth.verified` keep the 2026-11-14 audit date because only the SDK and CLI sources were re-read.",
+        "reverifyBy": "2027-02-24",
+        "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so another installed toolchain, such as a pinned version, needs the target added.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.\nSDK 30 NOTE 2026-12-22: the rows that quote the SDK build script at v29.0.1 are history, and so is the older row that names soroban-sdk 29.0.1 as the latest release (observed 2026-11-14); the row dated 2026-12-22 supersedes it with 30.1.0. From soroban-sdk 30.0.0 (2026-11-24; 30.1.0 on 2026-12-18) the build script reads `STELLAR_CLI_VERSION` on a Wasm target and requires a stellar-cli major version at least equal to the SDK major version; stellar-cli v30.1.0 (2026-12-15) sets it, keeps the older marker for past SDKs, and still targets `wasm32v1-none`. No judge-facing text changed: the build target, the release profile, the CLI-only Wasm build and the Rust 1.82/1.84 thresholds all still hold in those sources. `truth.asOf` and `truth.verified` keep the 2026-11-14 audit date because only the SDK and CLI sources were re-read.\nREVERIFY 2026-12-26: no soroban-sdk or stellar-cli release since 30.1.0, and main matches the tags, so the 2026-12-22 note stands. One judge-facing clause changed: the setup guide no longer says the target must be reinstalled after a Rust update; it says `rustup update stable` keeps the target and another installed toolchain needs it added, so the golden's closing clause now says that. The setup and Rust dialect pages now state that soroban-sdk 30 needs Rust 1.91.0 or later while the target itself exists from Rust 1.84.0; the golden's 1.84 claim is about the target and still holds. The rows that quote the setup page on 2026-11-02 ('Rust toolchain v1.84.0 or higher', reinstall after an update) are history. stellar-cli 30.1.0 refuses Rust exactly 1.91.0 ('use a rust version other than 1.81, 1.82, 1.83 or 1.91.0'), which the docs' '1.91.0 or later' does not mention; that is outside the golden. No local build was repeated on 2026-12-26; the installed CLI is 30.0.1.\nIntegration 2026-12-26: the notes credited 'Rust 1.91.0 or later' without the CLI exception. The SDK minimum is 1.91.0, but stellar-cli 30.1.0 refuses exactly 1.91.0, so the notes now also accept 1.91.1 or later (sd-115).",
         "leaf": "tooling.stellar-cli",
         "secondaryLeaf": "soroban.sdk-dialect-types"
       }

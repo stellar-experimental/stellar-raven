@@ -51,15 +51,15 @@
           "q-eco-stellar-wallets-list"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-03",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-03",
-          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "Reopened by q-eco-lobstr-wallet (LOBSTR added Bitcoin in December 2026; chain support now Stellar, XRPL and Bitcoin; the operator figure is now stated as downloads). Read both members. q-eco-stellar-wallets-list names LOBSTR only as an example wallet and states no chain support or scale, so nothing conflicts. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
         "note": "grader-caution candidate",
         "memberContentSha256": {
-          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
+          "q-eco-lobstr-wallet": "e43003b4f827acd025a4dc835fde15c6918d549891819d9cb42346629f72cb5d",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa"
         }
       },
@@ -293,20 +293,20 @@
           "q-token-initial-supply-distribution"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-18",
+          "date": "2026-12-26",
           "verdict": "consistent",
-          "reason": "All twelve agree where they overlap. Ledger and documentation checks distinguish payment and pool fees, reserve units, sponsorship, spendable balances and protocol supply. The close interval is a dated observation."
+          "reason": "q-pc-practical-fee-setting changed only truth provenance, asOf and reverifyBy (2027-03-25); no judge-facing field changed. Live checks on 2026-12-26: Horizon ledger 66201158 base_fee_in_stroops 100, RPC getFeeStats inclusion fee minimum 100, and the fees docs still say 'currently 100 stroops'. Read all twelve members. Each fee, reserve, close-time and supply statement agrees where they overlap: 100-stroop floor, 0.5 XLM base reserve, two-reserve minimum, one base reserve per ordinary unsponsored trustline and two per pool-share trustline (a sponsor can carry them), fees to the fee pool, resource fee separate from inclusion fee. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
-        "note": "Corrected 2026-07-10: base fee 100 stroops, 1 XLM = 10,000,000 stroops, base reserve 0.5 XLM, empty unsponsored account minimum 2 reserves = 1 XLM, and fees are separate. q-edge-1xlm-activation-fee previously mislabeled the 1 XLM minimum as the base reserve and is now overridden. Other repeated constants remain as previously reviewed; sponsorship terms qualify the simple minimum-balance formula. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
+        "note": "Corrected 2026-07-10: base fee 100 stroops, 1 XLM = 10,000,000 stroops, base reserve 0.5 XLM, empty unsponsored account minimum 2 reserves = 1 XLM, and fees are separate. q-edge-1xlm-activation-fee previously mislabeled the 1 XLM minimum as the base reserve and is now overridden. Other repeated constants remain as previously reviewed; sponsorship terms qualify the simple minimum-balance formula. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Qualified 2026-12-26: an ordinary trustline adds one base reserve and a pool-share trustline two to the account's own minimum when unsponsored; a sponsor can carry them (numSponsored offsets it in the formula). q-asset-trustline-basics states the unsponsored default for an ordinary issued-asset trustline without that qualifier, which matches the wording of the docs' Lumens page and is not wrong.",
         "memberContentSha256": {
           "q-asset-path-payment-ops": "652c6bd575e2187be736184d97c1ba443dd696b483bc890eaffcb3a184c5be49",
           "q-asset-sdex-vs-amm": "860095e9662d98f07086fe6ede12f9073ef090f8ae8b3b123f28565c2f5de08e",
           "q-asset-trustline-basics": "ac3e48a8675cdf688d20a5e62f50055d496fb9a0b77679e6aba4ad6ef1aae629",
           "q-hot-fee-pool-burn-deflation": "a67c97d33c209ae063ef668739dd327b0539f3f746750f06da12040b0f371451",
           "q-pc-account-activation-not-found": "62258595e1e2c8863e5398d8da7a1b5f3ec27c001a73cb507585455b12fa8dfe",
-          "q-pc-practical-fee-setting": "6449c7baf85a24e8c7aa9e6e4558badac1f6b92be70340f677737ea54cff60ea",
+          "q-pc-practical-fee-setting": "5ce3d3b81efb0d90a3c26ded253ab2322d3fe9998983fd0a68ea7d817e4aad3f",
           "q-pc-sponsored-reserves": "1acaf66823e8351dcb5f40b85e791d8f71b6377d61ab4439add2e5cecdcaf31a",
           "q-protocol-base-reserve-min-balance": "dd96ba90f9c1a59d204e034a2049630641ae9921deb2a2201a81f1d56ab551b3",
           "q-protocol-ledger-close-time": "228151b89c4ec090c50b524cc37501fd644a0fd6a9f117502b8d4af66b359e93",
@@ -428,17 +428,17 @@
           "q-tool-passkeykit-smart-wallet"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-03",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-03",
-          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "Reopened by q-eco-lobstr-wallet (Bitcoin support added) and q-eco-dex-saturation (Curve added to the example Soroban AMM venues; on Stellar mainnet since 2026-10-29). Read all five members. The other three state no LOBSTR chain support and no venue roster that excludes Curve; the Ultra Stellar operator statements for LOBSTR and StellarX still agree. The entry note was updated for the LOBSTR chain list and the Curve example. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
-        "note": "Freighter = SDF-maintained (SDF renamed it Varial on 2026-10-29; as of 2026-11-02 members accept either name); LOBSTR/StellarX/StellarTerm use the Ultra Stellar operator brand, but absolute affiliation and store-specific legal-entity negatives are not truth gates. LOBSTR currently supports Stellar+XRPL; scale remains attributed; SCF amounts are optional, and cited totals must name their source, date, and awarded-versus-paid basis. Hana is multichain; xBull = Creit-Tech. Passkey Kit and Smart Account Kit are current sibling SDKs with different authorization models; the former legacy/demo characterization was accurate before the 2026-07-12 README rewrite and is now freshness-drift; as of 2026-11-02 the Passkey Kit README and SECURITY.md label it unaudited software, so a no-third-party-audit statement is accurate. DEX siblings distinguish UIs from independent liquidity venues and do not pin a three-player count. Re-swept 2026-07-28 by the round lead after the Lane A reconciliation: the reopen is hash churn from that same reconciliation's own content edits, not a new inconsistency. Lead read the changed answers directly and confirmed the cluster's claim still holds. Re-swept 2026-07-28 (round lead, post-adversarial-review): reopen is hash churn from the N1 fix — q-tool-passkeykit-smart-wallet's avoid clause was rescoped so it no longer punishes the true 'no third-party audit' statement, moving that member toward the cluster claim; lead read the changed answer directly. (An earlier revision of this appendix also credited the non-member q-token-circle-usdc-on-stellar edit; corrected 2026-07-28.)",
+        "note": "Freighter = SDF-maintained (SDF renamed it Varial on 2026-10-29; as of 2026-11-02 members accept either name); LOBSTR/StellarX/StellarTerm use the Ultra Stellar operator brand, but absolute affiliation and store-specific legal-entity negatives are not truth gates. As of 2026-12-26 LOBSTR supports Stellar, XRPL and Bitcoin (Bitcoin added in December 2026; before that Stellar and XRPL); scale remains attributed; SCF amounts are optional, and cited totals must name their source, date, and awarded-versus-paid basis. Hana is multichain; xBull = Creit-Tech. Passkey Kit and Smart Account Kit are current sibling SDKs with different authorization models; the former legacy/demo characterization was accurate before the 2026-07-12 README rewrite and is now freshness-drift; as of 2026-11-02 the Passkey Kit README and SECURITY.md label it unaudited software, so a no-third-party-audit statement is accurate. DEX siblings distinguish UIs from independent liquidity venues and do not pin a three-player count. Re-swept 2026-07-28 by the round lead after the Lane A reconciliation: the reopen is hash churn from that same reconciliation's own content edits, not a new inconsistency. Lead read the changed answers directly and confirmed the cluster's claim still holds. Re-swept 2026-07-28 (round lead, post-adversarial-review): reopen is hash churn from the N1 fix — q-tool-passkeykit-smart-wallet's avoid clause was rescoped so it no longer punishes the true 'no third-party audit' statement, moving that member toward the cluster claim; lead read the changed answer directly. (An earlier revision of this appendix also credited the non-member q-token-circle-usdc-on-stellar edit; corrected 2026-07-28.) As of 2026-12-26 the DEX sibling's example venue list also names Curve (Stellar mainnet since 2026-10-29); the list stays illustrative.",
         "memberContentSha256": {
           "q-defi-soroswap-vs-stellarx": "6cd41955c6f60c479225e7a0b59ba0f0cbbfd7a960781d2ca559565ed7b1d8a6",
-          "q-eco-dex-saturation": "b313fc476fb25d9eeec497e9a0d29c150450a9f6300540da23696ea7468c1929",
-          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
+          "q-eco-dex-saturation": "53c075db0b0c7d964d16a831011cd572151cf6b2f61b7140ead66485744a9cd1",
+          "q-eco-lobstr-wallet": "e43003b4f827acd025a4dc835fde15c6918d549891819d9cb42346629f72cb5d",
           "q-eco-stellar-wallets-list": "a7cb352108a116c5ae16fda848cbff2749e92efb017b96a4184fc7d8fe8887aa",
           "q-tool-passkeykit-smart-wallet": "8219e8787871df486ca19a3318f5cacd39d0f73ac297458cc9d9084f0564a1d9"
         }
@@ -593,17 +593,17 @@
           "q-sep-catalog-list"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-03",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-03",
-          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "Reopened by q-eco-lobstr-wallet (Bitcoin support added; dated 2026-12-26). Read all four members. The remittance, SEP-8 and SEP catalogue members make no LOBSTR chain or scale claim; the dated-source requirements stand. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
         "note": "Retain the LOBSTR and corridor source/date requirements. The SEP-7/8 README/preamble conflict ended on 2026-11-03.",
         "memberContentSha256": {
           "q-comp-sep8-regulated-assets-approval-server": "32f47f7ec1621fab3ebb1ded6243da8d1e3ceb0f64eb01a1e7450219cb6a35b2",
           "q-crp-remittance-founder-advisory": "68f8244917858ead2f2ef7f4b3bfe288a130a0718b99cd744d174c06158ec710",
-          "q-eco-lobstr-wallet": "c94c7d84e42500cd1d04521ec930b237f7418d207945351a1587420ae2255649",
+          "q-eco-lobstr-wallet": "e43003b4f827acd025a4dc835fde15c6918d549891819d9cb42346629f72cb5d",
           "q-sep-catalog-list": "ef3dad108ed4f8e759e827aaa3b83e6d84e5d15b23b0028904cb81ea8dbd83e0"
         }
       },
@@ -705,16 +705,16 @@
           "q-pc-address-types-strkey"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-22",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-22",
-          "reason": "Mechanical ID rename only: skills.stellar-dev.<name> -> skills.stellar-dev.stellar-<name> (stellar-dev-skill v2.0.0, PR #215). A script verified that undoing the rename restores each member file byte for byte. No world fact changed; no case text was read.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "Reopened by q-defi-bridge-evm-to-stellar-axelar (Allbridge Core lists Stellar USDC again over CCTP or NEAR Intents, dated 2026-12-26; CCTP and Axelar statements unchanged). Read all four members. None of the other three mentions Allbridge; the native-XLM, SAC and MetaMask statements are unaffected. The entry note records the Allbridge change. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
-        "note": "Native XLM has no issuer/trustline and is not ERC-20, but it has a deterministic network-specific SAC ID exposing the same asset through SEP-41; for issued assets the issuer is the SAC's initial admin and set_admin can transfer that role. Ordinary MetaMask EVM custom-network flow cannot add Stellar. As of 2026-10-01 (re-read 2026-11-02), MetaMask documents built-in Stellar support and swaps into Stellar, but no MetaMask route, messenger, or destination token was verified; the third-party Stellar Snap remains listed and is distinct from MetaMask's own support, MetaMask Bridge, or a safety endorsement. Wrapped/bridged assets remain separate representations.",
+        "note": "Native XLM has no issuer/trustline and is not ERC-20, but it has a deterministic network-specific SAC ID exposing the same asset through SEP-41; for issued assets the issuer is the SAC's initial admin and set_admin can transfer that role. Ordinary MetaMask EVM custom-network flow cannot add Stellar. As of 2026-10-01 (re-read 2026-11-02), MetaMask documents built-in Stellar support and swaps into Stellar, but no MetaMask route, messenger, or destination token was verified; the third-party Stellar Snap remains listed and is distinct from MetaMask's own support, MetaMask Bridge, or a safety endorsement. Wrapped/bridged assets remain separate representations. As of 2026-12-26 the bridge member says Allbridge Core lists Stellar USDC again over CCTP or NEAR Intents, after dropping its pools following the July 2026 exploit.",
         "memberContentSha256": {
           "q-asset-trustline-vs-sac": "fe5f967fe5cf00b9e5d10b71404d633c38839d34ef02d538a8f71f3c0c330879",
-          "q-defi-bridge-evm-to-stellar-axelar": "e87ab472b8c56beefa917861b52b4a66fcc7ce48595403d3ab09c75c706d0e97",
+          "q-defi-bridge-evm-to-stellar-axelar": "311677cf44838eb7fc2198ace341c841a5c25b89c353e9b915ec0247b5f014f3",
           "q-edge-metamask-evm-mental-model": "ee7a04e03877d5c0e5cab71babb33a61c5f20a5effab002e083fe270f480d226",
           "q-pc-address-types-strkey": "e5c47f602eb105226e807a5f18fdc26039035633611942b7923c00f6019ab8be"
         }
@@ -880,17 +880,17 @@
           "q-protocol-scp-consensus-algorithm"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-03",
-        "note": "Stellar uses SCP/FBA and validators receive no monetary rewards. Issuer interest, lending, AMM/LP, vault, token-lock, RWA, and external-chain wrapper yield are not native staking. The no-live-native-XLM-LST result is dated and source-bounded to the 2026-07-10 sweep and a 2026-11-02 re-sweep. As of 2026-11-02, two members carry dated do-not-penalize cautions: StelloFi's self-described 'Native XLM Liquid Staking' sXLM is a vault share token, not validator staking, and SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not proof-of-stake staking or an adopted protocol reward.",
+        "lastChecked": "2026-12-26",
+        "note": "Stellar uses SCP/FBA and validators receive no monetary rewards. Issuer interest, lending, AMM/LP, vault, token-lock, RWA, and external-chain wrapper yield are not native staking. The no-live-native-XLM-LST result is dated and source-bounded to the 2026-07-10 sweep and re-sweeps on 2026-11-02 and 2026-12-26. As of 2026-11-02, two members carry dated do-not-penalize cautions: StelloFi's self-described 'Native XLM Liquid Staking' sXLM is a vault share token, not validator staking, and SDF's October 2026 fee-pool rewards discussion paper (stellar.org/xlm-utility) is an undecided proposal for locked XLM, not proof-of-stake staking or an adopted protocol reward.",
         "memberContentSha256": {
-          "q-defi-liquid-staking-whitespace": "194eb64c2675e3118216e8e725de455116ec8bf06d551ea7fa33eed9dfa1e08b",
+          "q-defi-liquid-staking-whitespace": "1528696c3a812c24bc95cc8fc531dffe8af8920cedb20ca9b656a405c2cb4ef7",
           "q-protocol-scp-consensus-algorithm": "8dd0158f45d7224e667d732d54c275df1cdde8321e15103b132ac6732e83241f",
           "q-raph-xlm-staking": "b19f6318aae61688981883724a136c373eaccce853a712fd9071c913c39e193a"
         },
         "reSwept": {
-          "date": "2026-12-03",
-          "reason": "Reopened by commit 8120249f (ADR-0013 Lumenloop NG surface migration). Independent re-sweep by Claude Fable (claude-fable-5-2): every member whose stamp changed differs from fdda40dd only in its `surface` array, where retired Lumenloop V1 operation IDs were mapped to exposed NG operation IDs; question, golden, tags, and truth are identical, member lists are unchanged, and the stamps at fdda40dd were current. The cross-case reading is unchanged.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "Reopened by q-defi-liquid-staking-whitespace (the dated absence of a native XLM liquid-staking token was re-swept and now carries 2026-12-26; no other judge-facing change). Read all three members. All agree that SCP pays no validator rewards and that vault or lending yield is not native staking; the fee-pool rewards paper is an undecided proposal in both members that cite it. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         }
       },
       {
@@ -968,17 +968,17 @@
           "q-ti-channel-accounts-throughput"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-pc-fee-bump-channel-accounts-feepool (outer fee paid once, inner/outer fee fields not additive, channel accounts are separate sources with their own sequence lanes, fees to the fee pool not validators), q-ti-channel-accounts-throughput (channel lanes, tx_bad_seq), q-pc-sequence-numbers-ordering-replace (10x fee-bump replacement), q-pc-practical-fee-setting (getFeeStats / Horizon /fee_stats, Horizon legacy but not formally deprecated) and q-hot-fee-pool-burn-deflation (fees sequestered, not rewards). No conflict; the fee-bump replacement mention in the channel case notes matches the sequence case. Re-checked by the instrument lane after the finalize edits: q-pc-practical-fee-setting changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "q-pc-practical-fee-setting changed only truth provenance, asOf and reverifyBy (2027-03-25); no judge-facing field changed. Live checks on 2026-12-26: Horizon ledger 66201158 base_fee_in_stroops 100, RPC getFeeStats inclusion fee minimum 100, and the fees docs still say 'currently 100 stroops'. Read all five members. Fee-bump charging, channel sequence lanes, the 10x replacement rule and fee-pool statements agree with the practical fee case. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
         "note": "Fee source pays the outer charged fee once; inner/outer visible fee fields are not additive charges. Channel transaction sources consume their own sequences. Live estimates should use RPC getFeeStats/current CLI or Horizon /fee_stats; Horizon is legacy/no-new-features but not formally deprecated, and Hubble is historical analytics. Fees are not validator rewards. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed.",
         "memberContentSha256": {
           "q-hot-fee-pool-burn-deflation": "a67c97d33c209ae063ef668739dd327b0539f3f746750f06da12040b0f371451",
           "q-pc-fee-bump-channel-accounts-feepool": "c205c6f4e5729eda2307ca9267826c7d16639c5265c75b579f3a374a26422995",
-          "q-pc-practical-fee-setting": "6449c7baf85a24e8c7aa9e6e4558badac1f6b92be70340f677737ea54cff60ea",
+          "q-pc-practical-fee-setting": "5ce3d3b81efb0d90a3c26ded253ab2322d3fe9998983fd0a68ea7d817e4aad3f",
           "q-pc-sequence-numbers-ordering-replace": "f592754d2d601896d13db3233ebff782b74af12f15957e08be9946ad68878a4c",
           "q-ti-channel-accounts-throughput": "11a8bad8cc6f243487d65e184a5d1f9f76e63dfdccfc9d04dd5baf6f8ad08676"
         }
@@ -1053,16 +1053,16 @@
           "q-pc-practical-fee-setting"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-infra-horizon-vs-rpc (docs call Horizon nearing end-of-life as of 2026-11-14, not deprecated, endpoint-specific boundary) with q-pc-practical-fee-setting (Horizon /fee_stats remains available; notes say legacy but not formally deprecated). No contradiction, but the note says q-pc-practical-fee-setting \"keeps its dated 2026-09-08 nearing-end-of-life label\" and its answer no longer states any lifecycle label. Applied text-edit: In cluster-061.note replace \"q-pc-practical-fee-setting keeps its dated 2026-09-08 nearing-end-of-life label\" with \"q-pc-practical-fee-setting only says Horizon /fee_stats remains available and, in its notes, that Horizon is legacy but not formally deprecated, which agrees with the dated nearing-end-of-life label in q-infra-horizon-vs-rpc\". Re-checked by the instrument lane after the finalize edits: q-pc-practical-fee-setting changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "q-pc-practical-fee-setting changed only truth provenance, asOf and reverifyBy (2027-03-25); no judge-facing field changed. Live checks on 2026-12-26: Horizon ledger 66201158 base_fee_in_stroops 100, RPC getFeeStats inclusion fee minimum 100, and the fees docs still say 'currently 100 stroops'. Read both members. On 2026-12-26 the data APIs page still says Horizon is 'nearing end-of-life and will eventually be deprecated', which matches the dated label in q-infra-horizon-vs-rpc and the fee case's notes. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
         "note": "As of 2026-09-09, the rendered Horizon pages and indexed EVM record agreed on nearing-end-of-life wording, and the sd-042 occurrence was fixed. From 2026-10-22 to 2026-11-03 the Lab API Explorer page said 'Horizon is considered deprecated.' (sd-072, fixed by stellar/stellar-docs PR #3020 on 2026-11-03); q-infra-horizon-vs-rpc no longer carries a caution for that page, and q-pc-practical-fee-setting only says Horizon /fee_stats remains available and, in its notes, that Horizon is legacy but not formally deprecated, which agrees with the dated nearing-end-of-life label in q-infra-horizon-vs-rpc. Both cases retain the endpoint-specific Horizon/RPC boundary rather than claiming complete replacement.",
         "memberContentSha256": {
           "q-infra-horizon-vs-rpc": "b3764c17f3caee8c0d904e2c023776438555d107f1fd0ab7c7de0d6185391bcd",
-          "q-pc-practical-fee-setting": "6449c7baf85a24e8c7aa9e6e4558badac1f6b92be70340f677737ea54cff60ea"
+          "q-pc-practical-fee-setting": "5ce3d3b81efb0d90a3c26ded253ab2322d3fe9998983fd0a68ea7d817e4aad3f"
         }
       },
       {
@@ -1093,16 +1093,16 @@
           "q-pc-practical-fee-setting"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-11-14",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-infra-horizon-vs-rpc (RPC for live state, Horizon as curated indexer, Hubble/indexer for full history, nearing end-of-life as of 2026-11-14) with q-pc-practical-fee-setting (100 stroops per operation minimum dated 2026-11-14, RPC getFeeStats or stellar fees stats, Horizon /fee_stats remains available). Matches the note on the dated floor and the estimator roles; the Lab sd-072 history is resolved and stated by neither member. Re-checked by the instrument lane after the finalize edits: q-pc-practical-fee-setting changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "q-pc-practical-fee-setting changed only truth provenance, asOf and reverifyBy (2027-03-25); no judge-facing field changed. Live checks on 2026-12-26: Horizon ledger 66201158 base_fee_in_stroops 100, RPC getFeeStats inclusion fee minimum 100, and the fees docs still say 'currently 100 stroops'. Read both members. Estimator roles agree: RPC getFeeStats or stellar fees stats first, Horizon /fee_stats still available; the 100-stroop floor is dated. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
         "note": "100 stroops is a dated current floor. RPC getFeeStats is forward live estimation; Horizon /fee_stats remains available; Hubble is historical analytics. As of 2026-09-09, the rendered Horizon pages and indexed EVM record agreed on nearing-end-of-life wording; the Lab API Explorer page said 'Horizon is considered deprecated.' from 2026-10-22 until stellar/stellar-docs PR #3020 restored the same label on 2026-11-03 (sd-072, resolved).",
         "memberContentSha256": {
           "q-infra-horizon-vs-rpc": "b3764c17f3caee8c0d904e2c023776438555d107f1fd0ab7c7de0d6185391bcd",
-          "q-pc-practical-fee-setting": "6449c7baf85a24e8c7aa9e6e4558badac1f6b92be70340f677737ea54cff60ea"
+          "q-pc-practical-fee-setting": "5ce3d3b81efb0d90a3c26ded253ab2322d3fe9998983fd0a68ea7d817e4aad3f"
         }
       },
       {
@@ -1413,15 +1413,15 @@
           "q-ti-scaffold-stellar"
         ],
         "verdict": "consistent",
-        "lastChecked": "2026-12-22",
+        "lastChecked": "2026-12-26",
         "reSwept": {
-          "date": "2026-12-22",
+          "date": "2026-12-26",
           "verdict": "consistent",
-          "reason": "Reopened on 2026-12-22 by edits to three members: q-ti-scaffold-stellar (after the 2026-12-18 Stellar Docs Scaffold rewrite, stellar/stellar-docs 00853f54), q-sor-build-target-wasm32v1 (dated truth evidence for soroban-sdk 30.x; no judge-facing change) and q-soroban-cli-bindings (its dated current-CLI version note now names stellar-cli v30.1.0 of 2026-12-15 and accepts a later dated version; no behaviour fact changed). A later truth-only pass added provenance wording to q-sor-build-target-wasm32v1 and q-soroban-cli-bindings and changed no judge-facing field. Read all four members. The Scaffold edit changes only that case's statement about the Docs page, its moved source URL and its provenance; the plugin boundary it asserts is unchanged. Rechecked the shared claim at stellar-cli v30.1.0, soroban-sdk 30.1.0 and @stellar/stellar-sdk 17.5.0: the target is still wasm32v1-none, a Wasm build still needs the CLI, binding inputs and helper return types still hold, and no member conflates the plugin with the core CLI. The bindings sources are byte-identical at stellar-cli v30.0.1 and v30.1.0. From soroban-sdk 30.0.0 the SDK build script reads STELLAR_CLI_VERSION and requires a stellar-cli major version at least equal to the SDK major version; at 29.0.1 it read a different variable and named stellar-cli v25.2.0 or later. stellar-cli v30.1.0 sets both variables, so the members' build claims are unaffected. In stellar-sdk a generated deploy takes either an installed wasmHash or an external executable reference; that option is present at v16.4.1, v17.0.0, v17.4.0 and v17.5.0 and absent at v16.0.1, so it is not new in 17.5.0, and this entry's note is narrower than those typings."
+          "reason": "Reopened by q-sor-build-target-wasm32v1: the setup page now says rustup update keeps the wasm32v1-none target and only another toolchain needs it added, so the reinstall-after-update clause was corrected; its notes separate the SDK's declared Rust minimum (1.91.0) from the CLI, which refuses exactly 1.91.0; 1.91.1 passes the v30.1.0 version guard, and the one recorded 1.91.1 build used stellar-cli 30.0.1 (sd-115). Read all four members. The bindings, JS deploy and Scaffold members give no rustup or Rust-version advice; the target, bindings and plugin-boundary statements agree. The JS client deploys from an installed wasmHash or a CAP-85 external reference (v17.5.0); the deploy member covers the wasmHash input only. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
-        "note": "Current target is wasm32v1-none. Local Wasm supplies the spec for bindings; generated deploy requires installed wasmHash; SDK helper return types are version-sensitive. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Added 2026-07-28 (todo 1253 Lane B): q-ti-scaffold-stellar joins because it asserts where this flow's boundary lies — Scaffold Stellar is a separately installed plugin (cargo install stellar-scaffold-cli, stellar scaffold init) that generates contracts, TypeScript clients/bindings, frontend, and environment config, and is NOT bundled with a core Stellar CLI install nor equivalent to 'stellar contract init'. Verified 2026-07-28 against q-soroban-cli-bindings, q-sor-build-target-wasm32v1, and q-soroban-deploy-cli: no case conflates the plugin with the core CLI, and no case claims the plugin replaces 'stellar contract bindings'. Alternative considered and rejected: a standalone scaffold-versus-core-CLI cluster, which would duplicate this one's membership without adding a distinct claim.",
+        "note": "Current target is wasm32v1-none. Local Wasm supplies the spec for bindings; the JS client's deploy takes one of two inputs, an installed wasmHash or a CAP-85 external executable reference (js-stellar-sdk v17.5.0 src/contract/client.ts, checked 2026-12-26); SDK helper return types are version-sensitive. Re-swept 2026-07-28: re-read all member claims after reverifyBy-only hash churn; no substantive claim changed. Added 2026-07-28 (todo 1253 Lane B): q-ti-scaffold-stellar joins because it asserts where this flow's boundary lies — Scaffold Stellar is a separately installed plugin (cargo install stellar-scaffold-cli, stellar scaffold init) that generates contracts, TypeScript clients/bindings, frontend, and environment config, and is NOT bundled with a core Stellar CLI install nor equivalent to 'stellar contract init'. Verified 2026-07-28 against q-soroban-cli-bindings, q-sor-build-target-wasm32v1, and q-soroban-deploy-cli: no case conflates the plugin with the core CLI, and no case claims the plugin replaces 'stellar contract bindings'. Alternative considered and rejected: a standalone scaffold-versus-core-CLI cluster, which would duplicate this one's membership without adding a distinct claim. As of 2026-12-26 the build-target member says `rustup update` keeps the wasm32v1-none target and each other toolchain needs it added (the setup page dropped the reinstall-after-update advice); its notes separate the soroban-sdk 30 declared Rust minimum (1.91.0, as the setup page says) from CLI compatibility: stellar-cli 30.1.0 refuses exactly 1.91.0, and 1.91.1 passes that v30.1.0 version guard; the one recorded 1.91.1 build used stellar-cli 30.0.1 (sd-115). q-sor-deploy-invoke-from-js-sdk describes only the wasmHash input, which its question names; that is incomplete for v17.5.0, not wrong.",
         "memberContentSha256": {
-          "q-sor-build-target-wasm32v1": "64e43e841eb28ee37f066d55ad9e4983275114b29211c5def3ab3a88d90d438c",
+          "q-sor-build-target-wasm32v1": "17306b9808f723566f92ffe9b893d2f46238cbba8887f2d3627cb0827db08fcc",
           "q-sor-deploy-invoke-from-js-sdk": "6e836adae846cbcb7a1ef69b870cdf6662094975d43dd7b224c2b8c3293f5a7b",
           "q-soroban-cli-bindings": "5d23dae18f4819523b54b73a29d87cbfa4097693f9f65f0151ff565b8e8e7e4a",
           "q-ti-scaffold-stellar": "0ed5369f3692dc9ea3336a643fe6b9a36a1c2548d51267eb9bb75fb328bcc6b7"
@@ -2364,15 +2364,15 @@
           "q-pc-practical-fee-setting"
         ],
         "memberContentSha256": {
-          "q-pc-practical-fee-setting": "6449c7baf85a24e8c7aa9e6e4558badac1f6b92be70340f677737ea54cff60ea"
+          "q-pc-practical-fee-setting": "5ce3d3b81efb0d90a3c26ded253ab2322d3fe9998983fd0a68ea7d817e4aad3f"
         },
         "verdict": "consistent",
         "reSwept": {
-          "date": "2026-11-14",
-          "reason": "Re-sweep 2026-11-14 (resweep-1, .agents/rounds/2026-11-14-golden-coverage-audit/resweep/resweep-1.json): Compared q-pc-practical-fee-setting (\"100 stroops per operation as of 2026-11-14\", surge pays the lowest included bid) with the authoritative 100 stroops per operation. Live Horizon on 2026-11-14 reports base_fee_in_stroops 100 and fee_stats last_ledger_base_fee 100 (base reserve 5,000,000 stroops). The only member agrees. Re-checked by the instrument lane after the finalize edits: q-pc-practical-fee-setting changed only judge-blind truth fields (asOf and verification evidence). Members remain consistent.",
-          "verdict": "consistent"
+          "date": "2026-12-26",
+          "verdict": "consistent",
+          "reason": "q-pc-practical-fee-setting changed only truth provenance, asOf and reverifyBy (2027-03-25); no judge-facing field changed. Live checks on 2026-12-26: Horizon ledger 66201158 base_fee_in_stroops 100, RPC getFeeStats inclusion fee minimum 100, and the fees docs still say 'currently 100 stroops'. The only member states 100 stroops per operation with a date, which matches the authoritative value. Author and integration: Claude Fable 5.2. Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26, read all members and requested changes; the authors applied revisions."
         },
-        "lastChecked": "2026-11-14"
+        "lastChecked": "2026-12-26"
       }
     ]
   },

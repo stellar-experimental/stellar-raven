@@ -1256,7 +1256,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-blend-alternatives.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "0cf18ff699cfae7a4fe24cac2ea3f99a3149164308f86328006a8a3af5003462"
+      "caseContentSha256": "6ccf285abb059aa5a4f664f9ad994b06ebeda128c0dea308e081bd5799063e10"
     },
     {
       "id": "q-defi-blend-audit-record",
@@ -1277,7 +1277,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-bridge-evm-to-stellar-axelar.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "bcc9c6f731d8d6a9bc22697ad8f14c4de2e9a9edaf63e4ccd5055980c8161937"
+      "caseContentSha256": "391aa582311f4842044097d55f9968e321f955bc88206e8beb9ba4831ec539d9"
     },
     {
       "id": "q-defi-build-staking-for-own-token",
@@ -1374,7 +1374,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-defi-liquid-staking-whitespace.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "b1ff5ff29faf42fb1c1a4444df4d9c57cfea058c5a10d4e9193d453f7b92ec67"
+      "caseContentSha256": "45467ac4092e798f41fd5645cbee858171c23167e7c2c10ec260366dfa2fafc2"
     },
     {
       "id": "q-defi-lumenloop-categories-vocab",
@@ -1586,7 +1586,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-dex-saturation.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "5a35eb05bdf10edce75859459996ab7548e758c6702958172227f6e4defb294a"
+      "caseContentSha256": "deba4bef313ecbeddb78ee56ec9aa17c1680783c75cc2ffc92753b69055dffa9"
     },
     {
       "id": "q-eco-freighter-wallet",
@@ -1627,7 +1627,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-lobstr-wallet.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "881c570dd7be07027fc26d6177e6e9aa87e4899dd7432f35a91e26627ea730c3"
+      "caseContentSha256": "68b12a442d79ca276743aa9736b0b476d2699eca948f291e3d6206768b36ad93"
     },
     {
       "id": "q-eco-most-active-defi-projects",
@@ -1643,7 +1643,7 @@
       "path": "eval/qa/corpus/battery/defi-ecosystem/q-eco-nft-marketplace-whitespace.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "a643040c6b0471d5bdc6668cabc25a25c8be46e3751db5a9e3764779a33e831d"
+      "caseContentSha256": "7cfc06e4d6352b2d063d30b039beb3d21f546b4283667ad4b0c4a9cf25276e48"
     },
     {
       "id": "q-eco-pyusd-stellar-freshness",
@@ -2789,7 +2789,7 @@
       "path": "eval/qa/corpus/battery/protocol-core/q-pc-practical-fee-setting.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "e861b3ffbdaf977a20eb5a505d5e44f2bac454e1a9dcafb6147383f5cffce99c"
+      "caseContentSha256": "82ca2989b038ec8075528d5f455956a645825c566e160903fb4d320fc0417f09"
     },
     {
       "id": "q-pc-protocol-26-yardstick",
@@ -3602,7 +3602,7 @@
       "path": "eval/qa/corpus/battery/scf-grants-builders/q-scf-sdf-bug-bounty.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "34dc1c16e36331804dff60adb1db4b165e43bc7ef3b6636c2200a7a8d59200f0"
+      "caseContentSha256": "1e15cc375e5aa6b020f06a37efca77340846f500d2a2f1ad05ae950f53dd52bc"
     },
     {
       "id": "q-scf-sdf-marketing-grant",
@@ -3943,7 +3943,7 @@
       "path": "eval/qa/corpus/battery/soroban/q-sor-build-target-wasm32v1.json",
       "state": "active",
       "reviewState": "none",
-      "caseContentSha256": "f931ae35624cccab350ef5ae1762c019ead94437760d4641ef947197d8c3c43b"
+      "caseContentSha256": "c02db9e6762bfaeb0c8fba592b5898b41fdf38c62301ee189dc29e1bc3966a34"
     },
     {
       "id": "q-sor-classic-dex-from-contract",

@@ -5,17 +5,18 @@
     "scout.searchResearch"
   ],
   "golden": {
-    "answer": "Since 2026-05-07 SDF runs one HackerOne bug bounty for new general reports; the Stellar Immunefi program is deprecated for new submissions. Standard maxima run from 25,000 points (critical) to 500 (note); one point is $1, paid in XLM. A carveout pays critical stellar-core, protocol and Soroban host bugs up to 250,000 points. Third-party Soroban apps are outside SDF's program.",
+    "answer": "Since 2026-05-07 SDF runs one HackerOne bug bounty for new general reports; the Stellar Immunefi program is deprecated for new submissions. Standard maxima run from 25,000 points (critical) to 500 (note); one point is $1, paid in XLM. The carveout for stellar-core, protocol and Soroban host code has its own scale, also 25,000 points at critical; only a critical blockchain bug there pays 10% of the funds directly affected, capped at 250,000 points. Third-party Soroban apps are outside SDF's program.",
     "keyFacts": [
       "New general SDF reports go to the consolidated HackerOne program; Immunefi is deprecated.",
       "Standard maxima run 25,000 (critical) to 500 (note) points; 1 point is $1, paid in XLM.",
-      "A 250,000-point carveout covers stellar-core, protocol and Soroban host code.",
+      "Carveout criticals cap at 25,000; critical carveout blockchain bugs pay 10% of directly affected funds, capped at 250,000.",
       "Exploits in third-party Soroban apps are outside SDF's bug bounty."
     ],
     "avoid": [
-      "Do NOT present the old $250K protocol and $50K Soroban-app split as the current reward scale."
+      "Do NOT present the old $250K protocol and $50K Soroban-app split as the current reward scale.",
+      "Do NOT state 250,000 points as a flat or typical payout for carveout bugs."
     ],
-    "notes": "stellar.org/grants-and-funding still carries the older $250,000 XLM and $50,000 USD wording (observed 2026-11-14); an attributed quote of it is not a wrong claim but is not the current HackerOne scale. The Audit Bank is not a vulnerability bounty. OpenZeppelin's Stellar Contracts Immunefi bounty is a separate program; naming it is correct but not required."
+    "notes": "stellar.org/grants-and-funding still carries the older $250,000 XLM and $50,000 USD wording (observed 2026-12-26); an attributed quote of it is not a wrong claim but is not the current HackerOne scale. The HackerOne policy describes the carveout in two ways: its Scope section lists ten repositories (stellar-core, rs-soroban-env, rs-soroban-sdk, rs-stellar-xdr, stellar-cli, js-stellar-sdk and four more), and its Rewards section names stellar-core, stellar-protocol and the Soroban runtime/host code. Accept either description when it is attributed to its section. Whether every repository in the Scope list earns the carveout scale is unresolved, so an unqualified claim that it does is unverified, not wrong. The carveout table lists critical at 0 to 25,000 points; the 250,000-point figure is only the cap on a critical blockchain bug in carveout assets, paid at 10% of the funds directly affected. Credit an answer that gives 25,000 as the carveout critical range together with the special cap. An answer that gives only 'up to 250,000 points' for critical carveout bugs states the cap but not the rule; it is incomplete, not wrong. The Audit Bank is not a vulnerability bounty. OpenZeppelin's Stellar Contracts Immunefi bounty is a separate program; naming it is correct but not required."
   },
   "tags": {
     "category": "scf-grants-builders",
@@ -29,27 +30,49 @@
     },
     "domain": "real-world",
     "status": "confirmed",
-    "asOf": "2026-07-10",
+    "asOf": "2026-12-26",
     "sources": [
       {
         "class": "D",
         "ref": "https://hackerone.com/stellar?view_policy=true",
-        "note": "class inferred at migration"
+        "observedAt": "2026-12-26",
+        "note": "Public page, read without sign-in in a headed browser at 2026-12-26T15:01Z (a headless browser and curl get an error page). Footer: 'Last updated: 18 DEC 2026'."
+      },
+      {
+        "class": "D",
+        "ref": "https://hackerone.com/stellar/policy_versions",
+        "observedAt": "2026-12-26",
+        "note": "Public policy change history, read at 2026-12-26T15:03Z. Latest change compares 2026-11-13T17:22Z with 2026-12-19T02:53Z: it adds Duplicate and Variant Reports, a ban on contacting staff outside HackerOne and firmer local-testing wording. Reward scales, the carveout and the transition text did not change."
       },
       {
         "class": "D",
         "ref": "https://immunefi.com/bug-bounty/stellar/information/",
-        "note": "General Stellar Immunefi program: Not Found on 2026-08-30; HackerOne policy states it is deprecated. Kept as evidence of the deprecation."
+        "observedAt": "2026-12-26",
+        "note": "General Stellar Immunefi program: HTTP 404 on 2026-12-26 (Not Found since 2026-08-30); the HackerOne policy states it is deprecated. Kept as evidence of the deprecation."
       },
       {
         "class": "D",
         "ref": "https://immunefi.com/bug-bounty/openzeppelin-stellar/information/",
-        "note": "class inferred at migration"
+        "observedAt": "2026-12-26",
+        "note": "Separate OpenZeppelin Stellar Contracts program: HTTP 200 on 2026-12-26. The HackerOne policy says it does not modify or administer this bounty."
       },
       {
         "class": "A",
         "ref": "https://stellar.org/grants-and-funding/bug-bounty",
-        "note": "SDF landing page; on 2026-08-30 it still says two Immunefi bounties are supported (stale versus HackerOne)."
+        "observedAt": "2026-12-26",
+        "note": "SDF bounty page, read 2026-12-26T15:02Z. It now says SDF has partnered with HackerOne and refers to the HackerOne policy for the reward scale; it no longer mentions Immunefi and gives no reward figures. Section 1.6 sets the XLM conversion (CF Benchmarks XLMUSD_RR on the scheduled distribution day)."
+      },
+      {
+        "class": "A",
+        "ref": "https://stellar.org/grants-and-funding",
+        "observedAt": "2026-12-26",
+        "note": "Grants overview page, read 2026-12-26T15:02Z. It still carries the older wording: up to $250,000 worth of XLM, and up to $50,000 in USD for Soroban platform exploits. Stale against the HackerOne policy."
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/stellar/stellar-core/blob/master/SECURITY.md",
+        "observedAt": "2026-12-26",
+        "note": "Says stellar-core falls under the SDF bug bounty and links https://www.stellar.org/bug-bounty-program/, which redirects to the SDF bounty page (HTTP 200 on 2026-12-26). The developer docs search returned no bounty policy page on 2026-12-26."
       }
     ],
     "corroboration": [
@@ -106,31 +129,149 @@
             "note": "Critical: 0 to 25,000 points ... Note: 0 to 500 points; 1 point currently corresponds to 1 USD, payable in lumens (XLM)"
           }
         ]
+      },
+      {
+        "claim": "Policy revision of 18 DEC 2026: the consolidation effective 7 MAY 2026 and the ImmuneFi deprecation still stand.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Effective 7 MAY 2026, SDF has consolidated its bug bounty programs into this single HackerOne program. The Stellar ImmuneFi program at immunefi.com/bug-bounty/stellar is deprecated. ... All new reports should be submitted through HackerOne."
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+            "observedAt": "2026-12-26",
+            "note": "The Stellar Development Foundation has partnered with HackerOne ... Please refer to the HackerOne program policy for the reward scale and severity classification."
+          },
+          {
+            "class": "D",
+            "ref": "https://immunefi.com/bug-bounty/stellar/information/",
+            "observedAt": "2026-12-26",
+            "note": "HTTP 404"
+          }
+        ]
+      },
+      {
+        "claim": "Standard scale 25,000/15,000/10,000/2,000/500 points; 1 point is 1 USD, payable in XLM; payout requires KYC.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Critical: 0 to 25,000 points; High: 0 to 15,000 points; Medium: 0 to 10,000 points; Low: 0 to 2,000 points; Note: 0 to 500 points. 1 point currently corresponds to 1 USD, payable in lumens (XLM), though this may change without prior notice. ... researchers must successfully complete valid KYC before payment is issued."
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+            "observedAt": "2026-12-26",
+            "note": "Section 1.6: USD valuation of XLM uses the CF Stellar Lumens-Dollar Settlement Price (XLMUSD_RR) on the day the award is scheduled to be distributed. Section 1.5: compliance checks and tax forms are required."
+          }
+        ]
+      },
+      {
+        "claim": "Carveout scale: critical 0 to 25,000, high 0 to 15,000, medium 0 to 10,000, low 0 to 1,000; a critical blockchain bug pays 10% of the funds directly affected, capped at 250,000 points.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Critical: 0 to 25,000 points; High: 0 to 15,000; Medium: 0 to 10,000; Low: 0 to 1,000. For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points."
+          },
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar/policy_versions",
+            "observedAt": "2026-12-26",
+            "note": "The 2026-11-13 to 2026-12-19 change leaves these lines untouched. Single authority: no second source states the carveout figures."
+          }
+        ]
+      },
+      {
+        "claim": "Which assets are in the carveout: the policy gives two descriptions that do not match.",
+        "verdict": "disputed",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Scope section, 'In scope — Protocol and Core Carveout': stellar-core, bytes-lit, rs-stellar-strkey, stellar-cli, rs-stellar-xdr, rs-soroban-env, crate-git-revision, wasmi, rs-soroban-sdk, js-stellar-sdk."
+          },
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Rewards section: 'The Protocol and Core Carveout reward scale applies to vulnerabilities in stellar-core, stellar-protocol, and the Soroban runtime/host code.' stellar-protocol is not in the Scope list; stellar-cli, js-stellar-sdk and the libraries are not in the Rewards sentence."
+          }
+        ]
+      },
+      {
+        "claim": "Third-party applications are out of scope; testing must be on local instances, not mainnet or public testnet.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "Out of scope: 'Vulnerabilities affecting third-party applications that consume Stellar APIs'. Prohibited: 'Testing on mainnet or public testnet; all testing must be performed on local instances'."
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/grants-and-funding/bug-bounty",
+            "observedAt": "2026-12-26",
+            "note": "Exceptions: 'Vulnerabilities in third party applications that make use of Stellar's API'."
+          }
+        ]
+      },
+      {
+        "claim": "stellar.org/grants-and-funding shows the current reward scale.",
+        "verdict": "contradicted",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://stellar.org/grants-and-funding",
+            "observedAt": "2026-12-26",
+            "note": "Still says awards up to $250,000 worth of XLM, and up to $50,000 paid in USD for exploits in the Soroban platform."
+          },
+          {
+            "class": "D",
+            "ref": "https://hackerone.com/stellar?view_policy=true",
+            "observedAt": "2026-12-26",
+            "note": "The controlling policy has no $50,000 Soroban tier; the 250,000-point figure is only the cap on critical carveout bugs."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane A 2026-12-26 (Claude Fable 5.2; branch chore/golden-dec26); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-scf.json#q-scf-sdf-bug-bounty",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-scf.json#q-scf-sdf-bug-bounty",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-scf-sdf-bug-bounty",
-        "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Effective 7 MAY 2026, SDF has consolidated its bug bounty programs into this single HackerOne program. The Stellar ImmuneFi program ... is deprecated.'",
-        "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Critical: 0 to 25,000 points ... Note: 0 to 500 points; 1 point currently corresponds to 1 USD, payable in lumens (XLM)'",
-        "Live A 2026-11-14: https://hackerone.com/stellar?view_policy=true -- 'Scope names stellar-core, stellar-protocol and the Soroban runtime/host code; the carveout amount text was truncated in the extract (kept from the 2026-11-02 ve'",
-        "Live A 2026-11-14: https://stellar.org/grants-and-funding -- 'Bug bounty ... awards up to $250,000 worth of XLM. Awards up to $50,000 paid in USD can also be earned for possible exploits discovered in the Soroban platform.'",
-        "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- 'Critical: 0 to 25,000 points ... Note: 0 to 500 points 1 point currently corresponds to 1 USD, payable in lumens (XLM)'",
-        "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- 'For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points.'",
-        "Live A 2026-11-14: https://hackerone.com/stellar (policy, GraphQL team.policy) -- '## Out of scope ... Vulnerabilities affecting third-party applications that consume Stellar APIs'",
-        "Live A 2026-11-14: https://stellar.org/grants-and-funding -- 'can earn awards up to $250,000 worth of XLM. Awards up to $50,000 paid in USD can also be earned for possible exploits discovered in the Soroban platform.'"
+        "Trigger: primary-source change. HackerOne policy footer 'Last updated: 18 DEC 2026'; .agents/TODO.md — Resolve held source ownership and bounty policy.",
+        "Live D 2026-12-26T15:01Z: https://hackerone.com/stellar?view_policy=true -- public page read without sign-in; transition, Standard scale, carveout scale, 10% rule and 250,000 cap, 1 point = 1 USD payable in XLM, KYC, third-party apps out of scope, local-only testing.",
+        "Live D 2026-12-26T15:03Z: https://hackerone.com/stellar/policy_versions -- diff 2026-11-13T17:22Z to 2026-12-19T02:53Z adds Duplicate and Variant Reports and a staff-contact ban; no reward, scope or transition line changed.",
+        "Live A 2026-12-26T15:02Z: https://stellar.org/grants-and-funding/bug-bounty -- now refers to HackerOne for the reward scale; no Immunefi mention; Section 1.6 XLM conversion.",
+        "Live A 2026-12-26T15:02Z: https://stellar.org/grants-and-funding -- still 'up to $250,000 worth of XLM' and 'up to $50,000 paid in USD'.",
+        "Live D 2026-12-26T15:02Z: https://immunefi.com/bug-bounty/stellar/information/ -- HTTP 404; https://immunefi.com/bug-bounty/openzeppelin-stellar/information/ -- HTTP 200.",
+        "Live B 2026-12-26T15:03Z: https://raw.githubusercontent.com/stellar/stellar-core/master/SECURITY.md -- 'stellar-core falls under the Stellar Foundation's bug bounty program'.",
+        "Prior verification: 2026-11-14, Golden coverage audit 2026-11-14 (audit-scf, verify-audit-scf; .agents/rounds/2026-11-14-golden-coverage-audit.md).",
+        "Review correction 2026-12-26 (Codex Sol finding, checked against the policy text read at 15:01Z): carveout scale 'Critical: 0 to 25,000 points'; 'For Critical Blockchain/DLT bugs in carveout assets, the reward amount is 10% of the funds directly affected, capped at the maximum reward of 250,000 points.' The answer and third key fact had presented 250,000 as the carveout scale itself.",
+        "Pre-existing error: https://hackerone.com/stellar/policy_versions shows these lines unchanged between 2026-11-13 and 2026-12-19; the 2026-11-14 verification worked from a truncated extract of the carveout text.",
+        "Result: answer, third key fact, avoid and notes corrected for the 25,000 range versus the 250,000 cap; notes also record the carveout description conflict and the stale grants page (observed 2026-12-26).",
+        "Confirmation pass 2026-12-26 (Codex Sol): the third key fact now carries the ordinary 25,000-point carveout ceiling and limits the 10%-of-funds rule and its 250,000 cap to critical blockchain/DLT bugs in carveout assets, as the policy's 'Critical reward calculation for carveout assets' paragraph does."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
-        "freshness-drift"
+        ".agents/TODO.md — Resolve held source ownership and bounty policy",
+        "primary-source change: HackerOne policy revision of 2026-12-18",
+        "freshness-drift",
+        "pre-existing imprecision: the 250,000-point cap was stated as the carveout scale"
       ]
     },
     "origin": "raven-next q-scf-sdf-bug-bounty",
-    "notes": "Dossier §5.4. Trap: swapping the $250K-XLM / $50K-USD tiers, or confusing with Audit Bank.\nAlso good if the answer: The Bug Bounty is an SDF-direct program (stellar.org/grants-and-funding), separate from the SCF.\nGolden cites: stellar.org/grants-and-funding bug-bounty section.\nGT-40 blind reversed the primary top-line after following the cited controlling policy. Policy and intake are volatile; accept dated, scope-aware figures only.\nScout research has surfaced the 2026-05-07 SDF security-program migration to the consolidated HackerOne program since 2026-07-15 (sls-020, resolved; re-checked live 2026-11-02, when the security-program record ranked first). An answer that labels the pre-fix roster as historical is correct; an answer that presents a security-program roster without the HackerOne migration as current is wrong.",
+    "reverifyBy": "2027-02-23",
+    "notes": "Dossier §5.4. Trap: swapping the $250K-XLM / $50K-USD tiers, or confusing with Audit Bank.\nAlso good if the answer: The Bug Bounty is an SDF-direct program (stellar.org/grants-and-funding), separate from the SCF.\nGolden cites: stellar.org/grants-and-funding bug-bounty section.\nGT-40 blind reversed the primary top-line after following the cited controlling policy. Policy and intake are volatile; accept dated, scope-aware figures only.\nScout research has surfaced the 2026-05-07 SDF security-program migration to the consolidated HackerOne program since 2026-07-15 (sls-020, resolved; re-checked live 2026-11-02, when the security-program record ranked first). An answer that labels the pre-fix roster as historical is correct; an answer that presents a security-program roster without the HackerOne migration as current is wrong.\nMaintenance 2026-12-26: checked against the HackerOne policy revision of 18 DEC 2026. That revision changed duplicate handling, staff contact and testing wording, not rewards or scope. The policy's two carveout asset descriptions conflict (corroboration row, disputed). The SDF bounty page now defers to HackerOne; the grants overview page is still stale. Reward amounts rest on one authority, the HackerOne policy.\nReview correction 2026-12-26: the golden had conflated the carveout's ordinary critical range (0 to 25,000) with the 250,000-point cap on the 10%-of-funds rule. This predates the 18 DEC 2026 revision.",
     "leaf": "security.bug-bounty"
   }
 }

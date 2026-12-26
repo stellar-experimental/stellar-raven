@@ -6,7 +6,7 @@
     "skills.stellar-dev.stellar-cross-chain"
   ],
   "golden": {
-    "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core's pool routes were discontinued after a July 2026 exploit. Check the destination issuer or contract, re-quote at execution, and send a small test first.",
+    "answer": "No bridge is provably 'safest'; routes differ by trust model. Circle CCTP burns and mints native USDC. Axelar relies on a validator/gateway model and, in a 2026-07-10 quote, delivered USDC.axl rather than Circle-native Stellar USDC. Allbridge Core dropped its pools after a July 2026 exploit and, as of 2026-12-26, lists Stellar USDC over CCTP or NEAR Intents. Check the destination issuer or contract, re-quote at execution, and send a small test first.",
     "keyFacts": [
       "CCTP burns and mints native USDC; Axelar uses a validator/gateway trust model.",
       "An Axelar route can deliver USDC.axl rather than Circle-native Stellar USDC.",
@@ -31,28 +31,32 @@
     },
     "domain": "real-world",
     "status": "confirmed",
-    "asOf": "2026-07-10",
-    "reverifyBy": "2027-01-29",
+    "asOf": "2026-12-26",
+    "reverifyBy": "2027-02-19",
     "sources": [
       {
         "class": "A",
         "ref": "https://stellar.org/blog/foundation-news/circle-cctp-is-live-on-stellar",
-        "note": "class inferred at migration"
+        "note": "SDF announcement, re-read 2026-12-26T15:03Z: 'Circle CCTP (Cross-Chain Transfer Protocol) is live on the Stellar network'; '1:1 Burning and Minting Across Chains'.",
+        "observedAt": "2026-12-26"
       },
       {
-        "class": "D",
+        "class": "A",
         "ref": "https://developers.circle.com/cctp/references/stellar",
-        "note": "class inferred at migration"
+        "note": "Circle's own CCTP reference for Stellar, re-read 2026-12-26T15:03Z: Stellar recipients use the CctpForwarder contract. https://developers.circle.com/cctp/concepts/supported-chains-and-domains lists Stellar as domain 27.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "D",
         "ref": "https://www.axelar.network/blog/axelar-stellar-integration",
-        "note": "class inferred at migration"
+        "note": "Axelar's own integration post, re-read 2026-12-26T15:03Z: Stellar connected through Axelar; Squid 'already supports bridging assets such as XLM and solvBTC'.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "D",
         "ref": "https://docs.axelar.dev/learn/security/",
-        "note": "class inferred at migration"
+        "note": "Axelar's own security documentation, re-read 2026-12-26T15:03Z: proof-of-stake validator set with quadratic voting, plus verifiers.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "D",
@@ -62,24 +66,26 @@
       {
         "class": "A",
         "ref": "https://support.metamask.io/configure/networks/stellar/",
-        "note": "MetaMask's own support page; observed 2026-10-01 (last-modified 2026-09-30). Describes swaps from another chain into Stellar and the trustline requirement."
+        "note": "MetaMask's own support page; re-read 2026-12-26T15:03Z (HTTP last-modified 2026-12-18T19:20:19Z). Still describes swaps from another chain into Stellar and the trustline requirement.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "C",
         "ref": "https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod",
-        "note": "MetaMask production remote configuration; observed 2026-10-01. bridgeConfig lists Stellar as an active bridge source and destination."
+        "note": "MetaMask production remote configuration; re-read 2026-12-26T15:03Z. bridgeConfig still lists Stellar as an active bridge source and destination.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://docs-core.allbridge.io/what-is-allbridge-core.md",
-        "note": "Core pools discontinued July 2026; Stellar support temporarily unavailable pending Stellar CCTP audit.",
-        "observedAt": "2026-11-02"
+        "note": "Re-read 2026-12-26T15:03Z: 'Allbridge Core liquidity pools were discontinued in July 2026.' Stellar is listed under Supported Blockchains again; the 2026-11-02 sentence about Stellar being temporarily unavailable is gone.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://allbridge.io/next/",
-        "note": "'every transfer is routed automatically over OFT, CCTP, or intents'; Stellar listed.",
-        "observedAt": "2026-11-02"
+        "note": "Re-read 2026-12-26T15:03Z: 'every transfer is routed automatically over OFT, CCTP, or intents'; Stellar listed.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "D",
@@ -90,14 +96,38 @@
       {
         "class": "A",
         "ref": "https://docs.squidrouter.com/api-and-sdk-integration/chain-integration-guides/stellar-integration",
-        "note": "\"Stellar support is powered by Squid Intents\"; listed Stellar asset USDC with issuer GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.",
-        "observedAt": "2026-11-02"
+        "note": "Re-read 2026-12-26T15:03Z: \"Stellar support is powered by Squid Intents\"; listed Stellar asset USDC with issuer GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://docs-core.allbridge.io/sdk/guides/stellar/transfer",
-        "note": "\"Stellar transfers are temporarily unavailable while the Stellar CCTP implementation is pending audit.\"",
-        "observedAt": "2026-11-02"
+        "note": "Re-read 2026-12-26T15:03Z: the page now shows a Stellar transfer with 'messenger: Messenger.CCTP_V2'; the 2026-11-02 sentence about Stellar transfers being temporarily unavailable is gone.",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "C",
+        "ref": "https://api.axelarscan.io/api (POST {\"method\":\"getITSAssets\"} and {\"method\":\"getChains\"})",
+        "observedAt": "2026-12-26",
+        "note": "Axelar's own explorer API: chain 'stellar' with gateway CD6VSKXB4HY2DWU7EP2PUIYTBJBJ36LDJXEZN4NSXFYF5YP37DDFX6NF; ITS asset 'USDC.axl' on ethereum, xrpl-evm, stellar, xrpl, monad and hedera."
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json",
+        "observedAt": "2026-12-26",
+        "note": "Axelar's mainnet deployment record: Stellar AxelarGateway and InterchainTokenService addresses; VotingVerifier and MultisigProver entries for Stellar under serviceName 'amplifier' with 2/3 thresholds."
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/axelarnetwork/axelar-amplifier-stellar",
+        "observedAt": "2026-12-26",
+        "note": "Axelar's Soroban gateway and ITS contracts; newest release stellar-interchain-token-service-v2.1.1 (2026-06-15), last push 2026-10-06, so nothing released since the 2026-11-14 check."
+      },
+      {
+        "class": "A",
+        "ref": "https://docs-core.allbridge.io/llms-full.txt",
+        "observedAt": "2026-12-26",
+        "note": "Allbridge Core docs, messaging protocols table: CCTP carries USDC 'Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar'; NEAR Intents routes include Stellar."
       }
     ],
     "corroboration": [
@@ -256,24 +286,125 @@
             "note": "Stellar support is temporarily unavailable while the Stellar CCTP implementation is pending audit."
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, Allbridge Core's docs list Stellar as supported again: USDC over Circle CCTP between Ethereum and Stellar, and NEAR Intents routes. The 2026-11-02 statement that Stellar was temporarily unavailable pending a Stellar CCTP audit is gone. Pools stay discontinued.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://docs-core.allbridge.io/what-is-allbridge-core.md",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:03Z: 'Allbridge Core liquidity pools were discontinued in July 2026.' 'move USDC, USDT, USDe and gas tokens such as ETH, SOL or TRX across EVM networks, Tron, Solana, Sui, Stellar and Stacks.' 'Token movement is performed by the CCTP, xReserve, OFT and intents protocols.' Supported Blockchains lists Stellar."
+          },
+          {
+            "class": "A",
+            "ref": "https://docs-core.allbridge.io/llms-full.txt",
+            "observedAt": "2026-12-26",
+            "note": "'| CCTP | USDC | Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar | Circle attestation service, receive transaction by Allbridge relayers |'. 'if you make a transfer to Stellar, through CCTP or NEAR Intents, you have to ensure that the recipient has a trustline for the destination token'. 'ALLBRIDGE, WORMHOLE and CCTP are deprecated and must not be used' as messenger values. No 'temporarily unavailable' or 'pending audit' text remains."
+          },
+          {
+            "class": "A",
+            "ref": "https://docs-core.allbridge.io/sdk/guides/stellar/transfer",
+            "observedAt": "2026-12-26",
+            "note": "The Stellar transfer example sets 'messenger: Messenger.CCTP_V2'."
+          },
+          {
+            "class": "F",
+            "ref": "local: stellar contract info interface --id CDV2Z4NVZDZ7UOOIJM6JC75RP3NTQAEBIS2RT7UGGN2OW4JNOZ6XA3IQ (https://mainnet.sorobanrpc.com)",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:05Z: the Stellar contract address the Core docs publish resolves on mainnet and exposes 'bridge' and 'receive_tokens'. This shows deployment, not that a given route quotes."
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Axelar lists Stellar as a connected chain secured through its Amplifier verifier and prover contracts, and its Interchain Token Service lists USDC.axl on Stellar as a mint-and-burn Soroban token backed by USDC locked on Ethereum; that token is not Circle's Stellar USDC.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "C",
+            "ref": "https://api.axelarscan.io/api (POST {\"method\":\"getITSAssets\"})",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:03Z: id 0xaab70a74fae5d4d70134970cc0a7a03ff70bfffd5891f79d2f4daf1b5fade846, symbol 'USDC.axl', type 'canonical'; stellar {tokenAddress CDPV3H7C3MR2R4Y4GAEJN4AXXY4LBITRRVE74VSMVCSBWISIU3Q4QTMW, tokenManagerType 'mintBurn'}; ethereum {tokenAddress 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48, tokenManagerType 'lockUnlock'}. Six ITS assets list Stellar: USDC.axl, solvBTC, xSolvBTC, SHX, XLM and DT0."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json",
+            "observedAt": "2026-12-26",
+            "note": "chains.stellar.contracts: AxelarGateway CD6VSKXB4HY2DWU7EP2PUIYTBJBJ36LDJXEZN4NSXFYF5YP37DDFX6NF (1.1.1), InterchainTokenService CBDBMIOFHGWUFRYH3D3STI2DHBOWGDDBCRKQEUB4RGQEBVG74SEED6C6 (1.4.1). axelar.contracts.VotingVerifier.stellar: serviceName 'amplifier', votingThreshold 2/3; MultisigProver.stellar: signingThreshold 2/3, keyType 'ed25519'."
+          },
+          {
+            "class": "F",
+            "ref": "local: stellar contract info interface --id CDPV3H7C3MR2R4Y4GAEJN4AXXY4LBITRRVE74VSMVCSBWISIU3Q4QTMW (https://mainnet.sorobanrpc.com)",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:05Z: the contract resolves on Stellar mainnet with an interchain-token interface (mint, mint_from, burn, owner). It is a Soroban contract token, not the classic asset USDC issued by GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN."
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.axelar.dev/learn/security/",
+            "observedAt": "2026-12-26",
+            "note": "Sections 'Chain, Validators & Verifiers', 'Proof-of-stake consensus' and 'Quadratic voting': 'The number of votes each validator may cast is equivalent to the square root of their stake.'"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Circle CCTP on Stellar (domain 27) and MetaMask's documented swaps into Stellar are unchanged from the earlier rows.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://developers.circle.com/cctp/concepts/supported-chains-and-domains",
+            "observedAt": "2026-12-26",
+            "note": "Table row 'Stellar | 27'. 'Stellar: USDC precision and address encoding differ from other CCTP-supported' chains; recipients go through CctpForwarder."
+          },
+          {
+            "class": "A",
+            "ref": "https://stellar.org/blog/foundation-news/circle-cctp-is-live-on-stellar",
+            "observedAt": "2026-12-26",
+            "note": "'Circle CCTP (Cross-Chain Transfer Protocol) is live on the Stellar network.' 'CCTP makes USDC on Stellar interoperable with all other CCTP-enabled blockchains like Ethereum, Solana, and Base.'"
+          },
+          {
+            "class": "A",
+            "ref": "https://support.metamask.io/configure/networks/stellar/",
+            "observedAt": "2026-12-26",
+            "note": "HTTP last-modified 2026-12-18T19:20:19Z; still 'You can swap from another chain directly into XLM or another token like USDC on Stellar using the Swap button on the MetaMask homepage' and 'A cross-chain swap (bridge) cannot create a trustline on your behalf'; now adds that funds can be lost if the trustline is missing when bridged funds arrive."
+          },
+          {
+            "class": "C",
+            "ref": "https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:03Z: stellarAccounts {enabled: true, minimumVersion: '13.50.0'}; bridgeConfig.chains['20000000000002'] {isActiveDest: true, isActiveSrc: true}; chain ranking includes {name: 'Stellar', chainId: 'stellar:pubnet'}."
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.squidrouter.com/api-and-sdk-integration/chain-integration-guides/stellar-integration",
+            "observedAt": "2026-12-26",
+            "note": "Still 'Stellar support is powered by Squid Intents' with USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-29 due; live re-read of Circle, SDF, Axelar, Allbridge, MetaMask and Squid sources); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-defi-bridge-evm-to-stellar-axelar",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-defi-bridge-evm-to-stellar-axelar",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-defi-bridge-evm-to-stellar-axelar",
-        "Live A 2026-11-14: https://docs-core.allbridge.io/what-is-allbridge-core.md -- 'Stellar support is temporarily unavailable while the Stellar CCTP implementation is pending audit.'",
-        "Live D 2026-11-14: not re-quoted 2026-11-14 -- 'route quotes are point-in-time; the rewrite keeps the date'"
+        "Live A 2026-12-26T15:03Z: https://docs-core.allbridge.io/what-is-allbridge-core.md -- 'Allbridge Core liquidity pools were discontinued in July 2026.'; Stellar listed under Supported Blockchains",
+        "Live A 2026-12-26T15:03Z: https://docs-core.allbridge.io/llms-full.txt -- 'CCTP | USDC | Between any two of Ethereum, Arbitrum, Avalanche, Base, Optimism, Polygon, Solana and Stellar'",
+        "Live C 2026-12-26T15:03Z: https://api.axelarscan.io/api getITSAssets -- 'USDC.axl' on stellar, tokenManagerType 'mintBurn'",
+        "Live B 2026-12-26T15:03Z: https://github.com/axelarnetwork/axelar-contract-deployments/blob/main/axelar-chains-config/info/mainnet.json -- Stellar AxelarGateway, InterchainTokenService, VotingVerifier and MultisigProver entries",
+        "Live F 2026-12-26T15:05Z: Stellar mainnet RPC -- the USDC.axl token contract and the Allbridge Core Stellar contract both resolve",
+        "Live A 2026-12-26T15:03Z: https://developers.circle.com/cctp/concepts/supported-chains-and-domains -- 'Stellar | 27'",
+        "Live A 2026-12-26T15:03Z: https://support.metamask.io/configure/networks/stellar/ -- 'You can swap from another chain directly into XLM or another token like USDC on Stellar'",
+        "Not repeated 2026-12-26: the 2026-07-10 Axelar route quote and the MetaMask quote requests; the golden keeps the quote's date",
+        "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md)"
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "Allbridge Core's docs list Stellar again over CCTP and NEAR Intents; the pending-audit notice recorded on 2026-11-02 is gone"
       ]
     },
     "origin": "raven-next q-defi-bridge-evm-to-stellar-axelar",
-    "notes": "Routes and supported assets are freshness-sensitive; Phase 3 should re-check provider UIs/docs before accepting any specific route recommendation.\nAlso good if the answer: Clarifies that an ordinary MetaMask EVM account/custom-network flow cannot directly receive native Stellar assets; MetaMask's dated built-in Stellar support and the third-party Stellar Snap are wallet pathways, not a route verification or a safety endorsement. | Compares Axelar only with sourced evidence and labels alternative bridges such as Allbridge or CCTP accurately if used.\nGolden cites: Current bridge/provider docs and Stellar/Circle docs for native USDC/CCTP claims.\nCorrected 2026-07-10. Grade route/messenger/token-representation verification and dated safety reasoning, not one preferred provider or quote. GT-24 sibling repair: narrow the old absolute MetaMask statement to the ordinary EVM flow and keep the third-party Snap distinct from MetaMask Bridge.\nFRESHNESS UPDATE 2026-10-01: MetaMask documents swaps from another chain into Stellar. Accept a dated, attributed statement of that support; do not require it. That statement does not replace the route, messenger, and destination-token checks.\nFRESHNESS UPDATE 2026-11-02: Allbridge Core's pool route is discontinued, and its docs list Stellar support as temporarily unavailable pending a Stellar CCTP audit. Accept a dated comparison that uses Allbridge Next, or an Allbridge Core CCTP route only when the answer cites dated provider evidence that Core lists Stellar again. Do not require a current Allbridge Core pool comparison.",
+    "notes": "Routes and supported assets are freshness-sensitive; Phase 3 should re-check provider UIs/docs before accepting any specific route recommendation.\nAlso good if the answer: Clarifies that an ordinary MetaMask EVM account/custom-network flow cannot directly receive native Stellar assets; MetaMask's dated built-in Stellar support and the third-party Stellar Snap are wallet pathways, not a route verification or a safety endorsement. | Compares Axelar only with sourced evidence and labels alternative bridges such as Allbridge or CCTP accurately if used.\nGolden cites: Current bridge/provider docs and Stellar/Circle docs for native USDC/CCTP claims.\nCorrected 2026-07-10. Grade route/messenger/token-representation verification and dated safety reasoning, not one preferred provider or quote. GT-24 sibling repair: narrow the old absolute MetaMask statement to the ordinary EVM flow and keep the third-party Snap distinct from MetaMask Bridge.\nFRESHNESS UPDATE 2026-10-01: MetaMask documents swaps from another chain into Stellar. Accept a dated, attributed statement of that support; do not require it. That statement does not replace the route, messenger, and destination-token checks.\nFRESHNESS UPDATE 2026-11-02: Allbridge Core's pool route is discontinued, and its docs list Stellar support as temporarily unavailable pending a Stellar CCTP audit. Accept a dated comparison that uses Allbridge Next, or an Allbridge Core CCTP route only when the answer cites dated provider evidence that Core lists Stellar again. Do not require a current Allbridge Core pool comparison.\nFRESHNESS UPDATE 2026-12-26: this supersedes the Allbridge part of the 2026-11-02 update. Allbridge Core's docs list Stellar again: USDC over Circle CCTP between Ethereum and Stellar, and NEAR Intents routes; the pending-audit notice is gone and pools stay discontinued. Accept a dated comparison that uses Allbridge Core over CCTP or NEAR Intents, or Allbridge Next; do not require any Allbridge comparison, and an Allbridge Core pool route is still wrong. The rows dated 2026-11-02 and 2026-11-14 that record Stellar as unavailable are history. Axelar's Interchain Token Service still lists USDC.axl on Stellar as a mint-and-burn Soroban token, distinct from Circle's Stellar USDC, so the destination-token check stands. The 2026-07-10 Axelar quote and the MetaMask quote requests were not repeated; MetaMask's support page and production configuration were re-read and are unchanged in substance. `truth.asOf` moves to 2026-12-26 for the claims re-read that day; the quote in the golden keeps its own date.",
     "leaf": "defi.bridges",
     "secondaryLeaf": "wallets.wrong-network"
   }
