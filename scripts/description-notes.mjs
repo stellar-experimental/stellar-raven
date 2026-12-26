@@ -38,7 +38,7 @@ export const LUMENLOOP_REFERENCE_NOTES = {
     "Follow-up calls: lumenloop.projects_get({ project: row.slug }) reads one project whole, and lumenloop.terms_list({ vocabulary }) lists the values a filter accepts. Raven omits signed-in moderation `candidates` and per-row `mine` fields from `projects_search` responses.",
   funding_search:
     "Each submission row also carries `totalPaidUsd`; project-level `totalAwardedUsd` may include paid USD values for legacy XLM-era awards without a published SCF budget.",
-  knowledge_search: "Follow-up call: lumenloop.knowledge_get({ note: row.id }) reads one note whole."
+  knowledge_search: "Follow-up call: lumenloop.knowledge_get({ note: row.id }) reads one note whole. happenedOn is the day the event took place, null when unknown; date is the day the note was first made, so it does not date the event."
 };
 
 /**

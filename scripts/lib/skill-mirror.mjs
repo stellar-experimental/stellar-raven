@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -90,14 +91,25 @@ export function gitBlobSha(buffer) {
     .digest("hex");
 }
 
-async function fetchWithRetry(url, attempts = 3) {
+/**
+ * Every pinned file is requested at once, and GitHub answers such a burst with 503 or 429 at
+ * times. Retries wait longer each time, with jitter, so they do not land in the same throttle.
+ * A stated Retry-After is honored up to a minute, and each attempt has a deadline that covers the
+ * body, so five attempts end within six minutes and a CI job can still report the failure.
+ */
+async function fetchWithRetry(url, attempts = 5) {
   let lastError;
+  let wait = 0;
   for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (attempt > 1) await delay(wait);
+    wait = 500 * 2 ** (attempt - 1) * (1 + Math.random());
     try {
-      const res = await fetch(url, { headers: { accept: "text/plain" } });
+      const res = await fetch(url, { headers: { accept: "text/plain" }, signal: AbortSignal.timeout(20_000) });
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       lastError = new Error(`HTTP ${res.status}`);
-      if (res.status < 500) break; // an immutable URL that 404s will keep 404ing
+      if (res.status < 500 && res.status !== 429) break; // an immutable URL that 404s will keep 404ing
+      const retryAfter = Number(res.headers.get("retry-after"));
+      if (retryAfter > 0) wait = Math.max(wait, Math.min(retryAfter, 60) * 1000);
     } catch (e) {
       lastError = e;
     }

@@ -4,12 +4,12 @@
     "tier": "guest"
   },
   "changelogCursor": {
-    "breaking": false,
-    "date": "2026-12-22",
-    "title": "documents_import: answer field `skipped[].detail` is new"
+    "breaking": true,
+    "date": "2026-12-26",
+    "title": "account_projects_list no longer returns contributions"
   },
-  "changelogEntryCount": 866,
-  "fetchedAt": "2026-12-22T20:22:32.345Z",
+  "changelogEntryCount": 887,
+  "fetchedAt": "2026-12-26T13:04:39.118Z",
   "openapi": {
     "components": {
       "headers": {
@@ -102,6 +102,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -294,6 +318,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -408,6 +456,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -481,6 +553,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -1881,6 +1977,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -4065,6 +4185,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -7406,6 +7550,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -9708,6 +9876,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -13791,6 +13983,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -17406,6 +17622,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -21040,6 +21280,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -23716,6 +23980,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -25726,7 +26014,7 @@
                                     "type": "array"
                                   },
                                   "date": {
-                                    "description": "When the note was made, in ISO 8601.",
+                                    "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                     "format": "date-time",
                                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                     "type": "string"
@@ -25988,6 +26276,149 @@
                                     },
                                     "type": "array"
                                   },
+                                  "sourceGithub": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "cited": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "kind": {
+                                                    "enum": [
+                                                      "file",
+                                                      "folder",
+                                                      "release",
+                                                      "commit",
+                                                      "commits",
+                                                      "pull_request",
+                                                      "issue",
+                                                      "discussion",
+                                                      "advisory"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  "label": {
+                                                    "description": "Which one: a path, a release’s tag, a short commit id, or a number such as #212.",
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "title": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "The title of an issue, a pull request or a discussion, or the first line of a commit’s message; null for any other kind."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "kind",
+                                                  "label",
+                                                  "title"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "What `sourceUrl` names inside the repository; null when it is the repository itself, or a page of it we have no word for."
+                                          },
+                                          "owner": {
+                                            "description": "The account or organization it is under.",
+                                            "type": "string"
+                                          },
+                                          "repository": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "archived": {
+                                                    "description": "True when its owner has archived it.",
+                                                    "type": "boolean"
+                                                  },
+                                                  "description": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "language": {
+                                                    "description": "Its main language, or null.",
+                                                    "type": [
+                                                      "string",
+                                                      "null"
+                                                    ]
+                                                  },
+                                                  "name": {
+                                                    "type": "string"
+                                                  },
+                                                  "pushedAt": {
+                                                    "anyOf": [
+                                                      {
+                                                        "format": "date-time",
+                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "When code was last pushed to it, in ISO 8601."
+                                                  },
+                                                  "stars": {
+                                                    "maximum": 9007199254740991,
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                  },
+                                                  "url": {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "name",
+                                                  "url",
+                                                  "description",
+                                                  "language",
+                                                  "stars",
+                                                  "pushedAt",
+                                                  "archived"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The repository; null for a discussion of an organization."
+                                          }
+                                        },
+                                        "required": [
+                                          "owner",
+                                          "repository",
+                                          "cited"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The repository on GitHub its `sourceUrl` is in, and what it names there, as we hold them; null for any other source, and for one that is gone, private or not read yet."
+                                  },
                                   "sourcePath": {
                                     "anyOf": [
                                       {
@@ -26001,6 +26432,424 @@
                                       }
                                     ],
                                     "description": "Where in its source the note was found: a page’s breadcrumb trail, or a repository and its file path."
+                                  },
+                                  "sourcePost": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "author": {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "avatar": {
+                                                "anyOf": [
+                                                  {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "handle": {
+                                                "description": "The account’s handle, without the @.",
+                                                "type": "string"
+                                              },
+                                              "name": {
+                                                "type": "string",
+                                                "x-lumenloop-content": "untrusted_source_data"
+                                              },
+                                              "verified": {
+                                                "anyOf": [
+                                                  {
+                                                    "enum": [
+                                                      "person",
+                                                      "business",
+                                                      "government"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ],
+                                                "description": "Which verified mark X gives the account, or null."
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "handle",
+                                              "verified",
+                                              "avatar"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          "linkCard": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "description": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "domain": {
+                                                    "type": "string"
+                                                  },
+                                                  "image": {
+                                                    "anyOf": [
+                                                      {
+                                                        "additionalProperties": false,
+                                                        "properties": {
+                                                          "height": {
+                                                            "exclusiveMinimum": 0,
+                                                            "maximum": 9007199254740991,
+                                                            "type": "integer"
+                                                          },
+                                                          "src": {
+                                                            "description": "Our own copy of the picture.",
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          },
+                                                          "width": {
+                                                            "exclusiveMinimum": 0,
+                                                            "maximum": 9007199254740991,
+                                                            "type": "integer"
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "src",
+                                                          "width",
+                                                          "height"
+                                                        ],
+                                                        "type": "object"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "title": {
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "url": {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "url",
+                                                  "domain",
+                                                  "title",
+                                                  "description",
+                                                  "image"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The preview of the page or X Article the post links to, or null."
+                                          },
+                                          "media": {
+                                            "description": "Its photos, and the still picture of each GIF and video.",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "alt": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "x-lumenloop-content": "untrusted_source_data"
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                },
+                                                "height": {
+                                                  "exclusiveMinimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                },
+                                                "kind": {
+                                                  "enum": [
+                                                    "photo",
+                                                    "gif",
+                                                    "video"
+                                                  ],
+                                                  "type": "string"
+                                                },
+                                                "src": {
+                                                  "description": "Our own copy of the picture.",
+                                                  "format": "uri",
+                                                  "type": "string"
+                                                },
+                                                "width": {
+                                                  "exclusiveMinimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                }
+                                              },
+                                              "required": [
+                                                "src",
+                                                "width",
+                                                "height",
+                                                "kind",
+                                                "alt"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "type": "array"
+                                          },
+                                          "postedAt": {
+                                            "description": "When it was posted, in ISO 8601.",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                            "type": "string"
+                                          },
+                                          "quoted": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "author": {
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                      "avatar": {
+                                                        "anyOf": [
+                                                          {
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "type": "null"
+                                                          }
+                                                        ]
+                                                      },
+                                                      "handle": {
+                                                        "description": "The account’s handle, without the @.",
+                                                        "type": "string"
+                                                      },
+                                                      "name": {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      "verified": {
+                                                        "anyOf": [
+                                                          {
+                                                            "enum": [
+                                                              "person",
+                                                              "business",
+                                                              "government"
+                                                            ],
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "type": "null"
+                                                          }
+                                                        ],
+                                                        "description": "Which verified mark X gives the account, or null."
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "name",
+                                                      "handle",
+                                                      "verified",
+                                                      "avatar"
+                                                    ],
+                                                    "type": "object"
+                                                  },
+                                                  "linkCard": {
+                                                    "anyOf": [
+                                                      {
+                                                        "additionalProperties": false,
+                                                        "properties": {
+                                                          "description": {
+                                                            "anyOf": [
+                                                              {
+                                                                "type": "string",
+                                                                "x-lumenloop-content": "untrusted_source_data"
+                                                              },
+                                                              {
+                                                                "type": "null"
+                                                              }
+                                                            ]
+                                                          },
+                                                          "domain": {
+                                                            "type": "string"
+                                                          },
+                                                          "image": {
+                                                            "anyOf": [
+                                                              {
+                                                                "additionalProperties": false,
+                                                                "properties": {
+                                                                  "height": {
+                                                                    "exclusiveMinimum": 0,
+                                                                    "maximum": 9007199254740991,
+                                                                    "type": "integer"
+                                                                  },
+                                                                  "src": {
+                                                                    "description": "Our own copy of the picture.",
+                                                                    "format": "uri",
+                                                                    "type": "string"
+                                                                  },
+                                                                  "width": {
+                                                                    "exclusiveMinimum": 0,
+                                                                    "maximum": 9007199254740991,
+                                                                    "type": "integer"
+                                                                  }
+                                                                },
+                                                                "required": [
+                                                                  "src",
+                                                                  "width",
+                                                                  "height"
+                                                                ],
+                                                                "type": "object"
+                                                              },
+                                                              {
+                                                                "type": "null"
+                                                              }
+                                                            ]
+                                                          },
+                                                          "title": {
+                                                            "type": "string",
+                                                            "x-lumenloop-content": "untrusted_source_data"
+                                                          },
+                                                          "url": {
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "url",
+                                                          "domain",
+                                                          "title",
+                                                          "description",
+                                                          "image"
+                                                        ],
+                                                        "type": "object"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "The preview of the page or X Article the post links to, or null."
+                                                  },
+                                                  "media": {
+                                                    "description": "Its photos, and the still picture of each GIF and video.",
+                                                    "items": {
+                                                      "additionalProperties": false,
+                                                      "properties": {
+                                                        "alt": {
+                                                          "anyOf": [
+                                                            {
+                                                              "type": "string",
+                                                              "x-lumenloop-content": "untrusted_source_data"
+                                                            },
+                                                            {
+                                                              "type": "null"
+                                                            }
+                                                          ]
+                                                        },
+                                                        "height": {
+                                                          "exclusiveMinimum": 0,
+                                                          "maximum": 9007199254740991,
+                                                          "type": "integer"
+                                                        },
+                                                        "kind": {
+                                                          "enum": [
+                                                            "photo",
+                                                            "gif",
+                                                            "video"
+                                                          ],
+                                                          "type": "string"
+                                                        },
+                                                        "src": {
+                                                          "description": "Our own copy of the picture.",
+                                                          "format": "uri",
+                                                          "type": "string"
+                                                        },
+                                                        "width": {
+                                                          "exclusiveMinimum": 0,
+                                                          "maximum": 9007199254740991,
+                                                          "type": "integer"
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "src",
+                                                        "width",
+                                                        "height",
+                                                        "kind",
+                                                        "alt"
+                                                      ],
+                                                      "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                  },
+                                                  "text": {
+                                                    "description": "The post’s whole text, its links written out.",
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "url": {
+                                                    "description": "The post on X.",
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "url",
+                                                  "author",
+                                                  "text",
+                                                  "media",
+                                                  "linkCard"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The post it quotes, or null."
+                                          },
+                                          "text": {
+                                            "description": "The post’s whole text, its links written out.",
+                                            "type": "string",
+                                            "x-lumenloop-content": "untrusted_source_data"
+                                          },
+                                          "url": {
+                                            "description": "The post on X.",
+                                            "format": "uri",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "url",
+                                          "author",
+                                          "text",
+                                          "media",
+                                          "linkCard",
+                                          "postedAt",
+                                          "quoted"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The post on X its `sourceUrl` names, as we hold it; null for any other source, and for a post we have not read or X no longer shows."
                                   },
                                   "sourceUrl": {
                                     "anyOf": [
@@ -26106,7 +26955,9 @@
                                   "refs",
                                   "usedIn",
                                   "votes",
-                                  "confirmedBy"
+                                  "confirmedBy",
+                                  "sourcePost",
+                                  "sourceGithub"
                                 ],
                                 "type": "object"
                               },
@@ -26130,6 +26981,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -27077,7 +27952,7 @@
                                     "type": "array"
                                   },
                                   "date": {
-                                    "description": "When the note was made, in ISO 8601.",
+                                    "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                     "format": "date-time",
                                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                     "type": "string"
@@ -27339,6 +28214,149 @@
                                     },
                                     "type": "array"
                                   },
+                                  "sourceGithub": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "cited": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "kind": {
+                                                    "enum": [
+                                                      "file",
+                                                      "folder",
+                                                      "release",
+                                                      "commit",
+                                                      "commits",
+                                                      "pull_request",
+                                                      "issue",
+                                                      "discussion",
+                                                      "advisory"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  "label": {
+                                                    "description": "Which one: a path, a release’s tag, a short commit id, or a number such as #212.",
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "title": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "The title of an issue, a pull request or a discussion, or the first line of a commit’s message; null for any other kind."
+                                                  }
+                                                },
+                                                "required": [
+                                                  "kind",
+                                                  "label",
+                                                  "title"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "What `sourceUrl` names inside the repository; null when it is the repository itself, or a page of it we have no word for."
+                                          },
+                                          "owner": {
+                                            "description": "The account or organization it is under.",
+                                            "type": "string"
+                                          },
+                                          "repository": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "archived": {
+                                                    "description": "True when its owner has archived it.",
+                                                    "type": "boolean"
+                                                  },
+                                                  "description": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "language": {
+                                                    "description": "Its main language, or null.",
+                                                    "type": [
+                                                      "string",
+                                                      "null"
+                                                    ]
+                                                  },
+                                                  "name": {
+                                                    "type": "string"
+                                                  },
+                                                  "pushedAt": {
+                                                    "anyOf": [
+                                                      {
+                                                        "format": "date-time",
+                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "When code was last pushed to it, in ISO 8601."
+                                                  },
+                                                  "stars": {
+                                                    "maximum": 9007199254740991,
+                                                    "minimum": 0,
+                                                    "type": "integer"
+                                                  },
+                                                  "url": {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "name",
+                                                  "url",
+                                                  "description",
+                                                  "language",
+                                                  "stars",
+                                                  "pushedAt",
+                                                  "archived"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The repository; null for a discussion of an organization."
+                                          }
+                                        },
+                                        "required": [
+                                          "owner",
+                                          "repository",
+                                          "cited"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The repository on GitHub its `sourceUrl` is in, and what it names there, as we hold them; null for any other source, and for one that is gone, private or not read yet."
+                                  },
                                   "sourcePath": {
                                     "anyOf": [
                                       {
@@ -27352,6 +28370,424 @@
                                       }
                                     ],
                                     "description": "Where in its source the note was found: a page’s breadcrumb trail, or a repository and its file path."
+                                  },
+                                  "sourcePost": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "author": {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "avatar": {
+                                                "anyOf": [
+                                                  {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              },
+                                              "handle": {
+                                                "description": "The account’s handle, without the @.",
+                                                "type": "string"
+                                              },
+                                              "name": {
+                                                "type": "string",
+                                                "x-lumenloop-content": "untrusted_source_data"
+                                              },
+                                              "verified": {
+                                                "anyOf": [
+                                                  {
+                                                    "enum": [
+                                                      "person",
+                                                      "business",
+                                                      "government"
+                                                    ],
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ],
+                                                "description": "Which verified mark X gives the account, or null."
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "handle",
+                                              "verified",
+                                              "avatar"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          "linkCard": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "description": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "domain": {
+                                                    "type": "string"
+                                                  },
+                                                  "image": {
+                                                    "anyOf": [
+                                                      {
+                                                        "additionalProperties": false,
+                                                        "properties": {
+                                                          "height": {
+                                                            "exclusiveMinimum": 0,
+                                                            "maximum": 9007199254740991,
+                                                            "type": "integer"
+                                                          },
+                                                          "src": {
+                                                            "description": "Our own copy of the picture.",
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          },
+                                                          "width": {
+                                                            "exclusiveMinimum": 0,
+                                                            "maximum": 9007199254740991,
+                                                            "type": "integer"
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "src",
+                                                          "width",
+                                                          "height"
+                                                        ],
+                                                        "type": "object"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "title": {
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "url": {
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "url",
+                                                  "domain",
+                                                  "title",
+                                                  "description",
+                                                  "image"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The preview of the page or X Article the post links to, or null."
+                                          },
+                                          "media": {
+                                            "description": "Its photos, and the still picture of each GIF and video.",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "alt": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "string",
+                                                      "x-lumenloop-content": "untrusted_source_data"
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                },
+                                                "height": {
+                                                  "exclusiveMinimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                },
+                                                "kind": {
+                                                  "enum": [
+                                                    "photo",
+                                                    "gif",
+                                                    "video"
+                                                  ],
+                                                  "type": "string"
+                                                },
+                                                "src": {
+                                                  "description": "Our own copy of the picture.",
+                                                  "format": "uri",
+                                                  "type": "string"
+                                                },
+                                                "width": {
+                                                  "exclusiveMinimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                }
+                                              },
+                                              "required": [
+                                                "src",
+                                                "width",
+                                                "height",
+                                                "kind",
+                                                "alt"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "type": "array"
+                                          },
+                                          "postedAt": {
+                                            "description": "When it was posted, in ISO 8601.",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                            "type": "string"
+                                          },
+                                          "quoted": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "author": {
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                      "avatar": {
+                                                        "anyOf": [
+                                                          {
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "type": "null"
+                                                          }
+                                                        ]
+                                                      },
+                                                      "handle": {
+                                                        "description": "The account’s handle, without the @.",
+                                                        "type": "string"
+                                                      },
+                                                      "name": {
+                                                        "type": "string",
+                                                        "x-lumenloop-content": "untrusted_source_data"
+                                                      },
+                                                      "verified": {
+                                                        "anyOf": [
+                                                          {
+                                                            "enum": [
+                                                              "person",
+                                                              "business",
+                                                              "government"
+                                                            ],
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "type": "null"
+                                                          }
+                                                        ],
+                                                        "description": "Which verified mark X gives the account, or null."
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "name",
+                                                      "handle",
+                                                      "verified",
+                                                      "avatar"
+                                                    ],
+                                                    "type": "object"
+                                                  },
+                                                  "linkCard": {
+                                                    "anyOf": [
+                                                      {
+                                                        "additionalProperties": false,
+                                                        "properties": {
+                                                          "description": {
+                                                            "anyOf": [
+                                                              {
+                                                                "type": "string",
+                                                                "x-lumenloop-content": "untrusted_source_data"
+                                                              },
+                                                              {
+                                                                "type": "null"
+                                                              }
+                                                            ]
+                                                          },
+                                                          "domain": {
+                                                            "type": "string"
+                                                          },
+                                                          "image": {
+                                                            "anyOf": [
+                                                              {
+                                                                "additionalProperties": false,
+                                                                "properties": {
+                                                                  "height": {
+                                                                    "exclusiveMinimum": 0,
+                                                                    "maximum": 9007199254740991,
+                                                                    "type": "integer"
+                                                                  },
+                                                                  "src": {
+                                                                    "description": "Our own copy of the picture.",
+                                                                    "format": "uri",
+                                                                    "type": "string"
+                                                                  },
+                                                                  "width": {
+                                                                    "exclusiveMinimum": 0,
+                                                                    "maximum": 9007199254740991,
+                                                                    "type": "integer"
+                                                                  }
+                                                                },
+                                                                "required": [
+                                                                  "src",
+                                                                  "width",
+                                                                  "height"
+                                                                ],
+                                                                "type": "object"
+                                                              },
+                                                              {
+                                                                "type": "null"
+                                                              }
+                                                            ]
+                                                          },
+                                                          "title": {
+                                                            "type": "string",
+                                                            "x-lumenloop-content": "untrusted_source_data"
+                                                          },
+                                                          "url": {
+                                                            "format": "uri",
+                                                            "type": "string"
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "url",
+                                                          "domain",
+                                                          "title",
+                                                          "description",
+                                                          "image"
+                                                        ],
+                                                        "type": "object"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ],
+                                                    "description": "The preview of the page or X Article the post links to, or null."
+                                                  },
+                                                  "media": {
+                                                    "description": "Its photos, and the still picture of each GIF and video.",
+                                                    "items": {
+                                                      "additionalProperties": false,
+                                                      "properties": {
+                                                        "alt": {
+                                                          "anyOf": [
+                                                            {
+                                                              "type": "string",
+                                                              "x-lumenloop-content": "untrusted_source_data"
+                                                            },
+                                                            {
+                                                              "type": "null"
+                                                            }
+                                                          ]
+                                                        },
+                                                        "height": {
+                                                          "exclusiveMinimum": 0,
+                                                          "maximum": 9007199254740991,
+                                                          "type": "integer"
+                                                        },
+                                                        "kind": {
+                                                          "enum": [
+                                                            "photo",
+                                                            "gif",
+                                                            "video"
+                                                          ],
+                                                          "type": "string"
+                                                        },
+                                                        "src": {
+                                                          "description": "Our own copy of the picture.",
+                                                          "format": "uri",
+                                                          "type": "string"
+                                                        },
+                                                        "width": {
+                                                          "exclusiveMinimum": 0,
+                                                          "maximum": 9007199254740991,
+                                                          "type": "integer"
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "src",
+                                                        "width",
+                                                        "height",
+                                                        "kind",
+                                                        "alt"
+                                                      ],
+                                                      "type": "object"
+                                                    },
+                                                    "type": "array"
+                                                  },
+                                                  "text": {
+                                                    "description": "The post’s whole text, its links written out.",
+                                                    "type": "string",
+                                                    "x-lumenloop-content": "untrusted_source_data"
+                                                  },
+                                                  "url": {
+                                                    "description": "The post on X.",
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "url",
+                                                  "author",
+                                                  "text",
+                                                  "media",
+                                                  "linkCard"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ],
+                                            "description": "The post it quotes, or null."
+                                          },
+                                          "text": {
+                                            "description": "The post’s whole text, its links written out.",
+                                            "type": "string",
+                                            "x-lumenloop-content": "untrusted_source_data"
+                                          },
+                                          "url": {
+                                            "description": "The post on X.",
+                                            "format": "uri",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "url",
+                                          "author",
+                                          "text",
+                                          "media",
+                                          "linkCard",
+                                          "postedAt",
+                                          "quoted"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The post on X its `sourceUrl` names, as we hold it; null for any other source, and for a post we have not read or X no longer shows."
                                   },
                                   "sourceUrl": {
                                     "anyOf": [
@@ -27457,7 +28893,9 @@
                                   "refs",
                                   "usedIn",
                                   "votes",
-                                  "confirmedBy"
+                                  "confirmedBy",
+                                  "sourcePost",
+                                  "sourceGithub"
                                 ],
                                 "type": "object"
                               },
@@ -27481,6 +28919,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -29563,7 +31025,7 @@
                                       "type": "array"
                                     },
                                     "date": {
-                                      "description": "When the note was made, in ISO 8601.",
+                                      "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "type": "string"
@@ -30054,7 +31516,7 @@
                                         "type": "array"
                                       },
                                       "date": {
-                                        "description": "When the note was made, in ISO 8601.",
+                                        "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                         "format": "date-time",
                                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                         "type": "string"
@@ -30775,6 +32237,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -31601,7 +33087,7 @@
           "x-required-tier": "guest"
         },
         "post": {
-          "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\n**When to use:** The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\n**Cost:** Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
+          "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the day each happened, `happenedOn`, else the day it was first noted, `date`; an edit moves neither); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.\n\n**When to use:** The one search over what Lumen Loop knows: public knowledge notes and summaries, by words or by what a note says (\"how fees are paid\"). Use knowledge_get to read one note whole by its id or link.\n\n**Cost:** Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
           "operationId": "knowledge_search",
           "requestBody": {
             "content": {
@@ -31883,7 +33369,7 @@
                                       "type": "array"
                                     },
                                     "date": {
-                                      "description": "When the note was made, in ISO 8601.",
+                                      "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "type": "string"
@@ -32374,7 +33860,7 @@
                                         "type": "array"
                                       },
                                       "date": {
-                                        "description": "When the note was made, in ISO 8601.",
+                                        "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                                         "format": "date-time",
                                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                         "type": "string"
@@ -33095,6 +34581,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -37532,7 +39042,7 @@
                                                   "type": "integer"
                                                 },
                                                 "sources": {
-                                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                   "items": {
                                                     "additionalProperties": false,
                                                     "properties": {
@@ -37665,7 +39175,7 @@
                                                   "type": "integer"
                                                 },
                                                 "sources": {
-                                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                   "items": {
                                                     "additionalProperties": false,
                                                     "properties": {
@@ -37775,7 +39285,7 @@
                                                 "type": "integer"
                                               },
                                               "sources": {
-                                                "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                 "items": {
                                                   "additionalProperties": false,
                                                   "properties": {
@@ -39476,6 +40986,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -42868,7 +44402,7 @@
                                                   "type": "integer"
                                                 },
                                                 "sources": {
-                                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                   "items": {
                                                     "additionalProperties": false,
                                                     "properties": {
@@ -43001,7 +44535,7 @@
                                                   "type": "integer"
                                                 },
                                                 "sources": {
-                                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                   "items": {
                                                     "additionalProperties": false,
                                                     "properties": {
@@ -43111,7 +44645,7 @@
                                                 "type": "integer"
                                               },
                                               "sources": {
-                                                "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                                "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                                 "items": {
                                                   "additionalProperties": false,
                                                   "properties": {
@@ -44812,6 +46346,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -50682,6 +52240,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -55532,6 +57114,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -60141,6 +61747,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -64076,6 +65706,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -66115,6 +67769,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -67124,6 +68802,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -69438,6 +71140,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -70715,6 +72441,30 @@
                       },
                       "meta": {
                         "properties": {
+                          "approvedCall": {
+                            "description": "Present when this call saved an approval but the call it approved did not finish.",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "code",
+                              "reason",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
                           "format": {
                             "enum": [
                               "json",
@@ -80293,7 +82043,7 @@
                     "type": "array"
                   },
                   "date": {
-                    "description": "When the note was made, in ISO 8601.",
+                    "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                     "type": "string"
@@ -80555,6 +82305,149 @@
                     },
                     "type": "array"
                   },
+                  "sourceGithub": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "cited": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "enum": [
+                                      "file",
+                                      "folder",
+                                      "release",
+                                      "commit",
+                                      "commits",
+                                      "pull_request",
+                                      "issue",
+                                      "discussion",
+                                      "advisory"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "description": "Which one: a path, a release’s tag, a short commit id, or a number such as #212.",
+                                    "type": "string",
+                                    "x-lumenloop-content": "untrusted_source_data"
+                                  },
+                                  "title": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "x-lumenloop-content": "untrusted_source_data"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The title of an issue, a pull request or a discussion, or the first line of a commit’s message; null for any other kind."
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "label",
+                                  "title"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "What `sourceUrl` names inside the repository; null when it is the repository itself, or a page of it we have no word for."
+                          },
+                          "owner": {
+                            "description": "The account or organization it is under.",
+                            "type": "string"
+                          },
+                          "repository": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "archived": {
+                                    "description": "True when its owner has archived it.",
+                                    "type": "boolean"
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "x-lumenloop-content": "untrusted_source_data"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "language": {
+                                    "description": "Its main language, or null.",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "pushedAt": {
+                                    "anyOf": [
+                                      {
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "When code was last pushed to it, in ISO 8601."
+                                  },
+                                  "stars": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "url": {
+                                    "format": "uri",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "url",
+                                  "description",
+                                  "language",
+                                  "stars",
+                                  "pushedAt",
+                                  "archived"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The repository; null for a discussion of an organization."
+                          }
+                        },
+                        "required": [
+                          "owner",
+                          "repository",
+                          "cited"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The repository on GitHub its `sourceUrl` is in, and what it names there, as we hold them; null for any other source, and for one that is gone, private or not read yet."
+                  },
                   "sourcePath": {
                     "anyOf": [
                       {
@@ -80568,6 +82461,424 @@
                       }
                     ],
                     "description": "Where in its source the note was found: a page’s breadcrumb trail, or a repository and its file path."
+                  },
+                  "sourcePost": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "author": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "avatar": {
+                                "anyOf": [
+                                  {
+                                    "format": "uri",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "handle": {
+                                "description": "The account’s handle, without the @.",
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string",
+                                "x-lumenloop-content": "untrusted_source_data"
+                              },
+                              "verified": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "person",
+                                      "business",
+                                      "government"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Which verified mark X gives the account, or null."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "handle",
+                              "verified",
+                              "avatar"
+                            ],
+                            "type": "object"
+                          },
+                          "linkCard": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "x-lumenloop-content": "untrusted_source_data"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "domain": {
+                                    "type": "string"
+                                  },
+                                  "image": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "height": {
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "src": {
+                                            "description": "Our own copy of the picture.",
+                                            "format": "uri",
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          }
+                                        },
+                                        "required": [
+                                          "src",
+                                          "width",
+                                          "height"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "x-lumenloop-content": "untrusted_source_data"
+                                  },
+                                  "url": {
+                                    "format": "uri",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "domain",
+                                  "title",
+                                  "description",
+                                  "image"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The preview of the page or X Article the post links to, or null."
+                          },
+                          "media": {
+                            "description": "Its photos, and the still picture of each GIF and video.",
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "alt": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "x-lumenloop-content": "untrusted_source_data"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "height": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "photo",
+                                    "gif",
+                                    "video"
+                                  ],
+                                  "type": "string"
+                                },
+                                "src": {
+                                  "description": "Our own copy of the picture.",
+                                  "format": "uri",
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "src",
+                                "width",
+                                "height",
+                                "kind",
+                                "alt"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "postedAt": {
+                            "description": "When it was posted, in ISO 8601.",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                            "type": "string"
+                          },
+                          "quoted": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "author": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "avatar": {
+                                        "anyOf": [
+                                          {
+                                            "format": "uri",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "handle": {
+                                        "description": "The account’s handle, without the @.",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "x-lumenloop-content": "untrusted_source_data"
+                                      },
+                                      "verified": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "person",
+                                              "business",
+                                              "government"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Which verified mark X gives the account, or null."
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "handle",
+                                      "verified",
+                                      "avatar"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "linkCard": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "description": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string",
+                                                "x-lumenloop-content": "untrusted_source_data"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "domain": {
+                                            "type": "string"
+                                          },
+                                          "image": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "height": {
+                                                    "exclusiveMinimum": 0,
+                                                    "maximum": 9007199254740991,
+                                                    "type": "integer"
+                                                  },
+                                                  "src": {
+                                                    "description": "Our own copy of the picture.",
+                                                    "format": "uri",
+                                                    "type": "string"
+                                                  },
+                                                  "width": {
+                                                    "exclusiveMinimum": 0,
+                                                    "maximum": 9007199254740991,
+                                                    "type": "integer"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "src",
+                                                  "width",
+                                                  "height"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "title": {
+                                            "type": "string",
+                                            "x-lumenloop-content": "untrusted_source_data"
+                                          },
+                                          "url": {
+                                            "format": "uri",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "url",
+                                          "domain",
+                                          "title",
+                                          "description",
+                                          "image"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The preview of the page or X Article the post links to, or null."
+                                  },
+                                  "media": {
+                                    "description": "Its photos, and the still picture of each GIF and video.",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "alt": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "x-lumenloop-content": "untrusted_source_data"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "height": {
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "type": "integer"
+                                        },
+                                        "kind": {
+                                          "enum": [
+                                            "photo",
+                                            "gif",
+                                            "video"
+                                          ],
+                                          "type": "string"
+                                        },
+                                        "src": {
+                                          "description": "Our own copy of the picture.",
+                                          "format": "uri",
+                                          "type": "string"
+                                        },
+                                        "width": {
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "src",
+                                        "width",
+                                        "height",
+                                        "kind",
+                                        "alt"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "text": {
+                                    "description": "The post’s whole text, its links written out.",
+                                    "type": "string",
+                                    "x-lumenloop-content": "untrusted_source_data"
+                                  },
+                                  "url": {
+                                    "description": "The post on X.",
+                                    "format": "uri",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "author",
+                                  "text",
+                                  "media",
+                                  "linkCard"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The post it quotes, or null."
+                          },
+                          "text": {
+                            "description": "The post’s whole text, its links written out.",
+                            "type": "string",
+                            "x-lumenloop-content": "untrusted_source_data"
+                          },
+                          "url": {
+                            "description": "The post on X.",
+                            "format": "uri",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "author",
+                          "text",
+                          "media",
+                          "linkCard",
+                          "postedAt",
+                          "quoted"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The post on X its `sourceUrl` names, as we hold it; null for any other source, and for a post we have not read or X no longer shows."
                   },
                   "sourceUrl": {
                     "anyOf": [
@@ -80673,7 +82984,9 @@
                   "refs",
                   "usedIn",
                   "votes",
-                  "confirmedBy"
+                  "confirmedBy",
+                  "sourcePost",
+                  "sourceGithub"
                 ],
                 "type": "object"
               },
@@ -80703,7 +83016,7 @@
       },
       "category": "query",
       "cost": "Free. Search by meaning whenever the question is about what a note says: a search by meaning, asked for or filling a short words answer, counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words count against nothing.",
-      "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the date each note was made); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.",
+      "description": "The one search over public knowledge notes and summaries. With a `query`, it matches words in the title and body, never the middle of a word; a query of plain words matches its last word as a prefix, so a word still being typed finds it. With a `query` and no `match`, a first page the words do not fill is filled with results close in meaning, each `match.via: 'meaning'`, drawing one meaning search from your daily allowance; `match: 'words'` never spends and `match: 'meaning'` searches by meaning alone. Signed out (the public site, or no key) a search is by words alone. Meaning fills a page with no `sort`, and a search by meaning alone answers one page. Every search narrows by `project` (a slug or id: the notes about the project it names; a part handle: the notes about that part and the parts below it), `document` (a document’s id or its Lumen Loop page: the notes about it or drawn from it), `kinds` (`note`, `summary`) and `terms` (topic values from terms_list, vocabulary topics; all must match, a broader topic matching its narrower ones; a value no topic holds is refused, naming the nearest). A words or browse search also narrows by `aspect` (aspect values from terms_list, vocabulary aspects: what notes are filed under; a value no aspect holds is refused, naming the nearest) and `provenance` (`owner`, `curated`, `community`, `machine`: who wrote what it says), each any of its values, and by `pinned` (true the notes Lumen Loop’s Home feed shows, false the rest); with `include: [\"counts\"]` it answers `counts.aspect` and `counts.provenance` (`{value, name, count}`, each under every filter but its own), which a meaning search does not take, and with any of them meaning fills no page. A words search is ordered by `relevance` and a search with no query by `newest` (the day each happened, `happenedOn`, else the day it was first noted, `date`; an edit moves neither); `sort` picks either. Each note’s `id` is the same for every revision of it, and it reads whole by knowledge_get. A words or browse answer carries `total`, and pages by `cursor`: `nextCursor` reads on and `prevCursor` back (null on the first page), each bound to the search that returned it. A meaning search that could not run answers by words with a `notice`. A search nothing matches says why.",
       "detail": "/api/v1/tools/knowledge_search",
       "example_args": {
         "limit": 10,
@@ -80974,7 +83287,7 @@
                       "type": "array"
                     },
                     "date": {
-                      "description": "When the note was made, in ISO 8601.",
+                      "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                       "type": "string"
@@ -81465,7 +83778,7 @@
                         "type": "array"
                       },
                       "date": {
-                        "description": "When the note was made, in ISO 8601.",
+                        "description": "When the note was first made, in ISO 8601; an edit does not move it.",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "type": "string"
@@ -84750,7 +87063,7 @@
                                   "type": "integer"
                                 },
                                 "sources": {
-                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                   "items": {
                                     "additionalProperties": false,
                                     "properties": {
@@ -84883,7 +87196,7 @@
                                   "type": "integer"
                                 },
                                 "sources": {
-                                  "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                  "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                   "items": {
                                     "additionalProperties": false,
                                     "properties": {
@@ -84993,7 +87306,7 @@
                                 "type": "integer"
                               },
                               "sources": {
-                                "description": "The newest notes it restates, each with its page; sourceCount counts them all.",
+                                "description": "The newest notes it restates, each with its page and its date: the day it happened, else the day it was first noted. sourceCount counts them all.",
                                 "items": {
                                   "additionalProperties": false,
                                   "properties": {

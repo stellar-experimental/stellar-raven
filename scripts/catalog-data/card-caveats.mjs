@@ -23,7 +23,7 @@ export const CARD_CAVEATS = Object.freeze({
   "lumenloop.documents_search":
     'Query sorts relevance (pass "newest"). Cite date, not publishedAt. documents_get({document: row.id}); terms_list({vocabulary}).',
   "lumenloop.knowledge_search":
-    "Cite sourceUrl and check provenance: machine notes are agent-written. Empty proves nothing. Detail: knowledge_get({note: row.id}).",
+    "Cite sourceUrl; check provenance (machine: agent-made). Date events by happenedOn. Empty proves nothing. knowledge_get({note: row.id}).",
   "lumenloop.projects_search":
     "A match.via meaning or like row is a lead, not identity. Vocab: terms_list({vocabulary}); detail: projects_get({project: row.slug}).",
   "scout.analyzeEcosystem":
