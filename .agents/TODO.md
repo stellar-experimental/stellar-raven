@@ -298,7 +298,7 @@ precise remaining defect in its active finding.
 The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bumps (failed as
 `sls-087` and `sls-115`). Last pass: 2026-12-26 at value 30, code scan of `21c946c`
 ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)). Replace this line on each pass;
-the round ledgers keep the earlier receipts.
+earlier receipts are in the round ledgers and in this file's git history.
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -799,7 +799,7 @@ cleared the NG launch. Remaining queued items:
 
 - **Evidence-pack cleanup (next pack number; `3001c332` used `p11` for the notice and footer
   parser):** before the next A/V-bearing QA run, drop dead `match.passage.startOffset`, keep a
-  recording's `date` when its row has no `occurredAt`, and rerun the paid judge self-test (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
+  recording's `date` when its row has no `occurredAt` or when it matches `media.stream.startAt`, and rerun the paid judge self-test (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
   contact/application form (2026-12-04). The post-2.2c maintenance lane closed in #696 without
   naming it. It joins the next golden-maintenance lane as a named trigger only if a qualifying
@@ -845,8 +845,8 @@ PR 1 and PR 2 are closed ([Dec 18 round](rounds/2026-12-18-startup-and-qa.md)). 
 CPU-limit error or an invocation near the CPU limit. The [Dec 26 decisions](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)
 closed the artifact lifetime at 7 days; reopen it only through the 30-day study below.
 
-Trigger: the auxiliary-Workers decision, a `cs-010` fix, or production `startupCpuTimeUs` above the
-audit's target.
+Trigger: for the package, the owner's decision or the next change to the Playground providers. For the
+split, production `startupCpuTimeUs` above the audit's target; without that, do not reopen it.
 Done when: the package is dropped, the Playground is split out, or the owner keeps both as they are.
 
 ### Keep 30 days of observability data, including queries and responses
@@ -945,7 +945,8 @@ Done when: calibration passes with a clean after-run check, or the decision sett
 ### Close the remaining claim-support gaps of judge pack p11
 
 Pack `p11` inherits these limits from `p9` ([result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) and
-`p10`; `3001c332` changed only the notice and footer parser:
+`p10`. The `p11` changes (`3001c332`, notice and footer parsing; `55930d86`, omissions audit) do not
+close them:
 
 - **Long-list truncation:** an 85-row tag list clipped to 82 rows in the Nov 3 sweep
   ([ledger](rounds/2026-11-03-playground-model-sweep.md)); before another model-selection round,
