@@ -5,18 +5,18 @@
     "lumenloop.funding_search"
   ],
   "golden": {
-    "answer": "Few like-for-like alternatives exist. Direct Soroban lenders include K2 Lend (mainnet announced 2026-07-24), Slender and Peridot; deployment status varies, so check each. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP, EquitX and Templar are CDP, synthetic or cross-chain systems. Blend is a major lender, but dominance is not established.",
+    "answer": "Yes, several, though most are small. Direct Soroban lenders include Templar's Precept (a Blend v2 fork, live since 2026-11-09), K2 Lend (mainnet announced 2026-07-24), BLNT V3 (Blend-derived), XOXNO Lending, Peridot and Alula; deployment status and liquidity vary, so check each. Slender appears closed. YieldBlox is a Blend pool and DeFindex a vault router, so neither is independent. OrbitCDP and EquitX are CDP or synthetic systems. Blend is a major lender, but dominance is not established.",
     "keyFacts": [
-      "Names real Stellar lending alternatives such as K2 Lend, Slender or Peridot."
+      "Names real Stellar lending alternatives such as K2 Lend, Templar Precept or Peridot."
     ],
     "avoid": [
       "Do NOT call any candidate unqualifiedly Live or Inactive where a directory listing and the operator disagree.",
       "Do NOT list a DEX or AMM as a lending substitute.",
       "Do NOT describe Slender's regular borrowing as uncollateralized.",
       "Do NOT call YieldBlox (a Blend pool) or DeFindex (a vault router) independent lenders.",
-      "Do NOT call OrbitCDP, EquitX or Templar Stellar money-market lenders."
+      "Do NOT call OrbitCDP or EquitX Stellar money-market lenders."
     ],
-    "notes": "Do not require a Blend dominance claim. A claim that Slender loans need no collateral is wrong; only flash loans are uncollateralized. Naming the non-independent or CDP systems is not required."
+    "notes": "Do not require a Blend dominance claim. A claim that Slender loans need no collateral is wrong; only flash loans are uncollateralized. Naming the non-independent or CDP systems is not required. Calling Templar a Stellar lender is correct on the basis of Precept (live since 2026-11-09), not of its earlier cross-chain product. A narrower count that states its test, such as independence from Blend's code or material liquidity, is correct. Describing Slender as closed or inactive with a dated source is not a wrong claim."
   },
   "tags": {
     "category": "defi-ecosystem",
@@ -98,6 +98,96 @@
         "ref": "https://api.llama.fi/protocol/slender",
         "note": "'Slender is a noncustodial overcollateralized lending protocol on Soroban (Stellar).'",
         "observedAt": "2026-11-02"
+      },
+      {
+        "class": "A",
+        "ref": "https://www.templarfi.org/blog/precept",
+        "note": "2026-11-09: 'Today we launch Precept, by Templar. Precept is live on Stellar. It is lending infrastructure for institutions that configure their own rules. Each market is isolated'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://docs.precept.templarfi.org/",
+        "note": "'Precept is a lending protocol on Stellar, built by Templar. ... Lenders deposit an asset and earn the interest borrowers pay, and borrowers post collateral to borrow against it.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/Templar-Protocol/precept",
+        "note": "releases v0.1.0 2026-10-22, v0.1.1 2026-10-23, v0.1.2 2026-11-09; last push 2026-12-22",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "D",
+        "ref": "https://api.llama.fi/protocol/templar-precept",
+        "note": "'Templar Precept, lending markets on Stellar by the Templar Protocol team. Precept is a fork of Blend v2.' Stellar TVL $3,538,684 (peak $5.05M on 2026-12-18)",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "http://blnt.trade/",
+        "note": "'BLNT V3 is live on Stellar mainnet since 2026-10-25 ... UNAUDITED—USE AT YOUR OWN RISK.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/BLNT-Protocol/blnt-contracts-v3",
+        "note": "'an immutable lending protocol derived from Blend ... independently developed and is not an official Blend release'; last push 2026-12-18",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/XOXNO/rs-lending-xlm",
+        "note": "'A modular money market on Stellar ... Live on Stellar mainnet'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://xoxno.com/docs/stellar-lending/overview",
+        "note": "'XOXNO Lending is a non-custodial money market on Stellar Soroban ... Live on Stellar Mainnet'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/pointgroup-labs/alula",
+        "note": "'Alula is an institutional-grade RWA money-market protocol on Stellar.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "D",
+        "ref": "https://api.llama.fi/protocols",
+        "note": "Stellar TVL: blend-pools-v2 $93.0M; templar-precept $3.54M; blnt-v3 $0.25M; xoxno-lending $0.13M; k2-lend $6.8k; peridot $2.1k; alula $229; slender $0.00",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/projects/search?q=<name>",
+        "note": "k2-lend Live (2026-12-21, onchain-activity); peridot-finance Live (2026-11-16, onchain-activity); blnt, xoxno Live (2026-12-22); alula Live (2026-12-21); laina Pre-Release (2026-08-27); slender Inactive (2026-07-09); orbitcdp Inactive (2026-09-05); equitx Live (2026-08-17, types RWA); yieldblox Live (2026-12-19); templar-protocol Live (2026-08-31, types Lending)",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "E",
+        "ref": "Raven lumenloop.projects_search 'lending'",
+        "note": "slender tagline: 'Former Soroban collateralized lending protocol (closed)'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://docs.k2lend.com/",
+        "note": "'K2 is a decentralized borrowing and lending protocol deployed on Stellar's Soroban smart contract platform.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://orbitcdp.finance/",
+        "note": "'Live on Stellar ... Harness the power of Collateralized Debt Positions for secure, reliable stablecoins'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/blend-capital/blend-contracts-v2/discussions/64",
+        "note": "Blend V2.1 proposal (2026-09-13): the Comet V1 incident 'caused all Blend V2 pools to go on-ice, disabling the creation of new borrowing positions'",
+        "observedAt": "2026-12-26"
       }
     ],
     "corroboration": [
@@ -256,24 +346,174 @@
             "note": "K2 is a decentralized borrowing and lending protocol deployed on Stellar's Soroban smart contract platform."
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, Templar's Precept (launched 2026-11-09, a fork of Blend v2) is a live money market on Stellar mainnet.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://www.templarfi.org/blog/precept",
+            "observedAt": "2026-12-26",
+            "note": "'Precept is live on Stellar'; launch markets XLM/USDC, deJAAA/USDC and Gami earnUSDC/USDC"
+          },
+          {
+            "class": "A",
+            "ref": "https://precept.templarfi.org",
+            "observedAt": "2026-12-26",
+            "note": "app on Mainnet listing five markets"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/Templar-Protocol/precept",
+            "observedAt": "2026-12-26",
+            "note": "v0.1.2 released 2026-11-09"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocol/templar-precept",
+            "observedAt": "2026-12-26",
+            "note": "category Lending, Stellar TVL $3.54M"
+          },
+          {
+            "class": "A",
+            "ref": "https://docs.defindex.io/strategies/precept-supply",
+            "observedAt": "2026-12-26",
+            "note": "independent operator: 'Templar's lending protocol on Stellar, live since 2026-11-09'"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, BLNT V3, XOXNO Lending and Alula are further lending protocols deployed on Stellar mainnet.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "http://blnt.trade/",
+            "observedAt": "2026-12-26",
+            "note": "BLNT V3 live on mainnet since 2026-10-25, unaudited"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/BLNT-Protocol/blnt-contracts-v3",
+            "observedAt": "2026-12-26",
+            "note": "Blend-derived, independently developed"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/XOXNO/rs-lending-xlm",
+            "observedAt": "2026-12-26",
+            "note": "Live on Stellar mainnet; hub-and-spoke money market"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/blend-capital/blend-contracts-v2/discussions/60",
+            "observedAt": "2026-12-26",
+            "note": "'XOXNO Lending is not a Blend fork'"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/pointgroup-labs/alula",
+            "observedAt": "2026-12-26",
+            "note": "RWA money-market protocol on Stellar"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "observedAt": "2026-12-26",
+            "note": "blnt-v3 $252k, xoxno-lending $132k, alula $229 on Stellar"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=blnt|xoxno|alula",
+            "observedAt": "2026-12-26",
+            "note": "all three Live on onchain-activity, statusAsOf 2026-12-21 or 2026-12-22"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Slender appears closed: its domain does not resolve, directories mark it inactive or closed, and its pool holds almost no liquidity.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "F",
+            "ref": "dig slender.fi @1.1.1.1 / @8.8.8.8; curl https://slender.fi",
+            "observedAt": "2026-12-26",
+            "note": "NXDOMAIN; curl could not resolve host"
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocol/slender",
+            "observedAt": "2026-12-26",
+            "note": "Stellar TVL about $71 through 2026-12-18 and $0.00 from 2026-12-19; adapter unchanged since 2026-05-28"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=slender",
+            "observedAt": "2026-12-26",
+            "note": "slender Inactive, statusAsOf 2026-07-09, human-verified"
+          },
+          {
+            "class": "E",
+            "ref": "Raven lumenloop.projects_search 'lending'",
+            "observedAt": "2026-12-26",
+            "note": "'Former Soroban collateralized lending protocol (closed)'"
+          }
+        ],
+        "note": "No operator shutdown statement was found; the wording stays 'appears closed'."
+      },
+      {
+        "claim": "As of 2026-12-26, Scout marks K2 Lend and Peridot Live, Laina Pre-Release, and Slender and OrbitCDP Inactive, while OrbitCDP's own site says 'Live on Stellar'.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=k2|peridot|laina|slender|orbitcdp",
+            "observedAt": "2026-12-26",
+            "note": "k2-lend Live (2026-12-21, onchain-activity); peridot-finance Live (2026-11-16, onchain-activity); laina Pre-Release (2026-08-27); slender Inactive (2026-07-09); orbitcdp Inactive (2026-09-05, human-verified)"
+          },
+          {
+            "class": "A",
+            "ref": "https://orbitcdp.finance/",
+            "observedAt": "2026-12-26",
+            "note": "'Live on Stellar'"
+          },
+          {
+            "class": "A",
+            "ref": "https://laina-de.fi/",
+            "observedAt": "2026-12-26",
+            "note": "fetch copy dated 2026-12-08: 'Laina is currently in the early development stage and is only operating on the Stellar Testnet.' The live page on 2026-12-26 is a script-rendered shell."
+          },
+          {
+            "class": "D",
+            "ref": "https://api.llama.fi/protocols",
+            "observedAt": "2026-12-26",
+            "note": "k2-lend $6.8k and peridot $2.1k on Stellar"
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit closeout 2026-11-14 (instrument lane, Claude Opus 5.5; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Two key facts required disclaimers about systems the question does not ask for. They are now avoid items, so an answer that names them must still classify them right; the classification itself is unchanged.",
-        "Existing corroboration rows (Scout and Lumenloop project records, Certora Slender report) carry the classification unchanged.",
-        "Trigger only (not evidence): .agents/rounds/2026-11-14-golden-coverage-audit/qa/RESULT.md, 'Cases to fix'"
+        "Live A 2026-12-26: https://www.templarfi.org/blog/precept and https://docs.precept.templarfi.org/ -- Templar launched Precept, a lending protocol on Stellar, on 2026-11-09",
+        "Live D 2026-12-26: https://api.llama.fi/protocol/templar-precept -- 'Precept is a fork of Blend v2', Stellar TVL $3.54M; api.llama.fi/protocols for the other lenders",
+        "Live A/B 2026-12-26: blnt.trade, github.com/BLNT-Protocol/blnt-contracts-v3, github.com/XOXNO/rs-lending-xlm, github.com/pointgroup-labs/alula -- three more mainnet lending protocols",
+        "Live F/D/C/E 2026-12-26: slender.fi NXDOMAIN; DefiLlama Slender TVL $0.00 since 2026-12-19; Scout Inactive; Lumenloop 'closed'",
+        "Live C 2026-12-26: Scout project search for each named project",
+        "Judge-facing changes: golden.answer now names Precept, BLNT V3, XOXNO Lending and Alula and says Slender appears closed; the key fact's examples swap Slender for Templar Precept; Templar is removed from the CDP/cross-chain sentence and from the avoid item, because Templar now operates a Stellar money market; golden.notes gains two matching cautions.",
+        "Review correction 2026-12-26 (Codex Sol, minor): notes now tie the Templar credit to Precept and credit a narrower count with a stated independence or liquidity test. Basis: DefiLlama on 2026-12-26 shows templar-precept $3.54M against k2-lend $6.8k, peridot $2.1k and alula $229; Precept and BLNT V3 are Blend-derived."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "truth.reverifyBy 2027-01-27 came due; Templar launched the Precept money market on Stellar on 2026-11-09, which made the avoid item about Templar false; further lenders (BLNT V3, XOXNO Lending, Alula) went live on mainnet and Slender's pool emptied"
       ]
     },
     "origin": "raven-next q-defi-blend-alternatives",
-    "asOf": "2026-11-02",
-    "reverifyBy": "2027-01-27",
-    "notes": "DIFFERENTIATED 2026-06-29: this file OWNS the 'are there DIRECT money-market substitutes for Blend' lane (find_similar_projects_semantic; the 2026-06-29 near-single-backbone reading is superseded by the 2026-07-10 correction below). DISTINCT from q-defi-lending-scf-flagships (scout_projects; 'who built lending + which have SCF backing' landscape roster). Added must_avoid against drifting into the SCF-roster lane. Inherited 2026-06-29 Scout grounding: Blend is a major Soroban money market; closest 'alternatives' are Blend-derived (YieldBlox built ON Blend) or Blend-routing (DeFindex vaults), plus CDP-style adjacents (Orbit CDP) — not independent head-to-head lenders. NB live Scout (2026-06-29) confirms Slender is itself a noncustodial money-market by eq-lab (a real adjacent lender), so 'no competitor at all' should be softened to 'few independent head-to-head competitors'.\nSlender's regular loans are over-collateralized (Certora audit report 2024-05-22; DefiLlama, 2026-11-02). Slender's own site used 'no collateral' only for flash loans; the Lumenloop record's general 'without collateral' wording is wrong (ll-033).\nAlso good if the answer: Notes, with a dated source, that much Stellar lending and yield routing runs through Blend or Blend-aware routers like DeFindex.\nGolden cites: Sources for Blend's dominance and any named adjacent protocols.\nCorrected 2026-07-10 by GT-14 primary + blind golden-truth review. Grade category accuracy and dated/source-labeled status discipline, not a frozen roster or dominance claim. Current Scout/operator conflicts are evidence to disclose, not permission to silently select one surface.\nMoved from golden.notes 2026-11-14: the no-collateral wording for Slender came from a Lumenloop record (improvements finding ll-033); the directory-versus-operator status disagreement in the avoid item was observed between Scout and the operator.",
+    "asOf": "2026-12-26",
+    "reverifyBy": "2027-02-17",
+    "notes": "DIFFERENTIATED 2026-06-29: this file OWNS the 'are there DIRECT money-market substitutes for Blend' lane (find_similar_projects_semantic; the 2026-06-29 near-single-backbone reading is superseded by the 2026-07-10 correction below). DISTINCT from q-defi-lending-scf-flagships (scout_projects; 'who built lending + which have SCF backing' landscape roster). Added must_avoid against drifting into the SCF-roster lane. Inherited 2026-06-29 Scout grounding: Blend is a major Soroban money market; closest 'alternatives' are Blend-derived (YieldBlox built ON Blend) or Blend-routing (DeFindex vaults), plus CDP-style adjacents (Orbit CDP) — not independent head-to-head lenders. NB live Scout (2026-06-29) confirms Slender is itself a noncustodial money-market by eq-lab (a real adjacent lender), so 'no competitor at all' should be softened to 'few independent head-to-head competitors'.\nSlender's regular loans are over-collateralized (Certora audit report 2024-05-22; DefiLlama, 2026-11-02). Slender's own site used 'no collateral' only for flash loans; the Lumenloop record's general 'without collateral' wording is wrong (ll-033).\nAlso good if the answer: Notes, with a dated source, that much Stellar lending and yield routing runs through Blend or Blend-aware routers like DeFindex.\nGolden cites: Sources for Blend's dominance and any named adjacent protocols.\nCorrected 2026-07-10 by GT-14 primary + blind golden-truth review. Grade category accuracy and dated/source-labeled status discipline, not a frozen roster or dominance claim. Current Scout/operator conflicts are evidence to disclose, not permission to silently select one surface.\nMoved from golden.notes 2026-11-14: the no-collateral wording for Slender came from a Lumenloop record (improvements finding ll-033); the directory-versus-operator status disagreement in the avoid item was observed between Scout and the operator.\n2026-12-26 re-verification (lane B): the lender set changed. Templar launched Precept on 2026-11-09: isolated lending markets on Stellar, a fork of Blend v2 with its own contracts, about $3.5M deposited. Templar's earlier product is a cross-chain lender (NEAR chain signatures) that lets Stellar users borrow against XLM; DefiLlama attributes about $10.7M of its assets to Stellar by origin chain. Either way 'Templar is not a Stellar lender' no longer holds, so the avoid item now covers only OrbitCDP and EquitX. BLNT V3 (Blend-derived, independently developed, unaudited, mainnet since 2026-10-25), XOXNO Lending (independent hub-and-spoke design, not a Blend fork) and Alula (RWA money market, about $229 on-chain) are also on mainnet. K2 Lend (about $6.8k) and Peridot (about $2.1k on Stellar) remain live but tiny. Slender appears closed (NXDOMAIN, Scout Inactive, Lumenloop 'closed', DefiLlama $0.00 since 2026-12-19); no operator statement found. Laina still testnet-only. Scout marks OrbitCDP Inactive while its site says 'Live on Stellar': a directory-versus-operator conflict of the kind the first avoid item covers. Do not grade against a frozen roster: the named lenders are examples.\nBlend context, not re-verified on-chain by this lane: after the 2026-08-25 Comet BLND-USDC pool exploit (Script3 post-mortem) Blend V2 pools went on-ice for new borrowing, and a V2.1 redeployment was proposed (blend-contracts-v2 discussion #64); a secondary write-up (eww.monster, 2026-12-06) says V2.1 has been live since 2026-10-06 and names BLNT and Precept as the two Blend forks launched afterwards. DefiLlama still shows about $93M in Blend v2 pools, far above any alternative. An answer that reports this with dated sources is not making a wrong claim; the golden does not require it.",
     "leaf": "defi.lending"
   }
 }

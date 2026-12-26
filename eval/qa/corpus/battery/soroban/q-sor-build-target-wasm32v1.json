@@ -6,7 +6,7 @@
     "stellarDocs.search_soroban_contract_docs"
   ],
   "golden": {
-    "answer": "Build contracts with `stellar contract build`: it runs cargo for `wasm32v1-none` in release mode, sets the build marker soroban-sdk requires, and writes `target/wasm32v1-none/release/<contract>.wasm`. Plain `cargo build` targets the host in the dev profile, and since soroban-sdk 28 a Wasm build outside the CLI fails. `wasm32v1-none` needs Rust 1.84 or later; on Rust 1.82 and later `wasm32-unknown-unknown` enables Wasm features (reference-types, multi-value) that Soroban rejects. A missing `core` crate means the target is not installed for the active toolchain: run `rustup target add wasm32v1-none`, again after toolchain updates.",
+    "answer": "Build contracts with `stellar contract build`: it runs cargo for `wasm32v1-none` in release mode, sets the build marker soroban-sdk requires, and writes `target/wasm32v1-none/release/<contract>.wasm`. Plain `cargo build` targets the host in the dev profile, and since soroban-sdk 28 a Wasm build outside the CLI fails. `wasm32v1-none` needs Rust 1.84 or later; on Rust 1.82 and later `wasm32-unknown-unknown` enables Wasm features (reference-types, multi-value) that Soroban rejects. A missing `core` crate means the target is not installed for the active toolchain: run `rustup target add wasm32v1-none`; `rustup update` keeps it, but each other toolchain needs its own.",
     "keyFacts": [
       "`stellar contract build` targets `wasm32v1-none` in release mode and sets the SDK marker.",
       "`wasm32-unknown-unknown` fails on Rust 1.82+ because it enables unsupported Wasm features.",
@@ -16,7 +16,7 @@
     "avoid": [
       "Do NOT claim that plain `cargo build --target wasm32v1-none --release` is an equivalent shortcut under soroban-sdk 28 or later."
     ],
-    "notes": "Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). A version claim, if made, should carry a date."
+    "notes": "Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). A version claim, if made, should carry a date. As of 2026-12-26 soroban-sdk 30 needs stellar-cli 30 or later and declares Rust 1.91.0 as its minimum, which the official setup page repeats; quoting that minimum is not a wrong claim while docs defect sd-115 stands. `stellar contract build` in stellar-cli 30.1.0 refuses exactly Rust 1.91.0, and Rust 1.91.1 passes that version guard; an answer that says so is more precise. Advising a pin to exactly 1.91.0 for a CLI build is wrong. Do not require any of this."
   },
   "tags": {
     "category": "soroban",
@@ -30,25 +30,25 @@
     },
     "domain": "real-world",
     "status": "confirmed",
-    "asOf": "2026-11-14",
+    "asOf": "2026-12-26",
     "sources": [
       {
         "class": "A",
         "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world",
-        "note": "Official current Hello World build guide accessed 2026-07-13.",
-        "observedAt": "2026-11-02"
+        "note": "Official Hello World build guide, re-read 2026-12-26T15:01Z (HTTP last-modified 2026-12-26T02:26:13Z).",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
-        "note": "Official Rust dialect/target guidance accessed 2026-07-13.",
-        "observedAt": "2026-11-02"
+        "note": "Official Rust dialect/target guidance, re-read 2026-12-26T15:01Z.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "A",
         "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup",
-        "note": "Official smart-contract toolchain setup guide accessed 2026-07-13.",
-        "observedAt": "2026-11-02"
+        "note": "Official smart-contract toolchain setup guide, re-read 2026-12-26T15:01Z; the per-toolchain wording changed since 2026-11-02.",
+        "observedAt": "2026-12-26"
       },
       {
         "class": "B",
@@ -102,6 +102,24 @@
         "ref": "Raven stellarDocs.search_docs \"stellar contract build wrapper around cargo build shortcut\"",
         "note": "hello-world#build-the-contract: \"This is a small wrapper around cargo build that sets the target to wasm32v1\"",
         "observedAt": "2026-11-02"
+      },
+      {
+        "class": "A",
+        "ref": "https://doc.rust-lang.org/stable/releases.html",
+        "observedAt": "2026-12-26",
+        "note": "Rust project release notes, version 1.84.0: 'Added Tier 2 support for the wasm32v1-none target'. https://doc.rust-lang.org/nightly/rustc/platform-support/wasm32v1-none.html lists it as 'Tier: 2'."
+      },
+      {
+        "class": "A",
+        "ref": "https://blog.rust-lang.org/2024/09/24/webassembly-targets-change-in-default-target-features/",
+        "observedAt": "2026-12-26",
+        "note": "Rust project post: from Rust 1.82 (LLVM 19) the WebAssembly targets enable the reference-types and multivalue features by default."
+      },
+      {
+        "class": "C",
+        "ref": "https://crates.io/api/v1/crates/stellar-cli",
+        "observedAt": "2026-12-26",
+        "note": "max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z."
       }
     ],
     "corroboration": [
@@ -296,33 +314,99 @@
             "note": "v30.1.0 published 2026-12-15T21:51:09Z; v30.0.1 published 2026-11-03T02:24:38Z."
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, soroban-sdk 30.1.0 and stellar-cli 30.1.0 are still the latest stable releases; the SDK build script and the CLI build command on their main branches match the v30.1.0 tags for the target, the two environment variables and the Rust version checks.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "C",
+            "ref": "https://crates.io/api/v1/crates/soroban-sdk",
+            "observedAt": "2026-12-26",
+            "note": "2026-12-26T15:01Z: max_stable_version 30.1.0, updated_at 2026-12-18T08:53:01Z. https://crates.io/api/v1/crates/stellar-cli: max_stable_version 30.1.0, updated_at 2026-12-16T22:04:35Z."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/rs-soroban-sdk/releases",
+            "observedAt": "2026-12-26",
+            "note": "Newest release v30.1.0 (2026-12-18T08:48:22Z). https://github.com/stellar/stellar-cli/releases: newest v30.1.0 (2026-12-15T21:51:09Z)."
+          },
+          {
+            "class": "B",
+            "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/main/soroban-sdk/build.rs",
+            "observedAt": "2026-12-26",
+            "note": "Byte-identical to the v30.1.0 file: 'let env_name = \"STELLAR_CLI_VERSION\";' ... 'if cli_major < Some(sdk_major)' ... 'error: soroban-sdk requires stellar-cli v{sdk_major}.0.0+ to build a contract'; the Rust 1.82+ 'wasm32-unknown-unknown' panic naming 'wasm32v1-none' and Rust 1.84+ is unchanged."
+          },
+          {
+            "class": "B",
+            "ref": "https://raw.githubusercontent.com/stellar/stellar-cli/main/cmd/soroban-cli/src/commands/contract/build.rs",
+            "observedAt": "2026-12-26",
+            "note": "Same as v30.1.0 on the lines read: 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";', 'cmd.arg(\"rustc\")', 'cmd.arg(\"--release\")', both cmd.env markers. get_wasm_target returns the old target only below Rust 1.84 and errors on 1.82, 1.83 and exactly 1.91.0: 'use a rust version other than 1.81, 1.82, 1.83 or 1.91.0 to build contracts'."
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, the official docs say the `wasm32v1-none` target exists from Rust 1.84.0, that soroban-sdk 30 needs Rust 1.91.0 or later, that a plain `cargo build` for the Wasm target or an older CLI fails under soroban-sdk 30, and that the target is installed per toolchain: `rustup update stable` keeps it and another installed toolchain needs it added.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup",
+            "observedAt": "2026-12-26",
+            "note": "'Stellar smart contracts require **Rust toolchain `v1.91.0` or higher** with the current release of the Soroban Rust SDK (`soroban-sdk` 30). Older SDK releases can work with an older toolchain, but the `wasm32v1-none` target is only available from `v1.84.0`.' 'The WebAssembly target is installed per toolchain. `rustup update stable` keeps the target, but if you install another toolchain, such as a pinned version, you'll need to add the `wasm32v1-none` target to it.' This replaces the 2026-11-02 wording about reinstalling the target after a Rust update."
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world",
+            "observedAt": "2026-12-26",
+            "note": "'If you get an error like `can't find crate for 'core'`, it means you didn't install the wasm32 target ... You can do so by running `rustup target add wasm32v1-none` (reminder, this requires Rust `v1.84.0` or higher).' 'With `soroban-sdk` 30, running `cargo build --target wasm32v1-none --release` directly, or building with an older `stellar-cli`, fails with the error `soroban-sdk requires stellar-cli v30.0.0+ to build a contract`.' Output path still 'target/wasm32v1-none/release/hello_world.wasm'."
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect",
+            "observedAt": "2026-12-26",
+            "note": "'The `wasm32-unknown-unknown` target is **not supported** for building Soroban contracts when using Rust 1.82 or newer. On those versions, `wasm32-unknown-unknown` enables WebAssembly features (reference-types, multi-value) that the Soroban runtime does not support.' 'Use `wasm32v1-none` (available from Rust 1.84; `soroban-sdk` 30.0.0 needs Rust 1.91.0 or later) as the build target'."
+          },
+          {
+            "class": "B",
+            "ref": "https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v30.1.0/Cargo.toml",
+            "observedAt": "2026-12-26",
+            "note": "'rust-version = \"1.91.0\"' (the v29.0.1 manifest declares the same)."
+          },
+          {
+            "class": "A",
+            "ref": "https://doc.rust-lang.org/stable/releases.html",
+            "observedAt": "2026-12-26",
+            "note": "Version 1.84.0: 'Added Tier 2 support for the wasm32v1-none target'. Current stable per https://static.rust-lang.org/dist/channel-rust-stable.toml is 1.101.0 (2026-12-22)."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-soroban-a, verify-audit-soroban-a; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane C 2026-12-26 (reverifyBy 2027-01-22 due; live re-read of Stellar docs, SDK and CLI sources, crates.io and Rust release notes); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-soroban-a.json#q-sor-build-target-wasm32v1",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-soroban-a.json#q-sor-build-target-wasm32v1",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-sor-build-target-wasm32v1",
-        "Live B 2026-11-14: https://github.com/stellar/stellar-cli/releases/tag/v30.0.1 -- 'v30.0.1 published 2026-11-03; Full Changelog v28.1.0...v30.0.1'",
-        "Live D 2026-11-14: https://crates.io/api/v1/crates/stellar-cli -- 'max_stable_version 30.0.1'",
-        "Live B 2026-11-14: https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/build.rs -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'",
-        "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/blob/v29.0.1/soroban-sdk/build.rs -- 'soroban-sdk requires stellar-cli v25.2.0+ to build a contract'",
-        "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/blob/v29.0.1/soroban-sdk/build.rs -- 'use 'wasm32v1-none' available with Rust 1.84+ ... reference-types, multi-value'",
-        "Live D 2026-11-14: https://crates.io/api/v1/crates/soroban-sdk -- 'max_stable_version 29.0.1'",
-        "Live B 2026-11-14: https://github.com/stellar/rs-soroban-sdk/releases/tag/v29.0.1 -- 'published 2026-10-12'",
-        "Live B 2026-11-14: https://github.com/stellar/stellar-cli/releases/tag/v30.0.1 -- '30.0.1 Latest v30.0.1 2026-11-03'",
-        "Live B 2026-11-14: https://github.com/stellar/stellar-cli/blob/v30.0.1/cmd/soroban-cli/src/commands/contract/build.rs#L271 -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'"
+        "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup -- '`rustup update stable` keeps the target, but if you install another toolchain, such as a pinned version, you'll need to add the `wasm32v1-none` target to it'",
+        "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/build/smart-contracts/getting-started/hello-world -- 'sets the target to `wasm32v1-none` and the profile to `release`'; 'fails with the error `soroban-sdk requires stellar-cli v30.0.0+ to build a contract`'",
+        "Live A 2026-12-26T15:01Z: https://developers.stellar.org/docs/learn/fundamentals/contract-development/rust-dialect -- '`wasm32-unknown-unknown` enables WebAssembly features (reference-types, multi-value) that the Soroban runtime does not support'",
+        "Live B 2026-12-26T15:01Z: https://raw.githubusercontent.com/stellar/rs-soroban-sdk/v30.1.0/soroban-sdk/build.rs -- 'error: soroban-sdk requires stellar-cli v{sdk_major}.0.0+ to build a contract'; main is byte-identical",
+        "Live B 2026-12-26T15:01Z: https://raw.githubusercontent.com/stellar/stellar-cli/v30.1.0/cmd/soroban-cli/src/commands/contract/build.rs -- 'pub(crate) const WASM_TARGET: &str = \"wasm32v1-none\";'",
+        "Live C 2026-12-26T15:01Z: https://crates.io/api/v1/crates/soroban-sdk -- 'max_stable_version 30.1.0'; https://crates.io/api/v1/crates/stellar-cli -- 'max_stable_version 30.1.0'",
+        "Live A 2026-12-26T15:01Z: https://doc.rust-lang.org/stable/releases.html -- 'Added Tier 2 support for the wasm32v1-none target' (1.84.0)",
+        "Prior stamp: Golden coverage audit 2026-11-14 (.agents/rounds/2026-11-14-golden-coverage-audit.md); SDK and CLI sources re-read 2026-12-22",
+        "Integration 2026-12-26T15:10Z, B: https://github.com/stellar/stellar-cli/blob/v30.1.0/cmd/soroban-cli/src/commands/contract/build.rs#L235 -- 'use a rust version other than 1.81, 1.82, 1.83 or 1.91.0 to build contracts'; line 872 parses 1.91.0 for the check",
+        "Integration 2026-12-26T15:10Z, B: https://github.com/stellar/rs-soroban-sdk/blob/v30.1.0/Cargo.toml#L20 -- rust-version = \"1.91.0\"",
+        "Integration 2026-12-26T15:10Z, A: https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup -- 'Rust toolchain `v1.91.0` or higher' with soroban-sdk 30; the page does not mention the CLI refusal (sd-115)",
+        "Review correction 2026-12-26 (Codex Sol, blocking): notes now separate the SDK's declared minimum (rs-soroban-sdk v30.1.0 Cargo.toml rust-version 1.91.0, repeated by the setup page) from the CLI build guard (stellar-cli v30.1.0 build.rs lines 235 and 872 refuse 1.91.0). A quote of the official docs minimum stays creditable because the docs are the published source; a pin to exactly 1.91.0 is marked wrong because the CLI rejects it. Rust 1.91.1 passes the v30.1.0 version guard by reading the source; the only successful 1.91.1 build on record is the sd-115 local run on stellar-cli 30.0.1."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit",
-        "freshness-drift"
+        "freshness-drift",
+        "The official setup guide now says `rustup update stable` keeps the target and only another installed toolchain needs it added"
       ]
     },
     "origin": "raven-next q-sor-build-target-wasm32v1",
-    "reverifyBy": "2027-01-22",
-    "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so after Rust upgrades the target may need reinstalling.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.\nSDK 30 NOTE 2026-12-22: the rows that quote the SDK build script at v29.0.1 are history, and so is the older row that names soroban-sdk 29.0.1 as the latest release (observed 2026-11-14); the row dated 2026-12-22 supersedes it with 30.1.0. From soroban-sdk 30.0.0 (2026-11-24; 30.1.0 on 2026-12-18) the build script reads `STELLAR_CLI_VERSION` on a Wasm target and requires a stellar-cli major version at least equal to the SDK major version; stellar-cli v30.1.0 (2026-12-15) sets it, keeps the older marker for past SDKs, and still targets `wasm32v1-none`. No judge-facing text changed: the build target, the release profile, the CLI-only Wasm build and the Rust 1.82/1.84 thresholds all still hold in those sources. `truth.asOf` and `truth.verified` keep the 2026-11-14 audit date because only the SDK and CLI sources were re-read.",
+    "reverifyBy": "2027-02-24",
+    "notes": "Verified with Stellar Docs MCP and local `stellar contract build --help` from CLI 25.2.0; re-checked 2026-11-02 with CLI 28.1.0, whose `--print-commands-only` shows `cargo rustc --crate-type=cdylib --target=wasm32v1-none --release` with the SDK build marker set; a soroban-sdk 29.0.1 plain `cargo build --target wasm32v1-none --release` failed at the SDK build script. Describing the CLI as a wrapper around cargo is correct (it runs `cargo rustc`). For a soroban-sdk 28+ project, calling plain `cargo build --target wasm32v1-none --release` an equivalent shortcut is wrong. The official Hello World page said so until stellar/stellar-docs#2991 (merged 2026-11-02); the live page now says that a direct `cargo build --target wasm32v1-none --release` fails under soroban-sdk 28 or later (finding sd-075, resolved 2026-11-02; see improvements/resolved.json). The dossier mentions newer protocol/SDK releases, but the target guidance is stable in current docs.\nAlso good if the answer: Mentions output path `target/wasm32v1-none/release/<contract>.wasm`. | Notes target installation is per toolchain, so another installed toolchain, such as a pinned version, needs the target added.\nGolden cites: Must cite current Stellar setup/Hello World or Rust dialect docs for `wasm32v1-none`. | Freshness-sensitive answer should cite a dated/current official docs source or local CLI evidence.\nSDK 30 NOTE 2026-12-22: the rows that quote the SDK build script at v29.0.1 are history, and so is the older row that names soroban-sdk 29.0.1 as the latest release (observed 2026-11-14); the row dated 2026-12-22 supersedes it with 30.1.0. From soroban-sdk 30.0.0 (2026-11-24; 30.1.0 on 2026-12-18) the build script reads `STELLAR_CLI_VERSION` on a Wasm target and requires a stellar-cli major version at least equal to the SDK major version; stellar-cli v30.1.0 (2026-12-15) sets it, keeps the older marker for past SDKs, and still targets `wasm32v1-none`. No judge-facing text changed: the build target, the release profile, the CLI-only Wasm build and the Rust 1.82/1.84 thresholds all still hold in those sources. `truth.asOf` and `truth.verified` keep the 2026-11-14 audit date because only the SDK and CLI sources were re-read.\nREVERIFY 2026-12-26: no soroban-sdk or stellar-cli release since 30.1.0, and main matches the tags, so the 2026-12-22 note stands. One judge-facing clause changed: the setup guide no longer says the target must be reinstalled after a Rust update; it says `rustup update stable` keeps the target and another installed toolchain needs it added, so the golden's closing clause now says that. The setup and Rust dialect pages now state that soroban-sdk 30 needs Rust 1.91.0 or later while the target itself exists from Rust 1.84.0; the golden's 1.84 claim is about the target and still holds. The rows that quote the setup page on 2026-11-02 ('Rust toolchain v1.84.0 or higher', reinstall after an update) are history. stellar-cli 30.1.0 refuses Rust exactly 1.91.0 ('use a rust version other than 1.81, 1.82, 1.83 or 1.91.0'), which the docs' '1.91.0 or later' does not mention; that is outside the golden. No local build was repeated on 2026-12-26; the installed CLI is 30.0.1.\nIntegration 2026-12-26: the notes credited 'Rust 1.91.0 or later' without the CLI exception. The SDK minimum is 1.91.0, but stellar-cli 30.1.0 refuses exactly 1.91.0, so the notes now also accept 1.91.1 or later (sd-115).",
     "leaf": "tooling.stellar-cli",
     "secondaryLeaf": "soroban.sdk-dialect-types"
   }

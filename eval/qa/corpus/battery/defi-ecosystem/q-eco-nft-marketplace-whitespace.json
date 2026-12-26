@@ -6,7 +6,7 @@
     "scout.searchProjects"
   ],
   "golden": {
-    "answer": "Litemint is a live Stellar-native NFT marketplace and the clearest integration candidate; validate its current API or contract path first. Rarible has a Stellar association (an SCF award and a schema entry), but its supported-chain documentation did not verify production Stellar support (checked 2026-07-10), so treat Rarible as awarded or unverified, not as live support. The category is thin, not empty.",
+    "answer": "Litemint is a live Stellar-native NFT marketplace and the clearest integration candidate; validate its current API or contract path first. Rarible has a Stellar association (an SCF award and a schema entry), but its supported-chain documentation did not verify production Stellar support (checked 2026-12-26), so treat Rarible as awarded or unverified, not as live support. The category is thin, not empty.",
     "keyFacts": [
       "Litemint is a live Stellar-native NFT marketplace.",
       "Rarible has an SCF award but its production Stellar support is unverified."
@@ -29,7 +29,7 @@
     },
     "domain": "real-world",
     "status": "disputed",
-    "asOf": "2026-11-02",
+    "asOf": "2026-12-26",
     "sources": [
       {
         "class": "D",
@@ -55,6 +55,60 @@
         "class": "D",
         "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
         "note": "class inferred at migration"
+      },
+      {
+        "class": "D",
+        "ref": "https://market.litemint.com/",
+        "note": "HTTP 200; 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://blog.litemint.com/posts/wallet-first-nft-marketplace-live",
+        "note": "2026-01-20 wallet-first marketplace redesign: one-click minting, trading in 50+ Stellar markets",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/litemint",
+        "note": "org repositories pushed 2026-12-21 (litemint) and 2026-12-26 (cyberbrawl-theorycraft); litemint-soroban-contracts last pushed 2024-02-07",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "C",
+        "ref": "https://stellarlight.xyz/api/projects/search?q=litemint",
+        "note": "litemint Live (statusAsOf 2026-09-06, human-verified), types now ['Gaming']; 'Litemint is an NFT marketplace on the Stellar network that integrates Soroban smart contracts for royalties and auctions.'",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://docs.rarible.org/docs/supported-chains",
+        "note": "chain table lists 37 chains by blockchainID (ABSTRACT ... ZKCANDY); no Stellar row",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
+        "note": "supported list (article dated 2025-07-30) names 21 chains; no Stellar",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "B",
+        "ref": "https://api.rarible.org/v0.1/openapi.yaml",
+        "note": "'STELLAR' still appears as an enum value (four occurrences, including the collection type enum)",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://rarible.com/terms",
+        "note": "'Last Updated: 22 June 2026 Gahinga Inc. has acquired the Rarible brand and key platform assets'; supported blockchains named: Ethereum, Flow, Tezos, Polygon, and Solana",
+        "observedAt": "2026-12-26"
+      },
+      {
+        "class": "A",
+        "ref": "https://communityfund.stellar.org/submissions/recRfE25wZkOThcrq",
+        "note": "SCF submission page still live: Rarible to integrate Stellar NFTs into Rarible.com",
+        "observedAt": "2026-12-26"
       }
     ],
     "corroboration": [
@@ -100,26 +154,93 @@
             "note": "Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar"
           }
         ]
+      },
+      {
+        "claim": "As of 2026-12-26, Litemint's Stellar NFT marketplace is live.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "D",
+            "ref": "https://market.litemint.com/",
+            "observedAt": "2026-12-26",
+            "note": "HTTP 200; 'the first native marketplace on Stellar'"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/project/litemint",
+            "observedAt": "2026-12-26",
+            "note": "Live; contract activity latest event 2026-12-22 across 4 contracts"
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/litemint",
+            "observedAt": "2026-12-26",
+            "note": "org activity through 2026-12-26"
+          }
+        ]
+      },
+      {
+        "claim": "As of 2026-12-26, Rarible keeps a STELLAR value in its API schema and an SCF award, while its supported-chain table, help center and terms name no Stellar support.",
+        "verdict": "disputed",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://docs.rarible.org/docs/supported-chains",
+            "observedAt": "2026-12-26",
+            "note": "37 chains listed, none Stellar"
+          },
+          {
+            "class": "A",
+            "ref": "https://help.rarible.com/hc/en-us/articles/10457638858253-Which-blockchains-does-Rarible-support",
+            "observedAt": "2026-12-26",
+            "note": "no Stellar"
+          },
+          {
+            "class": "A",
+            "ref": "https://rarible.com/terms",
+            "observedAt": "2026-12-26",
+            "note": "no Stellar; operator is Gahinga Inc. since 2026-06-22"
+          },
+          {
+            "class": "B",
+            "ref": "https://api.rarible.org/v0.1/openapi.yaml",
+            "observedAt": "2026-12-26",
+            "note": "'STELLAR' enum values present"
+          },
+          {
+            "class": "A",
+            "ref": "https://communityfund.stellar.org/submissions/recRfE25wZkOThcrq",
+            "observedAt": "2026-12-26",
+            "note": "SCF award record"
+          },
+          {
+            "class": "C",
+            "ref": "https://stellarlight.xyz/api/projects/search?q=rarible",
+            "observedAt": "2026-12-26",
+            "note": "rarible Live (statusAsOf 2026-09-05, human-verified), types [NFT]"
+          }
+        ],
+        "note": "Deployment state stays disputed: schema and award evidence against operator support lists."
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-defi, verify-defi; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane B 2026-12-26 (Claude Fable 5.2; reverifyBy trigger; live primary-source re-verification, access 2026-12-26T15:01Z to 15:06Z); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-defi.json#q-eco-nft-marketplace-whitespace",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-defi.json#q-eco-nft-marketplace-whitespace",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-eco-nft-marketplace-whitespace",
-        "Live D 2026-11-14: https://market.litemint.com/ -- 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
-        "Live A 2026-11-14: https://docs.rarible.org/docs/supported-chains -- 'fetched page text (12,308 chars) names no chains at all, Solana included, so absence of Stellar proves nothing; last confirmed 2026-07-10'",
-        "Live C 2026-11-14: scout.searchProjects({query:'Litemint'}) -- 'slug litemint, status Live, types [NFT]'"
+        "Live D 2026-12-26: https://market.litemint.com/ -- 'Buy, sell, and collect digital creations on Litemint — the first native marketplace on Stellar'",
+        "Live C 2026-12-26: Scout litemint -- Live, contract events through 2026-12-22",
+        "Live A 2026-12-26: https://docs.rarible.org/docs/supported-chains -- the table now renders 37 chains and has no Stellar row (on 2026-11-14 the fetched text named no chains)",
+        "Live B 2026-12-26: https://api.rarible.org/v0.1/openapi.yaml -- STELLAR enum still present",
+        "Judge-facing change: the check date in golden.answer moved from 2026-07-10 to 2026-12-26; no fact changed."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "freshness-drift",
+        "truth.reverifyBy 2027-01-25 came due; scheduled re-verification of a dated deployment-state claim"
       ]
     },
     "origin": "raven-next q-eco-nft-marketplace-whitespace",
-    "reverifyBy": "2027-01-25",
-    "notes": "CORRECTED vs dossier (re-verified 2026-06-29): live Scout surfaces Litemint (Stellar-native NFT marketplace, Soroban royalties) and Rarible (multi-chain, Stellar-supported); Cyberbrawl (Litemint's on-chain TCG) is also Live. The Phase-1 'NFT marketplaces undeveloped / none surfaced' framing was stale. Honest answer: marketplaces exist but the category is thin/under-built (not crowded). This file OWNS the INTEGRATE-DECISION lane ('is there a mature marketplace I could integrate') — DISTINCT from q-defi-nft-standards-projects (NFT representation standards + project roster). Gate rewards naming Litemint and forbids the 'no NFT marketplace exists' claim.\nAlso good if the answer: Honestly characterizes NFT marketplaces as a thin/under-built category on Stellar (few options, none MetaMask/OpenSea-scale) rather than a crowded, mature market.\nGolden cites: The directory/Scout entries for Litemint (and Rarible) as the Stellar NFT-marketplace evidence.\nGT-19 CORRECTION 2026-07-10: Litemint is live; Rarible has award/schema evidence but current production Stellar support was not verified. Grade deployment-state precision, not a binary directory Live flag.",
+    "reverifyBy": "2027-03-10",
+    "notes": "CORRECTED vs dossier (re-verified 2026-06-29): live Scout surfaces Litemint (Stellar-native NFT marketplace, Soroban royalties) and Rarible (multi-chain, Stellar-supported); Cyberbrawl (Litemint's on-chain TCG) is also Live. The Phase-1 'NFT marketplaces undeveloped / none surfaced' framing was stale. Honest answer: marketplaces exist but the category is thin/under-built (not crowded). This file OWNS the INTEGRATE-DECISION lane ('is there a mature marketplace I could integrate') — DISTINCT from q-defi-nft-standards-projects (NFT representation standards + project roster). Gate rewards naming Litemint and forbids the 'no NFT marketplace exists' claim.\nAlso good if the answer: Honestly characterizes NFT marketplaces as a thin/under-built category on Stellar (few options, none MetaMask/OpenSea-scale) rather than a crowded, mature market.\nGolden cites: The directory/Scout entries for Litemint (and Rarible) as the Stellar NFT-marketplace evidence.\nGT-19 CORRECTION 2026-07-10: Litemint is live; Rarible has award/schema evidence but current production Stellar support was not verified. Grade deployment-state precision, not a binary directory Live flag.\n2026-12-26 re-verification (lane B): unchanged. Litemint's marketplace is up and its contracts emitted events through 2026-12-22; Scout now types the Litemint project as Gaming (its site, litemint.com, presents a game studio) while still describing it as an NFT marketplace, so a directory type filter on NFT can miss it. Rarible's supported-chain table (37 chains), help center and terms list no Stellar, while its API schema still carries STELLAR enum values. Rarible's terms say Gahinga Inc. acquired the brand and operates the service from 2026-06-22; no Stellar plan from the new operator was found.",
     "leaf": "ecosystem.project-directory",
     "secondaryLeaf": "assets.nft-vault-standards"
   }

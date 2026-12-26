@@ -14,11 +14,10 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance ("Manual follow-ups for January 2027"). The first date is Jan 10; the
+1. Dated truth maintenance ("Manual follow-ups"). The first date is Jan 10; the
    first battery cases fall due 2027-01-11.
 2. Owner decisions (the list at the end).
-3. Unblocked work, each as its own round: the bounty goldens ("Resolve held source ownership and
-   bounty policy") and Option C Phase B, which includes the case-file move.
+3. Unblocked work: Option C Phase B, as its own round. It includes the case-file move.
 
 Everything not named here is a hold, a monitor, or waits on its trigger. Do not start one without
 its trigger.
@@ -30,7 +29,7 @@ held until new mechanism evidence exists. The tool surface stays trimmed `search
 accepted in [decision 5](rounds/2026-11-16-next-phase/DECISIONS.md), reopened by a fix that keeps
 most of the token saving).
 
-## Manual follow-ups for January 2027
+## Manual follow-ups
 
 Run the check manually by the UTC time shown. Record the verdict in the ledger of the round
 that runs it before removing the item.
@@ -39,12 +38,12 @@ that runs it before removing the item.
   `reverifyBy` 2027-01-11). Check for #46 moving to Ended, a #47 listing, a new submission
   window, the announced 2027 program update and the Q1 2027 RFP roster. Complete dated
   maintenance and independent review before the Jan 11 date.
-- [ ] **Jan 13, 12:00** — Re-verify the eight cases due Jan 14–30 through `golden-truth`, each before its
-  date: `q-defi-liquid-staking-whitespace` (14), `q-eco-dex-saturation` (16),
-  `q-eco-lobstr-wallet` (19), `q-sor-build-target-wasm32v1` (22),
-  `q-eco-nft-marketplace-whitespace` (25), `q-defi-blend-alternatives` (27),
-  `q-defi-bridge-evm-to-stellar-axelar` (29) and `q-pc-practical-fee-setting` (30). Then list the
-  February dates here; 20 more cases fall due Feb 3–15.
+- [ ] **Feb 2, 12:00** — Re-verify the 20 cases due Feb 3–15 through `golden-truth`, each before its
+  date. List the ids and dates from `truth.reverifyBy`, never the case text. Spread the new dates: at
+  most two cases a day.
+
+The eight cases due Jan 14–30 were re-verified on 2026-12-26
+([ledger](rounds/2026-12-26-golden-reverification.md)).
 
 CI runs `npm run eval:qa:lint -- --stale --enforce-floors`, which fails on `main` and on every PR from
 the UTC day after a case's `truth.reverifyBy`.
@@ -203,7 +202,7 @@ and five retired findings. PR #696 merged with zero open entries. Split v12 stan
 The maintenance hold is lifted. A headline run still requires a named decision.
 
 The 2026-12-22 SCF edit reopened seven entries. The maintenance lane read every member and
-closed all seven, leaving zero of 96 open. The [January follow-up](#manual-follow-ups-for-january-2027)
+closed all seven, leaving zero of 96 open. The [January follow-up](#manual-follow-ups)
 carries the next re-probe of both SCF cases. Record conflicting evidence explicitly. A one-time
 public capture cannot replace independent review.
 
@@ -226,20 +225,17 @@ reword the "state-conditional sls-024 discriminator" label on `q-live-fluxity-st
 Trigger: next deliberate live-contract revision. Done when: that revision carries the reworded
 label.
 
-### Resolve held source ownership and bounty policy
+### Resolve held source ownership
 
-Three corrections from [source triage](../research/audits/2026-11-03-qa-followup/additional-source-triage.md)
-and [bounty access record](../research/audits/2026-11-03-qa-followup/bounty-policy-access.json)
-are open (do not infer from search snippets). RWA and Phoenix are held; bounty is ready:
+Two corrections from [source triage](../research/audits/2026-11-03-qa-followup/additional-source-triage.md)
+remain held (do not infer from search snippets):
 
 - **RWA:** source owner, measurement period, denominator, and component set.
 - **Phoenix:** source owner, dated submission IDs, and award-status filter reconciliation.
-- **Bounty:** the HackerOne policy was readable on 2026-12-26, so the trigger is met. Next: a
-  `golden-truth` lane checks the bounty goldens against the current revision.
 
-Held (RWA, Phoenix): primary evidence was unpublished on 2026-11-03. Trigger:
-primary evidence becomes readable, or a `golden-truth` / `improvements` review touches one of the
-three topics.
+Held: primary evidence was unpublished on 2026-11-03. Trigger:
+primary evidence becomes readable, or a `golden-truth` / `improvements` review touches either
+topic.
 
 Done when: primary evidence supports a reviewed correction or an explicit continued hold.
 

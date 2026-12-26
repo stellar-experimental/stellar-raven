@@ -63,6 +63,36 @@
         "ref": "stellar fees --help (stellar 28.1.0)",
         "note": "'stats  Fetch the feestats from the network'.",
         "observedAt": "2026-11-02"
+      },
+      {
+        "class": "A",
+        "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+        "observedAt": "2026-12-26",
+        "note": "Read 2026-12-26T15:02Z. Base fee is a maximum per-operation bid; network minimum 'currently 100 stroops'; in surge every included transaction pays the lowest included base fee bid; time or ledger bounds recommended."
+      },
+      {
+        "class": "F",
+        "ref": "https://horizon.stellar.org/fee_stats",
+        "observedAt": "2026-12-26",
+        "note": "2026-12-26T15:00:59Z: last_ledger 66201158, last_ledger_base_fee 100, fee_charged min 100 and mode 100."
+      },
+      {
+        "class": "F",
+        "ref": "https://mainnet.sorobanrpc.com (JSON-RPC getFeeStats)",
+        "observedAt": "2026-12-26",
+        "note": "2026-12-26T15:01Z: latestLedger 66201159; inclusionFee min 100, mode 100; sorobanInclusionFee min 100, mode 200."
+      },
+      {
+        "class": "B",
+        "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0005.md",
+        "observedAt": "2026-12-26",
+        "note": "Effective base fee is ledgerHeader.baseFee below capacity, else the smallest base fee in the transaction set; fee = min(tx.fee, effectiveBaseFee * ops)."
+      },
+      {
+        "class": "F",
+        "ref": "stellar fees --help (stellar 30.0.1)",
+        "observedAt": "2026-12-26",
+        "note": "'stats  Fetch the feestats from the network'. stellar-cli FULL_HELP_DOCS.md on main marks fee-stats deprecated in favour of fees stats."
       }
     ],
     "corroboration": [
@@ -113,27 +143,85 @@
             "note": "The corrected positive EVM record ranks first after the September 9 crawl. The old present-tense phrase is absent."
           }
         ]
+      },
+      {
+        "claim": "On 2026-12-26 the network base fee is 100 stroops; charged fee is the network minimum below capacity and the lowest included bid in surge; RPC getFeeStats, stellar fees stats and Horizon /fee_stats all serve live fee data.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "F",
+            "ref": "https://horizon.stellar.org/ledgers?order=desc&limit=1",
+            "observedAt": "2026-12-26",
+            "note": "ledger 66201158 closed 2026-12-26T15:00:52Z, base_fee_in_stroops 100, protocol_version 30"
+          },
+          {
+            "class": "F",
+            "ref": "https://horizon.stellar.org/fee_stats",
+            "observedAt": "2026-12-26",
+            "note": "last_ledger_base_fee 100; fee_charged min 100, mode 100, p99 18912"
+          },
+          {
+            "class": "F",
+            "ref": "https://mainnet.sorobanrpc.com (JSON-RPC getFeeStats)",
+            "observedAt": "2026-12-26",
+            "note": "inclusionFee min 100, mode 100, max 200 over 10 ledgers; sorobanInclusionFee mode 200 over 50 ledgers; latestLedger 66201159"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering",
+            "observedAt": "2026-12-26",
+            "note": "you will only pay the network minimum (configured by validators, currently 100 stroops) ... every included transaction pays the lowest base fee bid among the included transactions, which is never more than your own bid."
+          },
+          {
+            "class": "B",
+            "ref": "https://github.com/stellar/stellar-protocol/blob/master/core/cap-0005.md",
+            "observedAt": "2026-12-26",
+            "note": "effectiveBaseFee = ledgerHeader.baseFee, else min(baseFeeForTx(tx in txSet)); fee = min(tx.fee, effectiveBaseFee*tx.ops.length())"
+          },
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getFeeStats",
+            "observedAt": "2026-12-26",
+            "note": "Returns statistics about charged inclusion fees for Soroban transactions and Stellar transactions"
+          }
+        ]
+      },
+      {
+        "claim": "On 2026-12-26 the docs still describe Horizon as nearing end-of-life and to be deprecated eventually, with no new feature development.",
+        "verdict": "confirmed-as-of",
+        "evidence": [
+          {
+            "class": "A",
+            "ref": "https://developers.stellar.org/docs/data/apis",
+            "observedAt": "2026-12-26",
+            "note": "Horizon is nearing end-of-life and will eventually be deprecated in favor of Stellar RPC and Portfolio APIs ... it won't receive new feature development."
+          }
+        ]
       }
     ],
     "verified": {
-      "date": "2026-11-14",
-      "by": "Golden coverage audit 2026-11-14 (audit-protocol, verify-protocol; .agents/rounds/2026-11-14-golden-coverage-audit.md)",
+      "date": "2026-12-26",
+      "by": "Golden maintenance lane A 2026-12-26 (Claude Fable 5.2; branch chore/golden-dec26); integration by Claude Fable 5.2; Codex Sol (gpt-6.2-sol) reviewed independently on 2026-12-26 and requested changes; the authors applied revisions",
       "evidence": [
-        "Audit record: .agents/rounds/2026-11-14-golden-coverage-audit/audit/audit-protocol.json#q-pc-practical-fee-setting",
-        "Verifier decision: .agents/rounds/2026-11-14-golden-coverage-audit/verify/audit-protocol.json#q-pc-practical-fee-setting",
-        "Coverage decision: .agents/rounds/2026-11-14-golden-coverage-audit/coverage/coverage.json#q-pc-practical-fee-setting",
-        "Live A 2026-11-14: https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering -- 'This cannot be lower than 100 stroops per operation (the network minimum).'",
-        "Live F 2026-11-14: https://horizon.stellar.org/fee_stats -- '\"last_ledger_base_fee\": \"100\" ... fee_charged p70 \"5056\" (ledger 65467844)'",
-        "Live F 2026-11-14: https://horizon.stellar.org/fee_stats -- 'last_ledger 65469118, last_ledger_base_fee 100, fee_charged min 100'",
-        "Live F 2026-11-14: https://horizon.stellar.org/ledgers?order=desc&limit=6 -- 'base_fee_in_stroops 100 (ledger 65469118)'"
+        "Trigger: truth.reverifyBy 2027-01-30 falls due in January 2027.",
+        "Live F 2026-12-26T15:00:59Z: https://horizon.stellar.org/fee_stats -- last_ledger 66201158, last_ledger_base_fee 100, fee_charged min 100",
+        "Live F 2026-12-26T15:00:59Z: https://horizon.stellar.org/ledgers?order=desc&limit=1 -- base_fee_in_stroops 100 (ledger 66201158, protocol 30)",
+        "Live F 2026-12-26T15:01Z: https://mainnet.sorobanrpc.com getFeeStats -- inclusionFee min 100, mode 100; latestLedger 66201159",
+        "Live A 2026-12-26T15:02Z: https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering -- 'you will only pay the network minimum (configured by validators, currently 100 stroops)'; surge: 'every included transaction pays the lowest base fee bid among the included transactions'",
+        "Live B 2026-12-26T15:03Z: https://raw.githubusercontent.com/stellar/stellar-protocol/master/core/cap-0005.md -- effective base fee rule",
+        "Live F 2026-12-26: stellar 30.0.1 'stellar fees --help' -- 'stats  Fetch the feestats from the network'; stellar-cli latest release v30.1.0 (2026-12-15)",
+        "Live A 2026-12-26T15:03Z: https://developers.stellar.org/docs/data/apis -- Horizon 'nearing end-of-life and will eventually be deprecated'",
+        "Result: no judge-facing text changed. The floor dated 2026-11-14 in the answer still holds on 2026-12-26.",
+        "Prior verification: 2026-11-14, Golden coverage audit 2026-11-14 (audit-protocol, verify-protocol; .agents/rounds/2026-11-14-golden-coverage-audit.md)."
       ],
       "rootCause": [
-        ".agents/TODO.md — Finish the 2026-11-14 golden coverage audit"
+        "scheduled re-verification (truth.reverifyBy 2027-01-30)",
+        "freshness-drift"
       ]
     },
     "origin": "raven-next q-pc-practical-fee-setting",
-    "asOf": "2026-11-14",
-    "reverifyBy": "2027-01-30",
+    "asOf": "2026-12-26",
+    "reverifyBy": "2027-03-25",
     "notes": "GT-29/GT-32 CORRECTION 2026-07-10: lead with RPC getFeeStats/current CLI; Horizon /fee_stats remains available and Horizon is legacy/no-new-features, not formally deprecated. Hubble is historical analytics. Date the 100-stroop floor and provider observations.\nGT-29 endpoint discoverability attached to sd-003, resolved 2026-11-02: the getFeeStats method page is in the docs search. On 2026-09-09, the live pages and positive search records agree on the nearing-end-of-life label. The sd-042 search-ingestion conflict no longer applies. Grade durable endpoint behavior.",
     "leaf": "protocol.fees-surge"
   }
