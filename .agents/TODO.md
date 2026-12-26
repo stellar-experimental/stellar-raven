@@ -622,6 +622,33 @@ Trigger: the next deliberate edit to the tool descriptions or schemas, since the
 text. Read the clause by joining on the request id, or record why it does not matter, then lower the
 maximum or record "keep 50".
 
+### Retire `codemode.spec()`
+
+The owner approved this on 2026-12-26 ([decision and evidence](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)).
+`codemode.catalog()` returns every callable operation with its input schema and an output schema (long
+ones shortened), so no callable is lost. Offline lookup of upstream routes is lost.
+
+Trigger: the next deliberate model-facing edit. The Playground prompt names the helper, so the change
+needs a model-facing verdict before deploy.
+
+- **Runtime:** remove the function, its counter, types and cache from `src/executor/providers.ts`, the
+  lazy loader from `src/executor/run.ts`, and `src/executor/spec-sandbox.ts`.
+- **Text:** `src/site.ts` (`DOC_CODEMODE_HELPERS`) and `src/demo/prompt.ts`.
+- **Build:** remove `scripts/build-super-spec.mjs`, `scripts/lib/super-spec-compaction.ts`,
+  `specs/super-spec.json` and its `worker-text` copy, then the references in
+  `scripts/build-worker-text.mjs`, `package.json`, `wrangler.jsonc`, `.github/workflows/ci.yml` and
+  `.github/workflows/refresh.yml` (the rebuild step and its error message).
+- **Tests and eval pins:** remove the spec-only tests, and edit the others that
+  `rg --hidden -g '!.git' 'super-spec|superSpec|codemode\.spec|codemodeHelpers' src scripts test` lists.
+  Change the Playground fingerprint in one step: `scripts/run-playground-semantic-eval.mjs`,
+  `eval/playground/artifact-contract.mjs` and their fixtures.
+- **Existing callers:** a script that still calls it must get an error that names
+  `codemode.catalog()` and `codemode.describe()`.
+- **Records:** amend ADR-0001, and update the `live-drift-resolution` skill and
+  `ecosystem-skills/README.md`.
+
+Done when: the helper and its generated file are gone, the ADR states why, and the gates pass.
+
 ### Small contract gaps from the 2026-12-08 audit
 
 Still true on `main` on 2026-12-22 ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)):
@@ -872,12 +899,10 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      have settled it. Reopen only on a CPU-limit error or an invocation near the CPU limit.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
    - Evidence is complete: 14 full days, Dec 12–25 UTC, unsampled ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)).
-   - **Artifact lifetime (owner decision):** no observed hit was a day old, so a `1d` lifetime loses
-     none of them. Recommended: keep the store and shorten the lifetime to `1d`. The 2026-12-08 audit
-     lanes disagreed on keep or retire; hits do occur, so retiring it would break working calls.
-   - **`codemode.spec()` (owner decision):** near-zero use across MCP and none in the Playground, so
-     the condition for retiring it through an ADR-0001 amendment is met. Recommended: retire it with
-     the next model-facing edit. Playground steering for full-catalog reads: closed, no change.
+   - **Artifact lifetime: closed, keep the store and its 7 days** ([decision](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)).
+     Reopen only through "Keep 30 days of observability data", which owns this bucket's lifetime.
+   - **`codemode.spec()`: approved for retirement** with the next model-facing edit; see "Retire
+     `codemode.spec()`". Playground steering for full-catalog reads: closed, no change.
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
