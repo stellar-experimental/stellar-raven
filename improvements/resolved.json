@@ -1662,6 +1662,26 @@
       "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/ea544f5f190552cb7616c80407aa24fb550e75c9/improvements/stellar-docs/sd-060-x402-wallet-list-albedo-auth-entry.md"
     },
     {
+      "id": "sd-061",
+      "title": "The claimable-balances guide says that RPC getLedgerEntries gets the Balance ID. The sample that follows needs the Balance ID as its input",
+      "service": "stellar-docs",
+      "discovered": "2026-11-02",
+      "resolved": "2026-12-26",
+      "repo": "stellar/stellar-docs",
+      "upstreamRefs": [
+        "https://github.com/stellar/stellar-docs/issues/2998",
+        "https://github.com/stellar/stellar-docs/pull/2752",
+        "https://github.com/stellar/stellar-docs/pull/3232"
+      ],
+      "resolvingRefs": [
+        "https://github.com/stellar/stellar-docs/pull/3232"
+      ],
+      "liveRecheck": "2026-12-26: https://developers.stellar.org/docs/build/guides/transactions/claimable-balances (HTML and Markdown) return HTTP 200 without the old sentence. The guide says getLedgerEntries looks entries up by key and cannot find a Balance ID, and points to the operation result, getClaimableBalanceId(0) and Horizon /claimable_balances with claimant.",
+      "reviewEvidence": "Independent review by Codex Sol (gpt-6.2-sol, high effort) on 2026-12-26 confirmed the merge and the live HTML and Markdown: APPROVE. Resolution comment: https://github.com/stellar/stellar-docs/issues/2998#issuecomment-8094264282",
+      "sourceCommit": "9811a880c16a6f65189d2d92fb898d9b174eaaac",
+      "sourceUrl": "https://github.com/stellar-experimental/stellar-raven/blob/9811a880c16a6f65189d2d92fb898d9b174eaaac/improvements/stellar-docs/sd-061-claimable-balance-id-via-getledgerentries.md"
+    },
+    {
       "id": "sd-062",
       "title": "The SDP Registration API reference says that wallets authenticate through Anchor Platform endpoints on a separate host. SDP 6.0.0 removed…",
       "service": "stellar-docs",
