@@ -151,8 +151,9 @@ export const WorkOSAuthHandler = {
       let form: FormData;
       try {
         form = await request.formData();
-      } catch {
-        // No form content type, or a body that does not parse as the type it names.
+      } catch (error) {
+        // TypeError: no form content type, or a body that does not parse as the type it names.
+        if (!(error instanceof TypeError)) throw error;
         return text("Invalid consent form", 400);
       }
       const fromForm = form.get("csrf_token");

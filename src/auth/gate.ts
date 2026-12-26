@@ -34,18 +34,30 @@ export function mcpResource(origin: string): string {
  * `/register` needs no credential and each success stores a client record for
  * CLIENT_REGISTRATION_TTL_SECONDS, while a real client registers about once per install. The
  * limit is REGISTER_LIMITER in wrangler.jsonc. The address is only the limiter key: it is never
- * logged or stored here.
+ * logged or stored here. Requests without one share a key. A limiter fault lets the request
+ * through, because a broken limiter must not stop sign-in.
  */
 export async function limitClientRegistration(request: Request, env: Env): Promise<Response | null> {
   if (request.method !== "POST" || new URL(request.url).pathname !== "/register") return null;
-  const address = request.headers.get("cf-connecting-ip");
-  if (!address) return null;
-  const { success } = await env.REGISTER_LIMITER.limit({ key: registrationLimitKey(address) });
-  if (success) return null;
+  const key = registrationLimitKey(request.headers.get("cf-connecting-ip") ?? "no-address");
+  try {
+    if ((await env.REGISTER_LIMITER.limit({ key })).success) return null;
+  } catch {
+    logEvent("auth_reject", { status: 0, reason: "register_limiter_unavailable" });
+    return null;
+  }
   logEvent("auth_reject", { status: 429, reason: "register_rate_limited" });
+  const headers = new Headers({ "retry-after": "60", "cache-control": "no-store" });
+  // The provider adds CORS headers to its own /register answers; a browser client needs them here too.
+  const origin = request.headers.get("origin");
+  if (origin) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("access-control-expose-headers", "Retry-After");
+    headers.set("vary", "Origin");
+  }
   return Response.json(
     { error: "too_many_requests", error_description: "Too many client registrations. Retry in one minute." },
-    { status: 429, headers: { "retry-after": "60", "cache-control": "no-store" } }
+    { status: 429, headers }
   );
 }
 

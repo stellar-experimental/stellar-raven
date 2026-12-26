@@ -106,11 +106,10 @@ describe("client registration limit", () => {
       if (res.status === 429) expect(res.headers.get("retry-after")).toBe("60");
       await res.body?.cancel();
     }
-    expect(statuses[0]).toBe(201);
-    expect(statuses).toContain(429);
-    expect((await env.OAUTH_KV.list({ prefix: "client:" })).keys).toHaveLength(
-      statuses.filter((status) => status === 201).length
-    );
+    const accepted = statuses.filter((status) => status === 201).length;
+    expect(new Set(statuses)).toEqual(new Set([201, 429]));
+    expect(accepted).toBeGreaterThanOrEqual(60);
+    expect((await env.OAUTH_KV.list({ prefix: "client:" })).keys).toHaveLength(accepted);
     const other = await register("203.0.113.8");
     expect(other.status).toBe(201);
     await other.body?.cancel();

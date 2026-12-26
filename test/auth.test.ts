@@ -12,6 +12,7 @@ import {
   REFRESH_TOKEN_TTL_SECONDS,
   allowDevUnauthenticated,
   isAuthServerMetadataAlias,
+  limitClientRegistration,
   oauthProviderOptions,
   registrationLimitKey,
   rewritePath
@@ -251,6 +252,40 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
     expect(registrationLimitKey("2001:0DB8:0000:0001:a:b:c:d")).toBe("2001:db8:0:1::/64");
     expect(registrationLimitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
     expect(registrationLimitKey("::1")).toBe("0:0:0:0::/64");
+  });
+
+  it("answers a limited registration with a 429 a browser client can read, and lets a limiter fault through", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const keys: string[] = [];
+    const limited = testEnv({
+      REGISTER_LIMITER: { limit: async ({ key }: { key: string }) => (keys.push(key), { success: false }) }
+    });
+    const register = (headers: Record<string, string> = {}, path = "/register", method = "POST") =>
+      new Request(`https://mcp.test${path}`, { method, headers });
+
+    const refused = await limitClientRegistration(
+      register({ origin: "https://app.example", "cf-connecting-ip": "203.0.113.7" }),
+      limited
+    );
+    expect(refused?.status).toBe(429);
+    expect(refused?.headers.get("retry-after")).toBe("60");
+    expect(refused?.headers.get("access-control-allow-origin")).toBe("https://app.example");
+    expect((await limitClientRegistration(register(), limited))?.status).toBe(429);
+    expect(keys).toEqual(["203.0.113.7", "no-address"]);
+
+    expect(await limitClientRegistration(register({}, "/token"), limited)).toBeNull();
+    expect(await limitClientRegistration(register({}, "/register", "OPTIONS"), limited)).toBeNull();
+    expect(keys).toHaveLength(2);
+
+    const broken = testEnv({
+      REGISTER_LIMITER: {
+        limit: async () => {
+          throw new Error("limiter down");
+        }
+      }
+    });
+    expect(await limitClientRegistration(register(), broken)).toBeNull();
+    log.mockRestore();
   });
 
   it("rejects non-loopback HTTP redirects through the registration endpoint", async () => {
