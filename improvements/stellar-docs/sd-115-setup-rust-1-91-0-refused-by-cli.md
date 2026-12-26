@@ -1,7 +1,7 @@
 ---
 id: sd-115
 service: stellar-docs
-status: verified
+status: reported-upstream
 discovered: 2026-12-26
 upstreamTitle: "Setup page allows Rust 1.91.0, but stellar contract build refuses that version"
 evidence:
@@ -9,6 +9,7 @@ evidence:
   - "stellar-cli v30.1.0 (latest release, 2026-12-15), cmd/soroban-cli/src/commands/contract/build.rs: lines 872-876 return an error when the Rust version equals 1.91.0. The message at line 235 is \"use a rust version other than 1.81, 1.82, 1.83 or 1.91.0 to build contracts\". The main branch has the same check."
   - "rs-soroban-sdk v30.1.0 Cargo.toml line 20 sets rust-version = \"1.91.0\", so the SDK accepts the version that the CLI refuses."
   - "2026-12-26 local run, stellar-cli 30.0.1, minimal contract crate: `stellar contract build` succeeds on Rust 1.91.1 and 1.93.0. With a rustc wrapper that reports 1.91.0, it stops with the message above. No real 1.91.0 toolchain was installed."
+  - upstream issue filed 2026-12-26: https://github.com/stellar/stellar-docs/issues/3392
 ---
 
 ## Finding
