@@ -42,8 +42,8 @@ export async function limitClientRegistration(request: Request, env: Env): Promi
   const key = registrationLimitKey(request.headers.get("cf-connecting-ip") ?? "no-address");
   try {
     if ((await env.REGISTER_LIMITER.limit({ key })).success) return null;
-  } catch {
-    logEvent("auth_reject", { status: 0, reason: "register_limiter_unavailable" });
+  } catch (error) {
+    logEvent("register_limiter_failed", { errorName: error instanceof Error ? error.name : "unknown" });
     return null;
   }
   logEvent("auth_reject", { status: 429, reason: "register_rate_limited" });

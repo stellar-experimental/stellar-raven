@@ -36,6 +36,7 @@ export const ALLOWED_EVENT_FIELDS: Readonly<Record<string, ReadonlySet<string>>>
   skill_canary: new Set(["ok", "checked", "pins", "ms", "errorClass"]),
   skill_canary_store_failed: new Set(["errorName"]),
   auth_reject: new Set(["status", "reason"]),
+  register_limiter_failed: new Set(["errorName"]),
   // Here "code" is the OAuth provider's error identifier.
   oauth_error: new Set(["status", "code", "category", "reason"]),
   "demo-stream-drop": new Set(["frame", "error"]),

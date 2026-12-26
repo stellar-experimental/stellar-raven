@@ -270,6 +270,7 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
     expect(refused?.status).toBe(429);
     expect(refused?.headers.get("retry-after")).toBe("60");
     expect(refused?.headers.get("access-control-allow-origin")).toBe("https://app.example");
+    expect(refused?.headers.get("access-control-expose-headers")).toBe("Retry-After");
     expect((await limitClientRegistration(register(), limited))?.status).toBe(429);
     expect(keys).toEqual(["203.0.113.7", "no-address"]);
 
@@ -285,6 +286,11 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
       }
     });
     expect(await limitClientRegistration(register(), broken)).toBeNull();
+    expect(log.mock.calls.map(([line]) => JSON.parse(String(line)).evt)).toEqual([
+      "auth_reject",
+      "auth_reject",
+      "register_limiter_failed"
+    ]);
     log.mockRestore();
   });
 
