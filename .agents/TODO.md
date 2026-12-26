@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance, started by timers on agentpc. Run 2.1 merged in #553 (`bdf810ef`; false-alarm issue #552 fixed and closed in #558). Run 2.2a merged in #580 on 2026-11-30, after #582 opened the quarterly mass review and turned CI green. Run 2.2c (outcome X) merged in #610, extending `q-scf-current-round` to 2026-12-11 after the `agentpc/t2tq` OAuth expired; maintenance exception #673 (merged in #675, `4f7ccadf`, outcome X) extended it to 2026-12-28. The [post-2.2c maintenance round](rounds/2026-12-18-startup-and-qa.md) covers the register, five retired findings, split check and guide audit. The 2026-12-22 SCF re-probe (outcome A, PR #727) updated `q-scf-current-round` to the round's published results state and moved its `reverifyBy` to 2027-01-11; no battery case is now due before 2027-01-01.
+1. Dated truth maintenance. The next date is Jan 10 ("Manual follow-ups for January 2027"); no battery case is due before 2027-01-11.
 2. Owner decisions (the list at the end).
 3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
    on agentpc shows no `raven-dated` or `raven-watchdog` unit.
@@ -29,29 +29,12 @@ held until new mechanism evidence exists. The tool surface stays trimmed `search
 accepted in [decision 5](rounds/2026-11-16-next-phase/DECISIONS.md), reopened by a fix that keeps
 most of the token saving).
 
-## Manual follow-ups for December 2026
-
-Run each check manually at or after the UTC time shown. Telemetry ranges include both
-listed dates in full.
-Keep production data private. Record the verdict and any gaps in the
-[Dec 18 ledger](rounds/2026-12-18-startup-and-qa.md) before removing each item.
-
-- [ ] **Dec 26, 13:00** — Collect Dec 22–25 and verify whether Dec 12–25 covers 14 full
-  days. Check for gaps, overlap, sampling and traffic mix before drawing conclusions.
-  Five deploys on Dec 22 fall inside the range (Worker versions `eb73e5e0`, `d81424d7`,
-  `6d9a8ba9`, `f9be4b3b` and `a7322bc3`); split by version before comparing with earlier days.
-  `a7322bc3` (live from 23:45 UTC) carries #726 and changes the logs: `/authorize` metadata failures use the reason
-  `cimd_fetch_failed` (502) where they used `unredirectable:CimdFetchError`; an over-long
-  `client_id` logs `unredirectable:invalid_request` where it logged `unredirectable:Error`; a
-  storage fault at `/authorize` is an uncaught exception with no `auth_reject` line; and
-  `execute_detail_logs_capped.emitted` can exceed `cap` by up to 8.
-
 ## Manual follow-ups for January 2027
 
 Run the check manually by the UTC time shown. Record the verdict in the ledger of the round
 that runs it before removing the item.
 
-- [ ] **Jan 10, 12:00** — Re-probe SCF for `q-scf-current-round` and `q-scf-open-rfps` (both
+- [ ] **Jan 10, 12:00, or sooner on sentinel drift** — Re-probe SCF for `q-scf-current-round` and `q-scf-open-rfps` (both
   `reverifyBy` 2027-01-11). Check for #46 moving to Ended, a #47 listing, a new submission
   window, the announced 2027 program update and the Q1 2027 RFP roster. Complete dated
   maintenance and independent review before the Jan 11 date.
@@ -206,47 +189,6 @@ evidence. Keep both operations. The diagnostic measured source use on the shippe
   dashboard check; audit coverage unconfirmed). Add depth only on a production detail-lookup
   failure, using a search-only key.
 
-### Re-verify the event-tied goldens after SCF #46 Panel Review and the Bell vote
-
-`npm run eval:qa:lint -- --stale --enforce-floors` fails every pull request once a `reverifyBy`
-date passes. Event-tied pre-2027 status (Run 2.1/2.2a moved all five Bell/Protocol 30 cases into 2027):
-
-- **SCF.** Run 2.2c (2026-12-04, outcome X, merged in #610) extended `q-scf-current-round` to 2026-12-11 with no
-  judge-facing change: at 2026-12-04T19:24Z the official awards page contradicted itself (the SCF
-  #46 card reads "Panel Review" while its embedded Community Vote window closed 2026-12-03), Scout
-  mirrors that page, and no second independent class pinned a clean phase. Re-checked live on
-  2026-12-08: `https://communityfund.stellar.org/awards/recxrSMYwAl8vcglg` still reads "Panel
-  Review" with the Nov 23–Dec 3 Community Vote window. Maintenance exception #673 (merged in #675, `4f7ccadf`,
-  2026-12-14T02:09Z, outcome X again) extended `reverifyBy` to 2026-12-28 with no judge-facing
-  change: the awards index and SCF #46 detail page still read "Panel Review" (Community Vote window
-  closed 2026-12-03, notification TBD, no awarded submissions, no SCF #47 listing); Scout mirrors
-  it; stellar.org search and Lumenloop `documents_search` publish no SCF #46 result or new phase.
-  The [Dec 18 interim check](rounds/2026-12-18-startup-and-qa.md) found conflicting evidence.
-  The dated re-probe of 2026-12-22T22:32Z (outcome A) resolved it: the awards index and SCF #46
-  detail page now read "Notification & Award Distribution" (no round in Submission, no SCF #47
-  listing, notification dates TBD), the official results post of 2026-12-18 announces the awards
-  and gives no next date, and Scout mirrors the index. `q-scf-current-round` now carries that
-  state with `reverifyBy` 2027-01-11 (no next date is published). Its #46 sentinel
-  (`scf-46-submission-deadline`) pins the new phase; `scf-47-not-listed` got a wider guard,
-  `scf-45-ended` only a new `caseAsOf`, and the new `scf-2027-update-pending` watches the SCF
-  home page notice of the 2027 update. `q-scf-open-rfps` received the matching consistency edit
-  and an earlier `reverifyBy` of 2027-01-11, because its quarter rolls over on January 1 and its
-  roster sentinel would not notice. All seven reopened register entries were read and closed.
-  Re-probe both cases by 2027-01-10 UTC, or sooner on sentinel drift.
-  (Historical RFP Scout-lag check complete; survivor due 2027-01-28.)
-- **Bell/P30 Mainnet vote (complete — receipts #553, #580):** Run 2.1 (`#553`, `bdf810ef`) and Run 2.2a (`#580`) recorded Protocol 30 Mainnet activation and moved all five Protocol 30 / Bell / Software Versions cases into Feb–Mar 2027 with updated sentinels.
-
-Round items carry the work. Item 1.4 staged it as timer-started dated runs
-([PRESTAGE.md](rounds/2026-11-16-next-phase/items/1.4/dated/PRESTAGE.md)): 2.1 merged in #553 and
-2.2a in #580, and 2.2c (outcome X) in #610. A run that cannot show the
-event extends the dates and schedules its own follow-up. Each run updates its own bullet here.
-
-Use the `golden-truth` skill, then `npm run eval:qa:register`.
-[Ledger](rounds/2026-11-12-truth-maintenance.md).
-
-Done when: no battery case has a `reverifyBy` date before 2027-01-01. This holds after the
-2026-12-22 run (earliest date 2027-01-11); remove this section once that run has merged.
-
 ### Recheck consistency after the next dated edit
 
 The [Dec 18 round](rounds/2026-12-18-startup-and-qa.md) covered all 31 affected entries
@@ -285,7 +227,8 @@ remain held (do not infer from search snippets):
 
 - **RWA:** source owner, measurement period, denominator, and component set.
 - **Phoenix:** source owner, dated submission IDs, and award-status filter reconciliation.
-- **Bounty:** readable current controlling HackerOne policy revision.
+- **Bounty:** the HackerOne policy was readable on 2026-12-26, so the trigger is met. Next: a
+  `golden-truth` lane checks the bounty goldens against the current revision.
 
 Held: primary evidence was unpublished or returned an application error on 2026-11-03. Trigger:
 primary evidence becomes readable, or a `golden-truth` / `improvements` review touches one of the
@@ -363,7 +306,9 @@ The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bum
 `stellarlight-code-scan`; passed 2026-12-19 at value 30, `scannedRef` `21c946cd`,
 `generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`; passed
 2026-12-22 at value 30, `scannedRef` `21c946cd`, `generatedAt` `2026-12-22T14:56:26.598Z`,
-`answerSource` `stellarlight-code-scan`).
+`answerSource` `stellarlight-code-scan`; passed 2026-12-26 at value 30,
+code scan of `21c946c`, `generatedAt` `2026-12-26T13:24:57.076Z`, `answerSource`
+`stellarlight-code-scan`).
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -539,9 +484,9 @@ unverified or ask for context, with no abstention/absence regression.
   (`Object.create(null)`, a throwing `toString` or `message` getter) still makes `execute()`
   reject and drop the logs. That defect is `cs-014`, reproduced on 0.5.10 and 0.5.11 and filed as
   [Cloudflare #4142](https://github.com/cloudflare/agents/issues/4142) on 2026-12-22 with owner
-  approval. Upstream opened a fix in
-  [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143). When a release with that
-  fix passes a live `cs-014` recheck, decide whether to give up the wrapper's clearer error text
+  approval. The fix merged in
+  [Cloudflare #4143](https://github.com/cloudflare/agents/pull/4143) but is not in a release as of
+  2026-12-26. When a release with that fix passes a live `cs-014` recheck, decide whether to give up the wrapper's clearer error text
   (an empty string, a plain object, an unprintable value); removing the wrapper means changing
   the smoke cases in `test/smoke/executor.test.ts` that assert that text.
 - **Executor `limits`.** `DynamicWorkerExecutor` accepts `limits: { cpuMs, subRequests }`, and Raven
@@ -668,13 +613,14 @@ win, or an ADR or `ARCHITECTURE.md` states why Raven keeps the character cut.
 
 ### Decide the public `search` maximum
 
-`SEARCH_MAX_LIMIT` (`src/mcp/tools.ts`) is 50. [Item 3.1](rounds/2026-11-16-next-phase/items/3.1/EXEC.md)
-kept 50 after testing a drop to 10 only. The three 2026-12-08 audit lanes proposed 20, 15 and 10;
-a stress lane said a drop to 20 for the public tool (keeping 50 for `codemode.search`) needs a
-live `requestedLimit` read first and changes schema prose.
+`SEARCH_MAX_LIMIT` (`src/mcp/tools.ts`) is 50. The [Dec 26 read](rounds/2026-12-26-drift-telemetry-and-registration.md)
+found that requests above 20 are under item 3.1's 5% line for public `search` on every Worker version,
+and over it for `codemode.search`. That supports 20 for the public tool and 50 for `codemode.search`.
+Item 3.1's per-client clause is still unread, because `search` log rows carry no client.
 
-Trigger: the Dec 26 Workers Logs read. Apply item 3.1's 5% rule to requests above 20, then lower
-the public maximum or record "keep 50".
+Trigger: the next deliberate edit to the tool descriptions or schemas, since the change alters schema
+text. Read the clause by joining on the request id, or record why it does not matter, then lower the
+maximum or record "keep 50".
 
 ### Small contract gaps from the 2026-12-08 audit
 
@@ -782,19 +728,14 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
   - **Browser CSRF mismatch on consent:** `auth_reject` (`303`, `CSRF token mismatch`) remained
     non-zero at very low volume. Next: reproduce multi-tab/stale-cookie consent submit against
     post-1.x production or record "no change".
-  - **Refresh-token `/token` `400` retries:** `refresh-token-grant` `client_mismatch` and
-    `refresh_token_mismatch` came predominantly from `Hermes-Agent` (with secondary `/token` `400`
-    volume from `codex-mcp-client`; `grant_not_found` was not attributed to a specific client).
-    Next: if elevated retries persist, join `/token` `400`s by `$metadata.rayId` to check whether
-    `Hermes-Agent` changed client-ID form across the 1.x deploy, or record "no change" (server
-    rejects stale credentials correctly).
+  - **Refresh-token `/token` `400` retries:** no change. The Dec 26 read
+    shows the server correctly rejecting stale credentials.
   - **claude.ai `grant_not_found` after a second sign-in:** traced on 2026-12-08 to the OAuth
     provider revoking existing grants whenever a CIMD client completed another authorization, so
     a second claude.ai account or device revoked the first. Provider 1.4.1 (`51095065`) stops
     that ([retrospective ledger](rounds/2026-12-08-runtime-hardening-and-oauth.md)). Not recorded:
-    that two claude.ai accounts coexist and refresh in production since. Next: on the Dec 26
-    telemetry read, add one read-only `/token` query by client since the 1.4.1 deploy, and ask
-    the owner whether the revoked account was reconnected.
+    that two claude.ai accounts coexist and refresh in production since. The Dec 26 read
+    could not show it. Next: ask the owner whether the revoked account was reconnected.
 - **Codex / Grok ergonomics ([item 4.1 RECORD.md](rounds/2026-11-16-next-phase/items/4.1/RECORD.md)):**
   Codex often relied on the catalogue line alone and sent `execute` without `code` in 3/24 rows.
   Test a stronger first instruction line or catalogue argument hint only as a measured
@@ -847,12 +788,6 @@ cleared the NG launch; the 2026-12-08 follow-ups (bounded untrusted `didYouMean`
 slice) were closed on 2026-12-08 (only the `p11` retirement is recorded in that ledger). Remaining
 queued items:
 
-- **Prefer `happenedOn` for event claims:** since 2026-12-22 `knowledge_get` and `knowledge_search`
-  rows carry `happenedOn` (the day the event took place; null when unknown) beside the note's
-  `date`. The catalog note in `scripts/description-notes.mjs` tells models to cite the note's
-  date. The field was rare when it shipped (independent review of #722). Trigger: the field is
-  common in `knowledge_search` rows, or an answer misdates an event from a note's `date`. The
-  edit moves scored routing text, so compare the routing gate per row before accepting it.
 - **Evidence-pack cleanup (next pack number; `3001c332` used `p11` for the notice and footer
   parser):** drop dead `match.passage.startOffset` on the next A/V-bearing QA
   run (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
@@ -879,9 +814,12 @@ ceiling with substantial headroom after PR `#644` (exact production quantiles ar
 owner-controlled private storage; local module-scope retained heap is ~8.5–9.7 MiB). Cold-boot
 startup work is tracked separately below.
 
+A second termination came on 2026-12-25 and is diagnosed ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md);
+details in the private record). It was not one of the per-request peaks below.
+
 Trigger: on any `usage-health` failed-invocation alert, read the producer trace in Workers Logs
 within 7 days (`cf o11y telemetry query`, filtering `$workers.outcome` != `ok` and != `canceled`);
-a second memory-limit termination investigates **per-request peaks** (buffered upstream bodies,
+a further memory-limit termination investigates **per-request peaks** (buffered upstream bodies,
 2 MiB artifact writes, full-catalog `structuredClone`, and occasional per-request spikes) rather
 than static module-scope imports alone.
 
@@ -933,21 +871,13 @@ Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rul
      an isolate's first request from later ones, so the expiring pre-deploy window could not
      have settled it. Reopen only on a CPU-limit error or an invocation near the CPU limit.
 3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
-   - Private aggregate coverage covers Dec 12–21 UTC (10 days captured at `abr_level = 1`, zero
-     missing counters). Collect Dec 22–25 UTC on Dec 26 before treating the evidence as 14 complete
-     days.
-   - Bound how many current artifact hits a shorter R2 TTL (`1d` vs `7d`) would lose from
-     `artifact_read.ageMs` (hit ages cannot measure latent demand beyond 7d because expired artifacts
-     produce the same `ARTIFACT_NOT_FOUND` miss as nonexistent IDs; a 30-day extension requires
-     separate miss-rate/expired evidence). Record keep or retire for the artifact store beside
-     the TTL decision: the three 2026-12-08 audit lanes disagreed (keep and prove the benefit;
-     conditional retire; keep with fixes and defer expansion, since current use could not support
-     retirement) and nothing tracked decides it.
-   - Decide `codemode.spec()` disposition from `codemodeHelpers.spec` (retire via ADR-0001 amendment
-     only on near-zero organic use across MCP + Playground), or Playground preamble steering if
-     `codemodeHelpers.catalogFull` paired with `resultOriginalChars` / `resultTruncated` confirms
-     oversized full-catalog dumps (note `catalogFull` counts all non-compact dispatch attempts,
-     including filtered/rejected calls; gated on Playground semantic eval per ADR-0008).
+   - Evidence is complete: 14 full days, Dec 12–25 UTC, unsampled ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)).
+   - **Artifact lifetime (owner decision):** no observed hit was a day old, so a `1d` lifetime loses
+     none of them. Recommended: keep the store and shorten the lifetime to `1d`. The 2026-12-08 audit
+     lanes disagreed on keep or retire; hits do occur, so retiring it would break working calls.
+   - **`codemode.spec()` (owner decision):** near-zero use across MCP and none in the Playground, so
+     the condition for retiring it through an ADR-0001 amendment is met. Recommended: retire it with
+     the next model-facing edit. Playground steering for full-catalog reads: closed, no change.
    - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
      (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
 
@@ -1352,7 +1282,7 @@ delete it here.
    default for release data: leave upstream and file the request. Safe default for Dashboard lumens
    API: do not add (no telemetry proxy; item 1.3 `sdf-mandate-holdings` shows it is unneeded for
    that fact). "Fix the `getChangelog` ranking trap for release questions" proceeds either way.
-3. **The MCP Skills extension** (SEP-2640, MCP SDK 2.4; experimental `attach`). Could expose pinned
+3. **The MCP Skills extension** (SEP-2640, now final; MCP SDK 2.6.0 is current). Could expose pinned
    ecosystem skills via native client skill listing/reading. ADR-0003 surface change: needs this
    decision, a design study, and a measured A/B. Safe default: not started.
 4. **A production bearer credential for post-deploy checks**

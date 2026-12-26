@@ -7,6 +7,9 @@ upstreamTitle: "codemode: DynamicWorkerExecutor.execute() rejects and loses logs
 evidence:
   - "2026-12-22: @cloudflare/codemode 0.5.11 and 0.5.10 in workerd (Miniflare 4, Worker Loader binding). On both versions execute() rejected for all three values, and throw \"x\" returned error \"x\" with its logs."
   - upstream issue filed 2026-12-22: https://github.com/cloudflare/agents/issues/4142
+recurrences:
+  - date: 2026-12-26
+    evidence: "Fixed on cloudflare/agents main, not yet released. PR https://github.com/cloudflare/agents/pull/4143 merged 2026-12-23T17:37:23Z (80f6af70) and issue 4142 closed with it. npm latest is still @cloudflare/codemode 0.5.11, where execute() rejected for all three values in workerd (Miniflare 5, Worker Loader binding). The same test on executor.ts from 80f6af70 returned error 'Unserializable error thrown' with the logs for all three. throw \"x\" and a normal return were unchanged on both. Recheck the first npm release after 0.5.11."
 ---
 
 ## Finding
