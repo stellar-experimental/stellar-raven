@@ -14,10 +14,11 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance. The next date is Jan 10 ("Manual follow-ups for January 2027"); no battery case is due before 2027-01-11.
+1. Dated truth maintenance ("Manual follow-ups for January 2027"). The first date is Jan 10; the
+   first battery cases fall due 2027-01-11.
 2. Owner decisions (the list at the end).
-3. Free own-repo fixes that need no paid measurement: the case-file move once every dated run and follow-up has merged and `systemctl --user list-timers`
-   on agentpc shows no `raven-dated` or `raven-watchdog` unit.
+3. Unblocked work, each as its own round: the bounty goldens ("Resolve held source ownership and
+   bounty policy") and Option C Phase B, which includes the case-file move.
 
 Everything not named here is a hold, a monitor, or waits on its trigger. Do not start one without
 its trigger.
@@ -38,6 +39,14 @@ that runs it before removing the item.
   `reverifyBy` 2027-01-11). Check for #46 moving to Ended, a #47 listing, a new submission
   window, the announced 2027 program update and the Q1 2027 RFP roster. Complete dated
   maintenance and independent review before the Jan 11 date.
+- [ ] **Jan 13** — Re-verify the eight cases due Jan 14–30 through `golden-truth`, each before its
+  date: `q-defi-liquid-staking-whitespace` (14), `q-eco-dex-saturation` (16),
+  `q-eco-lobstr-wallet` (19), `q-sor-build-target-wasm32v1` (22),
+  `q-eco-nft-marketplace-whitespace` (25), `q-defi-blend-alternatives` (27),
+  `q-defi-bridge-evm-to-stellar-axelar` (29) and `q-pc-practical-fee-setting` (30). Then list the
+  February dates here; 20 more cases fall due Feb 3–15.
+
+`npm run eval:qa:lint` fails on `main` and on every PR once a case passes its `truth.reverifyBy`.
 
 ## Held-out status
 
@@ -92,9 +101,6 @@ OpenCode 120-char listing; claude.ai/Desktop drops server instructions per `anth
 `test/mcp-instructions.test.ts` pins instructions and both tool descriptions under Grok's 2,033 cut,
 with self-contained first lines. Read the current lengths from `src/mcp/tools.ts`; both descriptions
 sit within about a dozen characters of the cut.
-
-State on 2026-11-18: agentpc runs newer client versions (Claude Code 2.1.327, Codex 0.169.0, Grok
-1.0.88), but re-verification waits on the trigger below.
 
 State on 2026-12-22: `src/mcp/tools.ts` changed in 10 commits after `6d58f047`; the instructions and
 `EXECUTE_DESCRIPTION` changed, `SEARCH_DESCRIPTION` did not. One re-check ran, on 2026-12-08, and is recorded only in an untracked stress-lane
@@ -275,19 +281,13 @@ Recheck only when the named trigger fires (full per-finding tables in the
   an intake repo is found or the owner authorizes published support contact.
 - **Coins.ph (not filed):** Scout partner profile describes current PHP ramps while marked `aging` /
   `isCurrent: false`. File only if it drops that flag while keeping the claim.
-- **Lumenloop NG post-launch & post-cutover sweep (PR #604):** PR #604 switched production Raven
-  live to `https://api.lumenloop.dev` ahead of `api.lumenloop.com` DNS cutover.
-  - *Trigger 1 (PR #604 Rung 2 paired A/B — checked 2026-12-04):* Instrument C recorded 1
+- **Lumenloop NG knowledge notes (PR #604):** the cutover is complete (`#667`, `#676`).
+  - *PR #604 Rung 2 paired A/B (checked 2026-12-04):* Instrument C recorded 1
     `knowledge_search` call and zero observed cases of a model stopping at `projects_get` and
     missing standalone `knowledge_search` notes; defer `knowledge_search` prompt/recovery-edge
     tuning until upstream `project.knowledge`/`parts` backfill lands or a targeted hold-window A/B.
-  - *Triggers 2 & 3 (complete — 2026-12-13; Trigger 2 ledger [2026-12-05-issues-and-improvements.md](rounds/2026-12-05-issues-and-improvements.md),
-    Trigger 3 cutover/closeout in PRs `#667` and `#676`; see [`improvements/INDEX.md`](../improvements/INDEX.md)
-    and `improvements/resolved.json`):* 27 NG-era Lumenloop findings retired across Trigger 2, `#634`,
-    `#650`, and `#668`, `ll-039` moved to `declined-upstream`, Raven cut over defaults to
-    `api.lumenloop.com` (`#667`), and retired `api.lumenloop.dev` allowlists were removed (`#676`).
-    `projects_get` still returns empty `knowledge`/`parts` where standalone `knowledge_search` notes
-    exist.
+  - *Still open upstream:* `projects_get` returns empty `knowledge`/`parts` where standalone
+    `knowledge_search` notes exist.
 
 Done when: each triggered check has a fresh live result and independent retirement review, or a
 precise remaining defect in its active finding.
@@ -295,20 +295,9 @@ precise remaining defect in its active finding.
 ### Monitor the Horizon protocol-ceiling note
 
 The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bumps (failed as
-`sls-087` and `sls-115`; passed 2026-11-16 at value 30, `scannedRef` `01ba44a9`,
-[item 0.2](rounds/2026-11-16-next-phase/items/0.2/EXEC.md); passed 2026-12-08 at value 30,
-`scannedRef` `4e13b1b`, `generatedAt` `2026-12-08T01:27:55-57Z`, `answerSource`
-`stellarlight-code-scan`, on both exact-constant and general phrasings; passed 2026-12-10 at value
-30, `scannedRef` `4e13b1b`, `generatedAt` `2026-12-10T15:35:41.168Z`, `answerSource`
-`stellarlight-code-scan`; passed 2026-12-14 at value 30, `scannedRef` `4e13b1b`, `generatedAt`
-`2026-12-14T02:03:40.141Z`, `answerSource` `stellarlight-code-scan`; passed 2026-12-18 at value 30,
-`scannedRef` `21c946cd`, `generatedAt` `2026-12-18T16:47:55.229Z`, `answerSource`
-`stellarlight-code-scan`; passed 2026-12-19 at value 30, `scannedRef` `21c946cd`,
-`generatedAt` `2026-12-19T13:05:19.248Z`, `answerSource` `stellarlight-code-scan`; passed
-2026-12-22 at value 30, `scannedRef` `21c946cd`, `generatedAt` `2026-12-22T14:56:26.598Z`,
-`answerSource` `stellarlight-code-scan`; passed 2026-12-26 at value 30,
-code scan of `21c946c`, `generatedAt` `2026-12-26T13:24:57.076Z`, `answerSource`
-`stellarlight-code-scan`).
+`sls-087` and `sls-115`). Last pass: 2026-12-26 at value 30, code scan of `21c946c`
+([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)). Replace this line on each pass;
+the round ledgers keep the earlier receipts.
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
 `stellar/stellar-horizon`: "Which Horizon ingestion constant pins the highest supported protocol
@@ -755,8 +744,6 @@ Private evidence: `2026-10-26-hackmeridian` (`usage/README.md`), plus the
   - **Browser CSRF mismatch on consent:** `auth_reject` (`303`, `CSRF token mismatch`) remained
     non-zero at very low volume. Next: reproduce multi-tab/stale-cookie consent submit against
     post-1.x production or record "no change".
-  - **Refresh-token `/token` `400` retries:** no change. The Dec 26 read
-    shows the server correctly rejecting stale credentials.
   - **claude.ai `grant_not_found` after a second sign-in:** traced on 2026-12-08 to the OAuth
     provider revoking existing grants whenever a CIMD client completed another authorization, so
     a second claude.ai account or device revoked the first. Provider 1.4.1 (`51095065`) stops
@@ -810,10 +797,7 @@ telemetry shows no spill problem and this item is retired.
 ### Lumenloop NG post-launch follow-ups from the PR #604 cutover audit
 
 The 2026-12-04 four-agent cutover audit (ledger [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md))
-cleared the NG launch; the 2026-12-08 follow-ups (bounded untrusted `didYouMean`/`data.next`,
-`F3` Horizon/SCF checks, Varial alias override, and retirement of the paid `p11` confirmation
-slice) were closed on 2026-12-08 (only the `p11` retirement is recorded in that ledger). Remaining
-queued items:
+cleared the NG launch. Remaining queued items:
 
 - **Evidence-pack cleanup (next pack number; `3001c332` used `p11` for the notice and footer
   parser):** drop dead `match.passage.startOffset` on the next A/V-bearing QA
@@ -838,8 +822,7 @@ expired unread; zero recurrences inside the trailing 7-day windows on Nov 30 and
 The [2026-12-08 cold-boot audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
 answered the module-scope heap question: production isolate memory stays well below the 128 MiB
 ceiling with substantial headroom after PR `#644` (exact production quantiles are kept in
-owner-controlled private storage; local module-scope retained heap is ~8.5–9.7 MiB). Cold-boot
-startup work is tracked separately below.
+owner-controlled private storage; local module-scope retained heap is ~8.5–9.7 MiB).
 
 A second termination came on 2026-12-25 and is diagnosed ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md);
 details in the private record). It was not one of the per-request peaks below.
@@ -852,62 +835,19 @@ than static module-scope imports alone.
 
 Done when: triggered peak-memory audit lands a fix, or trigger stays as a passive monitor.
 
-### Reduce cold-boot startup CPU, eager data evaluation, and discovery blind spots
+### Decide whether to drop `@ai-sdk/google` or split out the Playground
 
-Source: [2026-12-08 cold-boot and runtime-leanness audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
-(independent Fable, Astra, and Neon lanes on `2197092f` / deploy `307ce178`).
+This is what remains of the [cold-boot audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
+(finding 3c). No production Playground model uses `@ai-sdk/google` (`176 KB` raw, loaded only by
+`/playground/chat`); only `DEMO_MODEL_OVERRIDE` gauntlet runs can. Moving `/playground/chat` to its own
+Worker depends on "Consider consolidating the auxiliary Workers" and on `cs-010`.
 
-Pre-PR-1 baseline: production `startupCpuTimeUs` reached high-tail latencies hundreds of milliseconds
-above Wrangler's warm-machine `82 ms` deploy readout (with a material share of invocations
-cold-starting; exact production quantiles stay in owner-controlled private storage), dominated by V8
-parsing the single `3.76 MB` JS file (~60 of 72 ms in Node harness). Cold boot eagerly evaluated
-`catalog/manifest.json` (`920 KB`), 64 unused `zod/v4/locales/*` files (`269 KB`, dragged in by lazy
-`@ai-sdk/*` named `z` imports), and `src/site.ts` + `src/demo/page.ts` (`128 KB`); `GET /` and
-`GET /docs` ran full Zod catalog validation just to render 3 counts. Separately, `artifact_read`
-omitted `ageMs` (needed for self-contained retention queries across the 7-day log window and wide
-ABR-sampled scans) and `codemode.spec()` / `catalog()` / `describe()` emitted no dispatch telemetry.
+PR 1 and PR 2 are closed ([Dec 18 round](rounds/2026-12-18-startup-and-qa.md)). Reopen PR 2 only on a
+CPU-limit error or an invocation near the CPU limit. The [Dec 26 decisions](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)
+closed the artifact lifetime at 7 days.
 
-Ordered PRs (no paid model run needed for PR 1 or PR 2; use the audit's stop rules):
-
-1. **PR 1 — Telemetry + zero-risk deferrals (landed on `main`; free, zero model impact):**
-   - Logged `ageMs` on `artifact_read` hits (`kind: "read" | "info"`) from `meta.createdAt` (omitted
-     on misses, errors, and invalid/future timestamps).
-   - Attached bounded `codemodeHelpers` dispatch counters (`spec`, `catalogFull`, `catalogCompact`,
-     `describe`, `search`) to existing `execute` and `demo-execute` events.
-   - Generated static `CATALOG_COUNTS` from `scripts/build-family-text.mjs` so `/` and `/docs` never
-     read or validate the runtime catalog.
-   - Folded `src/catalog/load.ts` into a single async `loadCatalog()` loader and deferred HTML
-     templates (`src/site.ts`, `src/demo/page.ts`), `specs/super-spec.json` (`codemode.spec()`), and
-     `src/adapters/stellar-docs-anchors.json` (Docs search anchor resolution).
-   - Verified locally via all bare gates, `test:smoke`, static `esbuild` import-graph guard
-     (`test/site-lazy-counts.test.ts`), and isolated offline `workerd` cold-boot smoke test
-     (`test/smoke/cold-boot-lazy.test.ts`). Post-deploy check verified 2026-12-18: read-only
-     `cf o11y telemetry query` (`preview: true`, Dec 12–18 UTC) confirmed numeric nonnegative
-     `artifact_read.ageMs` on hits and integer `codemodeHelpers` counters on both `execute` and
-     `demo-execute`.
-2. **PR 2 — Wrangler Text modules (deployed in #694, see the [Dec 18 round](rounds/2026-12-18-startup-and-qa.md)):**
-   - Closed 2026-12-22. The Dec 19 comparison across `261247a0`, `6650e2d9`, `7d87f532`, and
-     `8cb30f52` found zero Worker runtime errors and no stop rule triggered; the production startup
-     CPU effect stays inconclusive (cold-start share unmeasured). A per-invocation CPU-time read of
-     `POST /mcp` on 2026-12-22 was inconclusive for first-use cost, which remains unmeasured in
-     production. It found no outcomes other than `ok` or `canceled` and no invocation near the CPU
-     limit, so the lead and adjudicator closed PR 2 on its decision rule. The owner approved merging the
-     round but was not asked about PR 2 by name.
-   - Accepted 2026-12-22 with first-use cost unmeasured: the owner delegated the decision to the
-     lead ([ledger](rounds/2026-12-22-evening-drift-and-cleanup.md)). Stored logs cannot separate
-     an isolate's first request from later ones, so the expiring pre-deploy window could not
-     have settled it. Reopen only on a CPU-limit error or an invocation near the CPU limit.
-3. **PR 3 — Telemetry-gated & owner-decision items (wait 14–30 days post-PR 1):**
-   - Evidence is complete: 14 full days, Dec 12–25 UTC, unsampled ([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)).
-   - **Artifact lifetime: closed, keep the store and its 7 days** ([decision](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)).
-     Reopen only through "Keep 30 days of observability data", which owns this bucket's lifetime.
-   - **`codemode.spec()`: approved for retirement** with the next model-facing edit; see "Retire
-     `codemode.spec()`". Playground steering for full-catalog reads: closed, no change.
-   - Decide whether to drop unused `@ai-sdk/google` (`176 KB`) or isolate `/playground/chat`
-     (depends on owner decision vs auxiliary-Worker consolidation and `cs-010`).
-
-Done when: each PR 3 sub-item is either shipped or closed with telemetry evidence (PR 1 post-deploy
-log check verified 2026-12-18; PR 2 closed 2026-12-22).
+Trigger: the auxiliary-Workers decision, a `cs-010` fix, or a startup CPU problem in production.
+Done when: the package is dropped, the Playground is split out, or the owner keeps both as they are.
 
 ### Keep 30 days of observability data, including queries and responses
 
@@ -1096,9 +1036,7 @@ that exists and describes the per-row comparison.
 can reach them (hooks block this only where active; see `eval/qa/README.md`, "Searching without
 reading case text"). Moving them closes the hole (~30 references).
 
-Trigger (priority 3): after every dated run and follow-up merges and `systemctl --user list-timers`
-on agentpc shows no `raven-dated` or `raven-watchdog` unit (dated scripts and
-`~/.local/share/raven-dated/` read current paths).
+Trigger: met on 2026-12-26 (see "Execute Option C Phase B"). Do it as part of Phase B.
 
 Done when: `rg -g '*.json'` from repo root reaches none of the three files, and hook + `.ignore`
 tests are updated.
@@ -1197,10 +1135,12 @@ rejected after the 2026-12-05 spike). **Phase A is complete** (`#629` `P2`, `#63
 `#632` `P1` — 168 uncited Tier A round files pruned); full decision, merged Phase A record, and
 Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
 
-Trigger: all dated runs and follow-ups have merged and `systemctl --user list-timers` on
-agentpc shows no `raven-dated` or `raven-watchdog` unit. PR #696 completed the register and
-retired-finding work. The Dec 18 timer check was clear. Recheck after the Dec 28 SCF
-deadline and any resulting follow-ups. Recompute deletion candidates against current citations.
+Trigger: met on 2026-12-26. The dated runs and their SCF follow-up (#727) have merged, and agentpc has
+no `raven-dated` or `raven-watchdog` unit. Start it as its own round, and check
+`systemctl --user list-timers` on agentpc again first. Keep the January re-verification dates clear
+of the case-file move.
+
+Recompute deletion candidates against current citations.
 Run Phase B waves
 `P3`–`P4` (Tier B/C rounds prune), Priority 3 (`eval/qa/compiled/` case-file move, opening the QA
 comparison epoch), and strict erasable TS migration waves `T1`–`T8` (including updating
@@ -1315,12 +1255,8 @@ delete it here.
    because no prod bearer credential sits on Mac/agentpc). Only free check of both wire eras on all
    three hosts. Safe default: none (keep OAuth metadata, `/mcp` 401, and one connector `execute`).
 5. **Keep 30 days of observability data, including queries and responses.** Whether to start the
-   design study for 30-day retention and query/response capture ("Keep 30 days of observability
-   data, including queries and responses"). `/terms` (counsel-owned, treated by the owner as a
-   30-day allowance) permits storing observability data, "which may include the queries submitted
-   and the responses returned", "for 30 days, after which it is deleted", with opt-out and account
-   deletion on request; production keeps ≤7 days in Workers Logs (AI Gateway on row-count policy)
-   and logs no query text. Safe default: not started (stay at 7 days, no query/response capture).
+   design study in the item of that name. Safe default: not started (stay at 7 days, no query or
+   response capture).
 
 Owner-blocked actions that already have an item (no decision needed here):
 
