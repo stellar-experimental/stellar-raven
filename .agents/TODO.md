@@ -39,14 +39,15 @@ that runs it before removing the item.
   `reverifyBy` 2027-01-11). Check for #46 moving to Ended, a #47 listing, a new submission
   window, the announced 2027 program update and the Q1 2027 RFP roster. Complete dated
   maintenance and independent review before the Jan 11 date.
-- [ ] **Jan 13** — Re-verify the eight cases due Jan 14–30 through `golden-truth`, each before its
+- [ ] **Jan 13, 12:00** — Re-verify the eight cases due Jan 14–30 through `golden-truth`, each before its
   date: `q-defi-liquid-staking-whitespace` (14), `q-eco-dex-saturation` (16),
   `q-eco-lobstr-wallet` (19), `q-sor-build-target-wasm32v1` (22),
   `q-eco-nft-marketplace-whitespace` (25), `q-defi-blend-alternatives` (27),
   `q-defi-bridge-evm-to-stellar-axelar` (29) and `q-pc-practical-fee-setting` (30). Then list the
   February dates here; 20 more cases fall due Feb 3–15.
 
-`npm run eval:qa:lint` fails on `main` and on every PR once a case passes its `truth.reverifyBy`.
+CI runs `npm run eval:qa:lint -- --stale --enforce-floors`, which fails on `main` and on every PR from
+the UTC day after a case's `truth.reverifyBy`.
 
 ## Held-out status
 
@@ -229,14 +230,14 @@ label.
 
 Three corrections from [source triage](../research/audits/2026-11-03-qa-followup/additional-source-triage.md)
 and [bounty access record](../research/audits/2026-11-03-qa-followup/bounty-policy-access.json)
-remain held (do not infer from search snippets):
+are open (do not infer from search snippets). RWA and Phoenix are held; bounty is ready:
 
 - **RWA:** source owner, measurement period, denominator, and component set.
 - **Phoenix:** source owner, dated submission IDs, and award-status filter reconciliation.
 - **Bounty:** the HackerOne policy was readable on 2026-12-26, so the trigger is met. Next: a
   `golden-truth` lane checks the bounty goldens against the current revision.
 
-Held: primary evidence was unpublished or returned an application error on 2026-11-03. Trigger:
+Held (RWA, Phoenix): primary evidence was unpublished on 2026-11-03. Trigger:
 primary evidence becomes readable, or a `golden-truth` / `improvements` review touches one of the
 three topics.
 
@@ -651,7 +652,8 @@ Still true on `main` on 2026-12-22 ([retrospective ledger](rounds/2026-12-08-run
 - OAuth provider follow-ups for the next `@cloudflare/workers-oauth-provider` bump: tests and
   `docs/operations.md` pin the provider's `cimd:v2` key prefix under a caret range; no test covers
   refusal of a redirecting CIMD document or the wider `/register` grant-type handling; provider
-  `console.warn` lines log the raw client-id URL outside the `logEvent` allowlist.
+  `console.warn` lines put the raw client-id URL and the fetch error in Workers Logs outside the
+  `logEvent` allowlist (check for a provider option before patching around it).
 
 Done when: each ships in a reviewed change or is retired with a reason.
 
@@ -675,10 +677,6 @@ and each finding is low. #726 fixed C1 (notice escape), A2 (`/authorize` status)
   message fails a test instead of becoming an uncaught error. Found by reading, not reproduced.
   Checked for #726: provider 1.4.1 throws a plain `Error` there with no class or code, so the
   text match stays. Look again at the next provider bump.
-- **A1, provider `console.warn`:** an unauthenticated `/authorize` with a CIMD `client_id` URL puts
-  that URL and the fetch error into Workers Logs outside `logEvent` (the same gap as the OAuth
-  follow-up in "Small contract gaps from the 2026-12-08 audit"). Check for a provider option
-  before patching around it.
 - **B2, `src/mcp/tools.ts` (batches):** only detail lines are capped; a batch of 100 `execute`
   messages could pass the Tail Worker size limit and lose the last events. Needs an authenticated
   caller; worst case not measured.
@@ -800,8 +798,8 @@ The 2026-12-04 four-agent cutover audit (ledger [2026-12-03-lumenloop-ng-migrati
 cleared the NG launch. Remaining queued items:
 
 - **Evidence-pack cleanup (next pack number; `3001c332` used `p11` for the notice and footer
-  parser):** drop dead `match.passage.startOffset` on the next A/V-bearing QA
-  run (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
+  parser):** before the next A/V-bearing QA run, drop dead `match.passage.startOffset`, keep a
+  recording's `date` when its row has no `occurredAt`, and rerun the paid judge self-test (see [2026-12-03-lumenloop-ng-migration.md](rounds/2026-12-03-lumenloop-ng-migration.md)).
 - **Golden-truth check on `stellar.org/enterprise-fund/apply`:** the page is a live HTTP 200
   contact/application form (2026-12-04). The post-2.2c maintenance lane closed in #696 without
   naming it. It joins the next golden-maintenance lane as a named trigger only if a qualifying
@@ -838,15 +836,17 @@ Done when: triggered peak-memory audit lands a fix, or trigger stays as a passiv
 ### Decide whether to drop `@ai-sdk/google` or split out the Playground
 
 This is what remains of the [cold-boot audit](../research/audits/2026-12-08-cold-boot-and-runtime-leanness.md)
-(finding 3c). No production Playground model uses `@ai-sdk/google` (`176 KB` raw, loaded only by
-`/playground/chat`); only `DEMO_MODEL_OVERRIDE` gauntlet runs can. Moving `/playground/chat` to its own
-Worker depends on "Consider consolidating the auxiliary Workers" and on `cs-010`.
+(finding 3c). `src/demo/chat.ts` loads and registers the Google provider for every Playground chat, but
+no default model uses it; only a `DEMO_MODEL_OVERRIDE` naming a `google/*` model does. Dropping it saves
+`176 KB` raw. Moving `/playground/chat` to its own Worker depends on "Consider consolidating the
+auxiliary Workers" and on `cs-010`.
 
 PR 1 and PR 2 are closed ([Dec 18 round](rounds/2026-12-18-startup-and-qa.md)). Reopen PR 2 only on a
 CPU-limit error or an invocation near the CPU limit. The [Dec 26 decisions](rounds/2026-12-26-drift-telemetry-and-registration.md#owner-decisions)
-closed the artifact lifetime at 7 days.
+closed the artifact lifetime at 7 days; reopen it only through the 30-day study below.
 
-Trigger: the auxiliary-Workers decision, a `cs-010` fix, or a startup CPU problem in production.
+Trigger: the auxiliary-Workers decision, a `cs-010` fix, or production `startupCpuTimeUs` above the
+audit's target.
 Done when: the package is dropped, the Playground is split out, or the owner keeps both as they are.
 
 ### Keep 30 days of observability data, including queries and responses
@@ -942,9 +942,10 @@ cannot settle). Steps under a cap:
 
 Done when: calibration passes with a clean after-run check, or the decision settles without it.
 
-### Close the remaining claim-support gaps of judge pack p10
+### Close the remaining claim-support gaps of judge pack p11
 
-Pack `p10` (inherited from `p9`, [result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) has known limits:
+Pack `p11` inherits these limits from `p9` ([result-p9.md](rounds/2026-10-12-pack-p9/result-p9.md)) and
+`p10`; `3001c332` changed only the notice and footer parser:
 
 - **Long-list truncation:** an 85-row tag list clipped to 82 rows in the Nov 3 sweep
   ([ledger](rounds/2026-11-03-playground-model-sweep.md)); before another model-selection round,
@@ -958,17 +959,17 @@ Pack `p10` (inherited from `p9`, [result-p9.md](rounds/2026-10-12-pack-p9/result
 - **Cited-text input check (from `fp-2026-11-12`):** the round harness called correctly quoted
   facts "fabricated" in ~2% of prototype `retrieve`/`read` answers and 0% of arm A (`search` +
   `execute`). `eval/qa/evidence-pack.mjs` omits source-basis blocks for `freshness: stable` cases,
-  and non-`execute` sources had no block. Before revising `p9`/rubric, reviving a non-`execute`
+  and non-`execute` sources had no block. Before revising the pack or rubric, reviving a non-`execute`
   prototype, or if a cited-fact dispute appears on the committed QA judge, inspect the exact stored
   judge prompt to separate harness input, pack, and rubric causes (confirming disputes disappear
   without grading unsupported claims up).
 
 Held: no pack revision is scheduled. Trigger: before another model-selection round (to inspect the
-rendered pack and repair confirmed truncation), next deliberate `p10` revision, revival of a
+rendered pack and repair confirmed truncation), next deliberate `p11` revision, revival of a
 non-`execute` prototype, or a cited-fact dispute on the committed judge.
 
 Done when: a reviewed, measured later pack closes these gaps, or the owner accepts them as standing
-`p10` limits.
+`p11` limits.
 
 ### Decide whether a sourced summary error matches must-avoid "unsupported memory"
 
@@ -978,8 +979,8 @@ unsupported memory is a source-supported current observation" (forcing `wrong` u
 is a judging-semantics change (paid 7-call self-test, independent review, paired re-judge).
 
 Held: single historical row, not worth a standalone rubric change. Trigger: next deliberate revision
-to rubric `v2.11` or judge pack `p10` (alongside "Close the remaining claim-support gaps of judge
-pack p10"), or another judged run matching a sourced misread to unsupported memory.
+to rubric `v2.11` or judge pack `p11` (alongside "Close the remaining claim-support gaps of judge
+pack p11"), or another judged run matching a sourced misread to unsupported memory.
 
 Done when: a reviewed decision is recorded, with measurement if the rubric changes.
 
@@ -1015,9 +1016,11 @@ Done when: owner retires the monitor or a fired trigger reaches a reviewed resol
 `q-edge-send-me-free-xlm` twice called Friendbot Testnet-only without a tool call (Docs distinguish
 Testnet, Futurenet, and local Quickstart). Single-case repeats do not fire this monitor.
 
-Trigger & done when: the same defect recurs in a second unrelated case (different question family
-and primary service), a contract mismatch appears, or traces show the prompt asks for it. Record
-recurrences with case ID, stamp, and transcript.
+Trigger: the same defect recurs in a second unrelated case (different question family and primary
+service), a contract mismatch appears, or traces show the prompt asks for it. Record recurrences with
+case ID, stamp, and transcript.
+
+Done when: a fired trigger reaches a reviewed resolution, or the owner retires the monitor.
 
 ### Fix the re-baseline pointer in the routing gate's failure text
 
@@ -1120,7 +1123,7 @@ decision (migration alone is not `fixed-upstream` evidence).
 
 ### Verify that xAI accepts the explicit tool `strict` field
 
-Both Playground tools set `strict: false`, which reaches `DEMO_GROK_CONTROL_MODEL`'s
+Both Playground tools set `strict: false`, which reaches `DEMO_CATALOG_LATEST.grok`'s
 OpenAI-compatible transport unverified.
 
 Trigger & done when: before the next Grok control-model lane, the gauntlet (`--models`) confirms xAI
@@ -1136,8 +1139,8 @@ rejected after the 2026-12-05 spike). **Phase A is complete** (`#629` `P2`, `#63
 Phase B sequencing live in [2026-12-05-prune-and-ts-plan.md](rounds/2026-12-05-prune-and-ts-plan.md).
 
 Trigger: met on 2026-12-26. The dated runs and their SCF follow-up (#727) have merged, and agentpc has
-no `raven-dated` or `raven-watchdog` unit. Start it as its own round, and check
-`systemctl --user list-timers` on agentpc again first. Keep the January re-verification dates clear
+no `raven-dated` or `raven-watchdog` unit (checked 2026-12-26 with `systemctl --user list-timers
+--all`). Start it as its own round and repeat that check first. Keep the January re-verification dates clear
 of the case-file move.
 
 Recompute deletion candidates against current citations.

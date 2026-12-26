@@ -137,7 +137,7 @@ stay ignored. Only the compact benchmark ships with the change.
 Fable cleared the Dec 12–17 aggregate collection after a separate offline check of dates,
 coverage, labels and both age bounds. The snapshot and its digest stay private. UTC boundary
 inclusivity remains unverified. The owner switched all four checks to
-[manual follow-up](../TODO.md) on Dec 18.
+[manual follow-up](https://github.com/stellar-experimental/stellar-raven/blob/b3c59c6811aacf55e5566b8e7b996920d12d4619/.agents/TODO.md#manual-follow-ups-for-december-2026) on Dec 18.
 The lead stopped the waiting Rex jobs before they ran. Never combine alternate attempts.
 
 The integrated QA candidate and the pinned review tree passed typecheck, 4,208 unit and
