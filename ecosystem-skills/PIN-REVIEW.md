@@ -71,7 +71,7 @@ Eight selected files changed. No skill or file was added, removed or renamed. Wh
   example repository that no longer exists is gone.
 - The Stellar bug bounty entry points at HackerOne where it named Immunefi.
 - Guidance: RPC is the preferred way to submit classic transactions too; smart-wallet
-  authentication names SEP-0045 for contract accounts and SEP-0010 for classic accounts; custom token
+  authentication names SEP-0045 (Draft) for contract accounts and SEP-0010 for classic accounts; custom token
   code points at OpenZeppelin.
 - The x402 setup sample no longer overwrites an existing `.env`.
 - The XOXNO entry told the agent to load and follow a third-party skill. It now calls that skill
