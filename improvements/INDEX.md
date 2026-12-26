@@ -44,7 +44,7 @@ Total findings: 47
 | sd-111 | The stellar.org audit register at https://stellar.org/audit-bank/projects gives 4 of its 77 records the title "Unnamed record". Each title… | reported-upstream | 2026-11-17 | 0           |
 | sd-112 | Docs search does not return the SEP-7 page, /docs/build/apps/wallet/sep7, for the query web+stellar:pay payment request QR code. The page…  | reported-upstream | 2026-11-17 | 1           |
 | sd-114 | Docs search omits or buries /docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction for natural questions…  | reported-upstream | 2026-11-20 | 3           |
-| sd-115 | The smart contract setup page says that Rust v1.91.0 or higher works with soroban-sdk 30. stellar contract build refuses exactly 1.91.0. A… | verified          | 2026-12-26 | 0           |
+| sd-115 | The smart contract setup page says that Rust v1.91.0 or higher works with soroban-sdk 30. stellar contract build refuses exactly 1.91.0. A… | reported-upstream | 2026-12-26 | 0           |
 
 ## lumenloop
 

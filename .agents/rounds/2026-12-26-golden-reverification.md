@@ -42,7 +42,8 @@ answers and no block. Worker logs show no failed `execute` in that window. Two p
 rule out an occasional block.
 
 **New finding:** `sd-115`. The Setup page allows Rust 1.91.0, but the Stellar CLI refuses that version.
-Not posted upstream.
+Filed
+upstream with owner approval as [stellar-docs #3392](https://github.com/stellar/stellar-docs/issues/3392).
 
 ## Review
 
