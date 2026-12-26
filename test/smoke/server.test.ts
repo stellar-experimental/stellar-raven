@@ -85,6 +85,37 @@ async function lastEventJson(res: Response): Promise<{
   return JSON.parse(data[data.length - 1] ?? text) as ReturnType<typeof JSON.parse>;
 }
 
+describe("client registration limit", () => {
+  const register = (address: string) =>
+    SELF.fetch(`${PUBLIC}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": address },
+      body: JSON.stringify({
+        client_name: "smoke",
+        redirect_uris: ["https://client.example/cb"],
+        token_endpoint_auth_method: "none"
+      })
+    });
+
+  it("refuses a burst from one address, stores nothing for a refusal, and leaves other addresses alone", async () => {
+    // Twice the configured limit: the count is approximate and its window can roll over mid-burst.
+    const statuses: number[] = [];
+    for (let i = 0; i < 121; i++) {
+      const res = await register("203.0.113.7");
+      statuses.push(res.status);
+      if (res.status === 429) expect(res.headers.get("retry-after")).toBe("60");
+      await res.body?.cancel();
+    }
+    const accepted = statuses.filter((status) => status === 201).length;
+    expect(new Set(statuses)).toEqual(new Set([201, 429]));
+    expect(accepted).toBeGreaterThanOrEqual(60);
+    expect((await env.OAUTH_KV.list({ prefix: "client:" })).keys).toHaveLength(accepted);
+    const other = await register("203.0.113.8");
+    expect(other.status).toBe(201);
+    await other.body?.cancel();
+  });
+});
+
 describe("defaultHandler routes", () => {
   it("GET /health returns the service heartbeat", async () => {
     const res = await SELF.fetch(`${PUBLIC}/health`);

@@ -30,6 +30,48 @@ export function mcpResource(origin: string): string {
 }
 
 /**
+ * Refuse a burst of client registrations from one address (null: let the provider answer).
+ * `/register` needs no credential and each success stores a client record for
+ * CLIENT_REGISTRATION_TTL_SECONDS, while a real client registers about once per install. The
+ * limit is REGISTER_LIMITER in wrangler.jsonc. The address is only the limiter key: it is never
+ * logged or stored here. Requests without one share a key. A limiter fault lets the request
+ * through, because a broken limiter must not stop sign-in.
+ */
+export async function limitClientRegistration(request: Request, env: Env): Promise<Response | null> {
+  if (request.method !== "POST" || new URL(request.url).pathname !== "/register") return null;
+  const key = registrationLimitKey(request.headers.get("cf-connecting-ip") ?? "no-address");
+  try {
+    if ((await env.REGISTER_LIMITER.limit({ key })).success) return null;
+  } catch (error) {
+    logEvent("register_limiter_failed", { errorName: error instanceof Error ? error.name : "unknown" });
+    return null;
+  }
+  logEvent("auth_reject", { status: 429, reason: "register_rate_limited" });
+  const headers = new Headers({ "retry-after": "60", "cache-control": "no-store" });
+  // The provider adds CORS headers to its own /register answers; a browser client needs them here too.
+  const origin = request.headers.get("origin");
+  if (origin) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("access-control-expose-headers", "Retry-After");
+    headers.set("vary", "Origin");
+  }
+  return Response.json(
+    { error: "too_many_requests", error_description: "Too many client registrations. Retry in one minute." },
+    { status: 429, headers }
+  );
+}
+
+/** An IPv6 subscriber holds a whole /64, so its addresses share one key. */
+export function registrationLimitKey(address: string): string {
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [head = "", tail] = address.toLowerCase().split("::");
+  const groups = head ? head.split(":") : [];
+  const rest = tail ? tail.split(":") : [];
+  if (tail !== undefined) while (groups.length + rest.length < 8) groups.push("0");
+  return `${[...groups, ...rest].slice(0, 4).map((group) => group.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
+/**
  * Options for `new OAuthProvider(...)`, built per served origin in src/server.ts
  * so tokens bind to that origin's `<origin>/mcp` resource (ARCHITECTURE.md).
  */

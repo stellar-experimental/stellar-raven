@@ -12,7 +12,9 @@ import {
   REFRESH_TOKEN_TTL_SECONDS,
   allowDevUnauthenticated,
   isAuthServerMetadataAlias,
+  limitClientRegistration,
   oauthProviderOptions,
+  registrationLimitKey,
   rewritePath
 } from "../src/auth/gate";
 import { timingSafeEqualBytes } from "../src/auth/timing";
@@ -242,6 +244,54 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
     expect(options.refreshTokenTTL).toBe(REFRESH_TOKEN_TTL_SECONDS);
     expect(options.clientRegistrationTTL).toBe(CLIENT_REGISTRATION_TTL_SECONDS);
     expect(REFRESH_TOKEN_TTL_SECONDS).toBeGreaterThan(ACCESS_TOKEN_TTL_SECONDS);
+  });
+
+  it("limits registrations per IPv4 address and per IPv6 /64", () => {
+    expect(registrationLimitKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(registrationLimitKey("2001:db8:0:1::5")).toBe("2001:db8:0:1::/64");
+    expect(registrationLimitKey("2001:0DB8:0000:0001:a:b:c:d")).toBe("2001:db8:0:1::/64");
+    expect(registrationLimitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(registrationLimitKey("::1")).toBe("0:0:0:0::/64");
+  });
+
+  it("answers a limited registration with a 429 a browser client can read, and lets a limiter fault through", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const keys: string[] = [];
+    const limited = testEnv({
+      REGISTER_LIMITER: { limit: async ({ key }: { key: string }) => (keys.push(key), { success: false }) }
+    });
+    const register = (headers: Record<string, string> = {}, path = "/register", method = "POST") =>
+      new Request(`https://mcp.test${path}`, { method, headers });
+
+    const refused = await limitClientRegistration(
+      register({ origin: "https://app.example", "cf-connecting-ip": "203.0.113.7" }),
+      limited
+    );
+    expect(refused?.status).toBe(429);
+    expect(refused?.headers.get("retry-after")).toBe("60");
+    expect(refused?.headers.get("access-control-allow-origin")).toBe("https://app.example");
+    expect(refused?.headers.get("access-control-expose-headers")).toBe("Retry-After");
+    expect((await limitClientRegistration(register(), limited))?.status).toBe(429);
+    expect(keys).toEqual(["203.0.113.7", "no-address"]);
+
+    expect(await limitClientRegistration(register({}, "/token"), limited)).toBeNull();
+    expect(await limitClientRegistration(register({}, "/register", "OPTIONS"), limited)).toBeNull();
+    expect(keys).toHaveLength(2);
+
+    const broken = testEnv({
+      REGISTER_LIMITER: {
+        limit: async () => {
+          throw new Error("limiter down");
+        }
+      }
+    });
+    expect(await limitClientRegistration(register(), broken)).toBeNull();
+    expect(log.mock.calls.map(([line]) => JSON.parse(String(line)).evt)).toEqual([
+      "auth_reject",
+      "auth_reject",
+      "register_limiter_failed"
+    ]);
+    log.mockRestore();
   });
 
   it("rejects non-loopback HTTP redirects through the registration endpoint", async () => {
@@ -891,6 +941,27 @@ describe("WorkOSAuthHandler", () => {
       reason: "CSRF token mismatch"
     });
     log.mockRestore();
+  });
+
+  it.each([
+    ["no content type", undefined, undefined],
+    ["a non-form content type", "application/json", "{}"],
+    ["a multipart body with no boundary in it", 'multipart/form-data; boundary="x"', "junk"]
+  ])("POST /authorize answers 400 to %s and parks no state", async (_label, contentType, body) => {
+    const env = testEnv({ OAUTH_PROVIDER: stubHelpers() });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const response = await WorkOSAuthHandler.fetch(
+      new Request("https://mcp.test/authorize?client_id=client-abc", {
+        method: "POST",
+        headers: contentType ? { "content-type": contentType } : {},
+        ...(body === undefined ? {} : { body })
+      }),
+      env
+    );
+    log.mockRestore();
+    expect(response.status).toBe(400);
+    expect(response.headers.get("location")).toBeNull();
+    expect((env.OAUTH_KV as unknown as { store: Map<string, string> }).store.size).toBe(0);
   });
 
   it("POST /authorize rejects a missing Terms/Privacy acknowledgement", async () => {

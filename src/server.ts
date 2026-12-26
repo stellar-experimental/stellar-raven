@@ -17,6 +17,7 @@ import { modelBoundaryMaxTokensFromEnv } from "./policy/truncate";
 import {
   allowDevUnauthenticated,
   isAuthServerMetadataAlias,
+  limitClientRegistration,
   mcpResource,
   oauthProviderOptions,
   rewritePath
@@ -273,6 +274,9 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext, 
       ctx
     );
   }
+
+  const registrationLimited = await limitClientRegistration(request, env);
+  if (registrationLimited) return registrationLimited;
 
   // Everything else — /mcp (token-checked), /token, /register, the
   // .well-known docs, and the defaultHandler (/, /health, /authorize,
