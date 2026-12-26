@@ -65,6 +65,16 @@
       "id": "6a5d8d2c8f8a409882a15f8f32bc3a96"
     }
   ],
+  // Client registrations per address (src/auth/gate.ts, limitClientRegistration). Generous, because
+  // hosted clients and shared networks register many people from one address. Counted per Cloudflare
+  // location and approximate, which is enough to stop one caller from filling OAUTH_KV.
+  "ratelimits": [
+    {
+      "name": "REGISTER_LIMITER",
+      "namespace_id": "20261226",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
   // Auth-bound execute result artifacts. Host code enforces 7-day logical
   // expiry; the bucket lifecycle also expires objects after 7 days.
   "r2_buckets": [

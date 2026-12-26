@@ -148,7 +148,13 @@ export const WorkOSAuthHandler = {
       if (!resolved.ok) return resolved.response;
       const oauthReq = resolved.request;
 
-      const form = await request.formData();
+      let form: FormData;
+      try {
+        form = await request.formData();
+      } catch {
+        // No form content type, or a body that does not parse as the type it names.
+        return text("Invalid consent form", 400);
+      }
       const fromForm = form.get("csrf_token");
       const fromCookie = readCookie(request, CONSENT_CSRF_COOKIE);
       if (typeof fromForm !== "string" || !fromCookie || fromForm !== fromCookie) {

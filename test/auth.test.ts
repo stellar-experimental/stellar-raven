@@ -13,6 +13,7 @@ import {
   allowDevUnauthenticated,
   isAuthServerMetadataAlias,
   oauthProviderOptions,
+  registrationLimitKey,
   rewritePath
 } from "../src/auth/gate";
 import { timingSafeEqualBytes } from "../src/auth/timing";
@@ -242,6 +243,14 @@ describe("OAuthProvider wiring (real @cloudflare/workers-oauth-provider)", () =>
     expect(options.refreshTokenTTL).toBe(REFRESH_TOKEN_TTL_SECONDS);
     expect(options.clientRegistrationTTL).toBe(CLIENT_REGISTRATION_TTL_SECONDS);
     expect(REFRESH_TOKEN_TTL_SECONDS).toBeGreaterThan(ACCESS_TOKEN_TTL_SECONDS);
+  });
+
+  it("limits registrations per IPv4 address and per IPv6 /64", () => {
+    expect(registrationLimitKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(registrationLimitKey("2001:db8:0:1::5")).toBe("2001:db8:0:1::/64");
+    expect(registrationLimitKey("2001:0DB8:0000:0001:a:b:c:d")).toBe("2001:db8:0:1::/64");
+    expect(registrationLimitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(registrationLimitKey("::1")).toBe("0:0:0:0::/64");
   });
 
   it("rejects non-loopback HTTP redirects through the registration endpoint", async () => {
@@ -891,6 +900,27 @@ describe("WorkOSAuthHandler", () => {
       reason: "CSRF token mismatch"
     });
     log.mockRestore();
+  });
+
+  it.each([
+    ["no content type", undefined, undefined],
+    ["a non-form content type", "application/json", "{}"],
+    ["a multipart body with no boundary in it", 'multipart/form-data; boundary="x"', "junk"]
+  ])("POST /authorize answers 400 to %s and parks no state", async (_label, contentType, body) => {
+    const env = testEnv({ OAUTH_PROVIDER: stubHelpers() });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const response = await WorkOSAuthHandler.fetch(
+      new Request("https://mcp.test/authorize?client_id=client-abc", {
+        method: "POST",
+        headers: contentType ? { "content-type": contentType } : {},
+        ...(body === undefined ? {} : { body })
+      }),
+      env
+    );
+    log.mockRestore();
+    expect(response.status).toBe(400);
+    expect(response.headers.get("location")).toBeNull();
+    expect((env.OAUTH_KV as unknown as { store: Map<string, string> }).store.size).toBe(0);
   });
 
   it("POST /authorize rejects a missing Terms/Privacy acknowledgement", async () => {
