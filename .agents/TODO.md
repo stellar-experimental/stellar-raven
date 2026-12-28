@@ -14,7 +14,7 @@ the linked ledger. Every item follows the spend rules in
 [plan](rounds/2026-11-16-next-phase/PLAN.md) proposes; the
 [owner decisions](rounds/2026-11-16-next-phase/DECISIONS.md) bind.
 
-1. Dated truth maintenance ("Manual follow-ups"). The first date is Dec 27; the
+1. Dated truth maintenance ("Manual follow-ups"). The first date is Jan 10; the
    first battery cases fall due 2027-01-11.
 2. Owner decisions (the list at the end).
 3. Unblocked work: Option C Phase B, as its own round. It includes the case-file move.
@@ -34,10 +34,6 @@ most of the token saving).
 Run the check manually by the UTC time shown. Record the verdict in the ledger of the round
 that runs it before removing the item.
 
-- [ ] **Dec 27, 12:00** — Confirm that the `usage-health` alert cleared. Read the latest scheduled run:
-  `gh run list --workflow usage-health.yml --limit 4`. It should pass from about 23:50 on Dec 26, when
-  the Dec 25 failures leave its 24-hour window ([diagnosis](rounds/2026-12-26-drift-telemetry-and-registration.md)).
-  If it still fails, follow "Monitor cold-isolate memory terminations on `usage-health` alerts".
 - [ ] **Jan 10, 12:00, or sooner on sentinel drift** — Re-probe SCF for `q-scf-current-round` and `q-scf-open-rfps` (both
   `reverifyBy` 2027-01-11). Check for #46 moving to Ended, a #47 listing, a new submission
   window, the announced 2027 program update and the Q1 2027 RFP roster. Complete dated
@@ -296,8 +292,8 @@ precise remaining defect in its active finding.
 ### Monitor the Horizon protocol-ceiling note
 
 The Scout DeepWiki note for `stellar/stellar-horizon` goes stale at protocol bumps (failed as
-`sls-087` and `sls-115`). Last pass: 2026-12-26 at value 30, code scan of `21c946c`
-([ledger](rounds/2026-12-26-drift-telemetry-and-registration.md)). Replace this line on each pass;
+`sls-087` and `sls-115`). Last pass: 2026-12-28 at value 30, code scan of `21c946c`
+([ledger](rounds/2026-12-27-usage-and-drift.md)). Replace this line on each pass;
 earlier receipts are in the round ledgers and in this file's git history.
 
 Trigger: each improvements or drift round. Run one free local `scout.explainRepo` query on
