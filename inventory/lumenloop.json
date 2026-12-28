@@ -5,11 +5,11 @@
   },
   "changelogCursor": {
     "breaking": true,
-    "date": "2026-12-26",
-    "title": "account_projects_list no longer returns contributions"
+    "date": "2026-12-28",
+    "title": "projects_analytics_get: answer field `readings.reading.activity.areas.claims` is removed"
   },
-  "changelogEntryCount": 887,
-  "fetchedAt": "2026-12-26T13:04:39.118Z",
+  "changelogEntryCount": 937,
+  "fetchedAt": "2026-12-28T01:46:40.933Z",
   "openapi": {
     "components": {
       "headers": {
@@ -19941,7 +19941,7 @@
                                       "type": "object"
                                     },
                                     "projects": {
-                                      "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                                      "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                                       "items": {
                                         "additionalProperties": false,
                                         "properties": {
@@ -20167,14 +20167,14 @@
                                       "x-lumenloop-content": "untrusted_source_data"
                                     },
                                     "totalAwardedUsd": {
-                                      "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                                      "description": "The amount approved for it in US dollars; null when it is not known.",
                                       "type": [
                                         "number",
                                         "null"
                                       ]
                                     },
                                     "totalPaidUsd": {
-                                      "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                                      "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                                       "type": [
                                         "number",
                                         "null"
@@ -20442,7 +20442,7 @@
                                         "type": "object"
                                       },
                                       "projects": {
-                                        "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                                        "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                                         "items": {
                                           "additionalProperties": false,
                                           "properties": {
@@ -20668,14 +20668,14 @@
                                         "x-lumenloop-content": "untrusted_source_data"
                                       },
                                       "totalAwardedUsd": {
-                                        "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                                        "description": "The amount approved for it in US dollars; null when it is not known.",
                                         "type": [
                                           "number",
                                           "null"
                                         ]
                                       },
                                       "totalPaidUsd": {
-                                        "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                                        "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                                         "type": [
                                           "number",
                                           "null"
@@ -22130,7 +22130,7 @@
           "x-required-tier": "guest"
         },
         "post": {
-          "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view (scf, enterprise_fund, sdf_grant, sdf_treasury; terms_list funding_programs names them), and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force; a marketing grant is listed but counted in no program total and no `program` count. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.\n\n**When to use:** The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). program narrows to one of scf, enterprise_fund, sdf_grant, sdf_treasury. record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\n**Cost:** Free. Search by meaning whenever the question is about what submissions propose: a search by meaning counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words, project, record and like count against nothing.",
+          "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view (scf, enterprise_fund, sdf_grant, sdf_treasury; terms_list funding_programs names them), and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force; a marketing grant is listed but counted in no program total and no `program` count. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record. An empty answer says why and can name a next call.\n\n**When to use:** The one funding search: a project's funding history (project), submissions by words and filters, by what they propose (match: meaning), or like one you know (like: its record id). program narrows to one of scf, enterprise_fund, sdf_grant, sdf_treasury. record reads one record: a submission with its application text, or a curated record with its body; with words, sort: relevance puts the best match first. Use projects_get for the project itself.\n\n**Cost:** Free. Search by meaning whenever the question is about what submissions propose: a search by meaning counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words, project, record and like count against nothing.",
           "operationId": "funding_search",
           "requestBody": {
             "content": {
@@ -22641,7 +22641,7 @@
                                       "type": "object"
                                     },
                                     "projects": {
-                                      "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                                      "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                                       "items": {
                                         "additionalProperties": false,
                                         "properties": {
@@ -22867,14 +22867,14 @@
                                       "x-lumenloop-content": "untrusted_source_data"
                                     },
                                     "totalAwardedUsd": {
-                                      "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                                      "description": "The amount approved for it in US dollars; null when it is not known.",
                                       "type": [
                                         "number",
                                         "null"
                                       ]
                                     },
                                     "totalPaidUsd": {
-                                      "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                                      "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                                       "type": [
                                         "number",
                                         "null"
@@ -23142,7 +23142,7 @@
                                         "type": "object"
                                       },
                                       "projects": {
-                                        "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                                        "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                                         "items": {
                                           "additionalProperties": false,
                                           "properties": {
@@ -23368,14 +23368,14 @@
                                         "x-lumenloop-content": "untrusted_source_data"
                                       },
                                       "totalAwardedUsd": {
-                                        "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                                        "description": "The amount approved for it in US dollars; null when it is not known.",
                                         "type": [
                                           "number",
                                           "null"
                                         ]
                                       },
                                       "totalPaidUsd": {
-                                        "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                                        "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                                         "type": [
                                           "number",
                                           "null"
@@ -38649,14 +38649,14 @@
                                       "x-lumenloop-content": "untrusted_source_data"
                                     },
                                     "totalAwardedUsd": {
-                                      "description": "What it awarded or invested, in US dollars; null on a record credited to the project by a name match alone, or with undisclosed true when the amount was not disclosed.",
+                                      "description": "What it awarded or invested, in US dollars; null when it is not known, with undisclosed true when the amount was not disclosed.",
                                       "type": [
                                         "number",
                                         "null"
                                       ]
                                     },
                                     "totalPaidUsd": {
-                                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone, and for a program that reports no payouts.",
+                                      "description": "What has been paid out on it so far, in US dollars at payment; null when nothing is recorded, and for a program that reports no payouts.",
                                       "type": [
                                         "number",
                                         "null"
@@ -44009,14 +44009,14 @@
                                       "x-lumenloop-content": "untrusted_source_data"
                                     },
                                     "totalAwardedUsd": {
-                                      "description": "What it awarded or invested, in US dollars; null on a record credited to the project by a name match alone, or with undisclosed true when the amount was not disclosed.",
+                                      "description": "What it awarded or invested, in US dollars; null when it is not known, with undisclosed true when the amount was not disclosed.",
                                       "type": [
                                         "number",
                                         "null"
                                       ]
                                     },
                                     "totalPaidUsd": {
-                                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone, and for a program that reports no payouts.",
+                                      "description": "What has been paid out on it so far, in US dollars at payment; null when nothing is recorded, and for a program that reports no payouts.",
                                       "type": [
                                         "number",
                                         "null"
@@ -48330,39 +48330,6 @@
                                           "additionalProperties": false,
                                           "description": "How much each area it reads has observed, and when.",
                                           "properties": {
-                                            "claims": {
-                                              "additionalProperties": false,
-                                              "properties": {
-                                                "coverage": {
-                                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                  "enum": [
-                                                    "unknown",
-                                                    "none",
-                                                    "some",
-                                                    "enough"
-                                                  ],
-                                                  "type": "string"
-                                                },
-                                                "lastObservedOn": {
-                                                  "anyOf": [
-                                                    {
-                                                      "format": "date",
-                                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                      "type": "string"
-                                                    },
-                                                    {
-                                                      "type": "null"
-                                                    }
-                                                  ],
-                                                  "description": "The UTC day of the area's latest dated observation."
-                                                }
-                                              },
-                                              "required": [
-                                                "coverage",
-                                                "lastObservedOn"
-                                              ],
-                                              "type": "object"
-                                            },
                                             "content": {
                                               "additionalProperties": false,
                                               "properties": {
@@ -49125,39 +49092,6 @@
                                           "additionalProperties": false,
                                           "description": "How much each area it reads has observed, and when.",
                                           "properties": {
-                                            "claims": {
-                                              "additionalProperties": false,
-                                              "properties": {
-                                                "coverage": {
-                                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                  "enum": [
-                                                    "unknown",
-                                                    "none",
-                                                    "some",
-                                                    "enough"
-                                                  ],
-                                                  "type": "string"
-                                                },
-                                                "lastObservedOn": {
-                                                  "anyOf": [
-                                                    {
-                                                      "format": "date",
-                                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                      "type": "string"
-                                                    },
-                                                    {
-                                                      "type": "null"
-                                                    }
-                                                  ],
-                                                  "description": "The UTC day of the area's latest dated observation."
-                                                }
-                                              },
-                                              "required": [
-                                                "coverage",
-                                                "lastObservedOn"
-                                              ],
-                                              "type": "object"
-                                            },
                                             "content": {
                                               "additionalProperties": false,
                                               "properties": {
@@ -49720,39 +49654,6 @@
                                             "additionalProperties": false,
                                             "description": "How much each area it reads has observed, and when.",
                                             "properties": {
-                                              "claims": {
-                                                "additionalProperties": false,
-                                                "properties": {
-                                                  "coverage": {
-                                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                    "enum": [
-                                                      "unknown",
-                                                      "none",
-                                                      "some",
-                                                      "enough"
-                                                    ],
-                                                    "type": "string"
-                                                  },
-                                                  "lastObservedOn": {
-                                                    "anyOf": [
-                                                      {
-                                                        "format": "date",
-                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                        "type": "string"
-                                                      },
-                                                      {
-                                                        "type": "null"
-                                                      }
-                                                    ],
-                                                    "description": "The UTC day of the area's latest dated observation."
-                                                  }
-                                                },
-                                                "required": [
-                                                  "coverage",
-                                                  "lastObservedOn"
-                                                ],
-                                                "type": "object"
-                                              },
                                               "content": {
                                                 "additionalProperties": false,
                                                 "properties": {
@@ -50515,39 +50416,6 @@
                                             "additionalProperties": false,
                                             "description": "How much each area it reads has observed, and when.",
                                             "properties": {
-                                              "claims": {
-                                                "additionalProperties": false,
-                                                "properties": {
-                                                  "coverage": {
-                                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                    "enum": [
-                                                      "unknown",
-                                                      "none",
-                                                      "some",
-                                                      "enough"
-                                                    ],
-                                                    "type": "string"
-                                                  },
-                                                  "lastObservedOn": {
-                                                    "anyOf": [
-                                                      {
-                                                        "format": "date",
-                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                        "type": "string"
-                                                      },
-                                                      {
-                                                        "type": "null"
-                                                      }
-                                                    ],
-                                                    "description": "The UTC day of the area's latest dated observation."
-                                                  }
-                                                },
-                                                "required": [
-                                                  "coverage",
-                                                  "lastObservedOn"
-                                                ],
-                                                "type": "object"
-                                              },
                                               "content": {
                                                 "additionalProperties": false,
                                                 "properties": {
@@ -53204,39 +53072,6 @@
                                           "additionalProperties": false,
                                           "description": "How much each area it reads has observed, and when.",
                                           "properties": {
-                                            "claims": {
-                                              "additionalProperties": false,
-                                              "properties": {
-                                                "coverage": {
-                                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                  "enum": [
-                                                    "unknown",
-                                                    "none",
-                                                    "some",
-                                                    "enough"
-                                                  ],
-                                                  "type": "string"
-                                                },
-                                                "lastObservedOn": {
-                                                  "anyOf": [
-                                                    {
-                                                      "format": "date",
-                                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                      "type": "string"
-                                                    },
-                                                    {
-                                                      "type": "null"
-                                                    }
-                                                  ],
-                                                  "description": "The UTC day of the area's latest dated observation."
-                                                }
-                                              },
-                                              "required": [
-                                                "coverage",
-                                                "lastObservedOn"
-                                              ],
-                                              "type": "object"
-                                            },
                                             "content": {
                                               "additionalProperties": false,
                                               "properties": {
@@ -53999,39 +53834,6 @@
                                           "additionalProperties": false,
                                           "description": "How much each area it reads has observed, and when.",
                                           "properties": {
-                                            "claims": {
-                                              "additionalProperties": false,
-                                              "properties": {
-                                                "coverage": {
-                                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                  "enum": [
-                                                    "unknown",
-                                                    "none",
-                                                    "some",
-                                                    "enough"
-                                                  ],
-                                                  "type": "string"
-                                                },
-                                                "lastObservedOn": {
-                                                  "anyOf": [
-                                                    {
-                                                      "format": "date",
-                                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                      "type": "string"
-                                                    },
-                                                    {
-                                                      "type": "null"
-                                                    }
-                                                  ],
-                                                  "description": "The UTC day of the area's latest dated observation."
-                                                }
-                                              },
-                                              "required": [
-                                                "coverage",
-                                                "lastObservedOn"
-                                              ],
-                                              "type": "object"
-                                            },
                                             "content": {
                                               "additionalProperties": false,
                                               "properties": {
@@ -54594,39 +54396,6 @@
                                             "additionalProperties": false,
                                             "description": "How much each area it reads has observed, and when.",
                                             "properties": {
-                                              "claims": {
-                                                "additionalProperties": false,
-                                                "properties": {
-                                                  "coverage": {
-                                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                    "enum": [
-                                                      "unknown",
-                                                      "none",
-                                                      "some",
-                                                      "enough"
-                                                    ],
-                                                    "type": "string"
-                                                  },
-                                                  "lastObservedOn": {
-                                                    "anyOf": [
-                                                      {
-                                                        "format": "date",
-                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                        "type": "string"
-                                                      },
-                                                      {
-                                                        "type": "null"
-                                                      }
-                                                    ],
-                                                    "description": "The UTC day of the area's latest dated observation."
-                                                  }
-                                                },
-                                                "required": [
-                                                  "coverage",
-                                                  "lastObservedOn"
-                                                ],
-                                                "type": "object"
-                                              },
                                               "content": {
                                                 "additionalProperties": false,
                                                 "properties": {
@@ -55389,39 +55158,6 @@
                                             "additionalProperties": false,
                                             "description": "How much each area it reads has observed, and when.",
                                             "properties": {
-                                              "claims": {
-                                                "additionalProperties": false,
-                                                "properties": {
-                                                  "coverage": {
-                                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                                    "enum": [
-                                                      "unknown",
-                                                      "none",
-                                                      "some",
-                                                      "enough"
-                                                    ],
-                                                    "type": "string"
-                                                  },
-                                                  "lastObservedOn": {
-                                                    "anyOf": [
-                                                      {
-                                                        "format": "date",
-                                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                                        "type": "string"
-                                                      },
-                                                      {
-                                                        "type": "null"
-                                                      }
-                                                    ],
-                                                    "description": "The UTC day of the area's latest dated observation."
-                                                  }
-                                                },
-                                                "required": [
-                                                  "coverage",
-                                                  "lastObservedOn"
-                                                ],
-                                                "type": "object"
-                                              },
                                               "content": {
                                                 "additionalProperties": false,
                                                 "properties": {
@@ -80090,7 +79826,7 @@
       },
       "category": "query",
       "cost": "Free. Search by meaning whenever the question is about what submissions propose: a search by meaning counts one against a generous daily allowance, and past it the answer comes by words with a words_only notice. Words, project, record and like count against nothing.",
-      "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view (scf, enterprise_fund, sdf_grant, sdf_treasury; terms_list funding_programs names them), and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force; a marketing grant is listed but counted in no program total and no `program` count. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record, unless its only credit for it is a match by name. An empty answer says why and can name a next call.",
+      "description": "Public funding records: Stellar Community Fund submissions (what a project applied for, with its round, status, award, approved amount and links) and the funding SDF gave through the Enterprise Fund, SDF grants and SDF treasury and liquidity, whether or not the recipient is a listed project (with its recipient, instrument, track, standing, announcement date and cited sources; an amount that was not disclosed is null with undisclosed true). `program` narrows to one program, the funder's view (scf, enterprise_fund, sdf_grant, sdf_treasury; terms_list funding_programs names them), and `curated: true` to every program beyond SCF; the SCF-only facts are null on the others, and their filters keep only SCF submissions. `query` also finds a record by its recipient's name. `include: ['totals']` adds each program's records, disclosed total and undisclosed count under the filters in force; a marketing grant is listed but counted in no program total and no `program` count. Records come SCF first, then each program in turn, newest first. With no input it lists every submission, newest round first. `query` finds words in the title and the project's name (the last of plain words as a prefix), or part of the project's name; `project` (a public project's slug, handle or id) keeps that project's submissions, each with the amount approved for that project; `round`, `category`, `status`, `awardType`, `awarded` and `linked` (held by a public project) narrow the list. `include: ['counts']` adds each filter's values with how many submissions each holds under every other filter in force, so a count is what choosing that value returns. Pages come by `cursor`, each bound to the search that returned it. `match: 'words'` (the default) never spends; `match: 'meaning'` returns the submissions closest in meaning to `query` and spends one meaning search from your daily allowance; one that cannot run answers by words with a `words_only` notice, as does one signed out (the public site, or no key), which searches by words alone. `like: <record id>` returns the submissions nearest one you know, at no cost. `match: 'meaning'` and `like` answer one page, narrowed by `round` and `category` alone, over SCF submissions only. `record` reads one record by its id: a submission with its application text, or a curated record with its body, which no other call returns. Every curated record carries its `summary` for lists. A test project never appears and its slug answers like an unknown one, while a hidden project with an awarded submission keeps its public funding record. An empty answer says why and can name a next call.",
       "detail": "/api/v1/tools/funding_search",
       "example_args": {
         "project": "soroswap"
@@ -80590,7 +80326,7 @@
                       "type": "object"
                     },
                     "projects": {
-                      "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                      "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                       "items": {
                         "additionalProperties": false,
                         "properties": {
@@ -80816,14 +80552,14 @@
                       "x-lumenloop-content": "untrusted_source_data"
                     },
                     "totalAwardedUsd": {
-                      "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                      "description": "The amount approved for it in US dollars; null when it is not known.",
                       "type": [
                         "number",
                         "null"
                       ]
                     },
                     "totalPaidUsd": {
-                      "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                      "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                       "type": [
                         "number",
                         "null"
@@ -81091,7 +80827,7 @@
                         "type": "object"
                       },
                       "projects": {
-                        "description": "The public projects credited with it: a credit made by hand before one matched by name; a record beyond SCF lists the projects it is linked to.",
+                        "description": "The public projects credited with it, a credit made by hand first; a record beyond SCF lists the projects it is linked to.",
                         "items": {
                           "additionalProperties": false,
                           "properties": {
@@ -81317,14 +81053,14 @@
                         "x-lumenloop-content": "untrusted_source_data"
                       },
                       "totalAwardedUsd": {
-                        "description": "The amount approved for it in US dollars, for the project you named, else for the project it is most surely credited to; null when that credit matches the project by name alone.",
+                        "description": "The amount approved for it in US dollars; null when it is not known.",
                         "type": [
                           "number",
                           "null"
                         ]
                       },
                       "totalPaidUsd": {
-                        "description": "What has been paid out on it so far, in US dollars at payment, under the same credit as totalAwardedUsd; null when it was not awarded or that credit matches by name alone.",
+                        "description": "What has been paid out on it so far, in US dollars at payment; null when it was not awarded or nothing is recorded.",
                         "type": [
                           "number",
                           "null"
@@ -86670,14 +86406,14 @@
                       "x-lumenloop-content": "untrusted_source_data"
                     },
                     "totalAwardedUsd": {
-                      "description": "What it awarded or invested, in US dollars; null on a record credited to the project by a name match alone, or with undisclosed true when the amount was not disclosed.",
+                      "description": "What it awarded or invested, in US dollars; null when it is not known, with undisclosed true when the amount was not disclosed.",
                       "type": [
                         "number",
                         "null"
                       ]
                     },
                     "totalPaidUsd": {
-                      "description": "What has been paid out on it so far, in US dollars at payment; null on a record credited to the project by a name match alone, and for a program that reports no payouts.",
+                      "description": "What has been paid out on it so far, in US dollars at payment; null when nothing is recorded, and for a program that reports no payouts.",
                       "type": [
                         "number",
                         "null"
@@ -89115,39 +88851,6 @@
                           "additionalProperties": false,
                           "description": "How much each area it reads has observed, and when.",
                           "properties": {
-                            "claims": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "coverage": {
-                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                  "enum": [
-                                    "unknown",
-                                    "none",
-                                    "some",
-                                    "enough"
-                                  ],
-                                  "type": "string"
-                                },
-                                "lastObservedOn": {
-                                  "anyOf": [
-                                    {
-                                      "format": "date",
-                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "description": "The UTC day of the area's latest dated observation."
-                                }
-                              },
-                              "required": [
-                                "coverage",
-                                "lastObservedOn"
-                              ],
-                              "type": "object"
-                            },
                             "content": {
                               "additionalProperties": false,
                               "properties": {
@@ -89910,39 +89613,6 @@
                           "additionalProperties": false,
                           "description": "How much each area it reads has observed, and when.",
                           "properties": {
-                            "claims": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "coverage": {
-                                  "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                  "enum": [
-                                    "unknown",
-                                    "none",
-                                    "some",
-                                    "enough"
-                                  ],
-                                  "type": "string"
-                                },
-                                "lastObservedOn": {
-                                  "anyOf": [
-                                    {
-                                      "format": "date",
-                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "description": "The UTC day of the area's latest dated observation."
-                                }
-                              },
-                              "required": [
-                                "coverage",
-                                "lastObservedOn"
-                              ],
-                              "type": "object"
-                            },
                             "content": {
                               "additionalProperties": false,
                               "properties": {
@@ -90505,39 +90175,6 @@
                             "additionalProperties": false,
                             "description": "How much each area it reads has observed, and when.",
                             "properties": {
-                              "claims": {
-                                "additionalProperties": false,
-                                "properties": {
-                                  "coverage": {
-                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                    "enum": [
-                                      "unknown",
-                                      "none",
-                                      "some",
-                                      "enough"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "lastObservedOn": {
-                                    "anyOf": [
-                                      {
-                                        "format": "date",
-                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "description": "The UTC day of the area's latest dated observation."
-                                  }
-                                },
-                                "required": [
-                                  "coverage",
-                                  "lastObservedOn"
-                                ],
-                                "type": "object"
-                              },
                               "content": {
                                 "additionalProperties": false,
                                 "properties": {
@@ -91300,39 +90937,6 @@
                             "additionalProperties": false,
                             "description": "How much each area it reads has observed, and when.",
                             "properties": {
-                              "claims": {
-                                "additionalProperties": false,
-                                "properties": {
-                                  "coverage": {
-                                    "description": "How much the area has observed: unknown (no followed source, or incomplete coverage, so nothing is known), none (a followed source observed nothing in the area's window, or ever for X posts and content; for a standing area, none on record), some (under the area's minimum, so it sets no band) or enough (counts toward the band); missing data is never read as low.",
-                                    "enum": [
-                                      "unknown",
-                                      "none",
-                                      "some",
-                                      "enough"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "lastObservedOn": {
-                                    "anyOf": [
-                                      {
-                                        "format": "date",
-                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "description": "The UTC day of the area's latest dated observation."
-                                  }
-                                },
-                                "required": [
-                                  "coverage",
-                                  "lastObservedOn"
-                                ],
-                                "type": "object"
-                              },
                               "content": {
                                 "additionalProperties": false,
                                 "properties": {
